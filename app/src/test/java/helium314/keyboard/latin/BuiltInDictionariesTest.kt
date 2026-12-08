@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import helium314.keyboard.latin.common.LocaleUtils.constructLocale
+import helium314.keyboard.latin.dictionary.DictionaryFactory
+import helium314.keyboard.latin.dictionary.DictionaryInfoUtils
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Arabic, Egyptian and other dialects, Arabizi and emoji dictionaries are in the app */
+@RunWith(RobolectricTestRunner::class)
+class BuiltInDictionariesTest {
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+
+    private fun builtIn(locale: String, emoji: Boolean) =
+        DictionaryFactory.getAvailableDictsForLocale(locale.constructLocale(), context, emoji).second
+
+    @Test
+    fun arabicHasMainDialectsAndEmoji() {
+        assertEquals(listOf("arabizi_en.dict", "emoji_en.dict", "main_en-US.dict").sorted(), builtIn("en-US", true).sorted())
+        assertEquals(listOf("dialects_ar.dict", "emoji_ar.dict", "main_ar.dict").sorted(), builtIn("ar", true).sorted())
+        assertTrue(builtIn("ar", false).none { it.startsWith("emoji") }, "no emoji suggestions when they are off")
+    }
+
+    @Test
+    fun emojiDictionaryIsExtractedForEmojiSearch() {
+        listOf("en-US" to "emoji_en.dict", "ar" to "emoji_ar.dict").forEach { (locale, asset) ->
+            val file = assertNotNull(DictionaryInfoUtils.getCachedDictForLocaleAndType(locale.constructLocale(), "emoji", context), locale)
+            assertEquals("emoji.dict", file.name)
+            assertTrue(context.assets.open("dicts/$asset").readBytes().contentEquals(file.readBytes()))
+            // found again without extracting
+            assertEquals(file, DictionaryInfoUtils.getCachedDictForLocaleAndType(locale.constructLocale(), "emoji", context))
+        }
+        assertNull(DictionaryInfoUtils.getCachedDictForLocaleAndType("de".constructLocale(), "emoji", context))
+    }
+}
