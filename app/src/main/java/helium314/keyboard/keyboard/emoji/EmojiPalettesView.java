@@ -20,6 +20,7 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -326,6 +327,23 @@ public final class EmojiPalettesView extends LinearLayout
     public void onRemoveRecentsKey(Key key)
     {
         getRecentsKeyboard().removeRecentsKey(key);
+    }
+
+    @Override
+    public void onAddFavoriteKey(Key key) {
+        final boolean added = getFavoritesKeyboard().addFavoriteKey(key);
+        mPager.getAdapter().notifyItemChanged(mEmojiCategory.getFavoritesTabId());
+        Toast.makeText(getContext(), added ? R.string.emoji_favorite_added : R.string.emoji_favorites_full, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onRemoveFavoriteKey(Key key) {
+        getFavoritesKeyboard().removeFavoriteKey(key);
+        mPager.getAdapter().notifyItemChanged(mEmojiCategory.getFavoritesTabId());
+    }
+
+    private DynamicGridKeyboard getFavoritesKeyboard() {
+        return mEmojiCategory.getKeyboard(EmojiCategory.Category.FAVORITES, 0);
     }
 
     private void clearRecentKeys() {

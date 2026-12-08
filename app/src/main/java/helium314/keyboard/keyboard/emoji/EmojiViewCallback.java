@@ -28,4 +28,10 @@ public interface EmojiViewCallback {
     String getDescription(String emoji);
 
     void onRemoveRecentsKey(Key key);
+
+    /** the star in the long-press menu of a recent emoji was selected */
+    void onAddFavoriteKey(Key key);
+
+    /** the delete button in the long-press menu of a favorite emoji was selected */
+    void onRemoveFavoriteKey(Key key);
 }

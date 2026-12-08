@@ -80,6 +80,7 @@
         <item name="iconEmojiFlagsTab">@drawable/ic_emoji_flags</item>
         <item name="iconEmojiEmoticonsTab">@drawable/ic_emoji_emoticons</item>
         <item name="iconEmojiRunesTab">@drawable/ic_emoji_runes</item>
+        <item name="iconEmojiFavoritesTab">@drawable/ic_emoji_favorites</item>
     </style>
     <style
             name="ClipboardHistoryView.HoloBase"

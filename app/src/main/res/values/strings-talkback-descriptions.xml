@@ -136,6 +136,8 @@
     <string name="spoken_description_emoji_category_emoticons">Emoticons</string>
     <!-- Description of the emoji category with the runes of the Elder Futhark alphabet -->
     <string name="spoken_description_emoji_category_runes">Elder Futhark runes</string>
+    <!-- Description of the emoji category with the emojis the user marked with a star -->
+    <string name="spoken_description_emoji_category_favorites">Favorite emojis</string>
 
     <!-- Description of an upper case letter of LOWER_LETTER. -->
     <string name="spoken_description_upper_case">Capital <xliff:g id="LOWER_LETTER" example="A, E, ligature">%s</xliff:g></string>

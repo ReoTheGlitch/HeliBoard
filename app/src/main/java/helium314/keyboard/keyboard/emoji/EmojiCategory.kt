@@ -41,6 +41,7 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
 
     val shownCategories = listOfNotNull(
         CategoryProperties(Category.RECENTS),
+        CategoryProperties(Category.FAVORITES),
         CategoryProperties(Category.SMILEYS),
         CategoryProperties(Category.PEOPLE),
         CategoryProperties(Category.NATURE),
@@ -77,6 +78,8 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
             currentCategory = defaultCategory
         } else if (currentCategory == Category.RECENTS && recentsKbd.sortedKeys.isEmpty()) {
             currentCategory = defaultCategory
+        } else if (currentCategory == Category.FAVORITES && getKeyboard(Category.FAVORITES, 0).sortedKeys.isEmpty()) {
+            currentCategory = defaultCategory
         }
 
         if (currentCategoryPageId >= computeCategoryPageCount(currentCategory)) {
@@ -111,6 +114,8 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
 
     val recentTabId get() = getTabIdFromCategoryId(Category.RECENTS)
 
+    val favoritesTabId get() = getTabIdFromCategoryId(Category.FAVORITES)
+
     private fun computeCategoryPageCount(category: Category): Int {
         val keyboard = layoutSet.getKeyboard(category.element)
         return (keyboard.sortedKeys.size - 1) / computeMaxKeyCountPerPage() + 1
@@ -141,6 +146,14 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
                 )
                 categoryKeyboardMap[categoryKeyboardMapKey] = kbd
                 kbd.loadRecentKeys(categoryKeyboardMap.values)
+                return kbd
+            }
+            if (category == Category.FAVORITES) {
+                val kbd = DynamicGridKeyboard.ofFavorites(
+                    prefs, layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS), FavoriteEmojis.MAX_COUNT, currentWidth
+                )
+                categoryKeyboardMap[categoryKeyboardMapKey] = kbd
+                kbd.loadFavoriteKeys(categoryKeyboardMap.values)
                 return kbd
             }
 
@@ -183,7 +196,8 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
         SYMBOLS(KeyboardElement.EMOJI_SYMBOLS, R.styleable.EmojiPalettesView_iconEmojiSymbolsTab),
         FLAGS(KeyboardElement.EMOJI_FLAGS, R.styleable.EmojiPalettesView_iconEmojiFlagsTab),
         EMOTICONS(KeyboardElement.EMOJI_EMOTICONS, R.styleable.EmojiPalettesView_iconEmojiEmoticonsTab),
-        RUNES(KeyboardElement.EMOJI_RUNES, R.styleable.EmojiPalettesView_iconEmojiRunesTab)
+        RUNES(KeyboardElement.EMOJI_RUNES, R.styleable.EmojiPalettesView_iconEmojiRunesTab),
+        FAVORITES(KeyboardElement.EMOJI_FAVORITES, R.styleable.EmojiPalettesView_iconEmojiFavoritesTab)
     }
 
     companion object {

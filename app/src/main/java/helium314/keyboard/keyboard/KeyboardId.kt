@@ -118,6 +118,7 @@ enum class KeyboardElement(val descriptionResId: Int) {
     EMOJI_FLAGS(R.string.spoken_description_emoji_category_flags),
     EMOJI_EMOTICONS(R.string.spoken_description_emoji_category_emoticons),
     EMOJI_RUNES(R.string.spoken_description_emoji_category_runes),
+    EMOJI_FAVORITES(R.string.spoken_description_emoji_category_favorites),
     EMOJI_BOTTOM_ROW(R.string.spoken_description_emoji),
     CLIPBOARD(R.string.spoken_description_mode_clipboard),
     CLIPBOARD_BOTTOM_ROW(R.string.spoken_description_mode_clipboard);
@@ -128,7 +129,7 @@ enum class KeyboardElement(val descriptionResId: Int) {
     val isAlphabetShiftedManually get() = this == ALPHABET_MANUAL_SHIFTED || this == ALPHABET_SHIFT_LOCKED
     val isNumberLayout get() = this in NUMPAD..PHONE_SYMBOLS
     val takesFunctionalKeys get() = this <= DPAD
-    val isEmojiLayout get() = this in EMOJI_RECENTS..EMOJI_RUNES
+    val isEmojiLayout get() = this in EMOJI_RECENTS..EMOJI_FAVORITES
     val isBottomRow get() = this == EMOJI_BOTTOM_ROW || this == CLIPBOARD_BOTTOM_ROW
     val capsMode get() = when (this) {
         ALPHABET_AUTOMATIC_SHIFTED -> CapsMode.AUTO

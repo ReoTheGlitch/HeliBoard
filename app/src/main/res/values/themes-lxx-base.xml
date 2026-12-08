@@ -66,6 +66,7 @@
         <item name="iconEmojiFlagsTab">@drawable/ic_emoji_flags_lxx</item>
         <item name="iconEmojiEmoticonsTab">@drawable/ic_emoji_emoticons_lxx</item>
         <item name="iconEmojiRunesTab">@drawable/ic_emoji_runes</item>
+        <item name="iconEmojiFavoritesTab">@drawable/ic_emoji_favorites</item>
     </style>
     <style
         name="ClipboardHistoryView.LXX_Base"

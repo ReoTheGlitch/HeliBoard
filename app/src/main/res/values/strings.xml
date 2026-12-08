@@ -1067,6 +1067,10 @@ New dictionary:
     <string name="auto_hide_toolbar_summary">Hide the toolbar when suggestions become available</string>
     <!-- Toast message shown when content is copied to the clipboard -->
     <string name="toast_msg_clipboard_copy">Content copied</string>
+    <!-- Toast after an emoji was added to the favorites with the star in the long-press menu of a recent emoji -->
+    <string name="emoji_favorite_added">Added to favorites ★</string>
+    <!-- Toast when the favorite emojis can not take more emojis -->
+    <string name="emoji_favorites_full">Too many favorites, remove some first</string>
     <!-- Title of the setting to customize icons for keyboard and toolbar keys -->
     <string name="customize_icons">Customize icons</string>
     <!-- Confirmation message when resetting all custom icons -->
