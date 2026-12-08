@@ -12,6 +12,8 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import helium314.keyboard.ShadowInputMethodService
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.MainKeyboardView
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.database.ClipboardDao
@@ -118,9 +120,9 @@ class ClipboardStressTest {
         // search in many clips and move the results
         click(bar, "All")
         click(bar, "Search")
-        val keyboard = root.findViewById<View>(R.id.clipboard_mini_keyboard)
-        click(keyboard, "?123")
-        click(keyboard, "7")
+        val keyboard = root.findViewById<MainKeyboardView>(R.id.clipboard_input_keyboard)
+        tapPanelKey(keyboard, KeyCode.SYMBOL_ALPHA)
+        tapPanelKey(keyboard, '7'.code)
         click(bar, "Select all")
         click(bar, "Move to folder")
         click(bar, "No folder")

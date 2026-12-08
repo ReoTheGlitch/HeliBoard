@@ -44,8 +44,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
-    <helium314.keyboard.keyboard.clipboard.ClipboardMiniKeyboard
-        android:id="@+id/clipboard_mini_keyboard"
+    <helium314.keyboard.keyboard.MainKeyboardView
+        android:id="@+id/clipboard_input_keyboard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:visibility="gone" />

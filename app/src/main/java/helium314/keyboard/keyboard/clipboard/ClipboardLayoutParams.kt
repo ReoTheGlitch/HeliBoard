@@ -22,8 +22,6 @@ class ClipboardLayoutParams(ctx: Context) {
     val bottomRowKeyboardHeight: Int
     /** height of the folder bar at the top of the clipboard panel */
     val headerHeight: Int
-    /** height of one row of the small input keyboard, which replaces the bottom row while typing */
-    val inputRowHeight: Int
 
     init {
         val res = ctx.resources
@@ -45,14 +43,14 @@ class ClipboardLayoutParams(ctx: Context) {
         // nothing that is tapped is lower than the recommended 48 dp for touch screens, unless the keys of the keyboard are smaller too
         val minTouchSize = (48 * res.displayMetrics.density).toInt()
         headerHeight = max(bottomRowKeyboardHeight * 3 / 4, min(minTouchSize, bottomRowKeyboardHeight))
-        inputRowHeight = max(bottomRowKeyboardHeight * 17 / 20, min(minTouchSize, bottomRowKeyboardHeight))
         // height calculation is not good enough, probably also because keyboard top padding might be off by a pixel (see KeyboardParser)
         val offset = 1.25f * res.displayMetrics.density * sv.mKeyboardHeightScale
         listHeight = defaultKeyboardHeight - headerHeight - bottomRowKeyboardHeight - bottomPadding + offset.toInt()
-        // while typing, the input keyboard takes the place of the bottom row
-        // the list keeps room for about two rows of clips, the panel gets higher than the keyboard for that
-        listHeightWithInput = max(bottomRowKeyboardHeight * 2,
-            defaultKeyboardHeight - headerHeight - ClipboardMiniKeyboard.ROW_COUNT * inputRowHeight - bottomPadding + offset.toInt())
+        // while typing, the whole keyboard takes the place of the bottom row and the panel gets higher
+        // the list keeps its height, unless the panel would cover most of the screen (e.g. in landscape)
+        val inputKeyboardHeight = ResourceUtils.getKeyboardHeight(res, sv)
+        val maxPanelHeight = res.displayMetrics.heightPixels * 3 / 4
+        listHeightWithInput = max(bottomRowKeyboardHeight * 2, min(listHeight, maxPanelHeight - headerHeight - inputKeyboardHeight))
     }
 
     fun setListProperties(recycler: RecyclerView, inputKeyboardShown: Boolean = false) {

@@ -13,9 +13,12 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.view.children
+import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import kotlin.math.abs
+import kotlin.math.max
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.keyboard.KeyboardActionListener
 import helium314.keyboard.keyboard.KeyboardElement
@@ -65,7 +68,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
     private val toolbarKeys = mutableListOf<ImageButton>()
     private lateinit var clipboardAdapter: ClipboardAdapter
     private lateinit var folderBar: ClipboardFolderBar
-    private lateinit var miniKeyboard: ClipboardMiniKeyboard
+    private lateinit var inputKeyboard: ClipboardInputKeyboard
     private lateinit var bottomRowKeyboard: MainKeyboardView
 
     lateinit var keyboardActionListener: KeyboardActionListener
@@ -121,7 +124,9 @@ class ClipboardHistoryView @JvmOverloads constructor(
         // The main keyboard expands to the entire this {@link KeyboardView}.
         val width = ResourceUtils.getKeyboardWidth(context, Settings.getValues()) + paddingLeft + paddingRight
         val height = ResourceUtils.getSecondaryKeyboardHeight(res, Settings.getValues()) + paddingTop + paddingBottom
-        setMeasuredDimension(width, height)
+        // while typing the whole keyboard is shown below the clips, the panel gets higher than the keyboard for that
+        val inputHeight = if (inputMode == InputMode.NONE) 0 else paddingTop + paddingBottom + children.sumOf { if (it.isGone) 0 else it.measuredHeight }
+        setMeasuredDimension(width, max(height, inputHeight))
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -142,8 +147,10 @@ class ClipboardHistoryView @JvmOverloads constructor(
             placeholderView = this@ClipboardHistoryView.placeholderView
         }
         bottomRowKeyboard = findViewById(R.id.bottom_row_keyboard)
-        miniKeyboard = findViewById<ClipboardMiniKeyboard>(R.id.clipboard_mini_keyboard).apply {
-            onKey = { handleInputKey(it) }
+        inputKeyboard = ClipboardInputKeyboard(context, findViewById(R.id.clipboard_input_keyboard)).apply {
+            onText = { handleInputText(it) }
+            onDelete = { handleInputDelete() }
+            onEnter = { if (inputMode == InputMode.SEARCH) stopInput() else confirmInput() } // the search text stays active
         }
         folderBar = findViewById<ClipboardFolderBar>(R.id.clipboard_folder_bar).apply {
             layoutParams.height = clipboardLayoutParams.headerHeight
@@ -235,6 +242,14 @@ class ClipboardHistoryView @JvmOverloads constructor(
         bottomRowKeyboard.setKeyboard(keyboard)
     }
 
+    /** the input keyboard and the bottom row use the same key handling, it is given back to the bottom row */
+    private fun restoreBottomRowKeyboard() {
+        val keyboard = bottomRowKeyboard.keyboard ?: return
+        bottomRowKeyboard.setKeyboardActionListener(keyboardActionListener)
+        PointerTracker.switchTo(bottomRowKeyboard)
+        bottomRowKeyboard.setKeyboard(keyboard)
+    }
+
     fun setHardwareAcceleratedDrawingEnabled(enabled: Boolean) {
         if (!enabled) return
         setLayerType(LAYER_TYPE_HARDWARE, null)
@@ -263,7 +278,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
         setupClipKey(params)
         setupBottomRowKeyboard(editorInfo, keyboardActionListener)
         folderBar.setStyle(keyBackgroundId, params.mTextColor, params.mTypeface, params.mLabelSize.toFloat())
-        miniKeyboard.setStyle(keyBackgroundId, params.mTextColor, params.mTypeface, params.mLabelSize.toFloat(), clipboardLayoutParams.inputRowHeight)
+        inputKeyboard.feedbackListener = keyboardActionListener
         folderFilter = FolderFilter.All
         searchQuery = null
         inputMode = InputMode.NONE
@@ -316,6 +331,11 @@ class ClipboardHistoryView @JvmOverloads constructor(
         moveTargetMode = false
         selectedIds.clear()
         clipboardAdapter.setSelection(false, emptySet())
+        if (inputKeyboard.view.isVisible) { // the main keyboard is shown already, only the key handling is given back
+            inputKeyboard.view.isVisible = false
+            bottomRowKeyboard.isVisible = true
+            bottomRowKeyboard.setKeyboardActionListener(keyboardActionListener)
+        }
         clipboardRecyclerView.adapter = null
         clipboardHistoryManager.setHistoryChangeListener(null)
         clipboardAdapter.clipboardHistoryManager = null
@@ -484,8 +504,11 @@ class ClipboardHistoryView @JvmOverloads constructor(
             ))
             else -> refreshFolderBar()
         }
-        bottomRowKeyboard.isVisible = !inputShown
-        miniKeyboard.isVisible = inputShown
+        if (inputKeyboard.view.isVisible != inputShown) {
+            if (!inputShown) restoreBottomRowKeyboard()
+            bottomRowKeyboard.isVisible = !inputShown
+            inputKeyboard.view.isVisible = inputShown
+        }
         if (listHasInputHeight != inputShown) { // changing the height lays out the list again, only do it when necessary
             listHasInputHeight = inputShown
             clipboardLayoutParams.setListProperties(clipboardRecyclerView, inputShown)
@@ -549,7 +572,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
 
     private fun startInput(mode: InputMode, initialText: String) {
         inputMode = mode
-        miniKeyboard.reset()
+        inputKeyboard.start(shift = mode != InputMode.SEARCH && initialText.isEmpty()) // folder names start with an upper case letter
         inputText.setLength(0)
         inputText.append(initialText)
         if (mode == InputMode.SEARCH) {
@@ -654,15 +677,18 @@ class ClipboardHistoryView @JvmOverloads constructor(
         refreshList(animate = false)
     }
 
-    private fun handleInputKey(key: String) {
-        when (key) {
-            ClipboardMiniKeyboard.BACKSPACE_KEY -> if (inputText.isNotEmpty()) inputText.setLength(inputText.offsetByCodePoints(inputText.length, -1))
-            ClipboardMiniKeyboard.CLEAR_KEY -> inputText.setLength(0)
-            else -> {
-                val maxLength = if (inputMode == InputMode.SEARCH) MAX_SEARCH_LENGTH else ClipboardDao.MAX_FOLDER_NAME_LENGTH
-                if (inputText.length + key.length <= maxLength) inputText.append(key)
-            }
-        }
+    private fun handleInputText(text: String) {
+        val maxLength = if (inputMode == InputMode.SEARCH) MAX_SEARCH_LENGTH else ClipboardDao.MAX_FOLDER_NAME_LENGTH
+        if (inputText.length + text.length <= maxLength) inputText.append(text)
+        inputTextChanged()
+    }
+
+    private fun handleInputDelete() {
+        if (inputText.isNotEmpty()) inputText.setLength(inputText.offsetByCodePoints(inputText.length, -1))
+        inputTextChanged()
+    }
+
+    private fun inputTextChanged() {
         if (inputMode == InputMode.SEARCH) {
             searchQuery = inputText.toString()
             refreshList(animate = false)

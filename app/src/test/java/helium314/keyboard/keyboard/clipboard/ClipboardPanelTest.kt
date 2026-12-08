@@ -14,7 +14,11 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import helium314.keyboard.ShadowInputMethodService
+import helium314.keyboard.keyboard.KeyboardElement
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.MainKeyboardView
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
+import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.database.ClipboardDao
@@ -85,6 +89,10 @@ class ClipboardPanelTest {
         assertTrue(button(parent, label).performClick())
         idle()
     }
+
+    private fun tapKey(view: MainKeyboardView, code: Int) = tapPanelKey(view, code)
+
+    private fun type(view: MainKeyboardView, text: String) = text.forEach { tapKey(view, it.code) }
 
     private fun shownClipTexts() = (0 until list.childCount).map {
         list.getChildAt(it).findViewById<TextView>(R.id.clipboard_entry_text_content).text.toString()
@@ -172,28 +180,34 @@ class ClipboardPanelTest {
         click(bar, "Close")
         assertTrue(hasButton(bar, "Search"))
 
-        // search with the small keyboard, select all results, move them to a folder
+        // search with the normal keyboard, select all results, move them to a folder
+        val panelHeight = root.findViewById<View>(R.id.clipboard_list).height
+        val bottomRowHeight = root.findViewById<View>(R.id.bottom_row_keyboard).height
         click(bar, "Search")
-        val miniKeyboard = root.findViewById<View>(R.id.clipboard_mini_keyboard)
-        assertTrue(miniKeyboard.isVisible)
+        val inputKeyboard = root.findViewById<MainKeyboardView>(R.id.clipboard_input_keyboard)
+        assertTrue(inputKeyboard.isVisible)
         assertFalse(root.findViewById<View>(R.id.bottom_row_keyboard).isVisible)
-        "apple".forEach { click(miniKeyboard, it.toString()) }
-        click(miniKeyboard, "␣")
-        click(miniKeyboard, "?123")
-        click(miniKeyboard, "7")
+        assertEquals(KeyboardElement.ALPHABET, inputKeyboard.keyboard!!.mId.element)
+        assertTrue(inputKeyboard.height > 3 * bottomRowHeight, "the whole keyboard is shown")
+        assertEquals(panelHeight, root.findViewById<View>(R.id.clipboard_list).height, "the list keeps its height")
+        type(inputKeyboard, "apple ")
+        tapKey(inputKeyboard, KeyCode.SYMBOL_ALPHA)
+        assertEquals(KeyboardElement.SYMBOLS, inputKeyboard.keyboard!!.mId.element)
+        tapKey(inputKeyboard, '7'.code)
         assertEquals(0, list.adapter!!.itemCount) // "apple 7" is in no clip
         assertFalse(hasButton(bar, "Select all"))
         assertTrue(hasButton(root, "No clips found"))
         screenshot("3b-no-results")
-        click(miniKeyboard, "⌫")
-        click(miniKeyboard, "⌫")
-        click(miniKeyboard, "ABC")
-        assertTrue(hasButton(miniKeyboard, "q"))
+        tapKey(inputKeyboard, KeyCode.DELETE)
+        tapKey(inputKeyboard, KeyCode.DELETE)
+        tapKey(inputKeyboard, KeyCode.SYMBOL_ALPHA)
+        assertEquals(KeyboardElement.ALPHABET, inputKeyboard.keyboard!!.mId.element)
         screenshot("3-search")
         assertEquals(setOf("apple juice", "apple pie"), shownClipTexts().toSet())
         click(bar, "Select all")
         assertTrue(hasButton(bar, "2 selected"))
-        assertFalse(miniKeyboard.isVisible)
+        assertFalse(inputKeyboard.isVisible)
+        assertTrue(root.findViewById<View>(R.id.bottom_row_keyboard).isVisible)
         click(bar, "Move to folder")
         screenshot("4-move")
         click(bar, "Work")
@@ -250,16 +264,14 @@ class ClipboardPanelTest {
 
         // folders: type a name with capital letter and emoticon, then delete the folder, its clips are kept
         click(bar, "New folder")
-        click(miniKeyboard, "⇧")
-        click(miniKeyboard, "F")
-        click(miniKeyboard, "u")
-        click(miniKeyboard, "n")
-        click(miniKeyboard, "␣")
-        click(miniKeyboard, ":-)")
-        screenshot("5c-emoticons")
-        click(miniKeyboard, "\\o/")
-        click(bar, "OK")
-        assertTrue(dao.getFolders().any { it.name == "Fun \\o/" }, "folders: ${dao.getFolders().map { it.name }}")
+        assertEquals(KeyboardElement.ALPHABET_MANUAL_SHIFTED, inputKeyboard.keyboard!!.mId.element) // starts with a capital letter
+        type(inputKeyboard, "Fun ")
+        tapKey(inputKeyboard, KeyCode.SYMBOL_ALPHA)
+        tapKey(inputKeyboard, '!'.code)
+        screenshot("5c-folder-name")
+        tapKey(inputKeyboard, Constants.CODE_ENTER) // enter saves the folder like OK
+        assertTrue(dao.getFolders().any { it.name == "Fun !" }, "folders: ${dao.getFolders().map { it.name }}")
+        assertFalse(inputKeyboard.isVisible)
         assertTrue(button(bar, "Work").performLongClick())
         idle()
         screenshot("5d-folder-actions")
@@ -284,4 +296,15 @@ class ClipboardPanelTest {
         click(bar, "Search")
         screenshot("8-dark-search")
     }
+}
+
+/** taps a key of the normal keyboard in the clipboard panel, like a finger does */
+internal fun tapPanelKey(view: MainKeyboardView, code: Int) {
+    val key = assertNotNull(view.keyboard?.sortedKeys?.firstOrNull { it.code == code }, "no key $code in ${view.keyboard?.mId?.element} ${view.keyboard?.sortedKeys?.map { it.code }}")
+    val x = (key.x + key.width / 2).toFloat()
+    val y = (key.y + key.height / 2).toFloat()
+    val downTime = SystemClock.uptimeMillis()
+    view.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, x, y, 0))
+    view.dispatchTouchEvent(MotionEvent.obtain(downTime, downTime + 50, MotionEvent.ACTION_UP, x, y, 0))
+    shadowOf(Looper.getMainLooper()).idle()
 }
