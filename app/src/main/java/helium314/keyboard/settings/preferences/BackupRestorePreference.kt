@@ -177,7 +177,7 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
             val filesDir2 = File(filesDir.absolutePath + "2")
             val deviceProtectedFilesDir2 = File(deviceProtectedFilesDir.absolutePath + "2")
             filesDir.renameTo(filesDir2)
-            deviceProtectedFilesDir2.renameTo(deviceProtectedFilesDir2)
+            deviceProtectedFilesDir.renameTo(deviceProtectedFilesDir2)
             try {
                 var anyMatch = false
                 ctx.getActivity()?.contentResolver?.openInputStream(uri)?.use { inputStream ->
@@ -235,6 +235,14 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
                 // a retention time from the backup must not remove the restored clips, back to the default (no limit)
                 ctx.prefs().edit { remove(Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME) }
                 filesDir2.deleteRecursively()
+                // files that are not in the backup are kept (e.g. dictionaries added after the backup was made)
+                deviceProtectedFilesDir2.walk().filter { it.isFile }.forEach {
+                    val target = File(deviceProtectedFilesDir, it.relativeTo(deviceProtectedFilesDir2).path)
+                    if (!target.exists()) {
+                        target.parentFile?.mkdirs()
+                        it.copyTo(target)
+                    }
+                }
                 deviceProtectedFilesDir2.deleteRecursively()
                 if (Looper.myLooper() == null)
                     Looper.prepare()
