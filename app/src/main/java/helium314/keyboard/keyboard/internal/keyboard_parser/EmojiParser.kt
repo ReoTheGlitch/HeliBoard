@@ -140,6 +140,7 @@ private fun getEmojiFileName(category: KeyboardElement) = when (category) {
     KeyboardElement.EMOJI_SYMBOLS -> "SYMBOLS.txt"
     KeyboardElement.EMOJI_FLAGS -> "FLAGS.txt"
     KeyboardElement.EMOJI_EMOTICONS -> "EMOTICONS.txt"
+    KeyboardElement.EMOJI_RUNES -> "RUNES.txt"
     else -> null
 }
 
