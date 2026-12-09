@@ -52,7 +52,8 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
         CategoryProperties(Category.SYMBOLS),
         if (canShowFlagEmoji()) CategoryProperties(Category.FLAGS) else null,
         CategoryProperties(Category.EMOTICONS),
-        CategoryProperties(Category.RUNES)
+        CategoryProperties(Category.RUNES),
+        CategoryProperties(Category.GALACTIC)
     )
 
     private val categoryKeyboardMap = ConcurrentHashMap<Long, DynamicGridKeyboard>()
@@ -197,7 +198,8 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
         FLAGS(KeyboardElement.EMOJI_FLAGS, R.styleable.EmojiPalettesView_iconEmojiFlagsTab),
         EMOTICONS(KeyboardElement.EMOJI_EMOTICONS, R.styleable.EmojiPalettesView_iconEmojiEmoticonsTab),
         RUNES(KeyboardElement.EMOJI_RUNES, R.styleable.EmojiPalettesView_iconEmojiRunesTab),
-        FAVORITES(KeyboardElement.EMOJI_FAVORITES, R.styleable.EmojiPalettesView_iconEmojiFavoritesTab)
+        FAVORITES(KeyboardElement.EMOJI_FAVORITES, R.styleable.EmojiPalettesView_iconEmojiFavoritesTab),
+        GALACTIC(KeyboardElement.EMOJI_GALACTIC, R.styleable.EmojiPalettesView_iconEmojiGalacticTab)
     }
 
     companion object {

@@ -38,6 +38,16 @@ class RunesTabTest {
         val runes = KeyboardLayoutSet.Builder.buildEmojiClipBottomRow(latinIME, null).getKeyboard(KeyboardElement.EMOJI_RUNES)
         assertEquals("ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ᛫᛬᛭", runes.sortedKeys.joinToString("") { it.label.orEmpty() })
         assertTrue(runes.sortedKeys.all { it.code == it.label!!.codePointAt(0) }, "a tap types the rune")
+        assertEquals(listOf("f", "u", "th"), runes.sortedKeys.take(3).map { it.hintLabel }, "the latin letters are shown faintly")
+        assertEquals(null, runes.sortedKeys.last().hintLabel)
+
+        // the Standard Galactic Alphabet (enchanting table letters), with the latin letters
+        val galactic = KeyboardLayoutSet.Builder.buildEmojiClipBottomRow(latinIME, null).getKeyboard(KeyboardElement.EMOJI_GALACTIC)
+        assertEquals(('a'..'z').map { it.toString() }, galactic.sortedKeys.map { it.hintLabel })
+        assertEquals("ᔑ", galactic.sortedKeys[0].label)
+        val p = galactic.sortedKeys[15]
+        assertEquals("!¡", p.label)
+        assertEquals("!¡", p.outputText, "letters made of two characters are typed whole")
 
         val inputView = keyboardSwitcher.onCreateInputView(latinIME, false)
         keyboardSwitcher.reloadMainKeyboard()
@@ -49,18 +59,21 @@ class RunesTabTest {
         val tab = assertNotNull((0 until tabs.childCount).map { tabs.getChildAt(it) }
             .firstOrNull { it.contentDescription == "Elder Futhark runes" }, "tabs: ${(0 until tabs.childCount).map { tabs.getChildAt(it).contentDescription }}")
         assertNotNull((tab as ImageView).drawable)
-        assertEquals(tabs.getChildAt(tabs.childCount - 1), tab) // the last tab, after the emoticons
+        assertEquals("Standard Galactic Alphabet", tabs.getChildAt(tabs.indexOfChild(tab) + 1).contentDescription) // next to the runes
         assertTrue(tab.performClick())
         shadowOf(Looper.getMainLooper()).idle()
-        screenshot(inputView)
+        screenshot(inputView, "runes-tab")
+        assertTrue(tabs.getChildAt(tabs.indexOfChild(tab) + 1).performClick())
+        shadowOf(Looper.getMainLooper()).idle()
+        screenshot(inputView, "galactic-tab")
     }
 
-    private fun screenshot(view: View) {
+    private fun screenshot(view: View, name: String) {
         view.measure(View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         view.layout(0, 0, view.measuredWidth, view.measuredHeight)
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
         val dir = File("build/reports/clipboard-ui").apply { mkdirs() }
-        File(dir, "runes-tab.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }

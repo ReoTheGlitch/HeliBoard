@@ -138,6 +138,8 @@
     <string name="spoken_description_emoji_category_runes">Elder Futhark runes</string>
     <!-- Description of the emoji category with the emojis the user marked with a star -->
     <string name="spoken_description_emoji_category_favorites">Favorite emojis</string>
+    <!-- Description of the emoji category with the letters of the Standard Galactic Alphabet (the enchanting table letters in a block game) -->
+    <string name="spoken_description_emoji_category_galactic">Standard Galactic Alphabet</string>
 
     <!-- Description of an upper case letter of LOWER_LETTER. -->
     <string name="spoken_description_upper_case">Capital <xliff:g id="LOWER_LETTER" example="A, E, ligature">%s</xliff:g></string>
