@@ -209,6 +209,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_BIG_LETTERS_RECENTS = "big_letters_recents";
     public static final String PREF_RUNES_TEXT_RECENTS = "runes_text_recents";
     public static final String PREF_GALACTIC_TEXT_RECENTS = "galactic_text_recents";
+    public static final String PREF_TEXT_STYLE = "text_style";
     public static final String PREF_SHOW_MOST_USED_EMOJIS = "show_most_used_emojis";
     public static final String PREF_LAST_SHOWN_EMOJI_CATEGORY_ID = "last_shown_emoji_category_id";
     public static final String PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID = "last_shown_emoji_category_page_id";
@@ -232,7 +233,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     private static boolean reloadOnChanged(String key) {
         return switch (key) {
             case PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID, PREF_LAST_SHOWN_EMOJI_CATEGORY_ID, PREF_RECENT_EMOJIS, PREF_FAVORITE_EMOJIS, PREF_EMOJI_USAGE_COUNTS, PREF_BIG_LETTERS_RECENTS,
-                 PREF_RUNES_TEXT_RECENTS, PREF_GALACTIC_TEXT_RECENTS,
+                 PREF_RUNES_TEXT_RECENTS, PREF_GALACTIC_TEXT_RECENTS, PREF_TEXT_STYLE,
                  PREF_DONT_SHOW_MISSING_DICTIONARY_DIALOG, PREF_SELECTED_SUBTYPE -> false;
             default -> !key.startsWith(PREF_SAVED_APP_SUBTYPE_PREFIX) && !key.startsWith("floating_pos");
         };

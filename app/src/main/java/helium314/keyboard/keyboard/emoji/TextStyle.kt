@@ -8,11 +8,14 @@ import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.prefs
 import kotlinx.serialization.json.Json
 
-/** the tabs where typed text is converted: big letters, Elder Futhark runes and the Standard Galactic Alphabet */
-internal enum class TextStyle(val recentsPref: String, val hintId: Int) {
-    BIG_LETTERS(Settings.PREF_BIG_LETTERS_RECENTS, R.string.big_letters_hint),
-    RUNES(Settings.PREF_RUNES_TEXT_RECENTS, R.string.runes_text_hint),
-    GALACTIC(Settings.PREF_GALACTIC_TEXT_RECENTS, R.string.galactic_text_hint);
+/**
+ * the styles of the text converter tab: big letters, Elder Futhark runes and the Standard Galactic Alphabet.
+ * [addsSpace]: a space is typed after the converted text, so the next word doesn't stick to it.
+ */
+internal enum class TextStyle(val recentsPref: String, val hintId: Int, val labelId: Int, val addsSpace: Boolean) {
+    BIG_LETTERS(Settings.PREF_BIG_LETTERS_RECENTS, R.string.big_letters_hint, R.string.text_style_big_letters, false),
+    RUNES(Settings.PREF_RUNES_TEXT_RECENTS, R.string.runes_text_hint, R.string.text_style_runes, true),
+    GALACTIC(Settings.PREF_GALACTIC_TEXT_RECENTS, R.string.galactic_text_hint, R.string.text_style_galactic, true);
 
     fun convert(text: CharSequence): String = when (this) {
         BIG_LETTERS -> BigLetters.convert(text)
@@ -22,13 +25,21 @@ internal enum class TextStyle(val recentsPref: String, val hintId: Int) {
 
     val recents get() = TextRecents(recentsPref)
 
+    /** the converted text as it is typed in the app */
+    fun textToType(text: CharSequence): String {
+        val converted = convert(text)
+        return if (addsSpace && !converted.endsWith(" ")) "$converted " else converted
+    }
+
     companion object {
-        @JvmStatic
-        fun of(category: EmojiCategory.Category): TextStyle? = when (category) {
-            EmojiCategory.Category.LETTERS -> BIG_LETTERS
-            EmojiCategory.Category.RUNES -> RUNES
-            EmojiCategory.Category.GALACTIC -> GALACTIC
-            else -> null
+        /** the style chosen last time */
+        fun saved(): TextStyle {
+            val name = Settings.getCurrentContext().prefs().getString(Settings.PREF_TEXT_STYLE, null)
+            return entries.firstOrNull { it.name == name } ?: BIG_LETTERS
+        }
+
+        fun save(style: TextStyle) {
+            Settings.getCurrentContext().prefs().edit { putString(Settings.PREF_TEXT_STYLE, style.name) }
         }
     }
 }

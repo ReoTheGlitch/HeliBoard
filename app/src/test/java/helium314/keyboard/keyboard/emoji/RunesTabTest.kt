@@ -58,16 +58,10 @@ class RunesTabTest {
         keyboardSwitcher.setEmojiKeyboard()
         shadowOf(Looper.getMainLooper()).idle()
         val tabs = keyboardSwitcher.emojiTabStrip as ViewGroup
-        val tab = assertNotNull((0 until tabs.childCount).map { tabs.getChildAt(it) }
-            .firstOrNull { it.contentDescription == "Elder Futhark runes" }, "tabs: ${(0 until tabs.childCount).map { tabs.getChildAt(it).contentDescription }}")
-        assertNotNull((tab as ImageView).drawable)
-        assertEquals("Standard Galactic Alphabet", tabs.getChildAt(tabs.indexOfChild(tab) + 1).contentDescription) // next to the runes
-        assertTrue(tab.performClick())
-        shadowOf(Looper.getMainLooper()).idle()
-        screenshot(inputView, "runes-tab")
-        assertTrue(tabs.getChildAt(tabs.indexOfChild(tab) + 1).performClick())
-        shadowOf(Looper.getMainLooper()).idle()
-        screenshot(inputView, "galactic-tab")
+        val tabNames = (0 until tabs.childCount).map { tabs.getChildAt(it).contentDescription.toString() }
+        // runes and Galactic letters are styles of the one text converter tab, they have no tabs of their own
+        assertTrue("Elder Futhark runes" !in tabNames && "Standard Galactic Alphabet" !in tabNames, tabNames.toString())
+        assertEquals("Text styles", tabNames.last())
 
         // the letters are where they are on a qwerty keyboard: q above a, a left of s
         val view = keyboardSwitcher.visibleKeyboardView as EmojiPalettesView
@@ -80,10 +74,6 @@ class RunesTabTest {
         val runeKeys = category.getKeyboard(EmojiCategory.Category.RUNES, 0).sortedKeys
         assertEquals(27, runeKeys.map { it.x to it.y }.toSet().size, "no runes on top of each other")
 
-        // typing a letter does not put it in the recents
-        val recentsBefore = RecentEmojis.get()
-        view.onReleaseKey(sga["r"]!!)
-        assertEquals(recentsBefore, RecentEmojis.get())
 
         fun showTab(description: String, name: String) {
             val t = (0 until tabs.childCount).map { tabs.getChildAt(it) }.first { it.contentDescription == description }
@@ -92,7 +82,7 @@ class RunesTabTest {
             screenshot(inputView, name)
         }
         showTab("Kaomoji", "kaomoji-tab")
-        showTab("Letter emojis", "letters-tab")
+        showTab("Text styles", "text-styles-tab")
         val letters = category.getKeyboard(EmojiCategory.Category.LETTERS, 0).sortedKeys.associateBy { it.hintLabel }
         assertEquals("\uD83C\uDDF7\u200B", letters["r"]!!.outputText, "a space without width, so two letters don't become a flag")
         // the letter tab converts typed text to big letters
@@ -107,19 +97,20 @@ class RunesTabTest {
         assertEquals(listOf("Reo "), TextStyle.BIG_LETTERS.recents.get())
         screenshot(inputView, "big-letters-recents")
 
-        // the rune and Galactic tabs convert the same way, each keeps its own text and recents
-        fun typeIn(tabCategory: EmojiCategory.Category, text: String): String {
-            assertTrue((0 until tabs.childCount).map { tabs.getChildAt(it) }.first { it.tag == tabCategory }.performClick())
-            shadowOf(Looper.getMainLooper()).idle()
-            assertEquals(View.VISIBLE, panel.visibility)
-            text.forEach { panel.inputKeyboard.onCodeInput(it.code, -1, -1, false) }
-            screenshot(inputView, "converter-${tabCategory.name.lowercase()}")
-            panel.insert()
-            return TextStyle.of(tabCategory)!!.convert(text)
-        }
-        assertEquals("ᚦᛁᛊ ᚱᛟᚲᛊ", typeIn(EmojiCategory.Category.RUNES, "This rocks"))
-        assertEquals(listOf("This rocks"), TextStyle.RUNES.recents.get())
-        assertEquals("ᓭℸ̣ᒷ⍊ᒷ", typeIn(EmojiCategory.Category.GALACTIC, "Steve"))
+        // runes and Galactic letters are chosen in the same tab; the typed text stays when the style changes
+        "Steve".forEach { panel.inputKeyboard.onCodeInput(it.code, -1, -1, false) }
+        panel.findViewWithContentDescription("ᚠ Runes").performClick()
+        assertEquals(TextStyle.RUNES, panel.style)
+        assertEquals("Steve", panel.currentText)
+        panel.findViewWithContentDescription("⍑ Galactic").performClick()
+        assertEquals(TextStyle.GALACTIC, TextStyle.saved(), "the chosen style is remembered")
+        screenshot(inputView, "converter-galactic")
+        assertEquals("ᓭℸ̣ᒷ⍊ᒷ ", TextStyle.GALACTIC.textToType("Steve"), "runes and Galactic letters get a space after them")
+        assertEquals("ᚦᛁᛊ ᚱᛟᚲᛊ ", TextStyle.RUNES.textToType("This rocks"))
+        assertEquals("ᚱᛟᚲ ", TextStyle.RUNES.textToType("rock "), "no second space")
+        assertEquals(BigLetters.convert("reo"), TextStyle.BIG_LETTERS.textToType("reo"))
+        panel.insert()
+        assertEquals(listOf("Steve"), TextStyle.GALACTIC.recents.get(), "each style keeps its own recents")
         assertEquals(listOf("Reo "), TextStyle.BIG_LETTERS.recents.get())
 
         // ✕ goes back to the normal keyboard, and its keys type in the app again, not in the converter
@@ -132,7 +123,8 @@ class RunesTabTest {
         assertTrue(listenerField.get(null) != panel.inputKeyboard, "main keyboard still typing into the converter")
         keyboardSwitcher.setEmojiKeyboard()
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(View.VISIBLE, panel.visibility, "still in the Galactic tab")
+        assertEquals(View.VISIBLE, panel.visibility, "still in the text converter tab")
+        assertEquals(TextStyle.GALACTIC, panel.style)
         assertEquals("", panel.currentText, "text that was not inserted is not kept, it could show in another app")
         clickTabOf(tabs, EmojiCategory.Category.LETTERS)
         val kaomoji = category.getKeyboard(EmojiCategory.Category.KAOMOJI, 0).sortedKeys

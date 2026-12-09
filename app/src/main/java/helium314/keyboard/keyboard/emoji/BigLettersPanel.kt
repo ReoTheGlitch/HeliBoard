@@ -40,6 +40,7 @@ internal class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearL
     private val text = StringBuilder()
     var style = TextStyle.BIG_LETTERS
         private set
+    private val styleRow = LinearLayout(context).apply { orientation = HORIZONTAL }
     private var listener: KeyboardActionListener = KeyboardActionListener.EMPTY_LISTENER
     private var textColor = Color.BLACK
     private val accentColor get() = Settings.getValues().mColors.get(ColorType.ACTION_KEY_BACKGROUND)
@@ -79,7 +80,8 @@ internal class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearL
             addView(closeButton, LayoutParams((44 * density).toInt(), LayoutParams.MATCH_PARENT))
         }
         addView(header, 0, LayoutParams(LayoutParams.MATCH_PARENT, (52 * density).toInt()))
-        addView(recentScroll, 1, LayoutParams(LayoutParams.MATCH_PARENT, (44 * density).toInt()))
+        addView(styleRow, 1, LayoutParams(LayoutParams.MATCH_PARENT, (40 * density).toInt()).apply { marginStart = gap; marginEnd = gap })
+        addView(recentScroll, 2, LayoutParams(LayoutParams.MATCH_PARENT, (44 * density).toInt()))
         inputKeyboard = ClipboardInputKeyboard(context, findViewById<MainKeyboardView>(R.id.big_letters_keyboard)).apply {
             onText = { text.append(it); showText() }
             onDelete = {
@@ -94,10 +96,9 @@ internal class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearL
     }
 
     /** shows the panel with the normal keyboard to type the text */
-    fun start(listener: KeyboardActionListener, style: TextStyle) {
+    fun start(listener: KeyboardActionListener) {
         this.listener = listener
-        if (style != this.style) text.setLength(0) // the text is for one tab
-        this.style = style
+        style = TextStyle.saved()
         textColor = Settings.getValues().mColors.get(ColorType.KEY_TEXT)
         field.setTextColor(textColor)
         field.setHintTextColor(ColorUtils.setAlphaComponent(textColor, 120))
@@ -108,9 +109,42 @@ internal class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearL
         closeButton.setColorFilter(textColor)
         inputKeyboard.feedbackListener = listener
         inputKeyboard.start(shift = false)
+        showStyles()
         showText()
         showRecents()
         isVisible = true
+    }
+
+    /** the typed text stays, so it can be seen in each style */
+    fun selectStyle(newStyle: TextStyle) {
+        if (newStyle == style) return
+        style = newStyle
+        TextStyle.save(newStyle)
+        field.hint = context.getString(newStyle.hintId)
+        showStyles()
+        showText()
+        showRecents()
+    }
+
+    private fun showStyles() {
+        styleRow.removeAllViews()
+        TextStyle.entries.forEach { s ->
+            val selected = s == style
+            styleRow.addView(TextView(context).apply {
+                text = context.getString(s.labelId)
+                contentDescription = text
+                maxLines = 1
+                gravity = Gravity.CENTER
+                setTextColor(if (selected) onAccentColor else textColor)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                background = StateListDrawable().apply {
+                    addState(intArrayOf(android.R.attr.state_pressed), pill(ColorUtils.setAlphaComponent(textColor, 64)))
+                    addState(intArrayOf(), pill(if (selected) accentColor else ColorUtils.setAlphaComponent(textColor, 26)))
+                }
+                isSelected = selected
+                setOnClickListener { selectStyle(s) }
+            }, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { setMargins(gap, gap, gap, gap) })
+        }
     }
 
     /** hides the panel, text that was not inserted is dropped so it doesn't show up in another app */
@@ -131,7 +165,7 @@ internal class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearL
     fun insert() {
         if (text.isEmpty()) return
         val plain = text.toString()
-        listener.onTextInput(style.convert(plain))
+        listener.onTextInput(style.textToType(plain))
         if (!Settings.getValues().mIncognitoModeEnabled) style.recents.add(plain)
         text.setLength(0)
         showText()
@@ -157,7 +191,7 @@ internal class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearL
                 }
                 contentDescription = plain
                 setOnClickListener {
-                    listener.onTextInput(style.convert(plain))
+                    listener.onTextInput(style.textToType(plain))
                     if (!Settings.getValues().mIncognitoModeEnabled) style.recents.add(plain)
                 }
                 setOnLongClickListener {

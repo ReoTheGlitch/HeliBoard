@@ -53,9 +53,7 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
         if (canShowFlagEmoji()) CategoryProperties(Category.FLAGS) else null,
         CategoryProperties(Category.EMOTICONS),
         CategoryProperties(Category.KAOMOJI),
-        CategoryProperties(Category.LETTERS),
-        CategoryProperties(Category.RUNES),
-        CategoryProperties(Category.GALACTIC)
+        CategoryProperties(Category.LETTERS), // the text converter: big letters, runes and Galactic letters
     )
 
     private val categoryKeyboardMap = ConcurrentHashMap<Long, DynamicGridKeyboard>()

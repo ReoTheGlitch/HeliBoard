@@ -687,6 +687,10 @@ language, hence "No language". -->
     <string name="runes_text_hint">Type text for runes</string>
     <!-- Hint in the text field of the Standard Galactic Alphabet tab -->
     <string name="galactic_text_hint">Type text for Galactic letters</string>
+    <!-- Names of the styles in the text converter tab, each starts with a sample of the style -->
+    <string name="text_style_big_letters">🇦 Big letters</string>
+    <string name="text_style_runes">ᚠ Runes</string>
+    <string name="text_style_galactic">⍑ Galactic</string>
     <!-- Description of the button that types the big letters into the app -->
     <string name="big_letters_insert">Insert</string>
     <!-- Description of the button that closes the letter emoji tab and shows the normal keyboard -->

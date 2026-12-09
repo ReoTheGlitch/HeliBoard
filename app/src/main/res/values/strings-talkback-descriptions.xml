@@ -143,7 +143,7 @@
     <!-- Description of the emoji category with kaomoji, faces made of characters like (◕‿◕) -->
     <string name="spoken_description_emoji_category_kaomoji">Kaomoji</string>
     <!-- Description of the emoji category with the letter emojis (regional indicator letters) -->
-    <string name="spoken_description_emoji_category_letters">Letter emojis</string>
+    <string name="spoken_description_emoji_category_letters">Text styles</string>
 
     <!-- Description of an upper case letter of LOWER_LETTER. -->
     <string name="spoken_description_upper_case">Capital <xliff:g id="LOWER_LETTER" example="A, E, ligature">%s</xliff:g></string>

@@ -550,17 +550,15 @@ public final class EmojiPalettesView extends LinearLayout
 
     /** the letter, rune and Galactic tabs are a text field with the normal keyboard instead of emoji pages */
     private void updateBigLettersPanel(final boolean force) {
-        final TextStyle style = TextStyle.of(mEmojiCategory.getCurrentCategory());
-        final boolean show = style != null;
-        final boolean shown = mBigLettersPanel.getVisibility() == VISIBLE;
-        if (!force && show == shown && (!show || style == mBigLettersPanel.getStyle())) return;
+        final boolean show = mEmojiCategory.getCurrentCategory() == EmojiCategory.Category.LETTERS;
+        if (!force && show == (mBigLettersPanel.getVisibility() == VISIBLE)) return;
         final MainKeyboardView bottomRow = findViewById(R.id.bottom_row_keyboard);
         mPager.setVisibility(show ? GONE : VISIBLE);
         mEmojiCategoryPageIndicatorView.setVisibility(show ? GONE : VISIBLE);
         bottomRow.setVisibility(show ? GONE : VISIBLE);
         if (show) {
             mMostUsedRow.setVisibility(GONE);
-            mBigLettersPanel.start(mKeyboardActionListener, style);
+            mBigLettersPanel.start(mKeyboardActionListener);
             requestLayout();
         } else {
             mBigLettersPanel.stop();
