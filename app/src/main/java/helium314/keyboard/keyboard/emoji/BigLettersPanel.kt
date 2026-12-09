@@ -30,14 +30,16 @@ import helium314.keyboard.latin.common.StringUtils
 import helium314.keyboard.latin.settings.Settings
 
 /**
- * The letter emoji tab: text typed with the normal keyboard is shown in big letters (🇷​🇪​🇴),
- * ✓ or enter types it in the app. The texts made before are shown in a row, a tap types one again.
+ * The tabs that convert text (big letters like 🇷 🇪 🇴, runes, Galactic letters): text typed with the normal keyboard
+ * is shown converted, ✓ or enter types it in the app. The texts made before are shown in a row, a tap types one again.
  */
-class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearLayout(context, attrs) {
+internal class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearLayout(context, attrs) {
     private val density = resources.displayMetrics.density
     private val gap = (4 * density).toInt()
     private val padding = (12 * density).toInt()
     private val text = StringBuilder()
+    var style = TextStyle.BIG_LETTERS
+        private set
     private var listener: KeyboardActionListener = KeyboardActionListener.EMPTY_LISTENER
     private var textColor = Color.BLACK
     private val accentColor get() = Settings.getValues().mColors.get(ColorType.ACTION_KEY_BACKGROUND)
@@ -92,12 +94,14 @@ class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearLayout(con
     }
 
     /** shows the panel with the normal keyboard to type the text */
-    fun start(listener: KeyboardActionListener) {
+    fun start(listener: KeyboardActionListener, style: TextStyle) {
         this.listener = listener
+        if (style != this.style) text.setLength(0) // the text is for one tab
+        this.style = style
         textColor = Settings.getValues().mColors.get(ColorType.KEY_TEXT)
         field.setTextColor(textColor)
         field.setHintTextColor(ColorUtils.setAlphaComponent(textColor, 120))
-        field.hint = context.getString(R.string.big_letters_hint)
+        field.hint = context.getString(style.hintId)
         field.background = pill(ColorUtils.setAlphaComponent(textColor, 26))
         insertButton.setColorFilter(onAccentColor)
         insertButton.background = pill(accentColor)
@@ -116,7 +120,7 @@ class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearLayout(con
     val currentText: String get() = text.toString()
 
     private fun showText() {
-        field.text = BigLetters.convert(text)
+        field.text = style.convert(text)
         field.typeface = if (text.isEmpty()) KeyboardTypeface.customTypeface() ?: Typeface.DEFAULT else emojiTypeface()
         insertButton.alpha = if (text.isEmpty()) 0.4f else 1f
     }
@@ -125,8 +129,8 @@ class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearLayout(con
     fun insert() {
         if (text.isEmpty()) return
         val plain = text.toString()
-        listener.onTextInput(BigLetters.convert(plain))
-        if (!Settings.getValues().mIncognitoModeEnabled) BigLetters.Recents.add(plain)
+        listener.onTextInput(style.convert(plain))
+        if (!Settings.getValues().mIncognitoModeEnabled) style.recents.add(plain)
         text.setLength(0)
         showText()
         showRecents()
@@ -134,11 +138,11 @@ class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearLayout(con
 
     private fun showRecents() {
         recentRow.removeAllViews()
-        val recents = BigLetters.Recents.get()
+        val recents = style.recents.get()
         recentScroll.isVisible = recents.isNotEmpty()
         recents.forEach { plain ->
             recentRow.addView(TextView(context).apply {
-                text = BigLetters.convert(plain)
+                text = style.convert(plain)
                 typeface = emojiTypeface()
                 maxLines = 1 // not singleLine: that scrolls horizontally, and centered text would be outside the chip
                 gravity = Gravity.CENTER
@@ -151,11 +155,11 @@ class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearLayout(con
                 }
                 contentDescription = plain
                 setOnClickListener {
-                    listener.onTextInput(BigLetters.convert(plain))
-                    BigLetters.Recents.add(plain)
+                    listener.onTextInput(style.convert(plain))
+                    style.recents.add(plain)
                 }
                 setOnLongClickListener {
-                    BigLetters.Recents.remove(plain)
+                    style.recents.remove(plain)
                     showRecents()
                     true
                 }
@@ -163,8 +167,9 @@ class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearLayout(con
         }
     }
 
-    // the text is mostly emojis, other letters fall back to the system font
-    private fun emojiTypeface() = KeyboardTypeface.emojiTypeface() ?: KeyboardTypeface.customTypeface() ?: Typeface.DEFAULT
+    // big letters are emojis (other letters fall back to the system font), runes and Galactic letters are normal text
+    private fun emojiTypeface() = (if (style == TextStyle.BIG_LETTERS) KeyboardTypeface.emojiTypeface() else null)
+        ?: KeyboardTypeface.customTypeface() ?: Typeface.DEFAULT
 
     private fun pill(color: Int): Drawable = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE

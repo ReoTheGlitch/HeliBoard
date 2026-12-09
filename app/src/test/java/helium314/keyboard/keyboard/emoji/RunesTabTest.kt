@@ -104,8 +104,34 @@ class RunesTabTest {
         panel.inputKeyboard.onCodeInput(helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.DELETE, -1, -1, false)
         panel.inputKeyboard.onCodeInput(helium314.keyboard.latin.common.Constants.CODE_ENTER, -1, -1, false) // enter types it in the app
         assertEquals("", panel.currentText)
-        assertEquals(listOf("Reo "), BigLetters.Recents.get())
+        assertEquals(listOf("Reo "), TextStyle.BIG_LETTERS.recents.get())
         screenshot(inputView, "big-letters-recents")
+
+        // the rune and Galactic tabs convert the same way, each keeps its own text and recents
+        fun typeIn(tabCategory: EmojiCategory.Category, text: String): String {
+            assertTrue((0 until tabs.childCount).map { tabs.getChildAt(it) }.first { it.tag == tabCategory }.performClick())
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals(View.VISIBLE, panel.visibility)
+            text.forEach { panel.inputKeyboard.onCodeInput(it.code, -1, -1, false) }
+            screenshot(inputView, "converter-${tabCategory.name.lowercase()}")
+            panel.insert()
+            return TextStyle.of(tabCategory)!!.convert(text)
+        }
+        assertEquals("ᚦᛁᛊ ᚱᛟᚲᛊ", typeIn(EmojiCategory.Category.RUNES, "This rocks"))
+        assertEquals(listOf("This rocks"), TextStyle.RUNES.recents.get())
+        assertEquals("ᓭℸ̣ᒷ⍊ᒷ", typeIn(EmojiCategory.Category.GALACTIC, "Steve"))
+        assertEquals(listOf("Reo "), TextStyle.BIG_LETTERS.recents.get())
+
+        // ✕ goes back to the normal keyboard, and its keys type in the app again, not in the converter
+        val listenerField = helium314.keyboard.keyboard.PointerTracker::class.java.getDeclaredField("sListener").apply { isAccessible = true }
+        assertEquals(panel.inputKeyboard, listenerField.get(null))
+        panel.findViewWithContentDescription("Back to the keyboard").performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(keyboardSwitcher.visibleKeyboardView !is EmojiPalettesView)
+        assertTrue(listenerField.get(null) != panel.inputKeyboard, "main keyboard still typing into the converter")
+        keyboardSwitcher.setEmojiKeyboard()
+        shadowOf(Looper.getMainLooper()).idle()
+        clickTabOf(tabs, EmojiCategory.Category.LETTERS)
         val kaomoji = category.getKeyboard(EmojiCategory.Category.KAOMOJI, 0).sortedKeys
         assertTrue(kaomoji[0].width > 2 * sga["a"]!!.width, "kaomoji keys are wide")
         assertTrue(EmojiUsage.getCounts().isEmpty(), "letters are not counted as emojis")
@@ -137,6 +163,17 @@ class RunesTabTest {
         assertEquals(2, EmojiUsage.getCounts()[smileys[1].label])
         view.onRemoveMostUsedKey(rowKeys[0])
         assertEquals(listOf(smileys[1].label), category.getMostUsedKeyboard().sortedKeys.map { it.label })
+    }
+
+    private fun clickTabOf(tabs: ViewGroup, c: EmojiCategory.Category) {
+        assertTrue((0 until tabs.childCount).map { tabs.getChildAt(it) }.first { it.tag == c }.performClick())
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun View.findViewWithContentDescription(description: String): View {
+        val out = ArrayList<View>()
+        findViewsWithText(out, description, View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION)
+        return out.first()
     }
 
     private fun screenshot(view: View, name: String) {

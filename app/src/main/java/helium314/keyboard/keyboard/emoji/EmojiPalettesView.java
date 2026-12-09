@@ -202,6 +202,8 @@ public final class EmojiPalettesView extends LinearLayout
     private ViewPager2 mPager;
     private EmojiPageKeyboardView mMostUsedRow;
     private BigLettersPanel mBigLettersPanel;
+    // the listener of the bottom row keys; it is also used by the main keyboard, so it must be set back after typing in a converter tab
+    private KeyboardActionListener mBottomRowListener = KeyboardActionListener.EMPTY_LISTENER;
 
     public EmojiPalettesView(final Context context, final AttributeSet attrs) {
         this(context, attrs, R.attr.emojiPalettesViewStyle);
@@ -459,6 +461,7 @@ public final class EmojiPalettesView extends LinearLayout
 
     private void setupBottomRowKeyboard(EditorInfo editorInfo, KeyboardActionListener keyboardActionListener) {
         MainKeyboardView keyboardView = findViewById(R.id.bottom_row_keyboard);
+        mBottomRowListener = keyboardActionListener;
         keyboardView.setKeyboardActionListener(keyboardActionListener);
         PointerTracker.switchTo(keyboardView);
         KeyboardLayoutSet kls = KeyboardLayoutSet.Builder.Companion.buildEmojiClipBottomRow(getContext(), editorInfo);
@@ -494,6 +497,9 @@ public final class EmojiPalettesView extends LinearLayout
     public void stopEmojiPalettes() {
         if (!initialized) return;
         getRecentsKeyboard().flushPendingRecentKeys();
+        // key handling was given to the keyboard of a converter tab, the main keyboard needs it back
+        if (mBigLettersPanel.getVisibility() == VISIBLE)
+            PointerTracker.setKeyboardActionListener(mBottomRowListener);
     }
 
     private DynamicGridKeyboard getRecentsKeyboard() {
@@ -537,20 +543,23 @@ public final class EmojiPalettesView extends LinearLayout
         }
     }
 
-    /** the letter tab is a text field with the normal keyboard instead of emoji pages */
+    /** the letter, rune and Galactic tabs are a text field with the normal keyboard instead of emoji pages */
     private void updateBigLettersPanel(final boolean force) {
-        final boolean show = mEmojiCategory.getCurrentCategory() == EmojiCategory.Category.LETTERS;
-        if (!force && show == (mBigLettersPanel.getVisibility() == VISIBLE)) return;
+        final TextStyle style = TextStyle.of(mEmojiCategory.getCurrentCategory());
+        final boolean show = style != null;
+        final boolean shown = mBigLettersPanel.getVisibility() == VISIBLE;
+        if (!force && show == shown && (!show || style == mBigLettersPanel.getStyle())) return;
         final MainKeyboardView bottomRow = findViewById(R.id.bottom_row_keyboard);
         mPager.setVisibility(show ? GONE : VISIBLE);
         mEmojiCategoryPageIndicatorView.setVisibility(show ? GONE : VISIBLE);
         bottomRow.setVisibility(show ? GONE : VISIBLE);
         if (show) {
             mMostUsedRow.setVisibility(GONE);
-            mBigLettersPanel.start(mKeyboardActionListener);
+            mBigLettersPanel.start(mKeyboardActionListener, style);
             requestLayout();
         } else {
             mBigLettersPanel.stop();
+            bottomRow.setKeyboardActionListener(mBottomRowListener);
             PointerTracker.switchTo(bottomRow);
             updateMostUsedRow();
         }

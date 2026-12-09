@@ -683,6 +683,10 @@ language, hence "No language". -->
     <string name="after_emoji">Selecting emoji in emoji view</string>
     <!-- Hint in the text field of the letter emoji tab, the typed text is shown as big letters (regional indicator emojis) -->
     <string name="big_letters_hint">Type text for big letters</string>
+    <!-- Hint in the text field of the rune tab, the typed text is shown in Elder Futhark runes -->
+    <string name="runes_text_hint">Type text for runes</string>
+    <!-- Hint in the text field of the Standard Galactic Alphabet tab -->
+    <string name="galactic_text_hint">Type text for Galactic letters</string>
     <!-- Description of the button that types the big letters into the app -->
     <string name="big_letters_insert">Insert</string>
     <!-- Description of the button that closes the letter emoji tab and shows the normal keyboard -->
