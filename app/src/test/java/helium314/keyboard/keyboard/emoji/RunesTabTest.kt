@@ -97,6 +97,35 @@ class RunesTabTest {
         assertEquals("\uD83C\uDDF7\u200B", letters["r"]!!.outputText, "a space without width, so two letters don't become a flag")
         val kaomoji = category.getKeyboard(EmojiCategory.Category.KAOMOJI, 0).sortedKeys
         assertTrue(kaomoji[0].width > 2 * sga["a"]!!.width, "kaomoji keys are wide")
+        assertTrue(EmojiUsage.getCounts().isEmpty(), "letters are not counted as emojis")
+
+        // the most used emojis are shown in a row above every tab, most used first
+        val row = view.findViewById<EmojiPageKeyboardView>(helium314.keyboard.latin.R.id.emoji_most_used_row)
+        assertEquals(View.GONE, row.visibility, "no row before any emoji was typed")
+        fun clickTab(c: EmojiCategory.Category) {
+            assertTrue((0 until tabs.childCount).map { tabs.getChildAt(it) }.first { it.tag == c }.performClick())
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        clickTab(EmojiCategory.Category.SMILEYS)
+        val smileys = category.getKeyboard(EmojiCategory.Category.SMILEYS, 0).sortedKeys
+        repeat(3) { view.onReleaseKey(smileys[5]) }
+        view.onReleaseKey(smileys[1])
+        clickTab(EmojiCategory.Category.KAOMOJI)
+        view.onReleaseKey(kaomoji[0])
+        assertEquals(mapOf(smileys[5].label!! to 3, smileys[1].label!! to 1), EmojiUsage.getCounts().toMap())
+        keyboardSwitcher.reloadMainKeyboard() // close and reopen the emoji view
+        shadowOf(Looper.getMainLooper()).idle()
+        keyboardSwitcher.setEmojiKeyboard()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(View.VISIBLE, row.visibility)
+        val rowKeys = category.getMostUsedKeyboard().sortedKeys
+        assertEquals(listOf(smileys[5].label, smileys[1].label), rowKeys.map { it.label })
+        screenshot(inputView, "most-used-row")
+        clickTab(EmojiCategory.Category.LETTERS)
+        view.onReleaseKey(rowKeys[1]) // typing from the row while in the letters tab still counts
+        assertEquals(2, EmojiUsage.getCounts()[smileys[1].label])
+        view.onRemoveMostUsedKey(rowKeys[0])
+        assertEquals(listOf(smileys[1].label), category.getMostUsedKeyboard().sortedKeys.map { it.label })
     }
 
     private fun screenshot(view: View, name: String) {

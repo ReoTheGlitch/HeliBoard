@@ -677,6 +677,10 @@ language, hence "No language". -->
     <string name="switch_keyboard_after">Switch to main keyboard after…</string>
     <!-- Switch to main keyboard after selecting emoji from emoji view -->
     <string name="after_emoji">Selecting emoji in emoji view</string>
+    <!-- Title of the setting for the row of most used emojis above the emoji pages -->
+    <string name="show_most_used_emojis">Show most-used emoji row</string>
+    <!-- Summary of the setting for the row of most used emojis -->
+    <string name="show_most_used_emojis_summary">A row of the emojis you type most, above every emoji tab</string>
     <!-- Switch to main keyboard after selecting clipboard history entry -->
     <string name="after_clip">Selecting clipboard history entry</string>
     <!-- Switch to main keyboard after entering a symbol in symbols layout and then pressing space or enter -->

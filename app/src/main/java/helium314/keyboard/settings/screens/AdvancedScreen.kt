@@ -79,6 +79,7 @@ fun AdvancedSettingsScreen(
         Settings.PREF_ABC_AFTER_NUMPAD_SPACE,
         Settings.PREF_ABC_AFTER_EMOJI,
         Settings.PREF_ABC_AFTER_CLIP,
+        Settings.PREF_SHOW_MOST_USED_EMOJIS,
         Settings.PREF_CUSTOM_CURRENCY_KEY,
         Settings.PREF_MORE_POPUP_KEYS,
         Settings.PREF_TIMESTAMP_FORMAT,
@@ -198,6 +199,9 @@ fun createAdvancedSettings(context: Context) = listOf(
     },
     Setting(context, Settings.PREF_ABC_AFTER_CLIP, R.string.switch_keyboard_after, R.string.after_clip) {
         SwitchPreference(it, Defaults.PREF_ABC_AFTER_EMOJI)
+    },
+    Setting(context, Settings.PREF_SHOW_MOST_USED_EMOJIS, R.string.show_most_used_emojis, R.string.show_most_used_emojis_summary) {
+        SwitchPreference(it, Defaults.PREF_SHOW_MOST_USED_EMOJIS)
     },
     Setting(context, Settings.PREF_CUSTOM_CURRENCY_KEY, R.string.customize_currencies) { setting ->
         var showDialog by rememberSaveable { mutableStateOf(false) }

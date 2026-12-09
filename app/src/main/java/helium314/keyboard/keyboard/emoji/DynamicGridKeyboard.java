@@ -46,6 +46,7 @@ final class DynamicGridKeyboard extends Keyboard {
     private final boolean mFixedRowCount;
     private final boolean mIsRecents;
     private boolean mIsFavorites;
+    private boolean mIsMostUsed;
     private float mCustomColumns = 0; // more than 0: keys have the width of a row divided by this
     private final ArrayDeque<GridKey> mGridKeys = new ArrayDeque<>();
     private final ArrayDeque<Key> mPendingKeys = new ArrayDeque<>();
@@ -62,6 +63,13 @@ final class DynamicGridKeyboard extends Keyboard {
     public static DynamicGridKeyboard ofFavorites(SharedPreferences prefs, Keyboard templateKeyboard, int maxKeyCount, int width) {
         final DynamicGridKeyboard keyboard = new DynamicGridKeyboard(prefs, templateKeyboard, maxKeyCount, false, width, false);
         keyboard.mIsFavorites = true;
+        return keyboard;
+    }
+
+    /** one row of the most used emojis, a long-press can add an emoji to the favorites or remove it from the row */
+    public static DynamicGridKeyboard ofMostUsed(SharedPreferences prefs, Keyboard templateKeyboard, int width) {
+        final DynamicGridKeyboard keyboard = new DynamicGridKeyboard(prefs, templateKeyboard, 1, false, width, true);
+        keyboard.mIsMostUsed = true;
         return keyboard;
     }
 
@@ -181,6 +189,19 @@ final class DynamicGridKeyboard extends Keyboard {
         return mIsFavorites;
     }
 
+    public boolean isMostUsed() {
+        return mIsMostUsed;
+    }
+
+    public void removeMostUsedKey(Key key) {
+        EmojiUsage.remove(emojiOf(key));
+        synchronized (mLock) {
+            mGridKeys.removeIf(gridKey -> emojiOf(gridKey).equals(emojiOf(key)));
+            mCachedGridKeys = null;
+            updateCoordinates();
+        }
+    }
+
     /** marks the emoji with a star, it is shown first in the favorites. Returns false if there are too many favorites */
     public boolean addFavoriteKey(Key key) {
         if (!FavoriteEmojis.add(emojiOf(key))) return false;
@@ -266,10 +287,10 @@ final class DynamicGridKeyboard extends Keyboard {
             // neither its hint label. Also, we make sure its background type is matching our keyboard
             // if key comes from another keyboard (ie. a {@link PopupKeysKeyboard}).
             // Check if hint was a more emoji indicator and prevent its copy if popup keys aren't copied
-            final boolean ownPopups = mIsRecents || mIsFavorites;
+            final boolean ownPopups = mIsRecents || mIsFavorites || mIsMostUsed;
             boolean dropHintLabel = ownPopups && EMOJI_HINT_LABEL.equals(usedKey.getHintLabel());
             GridKey key = new GridKey(usedKey,
-                    mIsRecents ? RECENT_POPUP_KEYS : mIsFavorites ? REMOVE_POPUP_KEYS : usedKey.getPopupKeys(),
+                    mIsRecents || mIsMostUsed ? RECENT_POPUP_KEYS : mIsFavorites ? REMOVE_POPUP_KEYS : usedKey.getPopupKeys(),
                     dropHintLabel ? null : usedKey.getHintLabel(),
                     ownPopups ? Key.BACKGROUND_TYPE_EMPTY : usedKey.getBackgroundType());
             while (mGridKeys.remove(key)) {
@@ -358,6 +379,12 @@ final class DynamicGridKeyboard extends Keyboard {
 
     public void loadFavoriteKeys(Collection<DynamicGridKeyboard> keyboards) {
         loadKeys(FavoriteEmojis.get(), keyboards);
+    }
+
+    /** replaces the keys with the currently most used emojis */
+    public void loadMostUsedKeys(Collection<DynamicGridKeyboard> keyboards) {
+        removeAllKeys();
+        loadKeys(EmojiUsage.getTop(getOccupiedColumnCount()), keyboards);
     }
 
     private void loadKeys(List<String> emojis, Collection<DynamicGridKeyboard> keyboards) {

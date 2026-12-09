@@ -190,6 +190,8 @@ object Defaults {
     const val PREF_TIMESTAMP_FORMAT = "yyyy-MM-dd HH:mm:ss"
     const val PREF_RECENT_EMOJIS = ""
     const val PREF_FAVORITE_EMOJIS = ""
+    const val PREF_EMOJI_USAGE_COUNTS = ""
+    const val PREF_SHOW_MOST_USED_EMOJIS = true
     const val PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID = 0
     const val PREF_SHOW_DEBUG_SETTINGS = false
     val PREF_DEBUG_MODE = BuildConfig.DEBUG

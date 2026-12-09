@@ -92,6 +92,7 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
 
     fun clearKeyboardCache() {
         categoryKeyboardMap.clear()
+        mostUsedKeyboard = null
         for (props in shownCategories) props.mPageCount = -1 // reset page count in case size (number of keys per row) changed
     }
 
@@ -140,6 +141,20 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
     }
 
     fun reloadRecents() = categoryKeyboardMap[getCategoryKeyboardMapKey(Category.RECENTS, 0)]?.loadRecentKeys(categoryKeyboardMap.values)
+
+    private var mostUsedKeyboard: DynamicGridKeyboard? = null
+
+    /** the single row of most used emojis shown above the emoji pages */
+    fun getMostUsedKeyboard(): DynamicGridKeyboard {
+        mostUsedKeyboard?.let { return it }
+        val kbd = DynamicGridKeyboard.ofMostUsed(prefs, layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS),
+            ResourceUtils.getKeyboardWidth(context, Settings.getValues()))
+        mostUsedKeyboard = kbd
+        return kbd
+    }
+
+    fun reloadMostUsed(): DynamicGridKeyboard =
+        getMostUsedKeyboard().also { it.loadMostUsedKeys(categoryKeyboardMap.values) }
 
     fun getKeyboard(category: Category, id: Int): DynamicGridKeyboard {
         synchronized(categoryKeyboardMap) {

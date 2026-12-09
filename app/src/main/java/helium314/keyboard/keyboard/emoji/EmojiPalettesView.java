@@ -48,8 +48,10 @@ import helium314.keyboard.latin.RichInputMethodSubtype;
 import helium314.keyboard.latin.SingleDictionaryFacilitator;
 import helium314.keyboard.latin.common.ColorType;
 import helium314.keyboard.latin.common.Colors;
+import helium314.keyboard.latin.settings.Defaults;
 import helium314.keyboard.latin.settings.Settings;
 import helium314.keyboard.latin.settings.SettingsValues;
+import helium314.keyboard.latin.utils.KtxKt;
 import helium314.keyboard.latin.utils.ResourceUtils;
 
 import static helium314.keyboard.latin.common.Constants.NOT_A_COORDINATE;
@@ -198,6 +200,7 @@ public final class EmojiPalettesView extends LinearLayout
     private KeyboardActionListener mKeyboardActionListener = KeyboardActionListener.EMPTY_LISTENER;
     private final EmojiCategory mEmojiCategory;
     private ViewPager2 mPager;
+    private EmojiPageKeyboardView mMostUsedRow;
 
     public EmojiPalettesView(final Context context, final AttributeSet attrs) {
         this(context, attrs, R.attr.emojiPalettesViewStyle);
@@ -268,6 +271,8 @@ public final class EmojiPalettesView extends LinearLayout
         mPager = findViewById(R.id.emoji_pager);
         mPager.setAdapter(new PagerAdapter(mPager));
         mEmojiLayoutParams.setEmojiListProperties(mPager);
+        mMostUsedRow = findViewById(R.id.emoji_most_used_row);
+        mMostUsedRow.setEmojiViewCallback(this);
         mEmojiCategoryPageIndicatorView = findViewById(R.id.emoji_category_page_id_view);
         mEmojiLayoutParams.setCategoryPageIdViewProperties(mEmojiCategoryPageIndicatorView);
         setCurrentCategory(mEmojiCategory.getCurrentCategory(), true);
@@ -311,8 +316,10 @@ public final class EmojiPalettesView extends LinearLayout
     public void onReleaseKey(final Key key) {
         // letters of the alphabet tabs and kaomoji are not emojis, they would fill the recents
         final EmojiCategory.Category category = mEmojiCategory.getCurrentCategory();
-        if (!category.getElement().isAlphabetTab() && category != EmojiCategory.Category.KAOMOJI)
+        if (isInMostUsedRow(key) || (!category.getElement().isAlphabetTab() && category != EmojiCategory.Category.KAOMOJI)) {
             addRecentKey(key);
+            countEmojiUsage(key);
+        }
         final int code = key.getCode();
         if (code == KeyCode.MULTIPLE_CODE_POINTS) {
             // todo: when we enter some emoticons, e.g. :-D, inline emoji search is triggered and emoji view is closed
@@ -330,6 +337,40 @@ public final class EmojiPalettesView extends LinearLayout
     public void onRemoveRecentsKey(Key key)
     {
         getRecentsKeyboard().removeRecentsKey(key);
+    }
+
+    @Override
+    public void onRemoveMostUsedKey(Key key) {
+        mEmojiCategory.getMostUsedKeyboard().removeMostUsedKey(key);
+        updateMostUsedRow();
+    }
+
+    private boolean isInMostUsedRow(Key key) {
+        for (Key rowKey : mEmojiCategory.getMostUsedKeyboard().getSortedKeys()) {
+            if (rowKey == key) return true;
+        }
+        return false;
+    }
+
+    private void countEmojiUsage(Key key) {
+        if (Settings.getValues().mIncognitoModeEnabled) return;
+        final String outputText = key.getOutputText();
+        if (outputText != null) EmojiUsage.add(outputText);
+        else EmojiUsage.addCodepoint(key.getCode());
+    }
+
+    /** fills the row of most used emojis; it is only refreshed when the emoji view is opened, so keys don't move while typing */
+    private void updateMostUsedRow() {
+        final boolean show = KtxKt.prefs(getContext()).getBoolean(Settings.PREF_SHOW_MOST_USED_EMOJIS, Defaults.PREF_SHOW_MOST_USED_EMOJIS);
+        final DynamicGridKeyboard keyboard = show ? mEmojiCategory.reloadMostUsed() : null;
+        if (keyboard == null || keyboard.getSortedKeys().isEmpty()) {
+            mMostUsedRow.setVisibility(GONE);
+            new EmojiLayoutParams(getResources()).setEmojiListProperties(mPager);
+            return;
+        }
+        mMostUsedRow.setKeyboard(keyboard);
+        mMostUsedRow.setVisibility(VISIBLE);
+        new EmojiLayoutParams(getResources()).setEmojiListProperties(mPager, keyboard.getOccupiedHeight());
     }
 
     @Override
@@ -386,6 +427,7 @@ public final class EmojiPalettesView extends LinearLayout
         params.updateParams(mEmojiLayoutParams.getBottomRowKeyboardHeight(), keyVisualAttr);
         new EmojiLayoutParams(getResources()).setEmojiListProperties(mPager); // necessary when floating
         mEmojiCategory.reloadRecents(); // in case recents changed from outside emoji keyboards
+        updateMostUsedRow();
         setupSidePadding();
         initDictionaryFacilitator();
     }

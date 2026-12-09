@@ -328,6 +328,9 @@ public final class EmojiPageKeyboardView extends KeyboardView implements
                         if (keyboard.isRecents()) {
                             if (popupKey.getCode() == KeyCode.EMOJI_FAVORITE) mEmojiViewCallback.onAddFavoriteKey(key);
                             else mEmojiViewCallback.onRemoveRecentsKey(key);
+                        } else if (keyboard.isMostUsed()) {
+                            if (popupKey.getCode() == KeyCode.EMOJI_FAVORITE) mEmojiViewCallback.onAddFavoriteKey(key);
+                            else mEmojiViewCallback.onRemoveMostUsedKey(key);
                         } else if (keyboard.isFavorites()) mEmojiViewCallback.onRemoveFavoriteKey(key);
                         else mEmojiViewCallback.onReleaseKey(popupKey);
                         return Unit.INSTANCE;

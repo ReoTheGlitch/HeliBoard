@@ -34,4 +34,7 @@ public interface EmojiViewCallback {
 
     /** the delete button in the long-press menu of a favorite emoji was selected */
     void onRemoveFavoriteKey(Key key);
+
+    /** the delete button in the long-press menu of an emoji in the most used row was selected */
+    default void onRemoveMostUsedKey(Key key) {}
 }
