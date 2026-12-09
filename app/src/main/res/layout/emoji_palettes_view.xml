@@ -29,6 +29,16 @@
         android:id="@+id/emoji_category_page_id_view"
         android:layout_width="match_parent"
         android:layout_height="2dip" />
+    <helium314.keyboard.keyboard.emoji.BigLettersPanel
+        android:id="@+id/big_letters_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone">
+        <helium314.keyboard.keyboard.MainKeyboardView
+            android:id="@+id/big_letters_keyboard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </helium314.keyboard.keyboard.emoji.BigLettersPanel>
     <helium314.keyboard.keyboard.MainKeyboardView
         android:id="@+id/bottom_row_keyboard"
         android:layout_width="match_parent"

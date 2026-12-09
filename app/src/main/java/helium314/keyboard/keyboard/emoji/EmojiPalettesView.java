@@ -201,6 +201,7 @@ public final class EmojiPalettesView extends LinearLayout
     private final EmojiCategory mEmojiCategory;
     private ViewPager2 mPager;
     private EmojiPageKeyboardView mMostUsedRow;
+    private BigLettersPanel mBigLettersPanel;
 
     public EmojiPalettesView(final Context context, final AttributeSet attrs) {
         this(context, attrs, R.attr.emojiPalettesViewStyle);
@@ -233,7 +234,16 @@ public final class EmojiPalettesView extends LinearLayout
         final int height = ResourceUtils.getSecondaryKeyboardHeight(res, Settings.getValues())
                 + getPaddingTop() + getPaddingBottom();
         mEmojiCategoryPageIndicatorView.mWidth = width;
-        setMeasuredDimension(width, height);
+        // the letter tab shows the whole keyboard to type the text, the panel can get higher than the keyboard for that
+        int bigLettersHeight = 0;
+        if (mBigLettersPanel != null && mBigLettersPanel.getVisibility() == VISIBLE) {
+            bigLettersHeight = getPaddingTop() + getPaddingBottom();
+            for (int i = 0; i < getChildCount(); i++) {
+                final View child = getChildAt(i);
+                if (child.getVisibility() != GONE) bigLettersHeight += child.getMeasuredHeight();
+            }
+        }
+        setMeasuredDimension(width, Math.max(height, bigLettersHeight));
     }
 
     private void addTab(LinearLayout host, EmojiCategory.Category category) {
@@ -273,6 +283,7 @@ public final class EmojiPalettesView extends LinearLayout
         mEmojiLayoutParams.setEmojiListProperties(mPager);
         mMostUsedRow = findViewById(R.id.emoji_most_used_row);
         mMostUsedRow.setEmojiViewCallback(this);
+        mBigLettersPanel = findViewById(R.id.big_letters_panel);
         mEmojiCategoryPageIndicatorView = findViewById(R.id.emoji_category_page_id_view);
         mEmojiLayoutParams.setCategoryPageIdViewProperties(mEmojiCategoryPageIndicatorView);
         setCurrentCategory(mEmojiCategory.getCurrentCategory(), true);
@@ -428,6 +439,7 @@ public final class EmojiPalettesView extends LinearLayout
         new EmojiLayoutParams(getResources()).setEmojiListProperties(mPager); // necessary when floating
         mEmojiCategory.reloadRecents(); // in case recents changed from outside emoji keyboards
         updateMostUsedRow();
+        updateBigLettersPanel(true);
         setupSidePadding();
         initDictionaryFacilitator();
     }
@@ -521,6 +533,26 @@ public final class EmojiPalettesView extends LinearLayout
                 if (current instanceof ImageView)
                     Settings.getValues().mColors.setColor((ImageView) current, ColorType.EMOJI_CATEGORY_SELECTED);
             }
+            if (!initial) updateBigLettersPanel(false);
+        }
+    }
+
+    /** the letter tab is a text field with the normal keyboard instead of emoji pages */
+    private void updateBigLettersPanel(final boolean force) {
+        final boolean show = mEmojiCategory.getCurrentCategory() == EmojiCategory.Category.LETTERS;
+        if (!force && show == (mBigLettersPanel.getVisibility() == VISIBLE)) return;
+        final MainKeyboardView bottomRow = findViewById(R.id.bottom_row_keyboard);
+        mPager.setVisibility(show ? GONE : VISIBLE);
+        mEmojiCategoryPageIndicatorView.setVisibility(show ? GONE : VISIBLE);
+        bottomRow.setVisibility(show ? GONE : VISIBLE);
+        if (show) {
+            mMostUsedRow.setVisibility(GONE);
+            mBigLettersPanel.start(mKeyboardActionListener);
+            requestLayout();
+        } else {
+            mBigLettersPanel.stop();
+            PointerTracker.switchTo(bottomRow);
+            updateMostUsedRow();
         }
     }
 

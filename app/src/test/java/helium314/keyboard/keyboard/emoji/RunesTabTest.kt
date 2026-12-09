@@ -95,6 +95,17 @@ class RunesTabTest {
         showTab("Letter emojis", "letters-tab")
         val letters = category.getKeyboard(EmojiCategory.Category.LETTERS, 0).sortedKeys.associateBy { it.hintLabel }
         assertEquals("\uD83C\uDDF7\u200B", letters["r"]!!.outputText, "a space without width, so two letters don't become a flag")
+        // the letter tab converts typed text to big letters
+        val panel = view.findViewById<BigLettersPanel>(helium314.keyboard.latin.R.id.big_letters_panel)
+        assertEquals(View.VISIBLE, panel.visibility)
+        "Reo 1".forEach { panel.inputKeyboard.onCodeInput(it.code, -1, -1, false) }
+        assertEquals("Reo 1", panel.currentText)
+        screenshot(inputView, "big-letters-typing")
+        panel.inputKeyboard.onCodeInput(helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.DELETE, -1, -1, false)
+        panel.inputKeyboard.onCodeInput(helium314.keyboard.latin.common.Constants.CODE_ENTER, -1, -1, false) // enter types it in the app
+        assertEquals("", panel.currentText)
+        assertEquals(listOf("Reo "), BigLetters.Recents.get())
+        screenshot(inputView, "big-letters-recents")
         val kaomoji = category.getKeyboard(EmojiCategory.Category.KAOMOJI, 0).sortedKeys
         assertTrue(kaomoji[0].width > 2 * sga["a"]!!.width, "kaomoji keys are wide")
         assertTrue(EmojiUsage.getCounts().isEmpty(), "letters are not counted as emojis")

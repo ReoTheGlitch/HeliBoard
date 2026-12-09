@@ -681,6 +681,12 @@ language, hence "No language". -->
     <!-- Summary of the setting for the built-in emoji font -->
     <string name="bundled_emoji_font_summary">Noto Color Emoji: shows all emojis on the keyboard, even ones your phone is missing. Other apps still use your phone\'s font</string>
     <string name="after_emoji">Selecting emoji in emoji view</string>
+    <!-- Hint in the text field of the letter emoji tab, the typed text is shown as big letters (regional indicator emojis) -->
+    <string name="big_letters_hint">Type text for big letters</string>
+    <!-- Description of the button that types the big letters into the app -->
+    <string name="big_letters_insert">Insert</string>
+    <!-- Description of the button that closes the letter emoji tab and shows the normal keyboard -->
+    <string name="big_letters_close">Back to the keyboard</string>
     <!-- Title of the setting for the row of most used emojis above the emoji pages -->
     <string name="show_most_used_emojis">Show most-used emoji row</string>
     <!-- Summary of the setting for the row of most used emojis -->
