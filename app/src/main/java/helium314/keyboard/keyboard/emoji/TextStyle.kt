@@ -51,16 +51,16 @@ object AlphabetConverter {
 
     /** two-letter sounds (th, ng, ck) come first, other characters are kept */
     fun convert(text: CharSequence, map: Map<String, String>): String {
-        val lower = text.toString().lowercase()
+        // lower case per character: lowercase() of a whole string can change its length (İ becomes i and a dot)
         val sb = StringBuilder()
         var i = 0
-        while (i < lower.length) {
-            if (i + 1 < lower.length) {
-                val pair = map[lower.substring(i, i + 2)]
+        while (i < text.length) {
+            val c = text[i].lowercaseChar()
+            if (i + 1 < text.length) {
+                val pair = map["$c${text[i + 1].lowercaseChar()}"]
                 if (pair != null) { sb.append(pair); i += 2; continue }
             }
-            val single = map[lower[i].toString()]
-            sb.append(single ?: text[i])
+            sb.append(map[c.toString()] ?: text[i])
             i++
         }
         return sb.toString()

@@ -23,6 +23,8 @@ class TextStyleTest {
         assertEquals("ᚦᛖᛁᚱ", TextStyle.RUNES.convert("their"), "no ei rune in English words")
         assertEquals("ᚲᚹᛃᚲᛊ", TextStyle.RUNES.convert("cvyx"), "letters without a rune")
         assertEquals("ᚺᛁ, 2!", TextStyle.RUNES.convert("hi, 2!"))
+        assertEquals("ᛁᛊᛏ", TextStyle.RUNES.convert("İST"), "Turkish dotted capital I lower cases to two characters")
+        assertEquals("╎ᓭℸ̣", TextStyle.GALACTIC.convert("İST"))
     }
 
     @Test
