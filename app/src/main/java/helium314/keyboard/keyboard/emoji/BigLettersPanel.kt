@@ -113,8 +113,10 @@ internal class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearL
         isVisible = true
     }
 
+    /** hides the panel, text that was not inserted is dropped so it doesn't show up in another app */
     fun stop() {
         isVisible = false
+        text.setLength(0)
     }
 
     val currentText: String get() = text.toString()

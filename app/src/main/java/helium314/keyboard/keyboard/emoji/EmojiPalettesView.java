@@ -405,8 +405,10 @@ public final class EmojiPalettesView extends LinearLayout
     }
 
     private void clearRecentKeys() {
-        if (RecentEmojis.get().isEmpty()) return;
+        if (RecentEmojis.get().isEmpty() && EmojiUsage.getCounts().isEmpty()) return;
         RecentEmojis.clear();
+        EmojiUsage.clear(); // the user wants the history gone, the most used row is history too
+        updateMostUsedRow();
         getRecentsKeyboard().removeAllKeys();
         mPager.getAdapter().notifyItemChanged(mEmojiCategory.getRecentTabId());
         KeyboardSwitcher.getInstance().showToast(getResources().getString(R.string.recent_emojis_cleared), true);
@@ -499,8 +501,10 @@ public final class EmojiPalettesView extends LinearLayout
         if (!initialized) return;
         getRecentsKeyboard().flushPendingRecentKeys();
         // key handling was given to the keyboard of a converter tab, the main keyboard needs it back
-        if (mBigLettersPanel.getVisibility() == VISIBLE)
+        if (mBigLettersPanel.getVisibility() == VISIBLE) {
+            mBigLettersPanel.stop(); // shown again by startEmojiPalettes if the tab is still selected
             PointerTracker.setKeyboardActionListener(mBottomRowListener);
+        }
     }
 
     private DynamicGridKeyboard getRecentsKeyboard() {

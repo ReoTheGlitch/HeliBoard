@@ -45,6 +45,11 @@ object EmojiUsage {
         getCounts().entries.sortedByDescending { it.value }.take(count).map { it.key }
 
     @JvmStatic
+    fun clear() {
+        setCounts(emptyMap())
+    }
+
+    @JvmStatic
     fun remove(emoji: String) {
         val counts = getCounts()
         if (counts.remove(emoji) != null) setCounts(counts)

@@ -342,6 +342,7 @@ class KeyboardSwitcher private constructor() {
 
                 inputView?.keyboardFrame?.isGone = false
                 inputView?.keyboardView?.isGone = false
+                inputView?.keyboardView?.let { PointerTracker.switchTo(it) } // a panel's keyboard may have had the touches
                 if (toggleState == KeyboardSwitchState.SYMBOLS_SHIFTED)
                     // possible other states OTHER and HIDDEN have keyboardElement null, which we just ignore
                     // might need to be adjusted when functionality is extended

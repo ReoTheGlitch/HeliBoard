@@ -125,12 +125,15 @@ class RunesTabTest {
         // ✕ goes back to the normal keyboard, and its keys type in the app again, not in the converter
         val listenerField = helium314.keyboard.keyboard.PointerTracker::class.java.getDeclaredField("sListener").apply { isAccessible = true }
         assertEquals(panel.inputKeyboard, listenerField.get(null))
+        "secret".forEach { panel.inputKeyboard.onCodeInput(it.code, -1, -1, false) } // typed, but not inserted
         panel.findViewWithContentDescription("Back to the keyboard").performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue(keyboardSwitcher.visibleKeyboardView !is EmojiPalettesView)
         assertTrue(listenerField.get(null) != panel.inputKeyboard, "main keyboard still typing into the converter")
         keyboardSwitcher.setEmojiKeyboard()
         shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(View.VISIBLE, panel.visibility, "still in the Galactic tab")
+        assertEquals("", panel.currentText, "text that was not inserted is not kept, it could show in another app")
         clickTabOf(tabs, EmojiCategory.Category.LETTERS)
         val kaomoji = category.getKeyboard(EmojiCategory.Category.KAOMOJI, 0).sortedKeys
         assertTrue(kaomoji[0].width > 2 * sga["a"]!!.width, "kaomoji keys are wide")
@@ -163,6 +166,12 @@ class RunesTabTest {
         assertEquals(2, EmojiUsage.getCounts()[smileys[1].label])
         view.onRemoveMostUsedKey(rowKeys[0])
         assertEquals(listOf(smileys[1].label), category.getMostUsedKeyboard().sortedKeys.map { it.label })
+
+        // clearing the recents (long-press on the recents tab) also clears the most used row
+        clickTab(EmojiCategory.Category.SMILEYS)
+        EmojiPalettesView::class.java.getDeclaredMethod("clearRecentKeys").apply { isAccessible = true }.invoke(view)
+        assertTrue(EmojiUsage.getCounts().isEmpty())
+        assertEquals(View.GONE, row.visibility)
     }
 
     private fun clickTabOf(tabs: ViewGroup, c: EmojiCategory.Category) {
