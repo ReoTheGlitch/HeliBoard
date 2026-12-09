@@ -567,6 +567,7 @@ class KeyboardSwitcher private constructor() {
             inputView.stripContainer.isVisible = Settings.getValues().isSecondaryStripVisible
             inputView.clipboardStripScrollView.isGone = true
             inputView.emojiTabStrip.isGone = false
+            clipboardHistory?.stopClipboardHistory() // gives back the key handling if the clipboard keyboard was typing
             clipboardHistory?.isGone = true
             inputView.emojiPalettesView.startEmojiPalettes(
                 inputView.keyboardView.keyVisualAttribute,
@@ -588,6 +589,7 @@ class KeyboardSwitcher private constructor() {
             inputView.stripContainer.isVisible = Settings.getValues().isSecondaryStripVisible
             inputView.clipboardStripScrollView.post { inputView.clipboardStripScrollView.fullScroll(HorizontalScrollView.FOCUS_RIGHT) }
             inputView.clipboardStripScrollView.isGone = false
+            emojiPalettes?.stopEmojiPalettes() // gives back the key handling if a converter tab was typing
             emojiPalettes?.isGone = true
             inputView.clipboardHistoryView.startClipboardHistory(
                 latinIME.clipboardHistoryManager, inputView.keyboardView.keyVisualAttribute,
