@@ -309,7 +309,10 @@ public final class EmojiPalettesView extends LinearLayout
      */
     @Override
     public void onReleaseKey(final Key key) {
-        addRecentKey(key);
+        // letters of the alphabet tabs and kaomoji are not emojis, they would fill the recents
+        final EmojiCategory.Category category = mEmojiCategory.getCurrentCategory();
+        if (!category.getElement().isAlphabetTab() && category != EmojiCategory.Category.KAOMOJI)
+            addRecentKey(key);
         final int code = key.getCode();
         if (code == KeyCode.MULTIPLE_CODE_POINTS) {
             // todo: when we enter some emoticons, e.g. :-D, inline emoji search is triggered and emoji view is closed

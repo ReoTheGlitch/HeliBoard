@@ -52,6 +52,8 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
         CategoryProperties(Category.SYMBOLS),
         if (canShowFlagEmoji()) CategoryProperties(Category.FLAGS) else null,
         CategoryProperties(Category.EMOTICONS),
+        CategoryProperties(Category.KAOMOJI),
+        CategoryProperties(Category.LETTERS),
         CategoryProperties(Category.RUNES),
         CategoryProperties(Category.GALACTIC)
     )
@@ -118,9 +120,15 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
     val favoritesTabId get() = getTabIdFromCategoryId(Category.FAVORITES)
 
     private fun computeCategoryPageCount(category: Category): Int {
+        if (category.element.isAlphabetTab) return 1
         val keyboard = layoutSet.getKeyboard(category.element)
-        return (keyboard.sortedKeys.size - 1) / computeMaxKeyCountPerPage() + 1
+        return (keyboard.sortedKeys.size - 1) / keysPerPage(category) + 1
     }
+
+    /** kaomoji are wide, fewer of them fit on a page */
+    private fun keysPerPage(category: Category): Int =
+        if (category == Category.KAOMOJI) MAX_LINE_COUNT_PER_PAGE * KAOMOJI_COLUMNS.toInt()
+        else computeMaxKeyCountPerPage()
 
     // Returns a keyboard from the recycler view's adapter position.
     fun getKeyboardFromAdapterPosition(category: Category, position: Int): DynamicGridKeyboard {
@@ -158,11 +166,28 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
                 return kbd
             }
 
+            if (category.element.isAlphabetTab) {
+                // one page, the letters are where they are on a qwerty keyboard
+                val kbd = DynamicGridKeyboard.ofColumns(prefs, layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS),
+                    100, currentWidth, AlphabetLayout.COLUMNS)
+                var otherIndex = 0
+                layoutSet.getKeyboard(category.element).sortedKeys.forEach { key ->
+                    val (row, column) = AlphabetLayout.position(key.hintLabel, otherIndex)
+                    if (key.hintLabel == null) otherIndex++
+                    kbd.addKeyAt(key, row, column)
+                }
+                categoryKeyboardMap[categoryKeyboardMapKey] = kbd
+                return kbd
+            }
+
             val keyboard = layoutSet.getKeyboard(category.element)
-            val keyCountPerPage = computeMaxKeyCountPerPage()
+            val keyCountPerPage = keysPerPage(category)
             val sortedKeysPages = sortKeysGrouped(keyboard.sortedKeys, keyCountPerPage)
             for (pageId in sortedKeysPages.indices) {
-                val tempKeyboard = DynamicGridKeyboard.ofKeyCount(prefs,
+                val tempKeyboard = if (category == Category.KAOMOJI)
+                    DynamicGridKeyboard.ofColumns(prefs, layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS),
+                        keyCountPerPage, currentWidth, KAOMOJI_COLUMNS)
+                else DynamicGridKeyboard.ofKeyCount(prefs,
                     layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS),
                     keyCountPerPage, category == Category.RECENTS, currentWidth)
                 for (emojiKey in sortedKeysPages[pageId]) {
@@ -199,10 +224,14 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
         EMOTICONS(KeyboardElement.EMOJI_EMOTICONS, R.styleable.EmojiPalettesView_iconEmojiEmoticonsTab),
         RUNES(KeyboardElement.EMOJI_RUNES, R.styleable.EmojiPalettesView_iconEmojiRunesTab),
         FAVORITES(KeyboardElement.EMOJI_FAVORITES, R.styleable.EmojiPalettesView_iconEmojiFavoritesTab),
-        GALACTIC(KeyboardElement.EMOJI_GALACTIC, R.styleable.EmojiPalettesView_iconEmojiGalacticTab)
+        GALACTIC(KeyboardElement.EMOJI_GALACTIC, R.styleable.EmojiPalettesView_iconEmojiGalacticTab),
+        KAOMOJI(KeyboardElement.EMOJI_KAOMOJI, R.styleable.EmojiPalettesView_iconEmojiKaomojiTab),
+        LETTERS(KeyboardElement.EMOJI_LETTERS, R.styleable.EmojiPalettesView_iconEmojiLettersTab)
     }
 
     companion object {
+        private const val KAOMOJI_COLUMNS = 3f
+
         private val TAG = EmojiCategory::class.java.simpleName
         private val defaultCategory = Category.SMILEYS
 

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-package helium314.keyboard
+package helium314.keyboard.keyboard.emoji
+
+import helium314.keyboard.ShadowInputMethodService
 
 import android.app.Activity
 import android.graphics.Bitmap
@@ -66,6 +68,35 @@ class RunesTabTest {
         assertTrue(tabs.getChildAt(tabs.indexOfChild(tab) + 1).performClick())
         shadowOf(Looper.getMainLooper()).idle()
         screenshot(inputView, "galactic-tab")
+
+        // the letters are where they are on a qwerty keyboard: q above a, a left of s
+        val view = keyboardSwitcher.visibleKeyboardView as EmojiPalettesView
+        val category = EmojiPalettesView::class.java.getDeclaredField("mEmojiCategory")
+            .apply { isAccessible = true }.get(view) as EmojiCategory
+        val sga = category.getKeyboard(EmojiCategory.Category.GALACTIC, 0).sortedKeys.associateBy { it.hintLabel }
+        assertTrue(sga["q"]!!.y < sga["a"]!!.y && sga["a"]!!.y < sga["z"]!!.y)
+        assertTrue(sga["q"]!!.x < sga["w"]!!.x && sga["q"]!!.x < sga["a"]!!.x && sga["a"]!!.x < sga["z"]!!.x)
+        assertEquals(sga["a"]!!.y, sga["l"]!!.y)
+        val runeKeys = category.getKeyboard(EmojiCategory.Category.RUNES, 0).sortedKeys
+        assertEquals(27, runeKeys.map { it.x to it.y }.toSet().size, "no runes on top of each other")
+
+        // typing a letter does not put it in the recents
+        val recentsBefore = RecentEmojis.get()
+        view.onReleaseKey(sga["r"]!!)
+        assertEquals(recentsBefore, RecentEmojis.get())
+
+        fun showTab(description: String, name: String) {
+            val t = (0 until tabs.childCount).map { tabs.getChildAt(it) }.first { it.contentDescription == description }
+            assertTrue(t.performClick())
+            shadowOf(Looper.getMainLooper()).idle()
+            screenshot(inputView, name)
+        }
+        showTab("Kaomoji", "kaomoji-tab")
+        showTab("Letter emojis", "letters-tab")
+        val letters = category.getKeyboard(EmojiCategory.Category.LETTERS, 0).sortedKeys.associateBy { it.hintLabel }
+        assertEquals("\uD83C\uDDF7\u200B", letters["r"]!!.outputText, "a space without width, so two letters don't become a flag")
+        val kaomoji = category.getKeyboard(EmojiCategory.Category.KAOMOJI, 0).sortedKeys
+        assertTrue(kaomoji[0].width > 2 * sga["a"]!!.width, "kaomoji keys are wide")
     }
 
     private fun screenshot(view: View, name: String) {

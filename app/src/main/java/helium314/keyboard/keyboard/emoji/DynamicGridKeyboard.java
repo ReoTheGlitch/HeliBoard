@@ -46,6 +46,7 @@ final class DynamicGridKeyboard extends Keyboard {
     private final boolean mFixedRowCount;
     private final boolean mIsRecents;
     private boolean mIsFavorites;
+    private float mCustomColumns = 0; // more than 0: keys have the width of a row divided by this
     private final ArrayDeque<GridKey> mGridKeys = new ArrayDeque<>();
     private final ArrayDeque<Key> mPendingKeys = new ArrayDeque<>();
 
@@ -61,6 +62,16 @@ final class DynamicGridKeyboard extends Keyboard {
     public static DynamicGridKeyboard ofFavorites(SharedPreferences prefs, Keyboard templateKeyboard, int maxKeyCount, int width) {
         final DynamicGridKeyboard keyboard = new DynamicGridKeyboard(prefs, templateKeyboard, maxKeyCount, false, width, false);
         keyboard.mIsFavorites = true;
+        return keyboard;
+    }
+
+    /**
+     * keys of equal width, [columns] of them fill a row (e.g. 3 wide keys for kaomoji, or 10 for a qwerty layout).
+     * Keys are placed one after another, or at the position given in [addKeyAt].
+     */
+    public static DynamicGridKeyboard ofColumns(SharedPreferences prefs, Keyboard templateKeyboard, int maxKeyCount, int width, float columns) {
+        final DynamicGridKeyboard keyboard = new DynamicGridKeyboard(prefs, templateKeyboard, maxKeyCount, false, width, false);
+        keyboard.mCustomColumns = columns;
         return keyboard;
     }
 
@@ -132,9 +143,24 @@ final class DynamicGridKeyboard extends Keyboard {
 
     // height is dynamic if we don't have a fixed row count
     int getOccupiedHeight() {
+        if (mCustomColumns > 0) {
+            int rows = 0;
+            synchronized (mLock) {
+                int index = 0;
+                for (GridKey gridKey : mGridKeys) {
+                    rows = Math.max(rows, (gridKey.mSlotRow >= 0 ? gridKey.mSlotRow : index / Math.max(1, (int) mCustomColumns)) + 1);
+                    index++;
+                }
+            }
+            return rows * mVerticalStep;
+        }
         final int count = mFixedRowCount ? mMaxKeyCount : mGridKeys.size();
         final int row = (count - 1) / getOccupiedColumnCount() + 1;
         return row * mVerticalStep;
+    }
+
+    public int getColumnCount() {
+        return mColumnsNum;
     }
 
     public int getOccupiedColumnCount() {
@@ -210,6 +236,18 @@ final class DynamicGridKeyboard extends Keyboard {
         addKey(usedKey, false);
     }
 
+    /** adds the key at a fixed place, [column] can be in the middle of two columns (like the rows of a qwerty layout) */
+    public void addKeyAt(final Key usedKey, final int row, final float column) {
+        addKey(usedKey, false);
+        synchronized (mLock) {
+            final GridKey key = mGridKeys.peekLast();
+            if (key == null) return;
+            key.mSlotRow = row;
+            key.mSlotColumn = column;
+            updateCoordinates();
+        }
+    }
+
     public void removeAllKeys() {
         synchronized (mLock) {
             mGridKeys.clear();
@@ -250,6 +288,21 @@ final class DynamicGridKeyboard extends Keyboard {
     }
 
     private void updateCoordinates() {
+        if (mCustomColumns > 0) {
+            final float keyStep = mBaseWidth / mCustomColumns;
+            final int columns = Math.max(1, (int) mCustomColumns);
+            int index = 0;
+            for (GridKey gridKey : mGridKeys) {
+                final int row = gridKey.mSlotRow >= 0 ? gridKey.mSlotRow : index / columns;
+                final float column = gridKey.mSlotRow >= 0 ? gridKey.mSlotColumn : index % columns;
+                final int x0 = (int) (column * keyStep) + mHorizontalGap / 2;
+                final int x1 = (int) ((column + 1) * keyStep) + mHorizontalGap / 2;
+                gridKey.updateCoordinates(x0, row * mVerticalStep + mVerticalGap / 2, x1, (row + 1) * mVerticalStep + mVerticalGap / 2);
+                gridKey.mCustomWidth = (int) keyStep - mHorizontalGap;
+                index++;
+            }
+            return;
+        }
         int index = 0;
         for (GridKey gridKey : mGridKeys) {
             while (mEmptyColumnIndices.contains(index % mColumnsNum)) {
@@ -374,6 +427,9 @@ final class DynamicGridKeyboard extends Keyboard {
     static final class GridKey extends Key {
         private int mCurrentX;
         private int mCurrentY;
+        private int mCustomWidth = -1; // -1: the width of the original key
+        private int mSlotRow = -1; // -1: placed after the previous key
+        private float mSlotColumn;
 
         public GridKey(@NonNull final Key originalKey, @Nullable final PopupKeySpec[] popupKeys,
              @Nullable final String labelHint, final int backgroundType) {
@@ -394,6 +450,11 @@ final class DynamicGridKeyboard extends Keyboard {
         @Override
         public int getY() {
             return mCurrentY;
+        }
+
+        @Override
+        public int getWidth() {
+            return mCustomWidth >= 0 ? mCustomWidth : super.getWidth();
         }
 
         @Override

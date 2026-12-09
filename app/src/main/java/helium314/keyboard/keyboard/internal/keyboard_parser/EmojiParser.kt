@@ -36,7 +36,7 @@ class EmojiParser(private val params: KeyboardParams, private val context: Conte
             loadEmojiDefaultVersionsAndPopupSpecs(context, emojiLines)
             return parseEmojis(emojiLines.map { line -> getEmojiDefaultVersion(line.splitOnWhitespace().first()) })
         }
-        if (params.mId.element == KeyboardElement.EMOJI_RUNES || params.mId.element == KeyboardElement.EMOJI_GALACTIC) {
+        if (params.mId.element.isAlphabetTab) {
             // alphabets: each line is the letter and the latin letter(s) it stands for, shown faintly as hint
             val lines = emojiLines.map { it.splitOnWhitespace() }.filter { it.isNotEmpty() }
             return parseEmojis(lines.map { it.first() }, lines.map { it.getOrNull(1) })
@@ -70,7 +70,10 @@ class EmojiParser(private val params: KeyboardParams, private val context: Conte
             emoji.getCode(),
             hint ?: if (emojiPopupSpecs[emoji] != null) EMOJI_HINT_LABEL else null,
             emojiPopupSpecs[emoji],
-            Key.LABEL_FLAGS_FONT_NORMAL,
+            // kaomoji are long, they get smaller text that is shrunk further if needed
+            if (params.mId.element == KeyboardElement.EMOJI_KAOMOJI)
+                Key.LABEL_FLAGS_FONT_NORMAL or Key.LABEL_FLAGS_FOLLOW_KEY_LABEL_RATIO or Key.LABEL_FLAGS_AUTO_X_SCALE
+            else Key.LABEL_FLAGS_FONT_NORMAL,
             params
         )
     }
@@ -147,6 +150,8 @@ private fun getEmojiFileName(category: KeyboardElement) = when (category) {
     KeyboardElement.EMOJI_EMOTICONS -> "EMOTICONS.txt"
     KeyboardElement.EMOJI_RUNES -> "RUNES.txt"
     KeyboardElement.EMOJI_GALACTIC -> "GALACTIC.txt"
+    KeyboardElement.EMOJI_KAOMOJI -> "KAOMOJI.txt"
+    KeyboardElement.EMOJI_LETTERS -> "LETTERS.txt"
     else -> null
 }
 
