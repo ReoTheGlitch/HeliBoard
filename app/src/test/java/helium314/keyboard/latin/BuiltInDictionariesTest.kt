@@ -39,5 +39,10 @@ class BuiltInDictionariesTest {
             assertEquals(file, DictionaryInfoUtils.getCachedDictForLocaleAndType(locale.constructLocale(), "emoji", context))
         }
         assertNull(DictionaryInfoUtils.getCachedDictForLocaleAndType("de".constructLocale(), "emoji", context))
+
+        // the extracted emoji dictionary is not used for suggestions when emoji suggestions are off
+        val cached = DictionaryFactory.getAvailableDictsForLocale("ar".constructLocale(), context, false).first
+        assertTrue(cached.none { it.name == "emoji.dict" }, cached.joinToString { it.name })
+        assertTrue(DictionaryFactory.getAvailableDictsForLocale("ar".constructLocale(), context, true).first.any { it.name == "emoji.dict" })
     }
 }
