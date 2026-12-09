@@ -14,7 +14,9 @@ object SupportedEmojis {
 
     fun load(context: Context) {
         determineMaxSdk(context)
-        val maxSdk = context.prefs().getInt(Settings.PREF_EMOJI_MAX_SDK, 0)
+        // the bundled font has every emoji in the list, even those the system font lacks
+        val maxSdk = if (KeyboardTypeface.usesBundledEmojiFont(context)) Int.MAX_VALUE
+            else context.prefs().getInt(Settings.PREF_EMOJI_MAX_SDK, 0)
         unsupportedEmojis.clear()
         context.assets.open("emoji/minApi.txt").reader().readLines().forEach {
             val s = it.split(" ")

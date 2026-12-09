@@ -676,6 +676,10 @@ language, hence "No language". -->
     <!-- Title setting / dialog for selecting when to switch to main keyboard -->
     <string name="switch_keyboard_after">Switch to main keyboard after…</string>
     <!-- Switch to main keyboard after selecting emoji from emoji view -->
+    <!-- Title of the setting to draw emojis with the font that comes with the app -->
+    <string name="bundled_emoji_font">Use built-in emoji font</string>
+    <!-- Summary of the setting for the built-in emoji font -->
+    <string name="bundled_emoji_font_summary">Noto Color Emoji: shows all emojis on the keyboard, even ones your phone is missing. Other apps still use your phone\'s font</string>
     <string name="after_emoji">Selecting emoji in emoji view</string>
     <!-- Title of the setting for the row of most used emojis above the emoji pages -->
     <string name="show_most_used_emojis">Show most-used emoji row</string>

@@ -12,3 +12,11 @@ Besides the dictionaries that come with HeliBoard, these are in `app/src/main/as
 
 The files are unchanged copies, only renamed to `<type>_<language>.dict`.
 The sources of the dialect word lists are listed in the README of the dialects project.
+
+# Emoji font in the app
+
+`app/src/main/assets/fonts/NotoColorEmoji.ttf` is Noto Color Emoji from
+[googlefonts/noto-emoji](https://github.com/googlefonts/noto-emoji) (`2D/fonts/NotoColorEmoji.ttf`,
+commit `99701e07d3d1fe1bdbcdb14964547f0fd592966f`), unchanged, under the
+[SIL Open Font License 1.1](app/src/main/assets/fonts/NotoColorEmoji-LICENSE.txt).
+It is only used to draw emojis on the keyboard; it can be turned off in Appearance settings.
