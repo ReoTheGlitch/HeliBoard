@@ -280,13 +280,14 @@ public final class EmojiPalettesView extends LinearLayout
             }
         }
 
-        mPager = findViewById(R.id.emoji_pager);
-        mPager.setAdapter(new PagerAdapter(mPager));
-        mEmojiLayoutParams.setEmojiListProperties(mPager);
+        // views used when a page is selected, they must be there before the pager gets its adapter
         mMostUsedRow = findViewById(R.id.emoji_most_used_row);
         mMostUsedRow.setEmojiViewCallback(this);
         mBigLettersPanel = findViewById(R.id.big_letters_panel);
         mEmojiCategoryPageIndicatorView = findViewById(R.id.emoji_category_page_id_view);
+        mPager = findViewById(R.id.emoji_pager);
+        mPager.setAdapter(new PagerAdapter(mPager));
+        mEmojiLayoutParams.setEmojiListProperties(mPager);
         mEmojiLayoutParams.setCategoryPageIdViewProperties(mEmojiCategoryPageIndicatorView);
         setCurrentCategory(mEmojiCategory.getCurrentCategory(), true);
         mEmojiCategoryPageIndicatorView.setColors(mColors.get(ColorType.EMOJI_CATEGORY_SELECTED), mColors.get(ColorType.STRIP_BACKGROUND));

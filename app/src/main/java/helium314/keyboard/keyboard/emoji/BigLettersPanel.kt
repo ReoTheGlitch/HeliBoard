@@ -156,7 +156,7 @@ internal class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearL
                 contentDescription = plain
                 setOnClickListener {
                     listener.onTextInput(style.convert(plain))
-                    style.recents.add(plain)
+                    if (!Settings.getValues().mIncognitoModeEnabled) style.recents.add(plain)
                 }
                 setOnLongClickListener {
                     style.recents.remove(plain)
