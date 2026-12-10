@@ -39,7 +39,7 @@ object EmojiUsage {
         if (emoji > 0) add(StringUtils.newSingleCodePointString(emoji))
     }
 
-    /** the [count] most used emojis, most used first. Ties go to the emoji that reached the count first. */
+    /** the [count] most used emojis, most used first. Ties go to the emoji that was typed first ever. */
     @JvmStatic
     fun getTop(count: Int): List<String> =
         getCounts().entries.sortedByDescending { it.value }.take(count).map { it.key }

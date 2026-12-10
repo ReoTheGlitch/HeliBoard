@@ -18,7 +18,9 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
+import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.keyboard.KeyboardActionListener
+import helium314.keyboard.latin.AudioAndHapticFeedbackManager
 import helium314.keyboard.keyboard.KeyboardTypeface
 import helium314.keyboard.keyboard.MainKeyboardView
 import helium314.keyboard.keyboard.clipboard.ClipboardInputKeyboard
@@ -142,7 +144,7 @@ internal class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearL
                     addState(intArrayOf(), pill(if (selected) accentColor else ColorUtils.setAlphaComponent(textColor, 26)))
                 }
                 isSelected = selected
-                setOnClickListener { selectStyle(s) }
+                setOnClickListener { feedback(it); selectStyle(s) }
             }, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { setMargins(gap, gap, gap, gap) })
         }
     }
@@ -191,10 +193,12 @@ internal class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearL
                 }
                 contentDescription = plain
                 setOnClickListener {
+                    feedback(it)
                     listener.onTextInput(style.textToType(plain))
                     if (!Settings.getValues().mIncognitoModeEnabled) style.recents.add(plain)
                 }
                 setOnLongClickListener {
+                    feedback(it, HapticEvent.KEY_LONG_PRESS)
                     style.recents.remove(plain)
                     showRecents()
                     true
@@ -207,6 +211,10 @@ internal class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearL
     private fun emojiTypeface() = (if (style == TextStyle.BIG_LETTERS) KeyboardTypeface.emojiTypeface() else null)
         ?: KeyboardTypeface.customTypeface() ?: Typeface.DEFAULT
 
+    // sound and vibration like a key
+    private fun feedback(view: android.view.View, event: HapticEvent = HapticEvent.KEY_PRESS) =
+        AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, view, event)
+
     private fun pill(color: Int): Drawable = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
         cornerRadius = 100 * density
@@ -218,6 +226,6 @@ internal class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearL
         scaleType = ImageView.ScaleType.CENTER_INSIDE
         setPadding(gap * 2, gap * 2, gap * 2, gap * 2)
         contentDescription = context.getString(descriptionId)
-        setOnClickListener { onClick() }
+        setOnClickListener { feedback(it); onClick() }
     }
 }
