@@ -134,6 +134,7 @@
     <string name="spoken_description_emoji_category_eight_activity">Activity</string>
     <!-- Description of the emoji category icon of Emoticons. -->
     <string name="spoken_description_emoji_category_emoticons">Emoticons</string>
+    <string name="spoken_description_emoji_category_gifs">GIFs and stickers</string>
     <!-- Description of the emoji category with the emojis the user marked with a star -->
     <string name="spoken_description_emoji_category_favorites">Favorite emojis</string>
     <!-- Description of the emoji category with kaomoji, faces made of characters like (◕‿◕) -->

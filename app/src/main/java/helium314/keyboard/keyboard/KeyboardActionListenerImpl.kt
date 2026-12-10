@@ -163,6 +163,9 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             connection.commitContent(content, editorInfo)
         } else if (editorMimeTypes.isEmpty()) { // make the fallback optional?
             latinIME.clipboardHistoryManager.pasteWithoutChangingClips(content)
+        } else {
+            // the app takes other kinds of files, e.g. a GIF in a field for photos: the link to it is better than nothing
+            content.linkUri?.let { onTextInput(it.toString()) }
         }
     }
 

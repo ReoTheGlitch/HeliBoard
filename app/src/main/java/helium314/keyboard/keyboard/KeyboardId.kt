@@ -122,6 +122,7 @@ enum class KeyboardElement(val descriptionResId: Int) {
     EMOJI_GALACTIC(R.string.spoken_description_emoji_category_letters), // not shown any more, part of the text styles tab
     EMOJI_KAOMOJI(R.string.spoken_description_emoji_category_kaomoji),
     EMOJI_LETTERS(R.string.spoken_description_emoji_category_letters),
+    EMOJI_GIFS(R.string.spoken_description_emoji_category_gifs),
     EMOJI_BOTTOM_ROW(R.string.spoken_description_emoji),
     CLIPBOARD(R.string.spoken_description_mode_clipboard),
     CLIPBOARD_BOTTOM_ROW(R.string.spoken_description_mode_clipboard);
@@ -132,7 +133,7 @@ enum class KeyboardElement(val descriptionResId: Int) {
     val isAlphabetShiftedManually get() = this == ALPHABET_MANUAL_SHIFTED || this == ALPHABET_SHIFT_LOCKED
     val isNumberLayout get() = this in NUMPAD..PHONE_SYMBOLS
     val takesFunctionalKeys get() = this <= DPAD
-    val isEmojiLayout get() = this in EMOJI_RECENTS..EMOJI_LETTERS
+    val isEmojiLayout get() = this in EMOJI_RECENTS..EMOJI_GIFS
     /** tabs with the letters of an alphabet, in the qwerty layout and with the latin letters as hint */
     val isBottomRow get() = this == EMOJI_BOTTOM_ROW || this == CLIPBOARD_BOTTOM_ROW
     val capsMode get() = when (this) {

@@ -53,6 +53,7 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
         if (canShowFlagEmoji()) CategoryProperties(Category.FLAGS) else null,
         CategoryProperties(Category.EMOTICONS),
         CategoryProperties(Category.KAOMOJI),
+        CategoryProperties(Category.GIFS), // searched online with the user's KLIPY or GIPHY key, and saved ones
         CategoryProperties(Category.LETTERS), // the text converter: big letters, runes and Galactic letters
     )
 
@@ -232,11 +233,12 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
         FAVORITES(KeyboardElement.EMOJI_FAVORITES, R.styleable.EmojiPalettesView_iconEmojiFavoritesTab),
         GALACTIC(KeyboardElement.EMOJI_GALACTIC, R.styleable.EmojiPalettesView_iconEmojiLettersTab), // not shown, kept for the stored ordinals
         KAOMOJI(KeyboardElement.EMOJI_KAOMOJI, R.styleable.EmojiPalettesView_iconEmojiKaomojiTab),
-        LETTERS(KeyboardElement.EMOJI_LETTERS, R.styleable.EmojiPalettesView_iconEmojiLettersTab)
+        LETTERS(KeyboardElement.EMOJI_LETTERS, R.styleable.EmojiPalettesView_iconEmojiLettersTab),
+        GIFS(KeyboardElement.EMOJI_GIFS, R.styleable.EmojiPalettesView_iconEmojiGifsTab)
     }
 
     // the text styles tab (and the old rune and Galactic tabs, which are part of it now) have no emoji keys
-    private val Category.hasNoKeys get() = this == Category.LETTERS || this == Category.RUNES || this == Category.GALACTIC
+    private val Category.hasNoKeys get() = this == Category.LETTERS || this == Category.GIFS || this == Category.RUNES || this == Category.GALACTIC
 
     companion object {
         private const val KAOMOJI_COLUMNS = 3f

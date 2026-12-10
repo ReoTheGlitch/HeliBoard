@@ -193,6 +193,11 @@ object Defaults {
     const val PREF_FAVORITE_EMOJIS = ""
     const val PREF_EMOJI_USAGE_COUNTS = ""
     const val PREF_SHOW_MOST_USED_EMOJIS = true
+    const val PREF_GIF_KLIPY_KEY = ""
+    const val PREF_GIF_GIPHY_KEY = ""
+    const val PREF_GIF_TAB = "GIFS"
+    const val PREF_GIF_PROVIDER = "KLIPY"
+    const val PREF_GIF_CUSTOMER_ID = ""
     const val PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID = 0
     const val PREF_SHOW_DEBUG_SETTINGS = false
     val PREF_DEBUG_MODE = BuildConfig.DEBUG

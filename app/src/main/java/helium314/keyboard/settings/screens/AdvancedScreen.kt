@@ -80,6 +80,8 @@ fun AdvancedSettingsScreen(
         Settings.PREF_ABC_AFTER_EMOJI,
         Settings.PREF_ABC_AFTER_CLIP,
         Settings.PREF_SHOW_MOST_USED_EMOJIS,
+        Settings.PREF_GIF_KLIPY_KEY,
+        Settings.PREF_GIF_GIPHY_KEY,
         Settings.PREF_CUSTOM_CURRENCY_KEY,
         Settings.PREF_MORE_POPUP_KEYS,
         Settings.PREF_TIMESTAMP_FORMAT,
@@ -202,6 +204,12 @@ fun createAdvancedSettings(context: Context) = listOf(
     },
     Setting(context, Settings.PREF_SHOW_MOST_USED_EMOJIS, R.string.show_most_used_emojis, R.string.show_most_used_emojis_summary) {
         SwitchPreference(it, Defaults.PREF_SHOW_MOST_USED_EMOJIS)
+    },
+    Setting(context, Settings.PREF_GIF_KLIPY_KEY, R.string.gif_klipy_key) { setting ->
+        TextInputPreference(setting, Defaults.PREF_GIF_KLIPY_KEY, stringResource(R.string.gif_klipy_key_info))
+    },
+    Setting(context, Settings.PREF_GIF_GIPHY_KEY, R.string.gif_giphy_key) { setting ->
+        TextInputPreference(setting, Defaults.PREF_GIF_GIPHY_KEY, stringResource(R.string.gif_giphy_key_info))
     },
     Setting(context, Settings.PREF_CUSTOM_CURRENCY_KEY, R.string.customize_currencies) { setting ->
         var showDialog by rememberSaveable { mutableStateOf(false) }

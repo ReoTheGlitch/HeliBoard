@@ -202,6 +202,7 @@ public final class EmojiPalettesView extends LinearLayout
     private ViewPager2 mPager;
     private EmojiPageKeyboardView mMostUsedRow;
     private BigLettersPanel mBigLettersPanel;
+    private GifPanel mGifPanel;
     // the listener of the bottom row keys; it is also used by the main keyboard, so it must be set back after typing in a converter tab
     private KeyboardActionListener mBottomRowListener = KeyboardActionListener.EMPTY_LISTENER;
 
@@ -238,7 +239,7 @@ public final class EmojiPalettesView extends LinearLayout
         mEmojiCategoryPageIndicatorView.mWidth = width;
         // the letter tab shows the whole keyboard to type the text, the panel can get higher than the keyboard for that
         int bigLettersHeight = 0;
-        if (mBigLettersPanel != null && mBigLettersPanel.getVisibility() == VISIBLE) {
+        if (isPanelShown()) {
             bigLettersHeight = getPaddingTop() + getPaddingBottom();
             for (int i = 0; i < getChildCount(); i++) {
                 final View child = getChildAt(i);
@@ -284,6 +285,7 @@ public final class EmojiPalettesView extends LinearLayout
         mMostUsedRow = findViewById(R.id.emoji_most_used_row);
         mMostUsedRow.setEmojiViewCallback(this);
         mBigLettersPanel = findViewById(R.id.big_letters_panel);
+        mGifPanel = findViewById(R.id.gif_panel);
         mEmojiCategoryPageIndicatorView = findViewById(R.id.emoji_category_page_id_view);
         mPager = findViewById(R.id.emoji_pager);
         mPager.setAdapter(new PagerAdapter(mPager));
@@ -499,8 +501,9 @@ public final class EmojiPalettesView extends LinearLayout
         if (!initialized) return;
         getRecentsKeyboard().flushPendingRecentKeys();
         // key handling was given to the keyboard of a converter tab, the main keyboard needs it back
-        if (mBigLettersPanel.getVisibility() == VISIBLE) {
+        if (isPanelShown()) {
             mBigLettersPanel.stop(); // shown again by startEmojiPalettes if the tab is still selected
+            mGifPanel.stop();
             PointerTracker.setKeyboardActionListener(mBottomRowListener);
         }
     }
@@ -546,20 +549,40 @@ public final class EmojiPalettesView extends LinearLayout
         }
     }
 
-    /** the letter, rune and Galactic tabs are a text field with the normal keyboard instead of emoji pages */
+    private boolean isPanelShown() {
+        return (mBigLettersPanel != null && mBigLettersPanel.getVisibility() == VISIBLE)
+                || (mGifPanel != null && mGifPanel.getVisibility() == VISIBLE);
+    }
+
+    /**
+     * The text styles tab is a text field with the normal keyboard instead of emoji pages,
+     * the GIF tab has a search field with the normal keyboard and a grid of GIFs.
+     */
     private void updateBigLettersPanel(final boolean force) {
-        final boolean show = mEmojiCategory.getCurrentCategory() == EmojiCategory.Category.LETTERS;
-        if (!force && show == (mBigLettersPanel.getVisibility() == VISIBLE)) return;
+        final EmojiCategory.Category category = mEmojiCategory.getCurrentCategory();
+        final boolean showLetters = category == EmojiCategory.Category.LETTERS;
+        final boolean showGifs = category == EmojiCategory.Category.GIFS;
+        final boolean show = showLetters || showGifs;
+        if (!force && showLetters == (mBigLettersPanel.getVisibility() == VISIBLE)
+                && showGifs == (mGifPanel.getVisibility() == VISIBLE)) return;
         final MainKeyboardView bottomRow = findViewById(R.id.bottom_row_keyboard);
         mPager.setVisibility(show ? GONE : VISIBLE);
         mEmojiCategoryPageIndicatorView.setVisibility(show ? GONE : VISIBLE);
         bottomRow.setVisibility(show ? GONE : VISIBLE);
         if (show) {
             mMostUsedRow.setVisibility(GONE);
-            mBigLettersPanel.start(mKeyboardActionListener);
+            // only one of them can have the keyboard
+            if (showLetters) {
+                mGifPanel.stop();
+                mBigLettersPanel.start(mKeyboardActionListener);
+            } else {
+                mBigLettersPanel.stop();
+                mGifPanel.start(mKeyboardActionListener);
+            }
             requestLayout();
         } else {
             mBigLettersPanel.stop();
+            mGifPanel.stop();
             bottomRow.setKeyboardActionListener(mBottomRowListener);
             PointerTracker.switchTo(bottomRow);
             updateMostUsedRow();

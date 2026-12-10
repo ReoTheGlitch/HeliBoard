@@ -13,6 +13,8 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WRITE_USER_DICTIONARY" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- only for searching GIFs and stickers, with an API key the user adds -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application android:label="@string/english_ime_name"
             android:name="helium314.keyboard.latin.App"
@@ -89,6 +91,9 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
         <activity android:name="helium314.keyboard.keyboard.clipboard.ClipboardEditActivity" android:exported="false"
             android:theme="@style/platformActivityTheme" android:excludeFromRecents="true" android:taskAffinity=""
             android:label="@string/clipboard_edit_clip" android:windowSoftInputMode="adjustResize|stateAlwaysVisible" />
+
+        <activity android:name="helium314.keyboard.keyboard.emoji.StickerImportActivity" android:exported="false"
+            android:theme="@style/TransparentActivityTheme" android:excludeFromRecents="true" android:taskAffinity="" />
 
         <activity android:name="helium314.keyboard.keyboard.emoji.EmojiSearchActivity" android:exported="false"
             android:theme="@style/TransparentActivityTheme" android:excludeFromRecents="true" android:noHistory="true"

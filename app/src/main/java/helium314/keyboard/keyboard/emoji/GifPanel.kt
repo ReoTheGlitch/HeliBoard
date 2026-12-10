@@ -1,0 +1,524 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.keyboard.emoji
+
+import android.content.ClipDescription
+import android.content.Context
+import android.content.Intent
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.ImageDecoder
+import android.graphics.drawable.Animatable
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
+import android.os.Build
+import android.text.TextUtils
+import android.util.AttributeSet
+import android.util.LruCache
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.core.content.edit
+import androidx.core.graphics.ColorUtils
+import androidx.core.net.toUri
+import androidx.core.view.inputmethod.InputContentInfoCompat
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import helium314.keyboard.event.HapticEvent
+import helium314.keyboard.keyboard.KeyboardActionListener
+import helium314.keyboard.keyboard.MainKeyboardView
+import helium314.keyboard.keyboard.clipboard.ClipboardInputKeyboard
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
+import helium314.keyboard.latin.AudioAndHapticFeedbackManager
+import helium314.keyboard.latin.R
+import helium314.keyboard.latin.common.ColorType
+import helium314.keyboard.latin.common.Constants
+import helium314.keyboard.latin.settings.Defaults
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.latin.utils.prefs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.nio.ByteBuffer
+import kotlin.math.max
+
+/**
+ * The GIF and sticker tab: saved ones work offline, GIFs and stickers are searched online with the KLIPY or GIPHY key
+ * the user added in the settings. Tapping the search field shows the normal keyboard to type the search.
+ * Tap sends a GIF to the app, long-press saves it; long-press removes a saved one.
+ */
+internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(context, attrs) {
+    enum class Tab(val labelId: Int) { SAVED(R.string.gif_tab_saved), GIFS(R.string.gif_tab_gifs), STICKERS(R.string.gif_tab_stickers) }
+
+    private val density = resources.displayMetrics.density
+    private val gap = (4 * density).toInt()
+    private val padding = (12 * density).toInt()
+    private val prefs = context.prefs()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var loadJob: Job? = null
+    private var listener: KeyboardActionListener = KeyboardActionListener.EMPTY_LISTENER
+    private var textColor = Color.BLACK
+    private val accentColor get() = Settings.getValues().mColors.get(ColorType.ACTION_KEY_BACKGROUND)
+    private val onAccentColor get() = Settings.getValues().mColors.get(ColorType.ACTION_KEY_ICON)
+
+    var tab = Tab.GIFS
+        private set
+    var provider: GifProvider? = null
+        private set
+    private val query = StringBuilder()
+    /** the search that the shown results are for */
+    private var shownQuery = ""
+    var typing = false
+        private set
+    private var page = 0
+    private var hasMore = false
+    private var loading = false
+
+    private val field = TextView(context).apply {
+        setSingleLine(true)
+        ellipsize = TextUtils.TruncateAt.START // the end is where the user types
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(padding, 0, padding, 0)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+        setOnClickListener { feedback(it); setTyping(true) }
+    }
+    private val searchButton = iconButton(R.drawable.sym_keyboard_search_lxx, R.string.gif_search) { search() }
+    private val closeButton = iconButton(R.drawable.ic_close, R.string.big_letters_close) {
+        listener.onCodeInput(KeyCode.ALPHA, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+    }
+    private val tabRow = LinearLayout(context).apply { orientation = HORIZONTAL }
+    private val grid = RecyclerView(context)
+    private val status = TextView(context).apply {
+        gravity = Gravity.CENTER
+        setPadding(padding * 2, padding, padding * 2, padding)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+    }
+    private val items = mutableListOf<Any>() // GifResult, File, or ADD
+    private val adapter = GifAdapter()
+    lateinit var inputKeyboard: ClipboardInputKeyboard
+        private set
+
+    init {
+        orientation = VERTICAL
+        isClickable = true // the emoji pages below should not get touches
+    }
+
+    override fun onFinishInflate() {
+        super.onFinishInflate()
+        val header = LinearLayout(context).apply {
+            orientation = HORIZONTAL
+            setPadding(gap, gap, gap, gap)
+            addView(field, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = gap })
+            addView(searchButton, LayoutParams((44 * density).toInt(), LayoutParams.MATCH_PARENT))
+            addView(closeButton, LayoutParams((44 * density).toInt(), LayoutParams.MATCH_PARENT))
+        }
+        addView(header, 0, LayoutParams(LayoutParams.MATCH_PARENT, (52 * density).toInt()))
+        addView(tabRow, 1, LayoutParams(LayoutParams.MATCH_PARENT, (40 * density).toInt()).apply { marginStart = gap; marginEnd = gap })
+        val content = findViewById<FrameLayout>(R.id.gif_content)
+        // the grid takes the place of the keyboard, the hidden keyboard keeps the height the same when typing
+        content.addView(grid, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        content.addView(status, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        grid.adapter = adapter
+        grid.layoutManager = GridLayoutManager(context, 3)
+        grid.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                // more are loaded when scrolling down, or when the first ones don't fill the grid
+                if (dy <= 0 && recyclerView.canScrollVertically(1)) return
+                if (dy <= 0 && items.size > GifProvider.PAGE_SIZE * 2) return
+                val last = (grid.layoutManager as GridLayoutManager).findLastVisibleItemPosition()
+                if (hasMore && !loading && last >= items.size - 6) loadPage(page + 1)
+            }
+        })
+        inputKeyboard = ClipboardInputKeyboard(context, findViewById<MainKeyboardView>(R.id.gif_keyboard)).apply {
+            onText = { query.append(it); showQuery() }
+            onDelete = {
+                if (query.isNotEmpty()) query.setLength(query.length - Character.charCount(Character.codePointBefore(query, query.length)))
+                showQuery()
+            }
+            onEnter = { search() }
+        }
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        (grid.layoutManager as GridLayoutManager).spanCount = max(3, (w / density / 110).toInt())
+    }
+
+    fun start(listener: KeyboardActionListener) {
+        this.listener = listener
+        textColor = Settings.getValues().mColors.get(ColorType.KEY_TEXT)
+        field.setTextColor(textColor)
+        field.setHintTextColor(ColorUtils.setAlphaComponent(textColor, 120))
+        field.background = pill(ColorUtils.setAlphaComponent(textColor, 26))
+        status.setTextColor(ColorUtils.setAlphaComponent(textColor, 200))
+        searchButton.setColorFilter(onAccentColor)
+        searchButton.background = pill(accentColor)
+        closeButton.setColorFilter(textColor)
+        val available = GifProvider.available(prefs)
+        val savedProvider = prefs.getString(Settings.PREF_GIF_PROVIDER, Defaults.PREF_GIF_PROVIDER)
+        provider = available.firstOrNull { it.name == savedProvider } ?: available.firstOrNull()
+        tab = runCatching { Tab.valueOf(prefs.getString(Settings.PREF_GIF_TAB, Defaults.PREF_GIF_TAB)!!) }.getOrDefault(Tab.GIFS)
+        inputKeyboard.feedbackListener = listener
+        inputKeyboard.start(shift = false) // also when not typing, the keyboard gives the height
+        query.setLength(0)
+        shownQuery = ""
+        setTyping(false)
+        showTabs()
+        showQuery()
+        reload()
+        isVisible = true
+    }
+
+    /** hides the panel, the search is dropped so it doesn't show up in another app */
+    fun stop() {
+        isVisible = false
+        scope.coroutineContext.cancelChildren()
+        loading = false
+        query.setLength(0)
+        items.clear()
+        adapter.notifyDataSetChanged()
+        previews.evictAll()
+    }
+
+    fun selectTab(newTab: Tab) {
+        if (newTab == tab && !typing) return
+        tab = newTab
+        prefs.edit { putString(Settings.PREF_GIF_TAB, newTab.name) }
+        setTyping(false)
+        showTabs()
+        showQuery()
+        reload()
+    }
+
+    /** the next service with a key */
+    fun switchProvider() {
+        val available = GifProvider.available(prefs)
+        if (available.size < 2) return
+        provider = available[(available.indexOf(provider) + 1) % available.size]
+        prefs.edit { putString(Settings.PREF_GIF_PROVIDER, provider!!.name) }
+        showTabs()
+        showQuery()
+        if (tab != Tab.SAVED) reload()
+    }
+
+    fun setTyping(on: Boolean) {
+        typing = on
+        inputKeyboard.view.visibility = if (on) View.VISIBLE else View.INVISIBLE
+        grid.isVisible = !on
+        status.isVisible = !on && status.text.isNotEmpty()
+        if (on && tab == Tab.SAVED) { // saved ones are not searched
+            tab = Tab.GIFS
+            showTabs()
+            showQuery()
+        }
+    }
+
+    /** searches what was typed, or shows the trending ones for an empty search */
+    fun search() {
+        if (tab == Tab.SAVED) tab = Tab.GIFS
+        setTyping(false)
+        showTabs()
+        reload()
+    }
+
+    val currentQuery: String get() = query.toString()
+
+    private fun showQuery() {
+        field.text = query
+        field.hint = when {
+            tab == Tab.SAVED -> context.getString(R.string.gif_tab_saved)
+            provider != null -> context.getString(provider!!.searchHintId)
+            else -> context.getString(R.string.gif_search)
+        }
+    }
+
+    private fun showTabs() {
+        tabRow.removeAllViews()
+        Tab.entries.forEach { t -> tabRow.addView(chip(context.getString(t.labelId), t == tab) { selectTab(t) }, chipParams()) }
+        val p = provider ?: return
+        // GIPHY results must say where they come from, KLIPY says it in the search field
+        val label = if (p == GifProvider.GIPHY) context.getString(R.string.gif_powered_by_giphy) else p.label
+        val switchable = GifProvider.available(prefs).size > 1
+        tabRow.addView(chip(label + if (switchable) " ⇄" else "", false) { switchProvider() }, chipParams(1.4f))
+    }
+
+    private fun reload() {
+        loadJob?.cancel()
+        loading = false
+        items.clear()
+        page = 0
+        hasMore = false
+        shownQuery = query.toString()
+        grid.scrollToPosition(0)
+        if (tab == Tab.SAVED) {
+            items.add(ADD)
+            items.addAll(SavedGifs.list(context))
+            adapter.notifyDataSetChanged()
+            setStatus(if (items.size == 1) context.getString(R.string.gif_saved_empty) else "")
+            return
+        }
+        adapter.notifyDataSetChanged()
+        if (provider == null) {
+            setStatus(context.getString(R.string.gif_no_key))
+            return
+        }
+        loadPage(0)
+    }
+
+    private fun loadPage(newPage: Int) {
+        val p = provider ?: return
+        val key = p.key(prefs)
+        val q = shownQuery
+        val stickers = tab == Tab.STICKERS
+        loading = true
+        if (newPage == 0) setStatus("…")
+        loadJob = scope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) { p.load(key, q, stickers, newPage, GifProvider.customerId(prefs)) }
+                page = newPage
+                hasMore = result.hasMore && result.results.isNotEmpty()
+                val start = items.size
+                items.addAll(result.results)
+                adapter.notifyItemRangeInserted(start, result.results.size)
+                setStatus(if (items.isEmpty()) context.getString(R.string.gif_no_results) else "")
+            } catch (e: GifKeyException) {
+                setStatus(context.getString(R.string.gif_key_rejected, p.label))
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                Log.w(TAG, "loading GIFs failed", e)
+                if (items.isEmpty()) setStatus(context.getString(R.string.gif_no_connection))
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    private fun setStatus(text: String) {
+        status.text = text
+        status.isVisible = text.isNotEmpty() && !typing
+    }
+
+    private fun send(result: GifResult, view: View) {
+        val p = provider ?: return
+        val key = p.key(prefs)
+        val q = shownQuery
+        val stickers = tab == Tab.STICKERS
+        view.alpha = 0.4f
+        scope.launch {
+            try {
+                val file = withContext(Dispatchers.IO) {
+                    val dir = File(context.cacheDir, "gifs").apply { mkdirs() }
+                    // only the GIF that is sent is kept, until the next one is sent; apps may read it a bit later
+                    dir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(4)?.forEach { it.delete() }
+                    File(dir, "${System.currentTimeMillis()}.gif").apply { writeBytes(GifHttp.get(result.sendUrl)) }
+                }
+                sendFile(file, "image/gif", result.pageUrl)
+                launch(Dispatchers.IO) { runCatching { p.onSent(key, result, q, stickers, GifProvider.customerId(prefs)) } }
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                Log.w(TAG, "sending GIF failed", e)
+                toast(context.getString(R.string.gif_no_connection))
+            } finally {
+                view.alpha = 1f
+            }
+        }
+    }
+
+    private fun sendFile(file: File, mimeType: String, link: String?) {
+        val uri = FileProvider.getUriForFile(context, context.getString(R.string.clipboard_provider_authority), file)
+        listener.onContent(InputContentInfoCompat(uri, ClipDescription("GIF", arrayOf(mimeType)), link?.toUri()))
+    }
+
+    private fun save(result: GifResult) {
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { SavedGifs.add(context, GifHttp.get(result.sendUrl), "gif") }
+                toast(context.getString(R.string.gif_saved))
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                toast(context.getString(R.string.gif_no_connection))
+            }
+        }
+    }
+
+    private fun removeSaved(file: File) {
+        SavedGifs.remove(file)
+        val i = items.indexOf(file)
+        if (i >= 0) {
+            items.removeAt(i)
+            adapter.notifyItemRemoved(i)
+        }
+        if (items.size == 1) setStatus(context.getString(R.string.gif_saved_empty))
+        toast(context.getString(R.string.gif_removed))
+    }
+
+    private fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+
+    // previews are kept in memory only while the panel is open, GIPHY does not allow keeping them
+    private val previews = object : LruCache<String, ByteArray>(12 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: ByteArray) = value.size
+    }
+
+    private fun loadImage(image: ImageView, item: Any, size: Int) {
+        image.setImageDrawable(null)
+        image.tag = item
+        scope.launch {
+            val drawable = withContext(Dispatchers.IO) {
+                try {
+                    val bytes = when (item) {
+                        is File -> item.readBytes()
+                        is GifResult -> previews.get(item.previewUrl) ?: GifHttp.get(item.previewUrl).also { previews.put(item.previewUrl, it) }
+                        else -> null
+                    }
+                    bytes?.let { decode(it, size) }
+                } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    null
+                }
+            }
+            if (image.tag !== item || drawable == null) return@launch
+            image.setImageDrawable(drawable)
+            (drawable as? Animatable)?.start()
+        }
+    }
+
+    private fun decode(bytes: ByteArray, size: Int): Drawable? = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            ImageDecoder.decodeDrawable(ImageDecoder.createSource(ByteBuffer.wrap(bytes))) { decoder, info, _ ->
+                val largest = max(info.size.width, info.size.height)
+                if (size > 0 && largest > size * 2) decoder.setTargetSampleSize(largest / size)
+            }
+        } else {
+            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+            options.inSampleSize = if (size > 0) max(1, max(options.outWidth, options.outHeight) / size) else 1
+            options.inJustDecodeBounds = false
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)?.let { BitmapDrawable(resources, it) }
+        }
+    } catch (e: Exception) {
+        null
+    }
+
+    private inner class GifAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+        override fun getItemCount() = items.size
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+            val span = (grid.layoutManager as GridLayoutManager).spanCount
+            val size = max((parent.width / span), (80 * density).toInt())
+            val image = ImageView(context).apply {
+                layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, size)
+                setPadding(gap / 2, gap / 2, gap / 2, gap / 2)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                background = StateListDrawable().apply {
+                    addState(intArrayOf(android.R.attr.state_pressed), rounded(ColorUtils.setAlphaComponent(textColor, 64)))
+                    addState(intArrayOf(), rounded(Color.TRANSPARENT))
+                }
+            }
+            return object : RecyclerView.ViewHolder(image) {}
+        }
+
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+            val image = holder.itemView as ImageView
+            val item = items[position]
+            image.alpha = 1f
+            if (item === ADD) {
+                image.tag = item
+                image.scaleType = ImageView.ScaleType.CENTER
+                image.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_plus))
+                image.setColorFilter(textColor)
+                image.contentDescription = context.getString(R.string.gif_add_images)
+            } else {
+                image.scaleType = ImageView.ScaleType.FIT_CENTER
+                image.clearColorFilter()
+                image.contentDescription = if (item is File) item.name else (item as GifResult).id
+                loadImage(image, item, image.layoutParams.height)
+            }
+            image.setOnClickListener {
+                feedback(it)
+                when (item) {
+                    ADD -> context.startActivity(Intent(context, StickerImportActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    is File -> SavedGifs.mimeType(item)?.let { mime -> sendFile(item, mime, null) }
+                    is GifResult -> send(item, it)
+                }
+            }
+            image.setOnLongClickListener {
+                feedback(it, HapticEvent.KEY_LONG_PRESS)
+                when (item) {
+                    is File -> removeSaved(item)
+                    is GifResult -> save(item)
+                }
+                true
+            }
+        }
+
+        override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
+            val image = holder.itemView as ImageView
+            (image.drawable as? Animatable)?.stop()
+            image.setImageDrawable(null)
+            image.tag = null
+        }
+    }
+
+    private fun chipParams(weight: Float = 1f) = LayoutParams(0, LayoutParams.MATCH_PARENT, weight).apply { setMargins(gap, gap, gap, gap) }
+
+    private fun chip(label: String, selected: Boolean, onClick: () -> Unit) = TextView(context).apply {
+        text = label
+        contentDescription = label
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+        gravity = Gravity.CENTER
+        setTextColor(if (selected) onAccentColor else textColor)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        background = StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_pressed), pill(ColorUtils.setAlphaComponent(textColor, 64)))
+            addState(intArrayOf(), pill(if (selected) accentColor else ColorUtils.setAlphaComponent(textColor, 26)))
+        }
+        isSelected = selected
+        setOnClickListener { feedback(it); onClick() }
+    }
+
+    // sound and vibration like a key
+    private fun feedback(view: View, event: HapticEvent = HapticEvent.KEY_PRESS) =
+        AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, view, event)
+
+    private fun pill(color: Int): Drawable = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = 100 * density
+        setColor(color)
+    }
+
+    private fun rounded(color: Int): Drawable = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = 8 * density
+        setColor(color)
+    }
+
+    private fun iconButton(iconId: Int, descriptionId: Int, onClick: () -> Unit) = ImageView(context).apply {
+        setImageDrawable(ContextCompat.getDrawable(context, iconId))
+        scaleType = ImageView.ScaleType.CENTER_INSIDE
+        setPadding(gap * 2, gap * 2, gap * 2, gap * 2)
+        contentDescription = context.getString(descriptionId)
+        setOnClickListener { feedback(it); onClick() }
+    }
+
+    companion object {
+        private const val TAG = "GifPanel"
+        private val ADD = Any()
+    }
+}

@@ -1444,5 +1444,26 @@ New dictionary:
      string will probably be removed once data gathering is finished (end of 2026 latest) -->
     <string name="gesture_data_swipe_o_scope">Tool for visualizing gesture data: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
 
+    <!-- GIFs and stickers tab of the emoji keyboard; "Search KLIPY" is required wording of KLIPY -->
+    <string name="gif_search_klipy">Search KLIPY</string>
+    <string name="gif_search_giphy">Search GIPHY</string>
+    <string name="gif_powered_by_giphy">Powered by GIPHY</string>
+    <string name="gif_search">Search</string>
+    <string name="gif_tab_saved">★ Saved</string>
+    <string name="gif_tab_gifs">GIFs</string>
+    <string name="gif_tab_stickers">Stickers</string>
+    <string name="gif_add_images">Add your own images</string>
+    <string name="gif_no_key">To search GIFs and stickers, add a free KLIPY or GIPHY API key in Settings › Advanced. Saved ones work without it.</string>
+    <string name="gif_key_rejected">The %s API key was not accepted. Check it in Settings › Advanced.</string>
+    <string name="gif_no_connection">Could not load. Check the connection.</string>
+    <string name="gif_no_results">Nothing found</string>
+    <string name="gif_saved_empty">Long-press a GIF or sticker to save it here, or add your own images with +. Long-press a saved one to remove it.</string>
+    <string name="gif_saved">Saved</string>
+    <string name="gif_removed">Removed from saved</string>
+    <string name="gif_imported">Images added: %d</string>
+    <string name="gif_klipy_key">KLIPY API key for GIFs</string>
+    <string name="gif_klipy_key_info">Free key from partner.klipy.com. With a key, the GIF tab searches KLIPY: your searches go to KLIPY.</string>
+    <string name="gif_giphy_key">GIPHY API key for GIFs</string>
+    <string name="gif_giphy_key_info">Free key from developers.giphy.com. With a key, the GIF tab searches GIPHY: your searches go to GIPHY.</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

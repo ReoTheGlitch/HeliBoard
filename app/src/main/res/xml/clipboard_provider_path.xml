@@ -3,4 +3,10 @@
     <files-path
         name="clipboard_data"
         path="clipboard/"/>
+    <files-path
+        name="stickers"
+        path="stickers/"/>
+    <cache-path
+        name="gifs"
+        path="gifs/"/>
 </paths>

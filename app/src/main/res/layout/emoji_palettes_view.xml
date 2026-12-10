@@ -39,6 +39,21 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
     </helium314.keyboard.keyboard.emoji.BigLettersPanel>
+    <helium314.keyboard.keyboard.emoji.GifPanel
+        android:id="@+id/gif_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone">
+        <FrameLayout
+            android:id="@+id/gif_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <helium314.keyboard.keyboard.MainKeyboardView
+                android:id="@+id/gif_keyboard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </FrameLayout>
+    </helium314.keyboard.keyboard.emoji.GifPanel>
     <helium314.keyboard.keyboard.MainKeyboardView
         android:id="@+id/bottom_row_keyboard"
         android:layout_width="match_parent"

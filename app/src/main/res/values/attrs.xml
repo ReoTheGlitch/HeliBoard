@@ -169,6 +169,7 @@
         <attr name="iconEmojiFavoritesTab" format="reference" />
         <attr name="iconEmojiKaomojiTab" format="reference" />
         <attr name="iconEmojiLettersTab" format="reference" />
+        <attr name="iconEmojiGifsTab" format="reference" />
     </declare-styleable>
 
     <declare-styleable name="ClipboardHistoryView">
