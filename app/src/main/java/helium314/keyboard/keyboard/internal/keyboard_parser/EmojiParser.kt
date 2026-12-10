@@ -65,9 +65,9 @@ class EmojiParser(private val params: KeyboardParams, private val context: Conte
             emoji.getCode(),
             if (emojiPopupSpecs[emoji] != null) EMOJI_HINT_LABEL else null,
             emojiPopupSpecs[emoji],
-            // kaomoji are long, they get smaller text that is shrunk further if needed
-            if (params.mId.element == KeyboardElement.EMOJI_KAOMOJI)
-                Key.LABEL_FLAGS_FONT_NORMAL or Key.LABEL_FLAGS_FOLLOW_KEY_LABEL_RATIO or Key.LABEL_FLAGS_AUTO_X_SCALE
+            // kaomoji and emoticons are text, they get smaller text that is shrunk further if needed
+            if (params.mId.element == KeyboardElement.EMOJI_KAOMOJI || params.mId.element == KeyboardElement.EMOJI_EMOTICONS)
+                Key.LABEL_FLAGS_FONT_NORMAL or TEXT_EMOJI_LABEL_FLAGS
             else Key.LABEL_FLAGS_FONT_NORMAL,
             params
         )
@@ -151,6 +151,9 @@ private fun loadEmojiFile(emojiFileName: String, context: Context): List<String>
     context.assets.open("emoji/$emojiFileName").reader().use { it.readLines() }
 
 const val EMOJI_HINT_LABEL = "◥"
+
+/** label flags for emoticons and kaomoji, so they fit in their key */
+const val TEXT_EMOJI_LABEL_FLAGS = Key.LABEL_FLAGS_FOLLOW_KEY_LABEL_RATIO or Key.LABEL_FLAGS_AUTO_SCALE
 
 private var defaultSkinTone: String? = null
 private val emojiDefaultVersions: MutableMap<String, String> = mutableMapOf()

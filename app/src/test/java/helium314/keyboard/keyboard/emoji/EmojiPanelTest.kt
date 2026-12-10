@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.common.StringUtils
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -138,6 +139,22 @@ class EmojiPanelTest {
         EmojiPalettesView::class.java.getDeclaredMethod("clearRecentKeys").apply { isAccessible = true }.invoke(view)
         assertTrue(EmojiUsage.getCounts().isEmpty())
         assertEquals(View.GONE, row.visibility)
+
+        // emoticons are shrunk to fit their key, in their tab and in the most used row
+        showTab("Emoticons", "emoticons-tab")
+        val emoticons = category.getKeyboard(EmojiCategory.Category.EMOTICONS, 0).sortedKeys
+        assertTrue(emoticons.all { it.needsAutoScale() })
+        assertTrue(emoticons.none { it.label == "(╯°" }, "no broken pieces of kaomoji")
+        assertTrue(emoticons.none { it.label!!.contains("\\'") }, "no escaped quotes")
+        EmojiUsage.add("(╯°□°)╯︵ ┻━┻") // e.g. from an older version, the key is not in any loaded tab
+        EmojiUsage.add(smileys[5].label!!)
+        category.reloadMostUsed()
+        val mostUsed = category.getMostUsedKeyboard().sortedKeys
+        assertTrue(mostUsed.first { it.label == "(╯°□°)╯︵ ┻━┻" }.needsAutoScale())
+        assertTrue(!mostUsed.first { it.label == smileys[5].label }.needsAutoScale(), "emojis keep their size")
+        // the flags tab has no single regional indicator letters, they are in the text styles tab
+        val flags = category.getKeyboard(EmojiCategory.Category.FLAGS, 0).sortedKeys
+        assertTrue(flags.none { StringUtils.codePointCount(it.label) == 1 && Character.codePointAt(it.label, 0) in 0x1F1E6..0x1F1FF })
     }
 
     private fun clickTabOf(tabs: ViewGroup, c: EmojiCategory.Category) {

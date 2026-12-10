@@ -17,10 +17,12 @@ import helium314.keyboard.keyboard.internal.KeyVisualAttributes;
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet;
 import helium314.keyboard.keyboard.internal.KeyboardParams;
 import helium314.keyboard.keyboard.internal.PopupKeySpec;
+import helium314.keyboard.keyboard.internal.keyboard_parser.EmojiParserKt;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.PopupSet;
 import helium314.keyboard.latin.common.Constants;
 import helium314.keyboard.latin.common.StringUtils;
+import helium314.keyboard.latin.common.StringUtilsKt;
 import helium314.keyboard.latin.utils.PopupKeysUtilsKt;
 import helium314.keyboard.latin.utils.ToolbarKey;
 import helium314.keyboard.latin.utils.ToolbarUtilsKt;
@@ -267,7 +269,9 @@ public class Key implements Comparable<Key> {
         mLabel = outputText == null ? StringUtils.newSingleCodePointString(code) : outputText;
         mHintLabel = labelHint;
         mHintIconName = key.mHintIconName;
-        mLabelFlags = key.mLabelFlags;
+        // emoticons and kaomoji are text, they are shrunk to fit like in their own tabs
+        mLabelFlags = outputText == null || StringUtilsKt.isEmoji(outputText) ? key.mLabelFlags
+                : key.mLabelFlags | EmojiParserKt.TEXT_EMOJI_LABEL_FLAGS;
         mIconName = key.mIconName;
         mWidth = key.mWidth;
         mHeight = key.mHeight;
