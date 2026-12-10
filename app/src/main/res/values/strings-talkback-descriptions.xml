@@ -134,15 +134,11 @@
     <string name="spoken_description_emoji_category_eight_activity">Activity</string>
     <!-- Description of the emoji category icon of Emoticons. -->
     <string name="spoken_description_emoji_category_emoticons">Emoticons</string>
-    <!-- Description of the emoji category with the runes of the Elder Futhark alphabet -->
-    <string name="spoken_description_emoji_category_runes">Elder Futhark runes</string>
     <!-- Description of the emoji category with the emojis the user marked with a star -->
     <string name="spoken_description_emoji_category_favorites">Favorite emojis</string>
-    <!-- Description of the emoji category with the letters of the Standard Galactic Alphabet (the enchanting table letters in a block game) -->
-    <string name="spoken_description_emoji_category_galactic">Standard Galactic Alphabet</string>
     <!-- Description of the emoji category with kaomoji, faces made of characters like (◕‿◕) -->
     <string name="spoken_description_emoji_category_kaomoji">Kaomoji</string>
-    <!-- Description of the emoji category with the letter emojis (regional indicator letters) -->
+    <!-- Description of the emoji category that converts typed text to big letters (regional indicators), runes or Galactic letters -->
     <string name="spoken_description_emoji_category_letters">Text styles</string>
 
     <!-- Description of an upper case letter of LOWER_LETTER. -->

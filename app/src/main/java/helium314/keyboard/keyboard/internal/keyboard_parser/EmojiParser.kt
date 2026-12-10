@@ -36,23 +36,18 @@ class EmojiParser(private val params: KeyboardParams, private val context: Conte
             loadEmojiDefaultVersionsAndPopupSpecs(context, emojiLines)
             return parseEmojis(emojiLines.map { line -> getEmojiDefaultVersion(line.splitOnWhitespace().first()) })
         }
-        if (params.mId.element.isAlphabetTab) {
-            // alphabets: each line is the letter and the latin letter(s) it stands for, shown faintly as hint
-            val lines = emojiLines.map { it.splitOnWhitespace() }.filter { it.isNotEmpty() }
-            return parseEmojis(lines.map { it.first() }, lines.map { it.getOrNull(1) })
-        }
         return parseEmojis(emojiLines)
     }
 
-    private fun parseEmojis(emojis: List<String>, hints: List<String?>? = null): ArrayList<ArrayList<KeyParams>> {
+    private fun parseEmojis(emojis: List<String>): ArrayList<ArrayList<KeyParams>> {
         val row = ArrayList<KeyParams>(emojis.size)
         var currentX = params.mLeftPadding.toFloat()
         val currentY = params.mTopPadding.toFloat() // no need to ever change, assignment to rows into rows is done in DynamicGridKeyboard
 
         val (keyWidth, keyHeight) = getEmojiKeyDimensions(params, context)
 
-        emojis.forEachIndexed { index, emoji ->
-            val keyParams = parseEmojiKeyNew(emoji, hints?.getOrNull(index)) ?: return@forEachIndexed
+        emojis.forEach { emoji ->
+            val keyParams = parseEmojiKeyNew(emoji) ?: return@forEach
             keyParams.xPos = currentX
             keyParams.yPos = currentY
             keyParams.mAbsoluteWidth = keyWidth
@@ -63,12 +58,12 @@ class EmojiParser(private val params: KeyboardParams, private val context: Conte
         return arrayListOf(row)
     }
 
-    private fun parseEmojiKeyNew(emoji: String, hint: String? = null): KeyParams? {
+    private fun parseEmojiKeyNew(emoji: String): KeyParams? {
         if (SupportedEmojis.isUnsupported(emoji)) return null
         return KeyParams(
             emoji,
             emoji.getCode(),
-            hint ?: if (emojiPopupSpecs[emoji] != null) EMOJI_HINT_LABEL else null,
+            if (emojiPopupSpecs[emoji] != null) EMOJI_HINT_LABEL else null,
             emojiPopupSpecs[emoji],
             // kaomoji are long, they get smaller text that is shrunk further if needed
             if (params.mId.element == KeyboardElement.EMOJI_KAOMOJI)
@@ -148,10 +143,7 @@ private fun getEmojiFileName(category: KeyboardElement) = when (category) {
     KeyboardElement.EMOJI_SYMBOLS -> "SYMBOLS.txt"
     KeyboardElement.EMOJI_FLAGS -> "FLAGS.txt"
     KeyboardElement.EMOJI_EMOTICONS -> "EMOTICONS.txt"
-    KeyboardElement.EMOJI_RUNES -> "RUNES.txt"
-    KeyboardElement.EMOJI_GALACTIC -> "GALACTIC.txt"
     KeyboardElement.EMOJI_KAOMOJI -> "KAOMOJI.txt"
-    KeyboardElement.EMOJI_LETTERS -> "LETTERS.txt"
     else -> null
 }
 

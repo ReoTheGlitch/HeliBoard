@@ -119,7 +119,7 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
     val favoritesTabId get() = getTabIdFromCategoryId(Category.FAVORITES)
 
     private fun computeCategoryPageCount(category: Category): Int {
-        if (category.element.isAlphabetTab) return 1
+        if (category.hasNoKeys) return 1
         val keyboard = layoutSet.getKeyboard(category.element)
         return (keyboard.sortedKeys.size - 1) / keysPerPage(category) + 1
     }
@@ -179,16 +179,9 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
                 return kbd
             }
 
-            if (category.element.isAlphabetTab) {
-                // one page, the letters are where they are on a qwerty keyboard
-                val kbd = DynamicGridKeyboard.ofColumns(prefs, layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS),
-                    100, currentWidth, AlphabetLayout.COLUMNS)
-                var otherIndex = 0
-                layoutSet.getKeyboard(category.element).sortedKeys.forEach { key ->
-                    val (row, column) = AlphabetLayout.position(key.hintLabel, otherIndex)
-                    if (key.hintLabel == null) otherIndex++
-                    kbd.addKeyAt(key, row, column)
-                }
+            if (category.hasNoKeys) {
+                // the text styles tab shows the converter instead of a page, the pager still needs an (empty) page
+                val kbd = DynamicGridKeyboard.ofKeyCount(prefs, layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS), 0, false, currentWidth)
                 categoryKeyboardMap[categoryKeyboardMapKey] = kbd
                 return kbd
             }
@@ -235,12 +228,15 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
         SYMBOLS(KeyboardElement.EMOJI_SYMBOLS, R.styleable.EmojiPalettesView_iconEmojiSymbolsTab),
         FLAGS(KeyboardElement.EMOJI_FLAGS, R.styleable.EmojiPalettesView_iconEmojiFlagsTab),
         EMOTICONS(KeyboardElement.EMOJI_EMOTICONS, R.styleable.EmojiPalettesView_iconEmojiEmoticonsTab),
-        RUNES(KeyboardElement.EMOJI_RUNES, R.styleable.EmojiPalettesView_iconEmojiRunesTab),
+        RUNES(KeyboardElement.EMOJI_RUNES, R.styleable.EmojiPalettesView_iconEmojiLettersTab), // not shown, kept for the stored ordinals
         FAVORITES(KeyboardElement.EMOJI_FAVORITES, R.styleable.EmojiPalettesView_iconEmojiFavoritesTab),
-        GALACTIC(KeyboardElement.EMOJI_GALACTIC, R.styleable.EmojiPalettesView_iconEmojiGalacticTab),
+        GALACTIC(KeyboardElement.EMOJI_GALACTIC, R.styleable.EmojiPalettesView_iconEmojiLettersTab), // not shown, kept for the stored ordinals
         KAOMOJI(KeyboardElement.EMOJI_KAOMOJI, R.styleable.EmojiPalettesView_iconEmojiKaomojiTab),
         LETTERS(KeyboardElement.EMOJI_LETTERS, R.styleable.EmojiPalettesView_iconEmojiLettersTab)
     }
+
+    // the text styles tab (and the old rune and Galactic tabs, which are part of it now) have no emoji keys
+    private val Category.hasNoKeys get() = this == Category.LETTERS || this == Category.RUNES || this == Category.GALACTIC
 
     companion object {
         private const val KAOMOJI_COLUMNS = 3f

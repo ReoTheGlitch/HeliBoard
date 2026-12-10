@@ -72,9 +72,7 @@
         <item name="iconEmojiSymbolsTab">@drawable/ic_emoji_symbols_rounded</item>
         <item name="iconEmojiFlagsTab">@drawable/ic_emoji_flags_rounded</item>
         <item name="iconEmojiEmoticonsTab">@drawable/ic_emoji_emoticons_rounded</item>
-        <item name="iconEmojiRunesTab">@drawable/ic_emoji_runes</item>
         <item name="iconEmojiFavoritesTab">@drawable/ic_emoji_favorites</item>
-        <item name="iconEmojiGalacticTab">@drawable/ic_emoji_galactic</item>
         <item name="iconEmojiKaomojiTab">@drawable/ic_emoji_kaomoji</item>
         <item name="iconEmojiLettersTab">@drawable/ic_emoji_letters</item>
     </style>

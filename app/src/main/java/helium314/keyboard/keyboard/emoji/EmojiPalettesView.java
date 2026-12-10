@@ -328,9 +328,8 @@ public final class EmojiPalettesView extends LinearLayout
      */
     @Override
     public void onReleaseKey(final Key key) {
-        // letters of the alphabet tabs and kaomoji are not emojis, they would fill the recents
-        final EmojiCategory.Category category = mEmojiCategory.getCurrentCategory();
-        if (isInMostUsedRow(key) || (!category.getElement().isAlphabetTab() && category != EmojiCategory.Category.KAOMOJI)) {
+        // kaomoji are not emojis, they would fill the recents
+        if (isInMostUsedRow(key) || mEmojiCategory.getCurrentCategory() != EmojiCategory.Category.KAOMOJI) {
             addRecentKey(key);
             countEmojiUsage(key);
         }
@@ -443,8 +442,7 @@ public final class EmojiPalettesView extends LinearLayout
         params.updateParams(mEmojiLayoutParams.getBottomRowKeyboardHeight(), keyVisualAttr);
         new EmojiLayoutParams(getResources()).setEmojiListProperties(mPager); // necessary when floating
         mEmojiCategory.reloadRecents(); // in case recents changed from outside emoji keyboards
-        updateMostUsedRow();
-        updateBigLettersPanel(true);
+        updateBigLettersPanel(true); // also fills the most used row, it is hidden in the text styles tab
         setupSidePadding();
         initDictionaryFacilitator();
     }

@@ -10,9 +10,6 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.ImageView
-import helium314.keyboard.keyboard.KeyboardElement
-import helium314.keyboard.keyboard.KeyboardLayoutSet
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.LatinIME
 import org.junit.Test
@@ -24,33 +21,18 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** the emoji panel has a tab with the runes of the Elder Futhark */
+/** the text styles tab (big letters, Elder Futhark runes, Galactic letters), kaomoji and the most used emoji row */
 @RunWith(RobolectricTestRunner::class)
 @Config(shadows = [ShadowInputMethodService::class], qualifiers = "w360dp-h760dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class RunesTabTest {
+class EmojiPanelTest {
     private val latinIME = Robolectric.setupService(LatinIME::class.java)
     private val keyboardSwitcher = KeyboardSwitcher.getInstance()
 
     @Test
-    fun runesTabShowsElderFuthark() {
-        val runes = KeyboardLayoutSet.Builder.buildEmojiClipBottomRow(latinIME, null).getKeyboard(KeyboardElement.EMOJI_RUNES)
-        assertEquals("ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ᛫᛬᛭", runes.sortedKeys.joinToString("") { it.label.orEmpty() })
-        assertTrue(runes.sortedKeys.all { it.code == it.label!!.codePointAt(0) }, "a tap types the rune")
-        assertEquals(listOf("f", "u", "th"), runes.sortedKeys.take(3).map { it.hintLabel }, "the latin letters are shown faintly")
-        assertEquals(null, runes.sortedKeys.last().hintLabel)
-
-        // the Standard Galactic Alphabet (enchanting table letters), with the latin letters
-        val galactic = KeyboardLayoutSet.Builder.buildEmojiClipBottomRow(latinIME, null).getKeyboard(KeyboardElement.EMOJI_GALACTIC)
-        assertEquals(('a'..'z').map { it.toString() }, galactic.sortedKeys.map { it.hintLabel })
-        assertEquals("ᔑ", galactic.sortedKeys[0].label)
-        val p = galactic.sortedKeys[15]
-        assertEquals("!¡", p.label)
-        assertEquals("!¡", p.outputText, "letters made of two characters are typed whole")
-
+    fun textStylesKaomojiAndMostUsedRow() {
         val inputView = keyboardSwitcher.onCreateInputView(latinIME, false)
         keyboardSwitcher.reloadMainKeyboard()
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
@@ -63,17 +45,9 @@ class RunesTabTest {
         assertTrue("Elder Futhark runes" !in tabNames && "Standard Galactic Alphabet" !in tabNames, tabNames.toString())
         assertEquals("Text styles", tabNames.last())
 
-        // the letters are where they are on a qwerty keyboard: q above a, a left of s
         val view = keyboardSwitcher.visibleKeyboardView as EmojiPalettesView
         val category = EmojiPalettesView::class.java.getDeclaredField("mEmojiCategory")
             .apply { isAccessible = true }.get(view) as EmojiCategory
-        val sga = category.getKeyboard(EmojiCategory.Category.GALACTIC, 0).sortedKeys.associateBy { it.hintLabel }
-        assertTrue(sga["q"]!!.y < sga["a"]!!.y && sga["a"]!!.y < sga["z"]!!.y)
-        assertTrue(sga["q"]!!.x < sga["w"]!!.x && sga["q"]!!.x < sga["a"]!!.x && sga["a"]!!.x < sga["z"]!!.x)
-        assertEquals(sga["a"]!!.y, sga["l"]!!.y)
-        val runeKeys = category.getKeyboard(EmojiCategory.Category.RUNES, 0).sortedKeys
-        assertEquals(27, runeKeys.map { it.x to it.y }.toSet().size, "no runes on top of each other")
-
 
         fun showTab(description: String, name: String) {
             val t = (0 until tabs.childCount).map { tabs.getChildAt(it) }.first { it.contentDescription == description }
@@ -83,8 +57,7 @@ class RunesTabTest {
         }
         showTab("Kaomoji", "kaomoji-tab")
         showTab("Text styles", "text-styles-tab")
-        val letters = category.getKeyboard(EmojiCategory.Category.LETTERS, 0).sortedKeys.associateBy { it.hintLabel }
-        assertEquals("\uD83C\uDDF7\u200B", letters["r"]!!.outputText, "a space without width, so two letters don't become a flag")
+        assertTrue(category.getKeyboard(EmojiCategory.Category.LETTERS, 0).sortedKeys.isEmpty(), "the converter has no emoji page")
         // the letter tab converts typed text to big letters
         val panel = view.findViewById<BigLettersPanel>(helium314.keyboard.latin.R.id.big_letters_panel)
         assertEquals(View.VISIBLE, panel.visibility)
@@ -128,7 +101,8 @@ class RunesTabTest {
         assertEquals("", panel.currentText, "text that was not inserted is not kept, it could show in another app")
         clickTabOf(tabs, EmojiCategory.Category.LETTERS)
         val kaomoji = category.getKeyboard(EmojiCategory.Category.KAOMOJI, 0).sortedKeys
-        assertTrue(kaomoji[0].width > 2 * sga["a"]!!.width, "kaomoji keys are wide")
+        val smiley = category.getKeyboard(EmojiCategory.Category.SMILEYS, 0).sortedKeys.first()
+        assertTrue(kaomoji[0].width > 2 * smiley.width, "kaomoji keys are wide")
         assertTrue(EmojiUsage.getCounts().isEmpty(), "letters are not counted as emojis")
 
         // the most used emojis are shown in a row above every tab, most used first
