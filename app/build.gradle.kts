@@ -85,6 +85,11 @@ android {
     }
     ndkVersion = "28.0.13004108"
 
+    androidResources {
+        // the bundled emoji font is mapped from the apk instead of being unpacked into memory
+        noCompress += "ttf"
+    }
+
     packaging {
         jniLibs {
             // shrinks APK by 3 MB, zipped size unchanged
