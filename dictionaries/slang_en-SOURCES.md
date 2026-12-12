@@ -39,3 +39,38 @@ Scripts: /tmp/claude-0/s/557829259434/scratchpad/scripts/{fetch.py,curated.py,bu
 At the request of the user of this keyboard (private use, role play), `slang_en-addon.py` adds slurs and
 sexting words to the list (version 2): 1,459 words, 638 marked `possibly_offensive=true`. Words not in wordfreq
 get f=95, so they are not corrected to other words. Turning on "Block offensive words" hides every marked word.
+
+## Version 3: more sexting words and next-word predictions
+Built 2026-12-12 by `slang_en-predictions.py` (input: the version 2 file, output: this file; running it again
+on its own output gives the same words and bigrams). Header: `version=3`, new `date`.
+
+Result: 2,139 words (was 1,459), 901 marked `possibly_offensive=true` (was 638), 1,845 bigrams on 330 first words.
+
+Added words:
+- 148 reviewed words from Wiktionary (CC BY-SA 4.0), MediaWiki API `list=categorymembers`, namespace 0,
+  polite User-Agent, pauses and back-off on HTTP 429. Fetched completely: `Category:English vulgarities`
+  (3,990 titles, the earlier run only got A to C), `Category:en:Sex` (1,152), `Category:en:Genitalia` (565),
+  `Category:en:BDSM` (340), `Category:en:Sexuality` (265), `Category:en:Pornography` (207),
+  `Category:en:Masturbation` (130). `Category:English sexual slang`, `Category:English mildly vulgar terms`,
+  `Category:en:Sexual acts` and `Category:en:Sexual positions` have no members (they do not exist).
+  Only single lowercase tokens (`^[a-z][a-z'-]{0,23}$`) chosen by hand: sexual words only, no slur compounds,
+  no `-tard` words, no foreign-language words, nothing about incest, bestiality or rape. All flagged.
+- 114 crude inflections and compounds written for this app (creampied, deepthroating, facefucked, throatfuck,
+  cockwarming, titfucking, squirters ...). All flagged.
+- 117 plain sexting words written for this app (moaning, dripping, panties, thighs, submissive ...), not flagged.
+- 301 everyday words that are the first or second word of a bigram (my, your, so, on, me, i'm, gonna ...);
+  the bigram needs both words in the same dictionary. Not flagged unless they contain a crude root.
+
+Frequencies: as in version 2 (wordfreq 3.1.1, f = 60 + (zipf - 1) * 140/6, at least 95; hyphenated words zipf - 1,
+capped at 3.5). Common plain words (zipf >= 3) get a modest f of 80 to 120 (one letter: up to 110), the main
+dictionary has them anyway.
+
+Bigrams (`  bigram=Y,f=M` under ` word=X`: after typing X the keyboard predicts Y): a table written by hand for
+this app (sexting and role play: "suck" -> my, it, your ...; "my" -> dick, cock, pussy, tits ...;
+"i'm" -> so, gonna, cumming ...), plus verbs with objects ("touch/touching/touched" -> me, you, my, your ...).
+Weights: the first target 210 to 245 (lower for function words like in, to, and), each next one 5 less,
+at least 175, and always at least 10 above the unigram f of the target, because the binary format stores a
+bigram as 4 bits between the target's unigram f and 255.
+
+Adults only: the script stops if any word matches a list of patterns about minors (teen, young, little, school,
+loli, child, kid ...), incest, bestiality or rape.

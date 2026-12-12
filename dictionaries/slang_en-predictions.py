@@ -3,6 +3,7 @@
 # involves or hints at minors (checked by BANNED below, the script stops if one gets in).
 #
 # usage: python3 slang_en-predictions.py slang_en.combined out.combined [out2.combined ...]
+# (input: the version 2 file; running it again on its own output gives the same words and bigrams)
 # needs: wordfreq 3.1.1 (pip install wordfreq), data CC BY-SA 4.0
 #
 # Format (read by CombinedInputOutput.kt):
@@ -29,13 +30,15 @@ CRUDE = re.compile(r"fuck|cock|dick|cum|jizz|jism|pussy|pussies|cunt|twat|tits|t
 OFF = "possibly_offensive=true"
 
 def f_of(w, low=95):
-    """same mapping as slang_en-addon.py: f = 60 + (zipf - 1) * 140/6, clamped, at least `low`"""
+    """same mapping as slang_en-addon.py: f = 60 + (zipf - 1) * 140/6, clamped, at least `low`.
+    wordfreq splits hyphenated words, so for them zipf - 1, capped at 3.5 (as in version 1)"""
     z = zipf_frequency(w, "en")
+    if "-" in w and z: z = min(3.5, z - 1)
     return max(low, min(200, int(60 + (z - 1) * 140 / 6))) if z else low
 
 def common_f(w):
     """plain everyday words that are only here as first / second word of a bigram: modest f"""
-    return max(80, min(120, f_of(w, 80)))
+    return max(80, min(110 if len(w) == 1 else 120, f_of(w, 80)))
 
 # ---------------------------------------------------------------------------------------------
 # 1. new crude / sexting words (all flagged possibly_offensive)
@@ -55,10 +58,11 @@ fuckslave manslut manwhore megaslut turboslut slutwhore pussylicker pussywhipped
 clitlicker clitsucker dicksucker dicksucking cocklicker cocklicking ballsucker nutsack backshot
 teabag teabagging rimmer pawg tiddy gangbanger blowbang eyefuck shtup spooge spaff schlonged
 megadick dickride dickrider dickmatized cockteaser prickteaser permahard horniness unfuckable
-sluttish whorey woody woodie poundable screwable humpable bareback barebacking blowie beej seggs
+sluttish whorey woodie poundable screwable humpable bareback barebacking blowie beej seggs
 smex sexytime sexytimes nooner facesit facesitting facesitter femdom findom dommy subbie switchy
 painslut buttslut buttplay boobgasm nipplegasm sissygasm gloryhole suckjob fucky-fucky nookie hussy
-minx
+minx ballsac cockhole cockmeat cockshaft cocktip meatstick monstercock pecker peen pussyhole shlong todger
+fuckstick fuckrod fuckpole circlejerk fapper fappable beanflicker shlick vaj
 """
 # b) written for this app: inflections and compounds of sexting verbs and nouns
 CURATED = """cocks cocksucking cockhead cockheads cockring cocktease cockteasing cockhungry cockblock cockblocked
@@ -68,7 +72,7 @@ cums cummed cumshots cumsluts cumdumps cumface cumming cumhungry cumthirsty cump
 creampies creampied deepthroats deepthroated deepthroating
 facefucked facefucking facefucks throatfuck throatfucked throatfucking throatfucks
 fingerbanged fingerbanging fucktoys fuckin fuckin' fuckboys fuckbuddies fuckbuddy fuckability fucker fuckers
-breeds breedable breeder breeding knotting knotted squirts squirted squirting
+breedable knotting knotted squirts squirted squirting
 rimmed rimjobs blowjobs handjobs gangbanged gangbangs threesomes foursomes orgies
 jizzing jizzes spunk spunked splooge nutted nutting boners stiffy stiffie
 ballsack nutsacks clits clitty vajayjay cooter
@@ -90,6 +94,7 @@ sloppy messy wet wetter wettest harder deeper faster slower louder rougher tight
 submissive dominant brat bratty sub dom master mistress sir daddy mommy kitten princess pet toy
 cunnilingus fellatio anilingus motorboat motorboating climaxing orgasmic afterglow aftercare
 lovemaking foreplay kinky kink kinks vanilla switch striptease lapdance
+breeds breeder breeding
 manhood penis labia erotica smut hardcore softcore camgirl camboy nads willy wang
 """
 
@@ -295,9 +300,152 @@ deepthroat: your my it
 gonna@245: cum fuck make breed
 """
 
+BIGRAMS2 = """
+suckin: my your on it
+lickin: my your
+wrap: your my those them
+lips: around on
+mouth: on around
+tongue: on in inside around deep
+fingers: in inside deep
+legs: open apart wide around up
+around: my your me his
+against: my your me
+down: my your on her his
+drip: down
+load: in inside on deep down
+hole: for
+panties: off down
+clothes: off
+strip: for naked down
+undress: me you for
+watch: me you my your
+watching: me you my your
+scream: my your for
+screaming: my your for
+say: my your please it
+call: me
+be: my your good
+such: a good dirty naughty
+nasty: slut girl whore
+filthy: slut whore girl
+fat: cock dick ass tits load
+juicy: pussy ass tits lips
+pretty: pussy mouth face lips
+perfect: tits ass pussy body mouth
+warm: pussy mouth cum
+soaking: wet
+soaked: for
+rock: hard
+fully: inside
+balls: deep
+gimme: your that it
+lemme: suck fuck taste see eat ride lick
+gotta: have fuck taste
+can: i you
+can't: wait stop
+don't: stop
+stop: teasing
+keep: going fucking sucking
+pump: me my your her full
+pumping: me my your
+thrust: into inside
+slam: me my your into
+slamming: into
+plow: me my your
+railing: me my your
+pounded: hard
+railed: hard
+bouncing: on
+bounce: on
+twerk: on
+squeeze: my your
+rub: my your it
+play: with
+playing: with
+whip: me
+collar: me
+own: me
+claim: me
+mark: me
+worship: my your
+obey: me
+kneel: for down
+crawl: to
+sext: me
+talk: dirty
+very: wet hard horny
+really: wet hard horny
+made: me
+beautiful: pussy cock
+tastes: so
+feels: so
+doggy: style
+butt: plug
+anal: sex
+oral: sex
+phone: sex
+rough: sex
+sex: with
+have: sex you me
+thinking: about
+about: you your my
+dreaming: about
+fantasizing: about
+hold: me you
+mmm@230: yes so fuck baby daddy
+ugh: fuck yes
+holy: fuck
+right: there now
+now: please daddy baby
+again: please daddy
+more: please daddy
+suck@245: my it your his her me dick cock on that them this off harder balls tits clit nipples
+lick@240: my your it me her clean up off all every pussy clit cum ass
+eat@240: my your her me out pussy ass it that this cum
+my@245: dick cock pussy tits ass mouth face throat clit cum slut girl baby body cunt hole nipples boobs balls legs thighs hips lips tongue neck panties whore bitch toy pet princess booty hands fingers bed knees back love daddy king queen master mistress dildo vibrator wet hard big tight
+your@245: cock dick pussy tits ass mouth cum slut face throat body hole clit balls lips tongue legs thighs hips hands fingers nipples boobs load whore bitch toy girl knees back hair panties booty cunt bed wet tight big hard pet
+fuck@245: me you my her him yes it harder that this your them off up yeah deeper hard pussy ass mouth face throat
+fucking@240: me you my your her him hard so hot good harder deep wet tight sexy slut whore bitch cum love pussy ass mouth face throat
+cock@230: in into inside slut deep so is tastes feels and
+dick@230: in into inside so is tastes feels and
+pussy@230: is so juices lips for tastes feels and wet
+ass@230: up in and so is cheeks
+tits@230: and are bounce so
+cum@245: inside in on for all deep together with now again so hard down everywhere already
+come@225: here inside over on for closer
+need@235: you it your more to me that this cock dick inside
+want@235: you to your it me more that my him her inside
+yes@235: daddy please baby sir mistress master yes right more
+please@240: daddy fuck cum let don't more harder baby sir mommy mistress master use
+hot@230: pussy cum body ass and sex
+dirty@235: slut girl whore talk boy mind
+horny@235: for slut and as
+breed@240: me my your her you
+on@215: your my top knees all me it his her display
+in@210: my your me her
+"""
+
+# verbs that take an object: "<verb> me / you / my / your ..." (merged with the lists above, the
+# higher weight wins)
+OBJ_VERBS = """fuck pound rail use ruin destroy stretch fill breed choke spank tease touch kiss lick suck eat
+ride grab squeeze rub stroke taste please worship tie bite slap pin hold watch bend spread pump wreck
+claim own mark finger cuddle undress strip""".split()
+OBJ_VERBS_ING = """fucking pounding railing using ruining stretching filling breeding choking spanking teasing
+touching kissing licking sucking eating riding grabbing squeezing rubbing stroking tasting pleasing
+worshipping biting slapping holding watching pumping fingering wrecking""".split()
+OBJ_VERBS_PAST = """fucked pounded railed used ruined stretched filled bred choked spanked teased touched kissed
+licked sucked ate rode grabbed squeezed rubbed stroked tasted bit slapped pinned held watched pumped
+fingered wrecked claimed owned marked""".split()
+BIGRAMS3 = "\n".join(
+    [f"{v}@225: me you my your her him it them" for v in OBJ_VERBS] +
+    [f"{v}@225: me you my your her him it them" for v in OBJ_VERBS_ING] +
+    [f"{v}@215: me you my your her him" for v in OBJ_VERBS_PAST])
+
 def parse_bigrams(text):
     table = {}
     for line in text.strip().splitlines():
+        if not line.strip(): continue
         head, _, rest = line.partition(":")
         m = re.match(r"^(\S+?)(?:@(\d+))?$", head.strip())
         first, top = m.group(1), int(m.group(2) or 240)
@@ -317,6 +465,7 @@ def main():
     for line in lines[1:]:
         m = re.match(r"^ word=([^,]+),f=(\d+)(.*)$", line)
         if m: words[m.group(1)] = [int(m.group(2)), "possibly_offensive=true" in m.group(3)]
+        elif line.startswith("  bigram="): continue  # re-run on a version 3 file: bigrams are rebuilt
         elif line.strip(): raise SystemExit("unexpected line: " + line)
     before, before_off = len(words), sum(v[1] for v in words.values())
     added = {"wiktionary": 0, "curated": 0, "plain": 0, "bigram-words": 0}
@@ -339,7 +488,7 @@ def main():
             words[w] = [f, off]
             added[src_name] += 1
 
-    table = parse_bigrams(BIGRAMS)
+    table = parse_bigrams(BIGRAMS + BIGRAMS2 + "\n" + BIGRAMS3)
     for first, targets in table.items():
         for w in [first, *targets]:
             check(w)
