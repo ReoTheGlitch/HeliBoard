@@ -94,6 +94,7 @@ class KeyboardSwitcher private constructor() {
         view.packageName = { latinIME.currentInputEditorInfo?.packageName }
         view.spicyAllowed = { SpicyApps.allowed(latinIME.prefs(), latinIME.currentInputEditorInfo?.packageName) }
         view.keyboardHeight = { keyboardView.measuredHeight }
+        view.onSettingsChanged = { latinIME.reloadSettings() }
         writingTools = view
         return view
     }

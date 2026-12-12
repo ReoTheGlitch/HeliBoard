@@ -7,6 +7,11 @@ import android.content.Context
 object Thesaurus {
     @Volatile private var map: Map<String, List<String>>? = null
 
+    val isLoaded get() = map != null
+
+    /** reads the file (about 1 MB), call it away from the main thread before the synonyms are needed */
+    fun preload(context: Context) { load(context) }
+
     private fun load(context: Context): Map<String, List<String>> = map ?: synchronized(this) {
         map ?: runCatching {
             context.assets.open("writing/thesaurus.txt").bufferedReader().useLines { lines ->

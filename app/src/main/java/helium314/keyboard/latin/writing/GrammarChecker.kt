@@ -44,6 +44,8 @@ class GrammarChecker(private val context: Context) {
             }.filter { it.start in 0..it.end && it.end <= text.length }
                 // chat style: slang like "af" or "ngl" is fine in lowercase
                 .filterNot { it.kind == "Capitalization" && text.substring(it.start, it.end).lowercase() in allowedSet(context) }
+                // moans made on purpose: "pleeease", "f-fuck", "mmmh"
+                .filterNot { it.isSpelling && isMoan(text.substring(it.start, it.end)) }
         } catch (e: Exception) {
             Log.w(TAG, "grammar check failed", e)
             emptyList()
@@ -71,6 +73,11 @@ class GrammarChecker(private val context: Context) {
 
         @Volatile private var allowedLower: Set<String>? = null
         private fun allowedSet(context: Context) = allowedLower ?: allowedWords(context).map { it.lowercase() }.toSet().also { allowedLower = it }
+
+        private val STRETCHED = Regex("(\\p{L})\\1\\1")
+        private val STUTTER = Regex("^(\\p{L})-(\\p{L})", RegexOption.IGNORE_CASE)
+        fun isMoan(word: String) = STRETCHED.containsMatchIn(word) ||
+            STUTTER.find(word)?.let { it.groupValues[1].equals(it.groupValues[2], true) } == true
 
         private fun dialect(locale: Locale) = when (locale.country.uppercase()) {
             "GB", "IE", "NZ" -> 1

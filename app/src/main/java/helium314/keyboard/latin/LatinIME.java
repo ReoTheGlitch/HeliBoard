@@ -507,6 +507,11 @@ public class LatinIME extends InputMethodService implements
         StatsUtils.onCreate(mSettings.getCurrent(), mRichImm);
     }
 
+    /** for settings changed from the keyboard itself, like spicy per app in the writing tools */
+    public void reloadSettings() {
+        loadSettings();
+    }
+
     private void loadSettings() {
         final Locale locale = mRichImm.getCurrentSubtypeLocale();
         final EditorInfo editorInfo = getCurrentInputEditorInfo();
@@ -950,7 +955,11 @@ public class LatinIME extends InputMethodService implements
     /** replaces a snippet's short word before the cursor with the snippet, returns whether it did */
     public boolean expandSnippet() {
         final InputConnection ic = getCurrentInputConnection();
-        if (ic == null || mSettings.getCurrent().mInputAttributes.mIsPasswordField) return false;
+        final InputAttributes attributes = mSettings.getCurrent().mInputAttributes;
+        // not in passwords, addresses, numbers or searches, and not when text is selected (it would be replaced)
+        if (ic == null || attributes.mIsPasswordField || !attributes.mIsGeneralTextInput) return false;
+        final CharSequence selected = ic.getSelectedText(0);
+        if (selected != null && selected.length() > 0) return false;
         final kotlin.Pair<String, String> found = SnippetTriggers.find(this, ic.getTextBeforeCursor(40, 0));
         if (found == null) return false;
         mInputLogic.finishInput();

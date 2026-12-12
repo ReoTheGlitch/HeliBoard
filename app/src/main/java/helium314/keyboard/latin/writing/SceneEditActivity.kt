@@ -12,6 +12,7 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import helium314.keyboard.latin.R
 
 /** edits the scenes: the names that fill {me}, {her}, {other} and {them} in the sounds */
@@ -41,6 +42,7 @@ class SceneEditActivity : Activity() {
         val form = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(padding, padding, padding, padding)
+            addView(editorTitle("👥 " + getString(R.string.writing_scenes)))
             addView(TextView(this@SceneEditActivity).apply {
                 setText(R.string.writing_scene_help)
                 setPadding(0, 0, 0, padding / 2)
@@ -57,10 +59,13 @@ class SceneEditActivity : Activity() {
             })
             addView(Button(this@SceneEditActivity).apply {
                 setText(R.string.writing_save)
-                setOnClickListener { finish() }
+                setOnClickListener {
+                    Toast.makeText(this@SceneEditActivity, R.string.writing_saved, Toast.LENGTH_SHORT).show()
+                    finish()
+                }
             })
         }
-        setContentView(ScrollView(this).apply { addView(form) })
+        setEditorContent(ScrollView(this).apply { addView(form) })
         title = getString(R.string.writing_scenes)
         show()
     }

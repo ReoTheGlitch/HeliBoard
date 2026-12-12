@@ -122,7 +122,11 @@ fun WritingScreen(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                 )
                 if (spicyOff.isEmpty())
-                    Preference(name = stringResource(R.string.writing_settings_spicy_everywhere), onClick = { })
+                    Text(
+                        stringResource(R.string.writing_settings_spicy_everywhere),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                    )
                 spicyOff.forEach { pkg ->
                     Preference(
                         name = appLabel(ctx, pkg),

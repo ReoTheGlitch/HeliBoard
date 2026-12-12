@@ -24,11 +24,13 @@ class WritingListEditActivity : Activity() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             gravity = Gravity.TOP
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            id = android.R.id.edit // so the text is kept when the screen turns
             if (savedInstanceState == null) setText(WritingLists.text(this@WritingListEditActivity))
         }
-        setContentView(LinearLayout(this).apply {
+        setEditorContent(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(padding, padding, padding, padding)
+            addView(editorTitle("✎ " + getString(R.string.writing_edit_lists)))
             addView(TextView(this@WritingListEditActivity).apply {
                 setText(R.string.writing_edit_lists_help)
                 setPadding(0, 0, 0, padding / 2)
@@ -41,6 +43,15 @@ class WritingListEditActivity : Activity() {
                     val added = merged.lines().count { it.isNotBlank() } - field.text.toString().lines().count { it.isNotBlank() }
                     field.setText(merged)
                     Toast.makeText(this@WritingListEditActivity, getString(R.string.writing_added_defaults, added), Toast.LENGTH_SHORT).show()
+                }
+            })
+            if (WritingLists.backup(this@WritingListEditActivity).isFile) addView(Button(this@WritingListEditActivity).apply {
+                setText(R.string.writing_restore_previous)
+                setOnClickListener {
+                    val previous = runCatching { WritingLists.backup(this@WritingListEditActivity).readText() }.getOrNull()
+                        ?: return@setOnClickListener
+                    field.setText(previous)
+                    Toast.makeText(this@WritingListEditActivity, R.string.writing_restored_previous, Toast.LENGTH_SHORT).show()
                 }
             })
             addView(Button(this@WritingListEditActivity).apply {
@@ -58,6 +69,9 @@ class WritingListEditActivity : Activity() {
     override fun onPause() {
         super.onPause()
         val text = field.text.toString()
-        if (text != WritingLists.text(this)) WritingLists.save(this, text)
+        val saved = WritingLists.text(this)
+        // an empty field never replaces the lists (e.g. if the text got lost)
+        if (text.isBlank() && saved.isNotBlank()) return
+        if (text != saved) WritingLists.save(this, text)
     }
 }

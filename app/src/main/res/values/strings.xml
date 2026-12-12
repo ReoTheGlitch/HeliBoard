@@ -1467,7 +1467,22 @@ New dictionary:
     <string name="writing_checking">Checking…</string>
     <string name="writing_check_fine">No mistakes found</string>
     <string name="writing_check_unavailable">The grammar check is not available on this device</string>
-    <string name="writing_fix_spelling">Fix all spelling</string>
+    <string name="writing_fix_spelling">Fix all spelling (%d)</string>
+    <!-- Writing tools: undo the last change of the tools -->
+    <string name="writing_restore_previous">Restore the lists before the last save</string>
+    <string name="writing_restored_previous">Restored, leave or save to keep them</string>
+    <string name="writing_undo">Undo the last change</string>
+    <string name="writing_undo_gone">The text changed since, nothing to undo</string>
+    <string name="writing_no_person">No I, you, he or she found</string>
+    <string name="writing_nothing_selected">Select text or put the cursor after a word</string>
+    <string name="writing_spicy_now_off">Spicy off in this app, crude suggestions too</string>
+    <string name="writing_spicy_now_on">Spicy on in this app</string>
+    <string name="writing_cancel">Cancel</string>
+    <string name="writing_check_no_text">Nothing to check here</string>
+    <string name="writing_check_cannot_fix">This app does not let the keyboard fix the text, only show the problems</string>
+    <string name="writing_add_word">Add word</string>
+    <string name="writing_word_added">“%s” added to your words</string>
+    <string name="writing_text_changed">The text changed, checked again</string>
     <!-- Edit tab: synonyms of the selected word or the word before the cursor -->
     <string name="writing_synonyms">Synonyms (selection or last word)</string>
     <string name="writing_show_synonyms">≈ Show synonyms</string>

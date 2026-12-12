@@ -79,12 +79,7 @@ class CardEditActivity : Activity() {
                 setOnClickListener { confirmDelete() }
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         })
-        setContentView(ScrollView(this).apply {
-            addView(form)
-            val attrs = obtainStyledAttributes(intArrayOf(android.R.attr.colorBackground))
-            setBackgroundColor(attrs.getColor(0, Color.BLACK))
-            attrs.recycle()
-        })
+        setEditorContent(ScrollView(this).apply { addView(form) })
         refresh()
     }
 
@@ -147,7 +142,7 @@ class CardEditActivity : Activity() {
         }
         showCast()
         form.addView(HorizontalScrollView(this).apply { addView(castRow) })
-        form.addView(Button(this).apply {
+        if (characters.isNotEmpty()) form.addView(Button(this).apply {
             setText(R.string.writing_card_make_scene)
             setOnClickListener { makeScene(characters) }
         })

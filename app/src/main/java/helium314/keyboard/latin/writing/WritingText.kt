@@ -6,8 +6,9 @@ import java.util.Locale
 /** text changes of the writing tools; they work on a word or a selection and can be applied again for more */
 object WritingText {
     // ---------- case ----------
-    fun upper(text: String) = text.uppercase(Locale.getDefault())
-    fun lower(text: String) = text.lowercase(Locale.getDefault())
+    /** in the language of the keyboard ([Locale.ROOT] if not known), not of the phone: "i" is "I" in English on a Turkish phone */
+    fun upper(text: String, locale: Locale = Locale.ROOT) = text.uppercase(locale)
+    fun lower(text: String, locale: Locale = Locale.ROOT) = text.lowercase(locale)
 
     /** first letter of each word upper case */
     fun title(text: String) = lower(text).replace(Regex("(^|[\\s\"(*_~\\-])(\\p{L})")) { it.groupValues[1] + it.groupValues[2].uppercase() }
