@@ -1444,6 +1444,31 @@ New dictionary:
      string will probably be removed once data gathering is finished (end of 2026 latest) -->
     <string name="gesture_data_swipe_o_scope">Tool for visualizing gesture data: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
 
+    <!-- writing tools: toolbar key and panel -->
+    <string name="writing_tools" tools:keep="@string/writing_tools">Writing tools</string>
+    <string name="writing_tab_edit">Edit</string>
+    <string name="writing_tab_sounds">Sounds</string>
+    <string name="writing_tab_check">Check</string>
+    <string name="writing_case">Case (selection or last word)</string>
+    <string name="writing_wrap">Wrap</string>
+    <string name="writing_moan">Moans and sounds</string>
+    <string name="writing_stretch">Stretch</string>
+    <string name="writing_stutter">S-stutter</string>
+    <string name="writing_trail">Trail ~</string>
+    <string name="writing_intensity">Louder!</string>
+    <string name="writing_broken">Broken…</string>
+    <string name="writing_pov">Point of view (selection or paragraph)</string>
+    <string name="writing_punctuation">Punctuation</string>
+    <string name="writing_count">%1$d words · %2$d chars</string>
+    <string name="writing_edit_lists">Edit lists</string>
+    <string name="writing_edit_lists_help">"## Name" starts a list, add [nsfw] after the name for a spicy list. One entry per line.</string>
+    <string name="writing_save">Save</string>
+    <string name="writing_saved">Saved</string>
+    <string name="writing_checking">Checking…</string>
+    <string name="writing_check_fine">No mistakes found</string>
+    <string name="writing_check_unavailable">The grammar check is not available on this device</string>
+    <string name="writing_fix_spelling">Fix all spelling</string>
+    <string name="writing_remove">(remove)</string>
     <string name="clipboard_screenshots">Screenshots in clipboard history</string>
     <string name="clipboard_screenshots_summary">New screenshots are added to the clipboard history, to paste them. Needs access to photos.</string>
     <string name="screenshot_clip_label">Screenshot</string>

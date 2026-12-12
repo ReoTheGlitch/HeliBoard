@@ -772,6 +772,7 @@ public class LatinIME extends InputMethodService implements
 
     void onStartInputViewInternal(EditorInfo editorInfo, boolean restarting) {
         mClipboardHistoryManager.updateScreenshotWatcher();
+        if (!restarting) mKeyboardSwitcher.hideWritingTools(); // the tools are for the text field they were opened in
         super.onStartInputView(editorInfo, restarting);
 
         setGestureDataGatheringMode(editorInfo, restarting);

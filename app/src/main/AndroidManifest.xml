@@ -117,6 +117,10 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
             </intent-filter>
         </activity>
 
+        <activity android:name="helium314.keyboard.latin.writing.WritingListEditActivity" android:exported="false"
+            android:label="@string/writing_edit_lists" android:windowSoftInputMode="adjustResize|stateAlwaysVisible"
+            android:theme="@style/platformActivityTheme" />
+
         <activity android:name="helium314.keyboard.keyboard.emoji.EmojiSearchActivity" android:exported="false"
             android:theme="@style/TransparentActivityTheme" android:excludeFromRecents="true" android:noHistory="true"
             android:windowSoftInputMode="adjustResize|stateAlwaysVisible" android:configChanges="orientation|screenSize"/>

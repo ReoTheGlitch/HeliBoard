@@ -27,6 +27,7 @@ import helium314.keyboard.event.Event
 import helium314.keyboard.keyboard.KeyboardLayoutSet.Companion.KeyboardLayoutSetException
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.getKeyboardTheme
 import helium314.keyboard.keyboard.clipboard.ClipboardHistoryView
+import helium314.keyboard.latin.writing.WritingToolsView
 import helium314.keyboard.keyboard.emoji.EmojiPalettesView
 import helium314.keyboard.keyboard.internal.KeyboardState
 import helium314.keyboard.keyboard.internal.LayoutDirective
@@ -83,6 +84,35 @@ class KeyboardSwitcher private constructor() {
         return view
     }
     private var emojiPalettes: EmojiPalettesView? = null
+    private val InputViewBinding.writingToolsView: WritingToolsView get() {
+        writingTools?.let { return it }
+        val view = mainKeyboardFrame.writingTools.inflate() as WritingToolsView
+        view.inputConnection = { latinIME.currentInputConnection }
+        view.onClose = { hideWritingTools() }
+        view.locale = { Settings.getValues().mLocale }
+        view.keyboardHeight = { keyboardView.measuredHeight }
+        writingTools = view
+        return view
+    }
+    private var writingTools: WritingToolsView? = null
+    val isShowingWritingTools get() = writingTools?.isShown == true
+
+    /** the writing tools over the letters keyboard; from emoji or clipboard it goes back to the letters first */
+    fun toggleWritingTools() {
+        val inputView = inputView ?: return
+        if (isShowingWritingTools) return hideWritingTools()
+        if (isShowingEmojiPalettes || isShowingClipboardHistory) onToggleKeyboard(KeyboardSwitchState.OTHER)
+        val view = inputView.writingToolsView
+        view.start()
+        view.isGone = false
+    }
+
+    fun hideWritingTools() {
+        writingTools?.let {
+            it.stop()
+            it.isGone = true
+        }
+    }
 
     // created on init, i.e. only available when set as active input method
     private lateinit var latinIME: LatinIME
@@ -141,6 +171,7 @@ class KeyboardSwitcher private constructor() {
         this.inputView = inputView
         emojiPalettes = null
         clipboardHistory = null
+        writingTools = null
         inputView.wrapperView.keyboardActionListener = latinIME.mKeyboardActionListener
         inputView.keyboardView.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled)
         inputView.keyboardView.setKeyboardActionListener(latinIME.mKeyboardActionListener)
@@ -291,6 +322,7 @@ class KeyboardSwitcher private constructor() {
     }
 
     fun onHideWindow() {
+        hideWritingTools()
         inputView?.keyboardView?.onHideWindow()
     }
 
@@ -319,6 +351,7 @@ class KeyboardSwitcher private constructor() {
     }
 
     fun onToggleKeyboard(toggleState: KeyboardSwitchState) {
+        hideWritingTools()
         val currentState = keyboardSwitchState
         Log.w(TAG, "onToggleKeyboard() : Current = $currentState : Toggle = $toggleState")
         if (currentState == toggleState) {
@@ -561,6 +594,7 @@ class KeyboardSwitcher private constructor() {
             if (KeyboardState.SwitchActions.DEBUG_ACTION) {
                 Log.d(TAG, "setEmojiKeyboard")
             }
+            hideWritingTools()
             inputView.wrapperView.isGone = false
             inputView.keyboardFrame.isGone = false
             inputView.keyboardView.isGone = true
@@ -582,6 +616,7 @@ class KeyboardSwitcher private constructor() {
             if (KeyboardState.SwitchActions.DEBUG_ACTION) {
                 Log.d(TAG, "setClipboardKeyboard")
             }
+            hideWritingTools()
             inputView.wrapperView.isGone = false
             inputView.keyboardFrame.isGone = false
             inputView.keyboardView.isGone = true
