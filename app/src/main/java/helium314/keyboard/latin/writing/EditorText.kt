@@ -31,15 +31,15 @@ class EditorText(private val ic: InputConnection) {
     /** the selection, else the word before the cursor ([paragraph]: the paragraph before the cursor) */
     fun target(paragraph: Boolean = false): Target? {
         ic.finishComposingText()
-        val e = extracted()
         val selected = ic.getSelectedText(0)?.toString()
         if (!selected.isNullOrEmpty()) {
-            val start = e?.let { it.startOffset + minOf(it.selectionStart, it.selectionEnd) }
+            // the whole text (up to 100k characters) is only needed for the position of a selection
+            val start = extracted()?.let { it.startOffset + minOf(it.selectionStart, it.selectionEnd) }
             return Target(selected, true, start)
         }
         val before = ic.getTextBeforeCursor(if (paragraph) 3000 else 100, 0)?.toString() ?: return null
         val text = if (paragraph) before.substringAfterLast('\n').trimStart()
-            else Regex("[\\p{L}\\p{N}'’*~_\"(\\-!?.…–—]+\\s?$").find(before)?.value ?: return null
+            else WORD_BEFORE_CURSOR.find(before)?.value ?: return null
         if (text.isBlank()) return null
         return Target(text, false, null)
     }
@@ -89,5 +89,9 @@ class EditorText(private val ic: InputConnection) {
         ic.setSelection(start, end)
         ic.commitText(replacement, 1)
         ic.endBatchEdit()
+    }
+
+    private companion object {
+        val WORD_BEFORE_CURSOR = Regex("[\\p{L}\\p{N}'’*~_\"(\\-!?.…–—]+\\s?$")
     }
 }
