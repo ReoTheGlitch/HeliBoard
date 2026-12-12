@@ -12,7 +12,8 @@ if [ ! -d llama.cpp ]; then
 fi
 GENERATOR=$(command -v ninja >/dev/null && echo Ninja || echo "Unix Makefiles")
 
-# the phone: armv8.2-a with dot product, which every 64-bit phone since about 2018 has
+# the phone: armv8.2-a with dot product, which every 64-bit phone since about 2018 has; llama.cpp needs Android 7 (API 24),
+# on older versions the library does not load and the AI writing does not run
 cmake -S . -B build-android -G "$GENERATOR" \
     -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
     -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DANDROID_STL=c++_static \

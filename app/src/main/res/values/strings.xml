@@ -1552,6 +1552,24 @@ New dictionary:
     <string name="writing_settings_delete_drafts_confirm">Delete all %d drafts?</string>
     <!-- Writing tools: the tab with character cards, story bibles and snippets to paste -->
     <string name="writing_tab_cards">Cards</string>
+    <string name="writing_tab_ai">AI</string>
+    <string name="writing_ai_fix">Fix</string>
+    <string name="writing_ai_rewrite">Rewrite</string>
+    <string name="writing_ai_continue">Continue</string>
+    <string name="writing_ai_shorter">Shorter</string>
+    <string name="writing_ai_spicier">Spicier</string>
+    <string name="writing_ai_off">AI writing is off. Turn it on and download a model in Settings › Writing tools › AI writing.</string>
+    <string name="writing_ai_no_model">No AI model yet: download one in Settings › Writing tools › AI writing.</string>
+    <string name="writing_ai_help">%s, on this phone only. Works on the selection, or on the paragraph before the cursor. Tap the result to put it in, ↶ takes it back.</string>
+    <string name="writing_ai_loading">Loading the model…</string>
+    <string name="writing_ai_writing">Writing… %d words</string>
+    <string name="writing_ai_done">Tap the text to put it in</string>
+    <string name="writing_ai_failed">The model could not run. Is there enough free memory?</string>
+    <string name="writing_ai_refused">The model refused. Try again, or use an uncensored model.</string>
+    <string name="writing_ai_empty">The model wrote nothing. Try again.</string>
+    <string name="writing_ai_put_in">Put in</string>
+    <string name="writing_ai_again">Again</string>
+    <string name="writing_ai_discard">Discard</string>
     <!-- Cards tab: texts of fields kept when the keyboard closed, to get them back -->
     <string name="writing_drafts">Drafts (hold to delete)</string>
     <string name="writing_drafts_on">📝 Keep drafts: on</string>
