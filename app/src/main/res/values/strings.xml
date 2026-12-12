@@ -1553,6 +1553,8 @@ New dictionary:
     <!-- Writing tools: the tab with character cards, story bibles and snippets to paste -->
     <string name="writing_tab_cards">Cards</string>
     <!-- Cards tab: texts of fields kept when the keyboard closed, to get them back -->
+    <string name="writing_settings_beat_suggestions">Beats after a closing quote</string>
+    <string name="writing_settings_beat_suggestions_info">After you close what\'s said with a quote, the suggestion bar shows beats like *bites her lip* from your [beat] lists, with the names of the scene</string>
     <string name="writing_drafts">Drafts (hold to delete)</string>
     <string name="writing_drafts_on">📝 Keep drafts: on</string>
     <string name="writing_drafts_off">📝 Keep drafts: off</string>

@@ -35,6 +35,7 @@ import helium314.keyboard.latin.utils.previewDark
 import helium314.keyboard.latin.writing.CardEditActivity
 import helium314.keyboard.latin.writing.CardKind
 import helium314.keyboard.latin.writing.Cards
+import helium314.keyboard.latin.writing.BeatSuggestions
 import helium314.keyboard.latin.writing.Drafts
 import helium314.keyboard.latin.writing.SceneEditActivity
 import helium314.keyboard.latin.writing.Scenes
@@ -134,6 +135,13 @@ fun WritingScreen(
                         onClick = { SpicyApps.set(prefs, pkg, true); version++ },
                     )
                 }
+
+                SwitchPreference(
+                    name = stringResource(R.string.writing_settings_beat_suggestions),
+                    description = stringResource(R.string.writing_settings_beat_suggestions_info),
+                    key = BeatSuggestions.PREF,
+                    default = true,
+                )
 
                 PreferenceCategory(stringResource(R.string.writing_settings_drafts))
                 SwitchPreference(

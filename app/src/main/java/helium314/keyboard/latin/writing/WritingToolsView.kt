@@ -862,7 +862,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     companion object {
-        private const val PREF_VOICE = "writing_voice"
+        const val PREF_VOICE = "writing_voice"
         private const val PREF_TAB = "writing_tab"
         private const val PREF_LIST = "writing_list"
         private const val MAX_DRAFTS = 30

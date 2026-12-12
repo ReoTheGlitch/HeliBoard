@@ -61,6 +61,7 @@ import helium314.keyboard.latin.suggestions.Suggest.OnGetSuggestedWordsCallback;
 import helium314.keyboard.latin.suggestions.SuggestedWords;
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo;
 import helium314.keyboard.latin.suggestions.SuggestionStripViewAccessor;
+import helium314.keyboard.latin.writing.BeatSuggestions;
 import helium314.keyboard.latin.utils.AsyncResultHolder;
 import helium314.keyboard.latin.utils.GestureDataGatheringKt;
 import helium314.keyboard.latin.utils.InputTypeUtils;
@@ -297,6 +298,20 @@ public final class InputLogic {
             // Rely on onCodeInput to do the complicated swapping/stripping logic consistently.
             Event event = Event.createPunctuationSuggestionPickedEvent(suggestionInfo);
             return onCodeInput(settingsValues, event, keyboardCapsMode, handler);
+        }
+        if (BeatSuggestions.isBeat(suggestionInfo) && !mWordComposer.isComposingWord()) {
+            // a beat after a closing quote: put it in as it is, it's not a word to learn
+            final InputTransaction beatTransaction = new InputTransaction(settingsValues, Event.createSuggestionPickedEvent(suggestionInfo),
+                    SystemClock.uptimeMillis(), mSpaceState, keyboardCapsMode);
+            beatTransaction.setDidAffectContents();
+            mConnection.beginBatchEdit();
+            mConnection.commitText(BeatSuggestions.textToInsert(suggestion, mConnection.getCodePointBeforeCursor()), 1);
+            mConnection.endBatchEdit();
+            BeatSuggestions.picked(mLatinIME, suggestion);
+            mSpaceState = SpaceState.NONE;
+            beatTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
+            handler.postUpdateSuggestionStrip(InputStyle.NONE);
+            return beatTransaction;
         }
         if (GestureDataGatheringKt.useBackgroundGathering) {
             if (mWordComposer.isBatchMode())
@@ -1190,12 +1205,12 @@ public final class InputLogic {
             }
 
             startDoubleSpacePeriodCountdown(inputTransaction);
-            if (wasComposingWord || mSuggestedWords.isEmpty()) {
-                inputTransaction.setRequiresUpdateSuggestions();
-            }
-
             if (!shouldAvoidSendingCode) {
                 mConnection.commitCodePoint(codePoint);
+            }
+            if (wasComposingWord || mSuggestedWords.isEmpty()
+                    || BeatSuggestions.afterClosingQuote(mConnection.getTextBeforeCursor(200, 0))) {
+                inputTransaction.setRequiresUpdateSuggestions();
             }
         } else {
             if (SpaceState.PHANTOM == inputTransaction.getSpaceState()
@@ -1231,6 +1246,10 @@ public final class InputLogic {
             mConnection.commitCodePoint(codePoint);
 
             if (isInlineEmojiSearchAction()) {
+                inputTransaction.setRequiresUpdateSuggestions();
+            } else if ((codePoint == '"' || codePoint == '\u201D')
+                    && BeatSuggestions.afterClosingQuote(mConnection.getTextBeforeCursor(200, 0))) {
+                // beats after what's said
                 inputTransaction.setRequiresUpdateSuggestions();
             } else {
                 // Set punctuation right away. onUpdateSelection will fire but tests whether it is
@@ -2501,6 +2520,18 @@ public final class InputLogic {
                         && isInlineEmojiSearchAction()) {
             searchForEmojiInline(sequenceNumber, callback);
             return;
+        }
+        if (inputStyle != InputStyle.UPDATE_BATCH && inputStyle != InputStyle.TAIL_BATCH
+                && !mWordComposer.isComposingWord() && textAtCursor != null
+                && BeatSuggestions.afterClosingQuote(textAtCursor.getText().subSequence(0, textAtCursor.getCursorPosition()))) {
+            final EditorInfo editorInfo = getCurrentInputEditorInfo();
+            final List<String> beats = BeatSuggestions.beats(mLatinIME, editorInfo == null ? null : editorInfo.packageName);
+            if (!beats.isEmpty()) {
+                final ArrayList<SuggestedWordInfo> infos = BeatSuggestions.suggestions(beats);
+                callback.onGetSuggestedWords(new SuggestedWords(infos, null, null, false, false, false,
+                        InputStyle.PREDICTION, sequenceNumber));
+                return;
+            }
         }
         final SettingsValues settingsValues = Settings.getValues();
         mWordComposer.adviseCapitalizedModeBeforeFetchingSuggestions(
