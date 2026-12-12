@@ -59,7 +59,7 @@ object Scenes {
         WritingFiles.write(file(context), json.toString(2))
     }
 
-    private val PLACEHOLDER = Regex("\\{(me|her|other|them|her[1-5])}")
+    private val PLACEHOLDER = Regex("\\{(me|her|other|them|her[1-5])\\}")
 
     /** puts the names of the scene into [text]; without a name, a word that fits in its place */
     fun fill(text: String, scene: Scene?, focus: Int): String {
