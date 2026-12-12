@@ -1537,7 +1537,7 @@ New dictionary:
     <string name="writing_scene_delete_confirm">Delete the scene \"%s\"?</string>
     <!-- Settings page of the writing tools -->
     <string name="writing_settings_summary">Cards, sound lists, scene names, spicy per app, drafts</string>
-    <string name="writing_settings_intro">Open the writing tools with the pen key ✎ in the keyboard\'s toolbar: Edit (case, wrap, moans, point of view, synonyms), Sounds, Cards and Check (grammar and repeated words). Everything can also be set up here.</string>
+    <string name="writing_settings_intro">Where: the pen key ✎ on the bar above the keyboard, at the left of the suggestions (if it is not there, tap the arrow at the left of the bar). It opens the writing tools over the keyboard: Sounds (moans, dirty talk, beats, 🔀 Combo, 🎲 Random, names of the scene), Cards (characters, story bibles, snippets, drafts), Edit (case, wrap, moans, point of view, synonyms) and Check (grammar). Spicy lists are hidden in apps where 🌶 is off. Everything can also be set up here.</string>
     <string name="writing_settings_toolbar">Show or move the pen key ✎ of the writing tools</string>
     <string name="writing_settings_lists">Change, add or remove sounds and lines; add new lines from app updates</string>
     <string name="writing_settings_scenes">Names for {me}, {her}, {other} and {them} in the lines</string>

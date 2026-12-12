@@ -138,8 +138,9 @@ val defaultToolbarPref by lazy {
             others.joinToString(Separators.ENTRY) { it.name + Separators.KV + false }
 }
 
+// the writing tools are pinned, so they are always on the suggestion strip and not only in the expanded toolbar
 val defaultPinnedToolbarPref = entries.filterNot { it == CLOSE_HISTORY }.joinToString(Separators.ENTRY) {
-    it.name + Separators.KV + false
+    it.name + Separators.KV + (it == WRITING_TOOLS)
 }
 
 val defaultClipboardToolbarPref by lazy {
@@ -154,7 +155,21 @@ fun upgradeToolbarPrefs(prefs: SharedPreferences) {
     upgradeToolbarPref(prefs, Settings.PREF_TOOLBAR_KEYS, defaultToolbarPref)
     upgradeToolbarPref(prefs, Settings.PREF_PINNED_TOOLBAR_KEYS, defaultPinnedToolbarPref)
     upgradeToolbarPref(prefs, Settings.PREF_CLIPBOARD_TOOLBAR_KEYS, defaultClipboardToolbarPref)
+    pinWritingToolsOnce(prefs)
 }
+
+/** pins the writing tools once for those who had the app before they were pinned by default (they were hard to find) */
+private fun pinWritingToolsOnce(prefs: SharedPreferences) {
+    if (prefs.getBoolean(PINNED_WRITING_TOOLS_ONCE, false)) return
+    val pinned = prefs.getString(Settings.PREF_PINNED_TOOLBAR_KEYS, null)
+    prefs.edit {
+        if (pinned != null) putString(Settings.PREF_PINNED_TOOLBAR_KEYS, pinned.split(Separators.ENTRY).joinToString(Separators.ENTRY) {
+            if (it.substringBefore(Separators.KV) == WRITING_TOOLS.name) WRITING_TOOLS.name + Separators.KV + true else it
+        })
+        putBoolean(PINNED_WRITING_TOOLS_ONCE, true)
+    }
+}
+private const val PINNED_WRITING_TOOLS_ONCE = "writing_tools_pinned_once"
 
 private fun upgradeToolbarPref(prefs: SharedPreferences, pref: String, default: String) {
     if (!prefs.contains(pref)) return
