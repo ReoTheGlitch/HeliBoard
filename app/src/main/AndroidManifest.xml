@@ -15,6 +15,9 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- only for searching GIFs and stickers, with an API key the user adds -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- only to add new screenshots to the clipboard history, when the user turns it on -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 
     <application android:label="@string/english_ime_name"
             android:name="helium314.keyboard.latin.App"

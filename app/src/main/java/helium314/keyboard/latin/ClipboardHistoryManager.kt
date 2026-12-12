@@ -47,6 +47,10 @@ class ClipboardHistoryManager(
     private var clipboardSuggestionView: View? = null
     private var clipboardDao: ClipboardDao? = null
     private var tempPrimaryClip = false
+    private val screenshotWatcher by lazy { ScreenshotWatcher(latinIME) }
+
+    /** watches for screenshots if that's on and allowed; checked when the keyboard is shown, the permission is given in the settings */
+    fun updateScreenshotWatcher() = screenshotWatcher.update()
 
     fun onCreate() {
         clipboardManager = latinIME.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -58,6 +62,7 @@ class ClipboardHistoryManager(
 
     fun onDestroy() {
         clipboardManager.removePrimaryClipChangedListener(this)
+        screenshotWatcher.stop()
     }
 
     override fun onPrimaryClipChanged() {

@@ -3,6 +3,10 @@ package helium314.keyboard.settings.screens
 
 import android.content.Context
 import android.media.AudioManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.edit
+import helium314.keyboard.latin.ScreenshotWatcher
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -84,6 +88,8 @@ fun PreferencesScreen(
         if (clipboardHistoryEnabled) Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME else null,
         if (clipboardHistoryEnabled) Settings.PREF_CLIPBOARD_HISTORY_PINNED_FIRST else null,
         if (clipboardHistoryEnabled) Settings.PREF_CLIPBOARD_USE_FILES else null,
+        if (clipboardHistoryEnabled && prefs.getBoolean(Settings.PREF_CLIPBOARD_USE_FILES, Defaults.PREF_CLIPBOARD_USE_FILES))
+            Settings.PREF_CLIPBOARD_SCREENSHOTS else null,
         if (clipboardHistoryEnabled && prefs.getBoolean(Settings.PREF_CLIPBOARD_USE_FILES, Defaults.PREF_CLIPBOARD_USE_FILES))
             Settings.PREF_CLIPBOARD_FILES_SIZE_LIMIT else null,
         SettingsWithoutKey.CLIPBOARD_EXPORT_IMPORT,
@@ -197,6 +203,19 @@ fun createPreferencesSettings(context: Context) = listOf(
     },
     Setting(context, Settings.PREF_CLIPBOARD_USE_FILES, R.string.clipboard_history_files) {
         SwitchPreference(it, Defaults.PREF_CLIPBOARD_USE_FILES)
+    },
+    Setting(context, Settings.PREF_CLIPBOARD_SCREENSHOTS, R.string.clipboard_screenshots, R.string.clipboard_screenshots_summary) { setting ->
+        val ctx = LocalContext.current
+        // reading images needs the permission, the switch is turned on when it's given
+        val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) ctx.prefs().edit { putBoolean(setting.key, true) }
+        }
+        SwitchPreference(setting, Defaults.PREF_CLIPBOARD_SCREENSHOTS, allowCheckedChange = { on ->
+            if (on && !ScreenshotWatcher.hasPermission(ctx)) {
+                launcher.launch(ScreenshotWatcher.permission)
+                false
+            } else true
+        })
     },
     Setting(context, Settings.PREF_CLIPBOARD_FILES_SIZE_LIMIT, R.string.clipboard_history_max_file_size) { setting ->
         SliderPreference(

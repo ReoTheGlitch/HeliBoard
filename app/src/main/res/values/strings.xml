@@ -1444,6 +1444,9 @@ New dictionary:
      string will probably be removed once data gathering is finished (end of 2026 latest) -->
     <string name="gesture_data_swipe_o_scope">Tool for visualizing gesture data: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
 
+    <string name="clipboard_screenshots">Screenshots in clipboard history</string>
+    <string name="clipboard_screenshots_summary">New screenshots are added to the clipboard history, to paste them. Needs access to photos.</string>
+    <string name="screenshot_clip_label">Screenshot</string>
     <!-- GIFs and stickers tab of the emoji keyboard; "Search KLIPY" is required wording of KLIPY -->
     <string name="text_style_recents_empty">Texts you insert show up here</string>
     <string name="gif_search_klipy">Search KLIPY</string>
