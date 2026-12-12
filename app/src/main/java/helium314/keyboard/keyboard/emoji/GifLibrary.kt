@@ -93,7 +93,7 @@ internal class GifLibrary private constructor(context: Context, val dbFile: File
 
     /** the ones whose files are not all downloaded yet, newest first; ones that failed often are left */
     fun pending(limit: Int): List<Entry> = query(
-        "(preview_file IS NULL OR send_file IS NULL) AND tries < $MAX_TRIES", emptyArray(), "seen DESC, rowid DESC", limit.toString())
+        "(preview_file IS NULL OR send_file IS NULL) AND tries < $MAX_TRIES", emptyArray(), "tries ASC, seen DESC, rowid DESC", limit.toString())
 
     fun entry(provider: GifProvider, kind: GifKind, id: String): Entry? =
         query("provider = ? AND kind = ? AND id = ?", arrayOf(provider.name, kind.name, id), null, "1").firstOrNull()
@@ -239,7 +239,8 @@ internal class GifLibrary private constructor(context: Context, val dbFile: File
     companion object {
         private const val TAG = "GifLibrary"
         private const val VERSION = 1
-        const val MAX_TRIES = 3
+        /** a failed download is tried again in later runs (the ones that never failed first), it's only given up when it's surely gone */
+        const val MAX_TRIES = 10
         private val COLUMNS = arrayOf("provider", "kind", "id", "title", "preview_url", "send_url", "send_mime", "alt_url",
             "alt_mime", "page_url", "onsent_url", "preview_file", "send_file", "added")
         private var instance: GifLibrary? = null

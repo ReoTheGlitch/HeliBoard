@@ -45,6 +45,7 @@ import helium314.keyboard.event.InputTransaction;
 import helium314.keyboard.keyboard.KeyboardId;
 import helium314.keyboard.keyboard.KeyboardLayoutSet;
 import helium314.keyboard.keyboard.KeyboardSwitcher;
+import helium314.keyboard.keyboard.emoji.GifDownloader;
 import helium314.keyboard.keyboard.MainKeyboardView;
 import helium314.keyboard.latin.common.ColorType;
 import helium314.keyboard.latin.common.Constants;
@@ -781,6 +782,7 @@ public class LatinIME extends InputMethodService implements
     void onStartInputViewInternal(EditorInfo editorInfo, boolean restarting) {
         mClipboardHistoryManager.updateScreenshotWatcher();
         if (!restarting) mKeyboardSwitcher.hideWritingTools(); // the tools are for the text field they were opened in
+        if (!restarting) GifDownloader.INSTANCE.start(this); // finish saving the GIFs and stickers that were not downloaded yet
         super.onStartInputView(editorInfo, restarting);
 
         setGestureDataGatheringMode(editorInfo, restarting);
