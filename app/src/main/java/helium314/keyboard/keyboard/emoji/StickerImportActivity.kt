@@ -34,21 +34,33 @@ class StickerImportActivity : Activity() {
             val uris = mutableListOf<Uri>()
             data.clipData?.let { clip -> for (i in 0 until clip.itemCount) uris.add(clip.getItemAt(i).uri) }
             if (uris.isEmpty()) data.data?.let { uris.add(it) }
-            var added = 0
-            uris.forEach { uri ->
-                try {
-                    val extension = SavedGifs.extension(contentResolver.getType(uri)) ?: return@forEach
-                    val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@forEach
-                    if (bytes.size > MAX_SIZE) return@forEach
-                    SavedGifs.add(this, bytes, extension)
-                    added++
-                } catch (e: Exception) {
-                    Log.w(TAG, "could not add $uri", e)
+            // files can be large, they are copied away from the main thread
+            Thread {
+                val added = copy(uris)
+                runOnUiThread {
+                    Toast.makeText(this, getString(R.string.gif_imported, added), Toast.LENGTH_SHORT).show()
+                    finish()
                 }
-            }
-            Toast.makeText(this, getString(R.string.gif_imported, added), Toast.LENGTH_SHORT).show()
+            }.start()
+            return
         }
         finish()
+    }
+
+    private fun copy(uris: List<Uri>): Int {
+        var added = 0
+        uris.forEach { uri ->
+            try {
+                val extension = SavedGifs.extension(contentResolver.getType(uri)) ?: return@forEach
+                val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@forEach
+                if (bytes.size > MAX_SIZE) return@forEach
+                SavedGifs.add(this, bytes, extension)
+                added++
+            } catch (e: Exception) {
+                Log.w(TAG, "could not add $uri", e)
+            }
+        }
+        return added
     }
 
     companion object {

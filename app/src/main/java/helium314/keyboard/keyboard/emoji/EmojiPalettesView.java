@@ -13,16 +13,21 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
+import android.os.Build;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
@@ -144,7 +149,7 @@ public final class EmojiPalettesView extends LinearLayout
 
         @Override
         public int getItemCount() {
-            return mEmojiCategory.getShownCategories().size();
+            return mEmojiCategory.getPagedCategoryCount(); // the panels at the end are not pages
         }
 
         @Override
@@ -258,7 +263,11 @@ public final class EmojiPalettesView extends LinearLayout
         iconView.setContentDescription(mEmojiCategory.getAccessibilityDescription(category));
         iconView.setTag(category);
         host.addView(iconView);
-        iconView.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        // the tabs share the width, but don't get narrower than a comfortable touch target; then the strip scrolls
+        final int count = mEmojiCategory.getShownCategories().size();
+        final int minWidth = (int) (44 * getResources().getDisplayMetrics().density);
+        final int width = Math.max(minWidth, ResourceUtils.getKeyboardWidth(getContext(), Settings.getValues()) / count);
+        iconView.setLayoutParams(new LinearLayout.LayoutParams(width, ViewGroup.LayoutParams.MATCH_PARENT));
         iconView.setOnClickListener(this);
         if (category == EmojiCategory.Category.RECENTS) {
             iconView.setOnLongClickListener(v -> {
@@ -530,23 +539,54 @@ public final class EmojiPalettesView extends LinearLayout
         if (initial || oldCategory != category) {
             mEmojiCategory.setCurrentCategory(category);
 
-            if (mPager.getScrollState() != ViewPager2.SCROLL_STATE_DRAGGING) {
-                // Not swiping
-                mPager.setCurrentItem(mEmojiCategory.getTabIdFromCategoryId(
-                                mEmojiCategory.getCurrentCategory()), ! initial && ! isAnimationsDisabled());
+            if (mPager.getScrollState() != ViewPager2.SCROLL_STATE_DRAGGING && !mEmojiCategory.isPanel(category)) {
+                // Not swiping; coming from a panel the pager is hidden, sliding over all pages would look odd
+                mPager.setCurrentItem(mEmojiCategory.getTabIdFromCategoryId(category),
+                        !initial && !isAnimationsDisabled() && !mEmojiCategory.isPanel(oldCategory));
             }
 
             if (Settings.getValues().isSecondaryStripVisible()) {
                 View old = mTabStrip.findViewWithTag(oldCategory);
                 View current = mTabStrip.findViewWithTag(category);
 
-                if (old instanceof ImageView)
+                if (old instanceof ImageView) {
                     Settings.getValues().mColors.setColor((ImageView) old, ColorType.EMOJI_CATEGORY);
-                if (current instanceof ImageView)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) old.setForeground(null);
+                }
+                if (current instanceof ImageView) {
                     Settings.getValues().mColors.setColor((ImageView) current, ColorType.EMOJI_CATEGORY_SELECTED);
+                    showSelectedTab(current, !initial);
+                }
             }
             if (!initial) updateBigLettersPanel(false);
         }
+    }
+
+    /** a soft pill behind the selected tab, and the tab scrolled into view */
+    private void showSelectedTab(final View tab, final boolean animate) {
+        final float density = getResources().getDisplayMetrics().density;
+        final GradientDrawable pill = new GradientDrawable();
+        pill.setCornerRadius(100 * density);
+        pill.setColor(ColorUtils.setAlphaComponent(mColors.get(ColorType.EMOJI_CATEGORY_SELECTED), 40));
+        final int inset = (int) (5 * density);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) // older versions only have the color of the icon
+            tab.setForeground(new InsetDrawable(pill, (int) (2 * density), inset, (int) (2 * density), inset));
+        if (tab.getParent() instanceof View && ((View) tab.getParent()).getParent() instanceof HorizontalScrollView) {
+            final HorizontalScrollView scroll = (HorizontalScrollView) ((View) tab.getParent()).getParent();
+            scroll.post(() -> {
+                final int x = tab.getLeft() - (scroll.getWidth() - tab.getWidth()) / 2;
+                if (animate && !isAnimationsDisabled()) scroll.smoothScrollTo(x, 0);
+                else scroll.scrollTo(x, 0);
+            });
+        }
+    }
+
+    /** switching between emoji pages and panels is softer with a short fade */
+    private void fadeIn(final View view) {
+        if (isAnimationsDisabled()) return;
+        view.animate().cancel();
+        view.setAlpha(0f);
+        view.animate().alpha(1f).setDuration(160).start();
     }
 
     private boolean isPanelShown() {
@@ -579,8 +619,10 @@ public final class EmojiPalettesView extends LinearLayout
                 mBigLettersPanel.stop();
                 mGifPanel.start(mKeyboardActionListener);
             }
+            if (!force) fadeIn(showLetters ? mBigLettersPanel : mGifPanel);
             requestLayout();
         } else {
+            if (!force) fadeIn(mPager);
             mBigLettersPanel.stop();
             mGifPanel.stop();
             bottomRow.setKeyboardActionListener(mBottomRowListener);

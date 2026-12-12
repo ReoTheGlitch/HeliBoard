@@ -44,7 +44,14 @@ class EmojiPanelTest {
         val tabNames = (0 until tabs.childCount).map { tabs.getChildAt(it).contentDescription.toString() }
         // runes and Galactic letters are styles of the one text converter tab, they have no tabs of their own
         assertTrue("Elder Futhark runes" !in tabNames && "Standard Galactic Alphabet" !in tabNames, tabNames.toString())
-        assertEquals("Text styles", tabNames.last())
+        // the panels come last, the pages that can be swiped through end before them
+        assertEquals(listOf("Kaomoji", "Text styles", "GIFs and stickers"), tabNames.takeLast(3))
+        val pager = keyboardSwitcher.visibleKeyboardView!!.findViewById<androidx.viewpager2.widget.ViewPager2>(helium314.keyboard.latin.R.id.emoji_pager)
+        assertEquals(tabNames.size - 2, pager.adapter!!.itemCount)
+        // tabs are wide enough to touch, the strip scrolls
+        val minWidth = 44 * latinIME.resources.displayMetrics.density
+        assertTrue((0 until tabs.childCount).all { tabs.getChildAt(it).layoutParams.width >= minWidth - 1 })
+        assertTrue(tabs.parent is android.widget.HorizontalScrollView)
 
         val view = keyboardSwitcher.visibleKeyboardView as EmojiPalettesView
         val category = EmojiPalettesView::class.java.getDeclaredField("mEmojiCategory")

@@ -1445,6 +1445,7 @@ New dictionary:
     <string name="gesture_data_swipe_o_scope">Tool for visualizing gesture data: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
 
     <!-- GIFs and stickers tab of the emoji keyboard; "Search KLIPY" is required wording of KLIPY -->
+    <string name="text_style_recents_empty">Texts you insert show up here</string>
     <string name="gif_search_klipy">Search KLIPY</string>
     <string name="gif_search_giphy">Search GIPHY</string>
     <string name="gif_powered_by_giphy">Powered by GIPHY</string>

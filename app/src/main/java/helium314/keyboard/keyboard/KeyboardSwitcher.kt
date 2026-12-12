@@ -311,7 +311,7 @@ class KeyboardSwitcher private constructor() {
         inputView.wrapperView.isGone = Settings.getInstance().readShowToolbarOnly() && toggleState == KeyboardSwitchState.OTHER
         emojiPalettes?.isGone = true
         emojiPalettes?.stopEmojiPalettes()
-        inputView.emojiTabStrip.isGone = true
+        inputView.emojiTabStripScrollView.isGone = true
         inputView.clipboardStripScrollView.isGone = true
         inputView.suggestionStripView.isVisible = latinIME.hasSuggestionStripView()
         clipboardHistory?.isGone = true
@@ -567,7 +567,7 @@ class KeyboardSwitcher private constructor() {
             inputView.suggestionStripView.isGone = true
             inputView.stripContainer.isVisible = Settings.getValues().isSecondaryStripVisible
             inputView.clipboardStripScrollView.isGone = true
-            inputView.emojiTabStrip.isGone = false
+            inputView.emojiTabStripScrollView.isGone = false
             clipboardHistory?.stopClipboardHistory() // gives back the key handling if the clipboard keyboard was typing
             clipboardHistory?.isGone = true
             inputView.emojiPalettesView.startEmojiPalettes(
@@ -585,7 +585,7 @@ class KeyboardSwitcher private constructor() {
             inputView.wrapperView.isGone = false
             inputView.keyboardFrame.isGone = false
             inputView.keyboardView.isGone = true
-            inputView.emojiTabStrip.isGone = true
+            inputView.emojiTabStripScrollView.isGone = true
             inputView.suggestionStripView.isGone = true
             inputView.stripContainer.isVisible = Settings.getValues().isSecondaryStripVisible
             inputView.clipboardStripScrollView.post { inputView.clipboardStripScrollView.fullScroll(HorizontalScrollView.FOCUS_RIGHT) }
@@ -713,6 +713,7 @@ class KeyboardSwitcher private constructor() {
         private val InputViewBinding.keyboardFrame get() = mainKeyboardFrame.root
         private val InputViewBinding.keyboardView get() = mainKeyboardFrame.keyboardView
         private val InputViewBinding.emojiTabStrip get() = mainKeyboardFrame.stripContainer.emojiTabStrip
+        private val InputViewBinding.emojiTabStripScrollView get() = mainKeyboardFrame.stripContainer.emojiTabStripScrollView
         private val InputViewBinding.clipboardStripScrollView get() = mainKeyboardFrame.stripContainer.clipboardStripScrollView
         private val InputViewBinding.suggestionStripView get() = mainKeyboardFrame.stripContainer.suggestionStripView
         private val InputViewBinding.stripContainer get() = mainKeyboardFrame.stripContainer.root

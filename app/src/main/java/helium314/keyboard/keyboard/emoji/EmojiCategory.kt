@@ -53,9 +53,13 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
         if (canShowFlagEmoji()) CategoryProperties(Category.FLAGS) else null,
         CategoryProperties(Category.EMOTICONS),
         CategoryProperties(Category.KAOMOJI),
-        CategoryProperties(Category.GIFS), // searched online with the user's KLIPY or GIPHY key, and saved ones
+        // the tabs that are panels instead of emoji pages come last, swiping through the pages ends before them
         CategoryProperties(Category.LETTERS), // the text converter: big letters, runes and Galactic letters
+        CategoryProperties(Category.GIFS), // searched online with the user's KLIPY or GIPHY key, and saved ones
     )
+
+    /** the categories before the panels, they are the pages that can be swiped through */
+    val pagedCategoryCount get() = shownCategories.count { !it.category.isPanel }
 
     private val categoryKeyboardMap = ConcurrentHashMap<Long, DynamicGridKeyboard>()
 
@@ -238,7 +242,9 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
     }
 
     // the text styles tab (and the old rune and Galactic tabs, which are part of it now) have no emoji keys
-    private val Category.hasNoKeys get() = this == Category.LETTERS || this == Category.GIFS || this == Category.RUNES || this == Category.GALACTIC
+    /** tabs that show a panel with a field and the normal keyboard instead of emoji pages */
+    val Category.isPanel get() = this == Category.LETTERS || this == Category.GIFS
+    private val Category.hasNoKeys get() = isPanel || this == Category.RUNES || this == Category.GALACTIC
 
     companion object {
         private const val KAOMOJI_COLUMNS = 3f

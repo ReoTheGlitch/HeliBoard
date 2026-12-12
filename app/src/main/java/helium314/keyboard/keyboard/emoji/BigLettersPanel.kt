@@ -177,7 +177,17 @@ internal class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearL
     private fun showRecents() {
         recentRow.removeAllViews()
         val recents = style.recents.get()
-        recentScroll.isVisible = recents.isNotEmpty()
+        // the row stays, so the keyboard doesn't change its height when the first text is added
+        if (recents.isEmpty()) {
+            recentRow.addView(TextView(context).apply {
+                text = context.getString(R.string.text_style_recents_empty)
+                maxLines = 1
+                gravity = Gravity.CENTER_VERTICAL
+                setTextColor(ColorUtils.setAlphaComponent(textColor, 130))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                setPadding(padding, 0, padding, 0)
+            }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+        }
         recents.forEach { plain ->
             recentRow.addView(TextView(context).apply {
                 text = style.convert(plain)

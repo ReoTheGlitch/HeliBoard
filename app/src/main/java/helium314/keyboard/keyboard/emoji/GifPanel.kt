@@ -93,6 +93,10 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
     var typing = false
         private set
     private var page = 0
+    private var shownTab: Tab? = null
+    private var shownProvider: GifProvider? = null
+    private var trendingLoadedAt = 0L
+    private val imageJobs = HashMap<ImageView, Job>()
     private var hasMore = false
     private var loading = false
 
@@ -163,7 +167,18 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        (grid.layoutManager as GridLayoutManager).spanCount = max(3, (w / density / 110).toInt())
+        val layoutManager = grid.layoutManager as GridLayoutManager
+        val span = max(3, (w / density / 110).toInt())
+        if (span != layoutManager.spanCount) {
+            layoutManager.spanCount = span
+            adapter.notifyDataSetChanged() // the cells get their new size
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        scope.coroutineContext.cancelChildren() // e.g. the keyboard is recreated after a theme change
+        loading = false
     }
 
     fun start(listener: KeyboardActionListener) {
@@ -183,11 +198,13 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         inputKeyboard.feedbackListener = listener
         inputKeyboard.start(shift = false) // also when not typing, the keyboard gives the height
         query.setLength(0)
-        shownQuery = ""
         setTyping(false)
         showTabs()
         showQuery()
-        reload()
+        // trending ones that were loaded a short time ago are shown again right away
+        val keepShown = !tab.isLocal && shownQuery.isEmpty() && shownTab == tab && shownProvider == provider
+            && items.isNotEmpty() && System.currentTimeMillis() - trendingLoadedAt < TRENDING_KEEP_MILLIS
+        if (keepShown) setStatus("") else reload()
         isVisible = true
     }
 
@@ -197,9 +214,13 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         scope.coroutineContext.cancelChildren()
         loading = false
         query.setLength(0)
-        items.clear()
-        adapter.notifyDataSetChanged()
-        previews.evictAll()
+        if (shownQuery.isNotEmpty() || tab.isLocal) { // trending ones are kept for a quick start next time
+            shownQuery = ""
+            trendingLoadedAt = 0
+            items.clear()
+            adapter.notifyDataSetChanged()
+            previews.evictAll()
+        }
     }
 
     fun selectTab(newTab: Tab) {
@@ -274,6 +295,9 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         page = 0
         hasMore = false
         shownQuery = query.toString()
+        shownTab = tab
+        shownProvider = provider
+        trendingLoadedAt = 0
         grid.scrollToPosition(0)
         if (tab == Tab.SAVED) {
             items.add(ADD)
@@ -290,7 +314,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         }
         adapter.notifyDataSetChanged()
         if (provider == null) {
-            setStatus(context.getString(R.string.gif_no_key))
+            setStatus(context.getString(R.string.gif_no_key), openSettings = true)
             return
         }
         loadPage(0)
@@ -311,9 +335,12 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
                 val start = items.size
                 items.addAll(result.results)
                 adapter.notifyItemRangeInserted(start, result.results.size)
+                if (newPage == 0 && q.isEmpty()) trendingLoadedAt = System.currentTimeMillis()
                 setStatus(if (items.isEmpty()) context.getString(R.string.gif_no_results) else "")
             } catch (e: GifKeyException) {
-                setStatus(context.getString(R.string.gif_key_rejected, p.label))
+                // the shown ones stay, the message would cover them
+                if (items.isEmpty()) setStatus(context.getString(R.string.gif_key_rejected, p.label))
+                else toast(context.getString(R.string.gif_key_rejected, p.label))
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 Log.w(TAG, "loading GIFs failed", e)
@@ -324,9 +351,20 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         }
     }
 
-    private fun setStatus(text: String) {
+    /** [openSettings]: a tap on the text opens the settings, to add a key */
+    private fun setStatus(text: String, openSettings: Boolean = false) {
         status.text = text
         status.isVisible = text.isNotEmpty() && !typing
+        if (openSettings) {
+            status.setOnClickListener {
+                feedback(it)
+                context.startActivity(Intent(context, helium314.keyboard.settings.SettingsActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        } else {
+            status.setOnClickListener(null)
+            status.isClickable = false
+        }
     }
 
     private fun send(result: GifResult, view: View) {
@@ -410,9 +448,10 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
     }
 
     private fun loadImage(image: ImageView, item: Any, size: Int) {
+        imageJobs.remove(image)?.cancel()
         image.setImageDrawable(null)
         image.tag = item
-        scope.launch {
+        imageJobs[image] = scope.launch {
             val drawable = withContext(Dispatchers.IO) {
                 try {
                     val bytes = when (item) {
@@ -426,9 +465,12 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
                     null
                 }
             }
+            imageJobs.remove(image)
             if (image.tag !== item || drawable == null) return@launch
             image.setImageDrawable(drawable)
             (drawable as? Animatable)?.start()
+            image.alpha = 0f
+            image.animate().alpha(1f).setDuration(120).start()
         }
     }
 
@@ -453,15 +495,14 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         override fun getItemCount() = items.size
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-            val span = (grid.layoutManager as GridLayoutManager).spanCount
-            val size = max((parent.width / span), (80 * density).toInt())
             val image = ImageView(context).apply {
-                layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, size)
-                setPadding(gap / 2, gap / 2, gap / 2, gap / 2)
+                layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cellSize())
+                // a soft tile for each cell, seen while it loads and around GIFs that are not square; darker when pressed
+                setPadding(gap * 2, gap * 2, gap * 2, gap * 2)
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 background = StateListDrawable().apply {
-                    addState(intArrayOf(android.R.attr.state_pressed), rounded(ColorUtils.setAlphaComponent(textColor, 64)))
-                    addState(intArrayOf(), rounded(Color.TRANSPARENT))
+                    addState(intArrayOf(android.R.attr.state_pressed), tile(ColorUtils.setAlphaComponent(textColor, 60)))
+                    addState(intArrayOf(), tile(ColorUtils.setAlphaComponent(textColor, 16)))
                 }
             }
             return object : RecyclerView.ViewHolder(image) {}
@@ -470,7 +511,10 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             val image = holder.itemView as ImageView
             val item = items[position]
+            image.animate().cancel()
             image.alpha = 1f
+            val size = cellSize()
+            if (image.layoutParams.height != size) image.layoutParams = image.layoutParams.apply { height = size }
             if (item === ADD) {
                 image.tag = item
                 image.scaleType = ImageView.ScaleType.CENTER
@@ -506,6 +550,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
 
         override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
             val image = holder.itemView as ImageView
+            imageJobs.remove(image)?.cancel() // scrolled away before it was loaded
             (image.drawable as? Animatable)?.stop()
             image.setImageDrawable(null)
             image.tag = null
@@ -540,10 +585,16 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         setColor(color)
     }
 
-    private fun rounded(color: Int): Drawable = GradientDrawable().apply {
+    /** a rounded tile with some space around it */
+    private fun tile(color: Int): Drawable = android.graphics.drawable.InsetDrawable(GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
-        cornerRadius = 8 * density
+        cornerRadius = 12 * density
         setColor(color)
+    }, gap)
+
+    private fun cellSize(): Int {
+        val span = (grid.layoutManager as GridLayoutManager).spanCount
+        return max(grid.width / span, (80 * density).toInt())
     }
 
     private fun iconButton(iconId: Int, descriptionId: Int, onClick: () -> Unit) = ImageView(context).apply {
@@ -556,6 +607,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
 
     companion object {
         private const val TAG = "GifPanel"
+        private const val TRENDING_KEEP_MILLIS = 20 * 60 * 1000L
         private val ADD = Any()
     }
 }
