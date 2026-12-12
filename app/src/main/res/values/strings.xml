@@ -1461,7 +1461,7 @@ New dictionary:
     <string name="writing_punctuation">Punctuation</string>
     <string name="writing_count">%1$d words · %2$d chars</string>
     <string name="writing_edit_lists">Edit lists</string>
-    <string name="writing_edit_lists_help">"## Name" starts a list, add [nsfw] after the name for a spicy list. One entry per line.</string>
+    <string name="writing_edit_lists_help">"## Name" starts a list, one entry per line. Tags after the name: [nsfw] spicy (hidden where spicy is off), [her] or [him] for the Her/His filter, [beat], [moan] or [talk] for 🔀 Combo. Names in lines: {me}, {her}, {other}, {her1}…{her5}, {them}.</string>
     <string name="writing_save">Save</string>
     <string name="writing_saved">Saved</string>
     <string name="writing_checking">Checking…</string>
@@ -1509,7 +1509,7 @@ New dictionary:
     <string name="writing_add_defaults">Add new lines from the app</string>
     <string name="writing_added_defaults">%d lines added</string>
     <string name="writing_scenes">Scenes and names</string>
-    <string name="writing_scene_help">The names fill {me}, {her}, {other} and {them} in the sounds. Pick who {her} is in the sounds tab. Make a scene for each roleplay.</string>
+    <string name="writing_scene_help">The names fill the sounds: {me} is you, {her} the partner picked in the sounds tab, {other} the next one, {her1}…{her5} each partner and {them} all of them. Make a scene for each roleplay and switch between them in the sounds tab.</string>
     <string name="writing_scene_default">Scene</string>
     <string name="writing_scene_new">+ New scene</string>
     <string name="writing_scene_name">Scene name</string>

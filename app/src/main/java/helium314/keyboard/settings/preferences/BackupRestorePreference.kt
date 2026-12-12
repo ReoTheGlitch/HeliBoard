@@ -368,4 +368,6 @@ private val backupFilePatterns by lazy { listOf(
     "custom_emoji_font".toRegex(),
     "clipboard/.*".toRegex(),
     "writing${File.separator}[^${File.separator}]+\\.(json|txt)".toRegex(), // cards, scenes, drafts, sound lists
+    "stickers${File.separator}[^${File.separator}]+".toRegex(), // saved GIFs and stickers
+    "sticker_packs${File.separator}(?!.*\\.(part|old)${File.separator}).+".toRegex(),
 ) }
