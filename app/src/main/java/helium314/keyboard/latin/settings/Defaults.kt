@@ -195,6 +195,10 @@ object Defaults {
     const val PREF_EMOJI_USAGE_COUNTS = ""
     const val PREF_SHOW_MOST_USED_EMOJIS = true
     const val PREF_CLIPBOARD_SCREENSHOTS = false
+    const val PREF_VOICE_MODE = "OTHER"
+    const val PREF_VOICE_LANGUAGE = "AUTO"
+    const val PREF_VOICE_MODEL = "SMALL_Q5"
+    const val PREF_VOICE_CHAT_WORDS = true
     const val PREF_GIF_KLIPY_KEY = ""
     const val PREF_GIF_GIPHY_KEY = ""
     const val PREF_GIF_TAB = "GIFS"
