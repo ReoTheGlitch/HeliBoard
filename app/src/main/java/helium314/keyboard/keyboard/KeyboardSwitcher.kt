@@ -29,6 +29,8 @@ import helium314.keyboard.keyboard.KeyboardTheme.Companion.getKeyboardTheme
 import helium314.keyboard.keyboard.clipboard.ClipboardHistoryView
 import helium314.keyboard.latin.writing.SpicyApps
 import helium314.keyboard.latin.writing.WritingToolsView
+import helium314.keyboard.latin.voice.VoiceInputView
+import helium314.keyboard.latin.voice.VoiceSettings
 import helium314.keyboard.keyboard.emoji.EmojiPalettesView
 import helium314.keyboard.keyboard.internal.KeyboardState
 import helium314.keyboard.keyboard.internal.LayoutDirective
@@ -108,6 +110,7 @@ class KeyboardSwitcher private constructor() {
     fun toggleWritingTools() {
         val inputView = inputView ?: return
         if (isShowingWritingTools) return hideWritingTools()
+        hideVoiceInput()
         if (isShowingEmojiPalettes || isShowingClipboardHistory) onToggleKeyboard(KeyboardSwitchState.OTHER)
         val view = inputView.writingToolsView
         view.start()
@@ -116,6 +119,36 @@ class KeyboardSwitcher private constructor() {
 
     fun hideWritingTools() {
         writingTools?.let {
+            it.stop()
+            it.isGone = true
+        }
+    }
+
+    private val InputViewBinding.voiceInputView: VoiceInputView get() {
+        voiceInput?.let { return it }
+        val view = mainKeyboardFrame.voiceInput.inflate() as VoiceInputView
+        view.inputConnection = { latinIME.currentInputConnection }
+        view.onClose = { hideVoiceInput() }
+        view.keyboardHeight = { keyboardView.measuredHeight }
+        voiceInput = view
+        return view
+    }
+    private var voiceInput: VoiceInputView? = null
+    val isShowingVoiceInput get() = voiceInput?.isShown == true
+
+    /** built-in voice typing over the letters keyboard, see VoiceInputView */
+    fun toggleVoiceInput() {
+        val inputView = inputView ?: return
+        if (isShowingVoiceInput) return hideVoiceInput()
+        hideWritingTools()
+        if (isShowingEmojiPalettes || isShowingClipboardHistory) onToggleKeyboard(KeyboardSwitchState.OTHER)
+        val view = inputView.voiceInputView
+        view.isGone = false
+        view.start()
+    }
+
+    fun hideVoiceInput() {
+        voiceInput?.let {
             it.stop()
             it.isGone = true
         }
@@ -179,6 +212,7 @@ class KeyboardSwitcher private constructor() {
         emojiPalettes = null
         clipboardHistory = null
         writingTools = null
+        voiceInput = null
         inputView.wrapperView.keyboardActionListener = latinIME.mKeyboardActionListener
         inputView.keyboardView.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled)
         inputView.keyboardView.setKeyboardActionListener(latinIME.mKeyboardActionListener)
@@ -330,6 +364,7 @@ class KeyboardSwitcher private constructor() {
 
     fun onHideWindow() {
         hideWritingTools()
+        hideVoiceInput()
         inputView?.keyboardView?.onHideWindow()
     }
 
@@ -359,6 +394,7 @@ class KeyboardSwitcher private constructor() {
 
     fun onToggleKeyboard(toggleState: KeyboardSwitchState) {
         hideWritingTools()
+        hideVoiceInput()
         val currentState = keyboardSwitchState
         Log.w(TAG, "onToggleKeyboard() : Current = $currentState : Toggle = $toggleState")
         if (currentState == toggleState) {
@@ -602,6 +638,7 @@ class KeyboardSwitcher private constructor() {
                 Log.d(TAG, "setEmojiKeyboard")
             }
             hideWritingTools()
+            hideVoiceInput()
             inputView.wrapperView.isGone = false
             inputView.keyboardFrame.isGone = false
             inputView.keyboardView.isGone = true
@@ -624,6 +661,7 @@ class KeyboardSwitcher private constructor() {
                 Log.d(TAG, "setClipboardKeyboard")
             }
             hideWritingTools()
+            hideVoiceInput()
             inputView.wrapperView.isGone = false
             inputView.keyboardFrame.isGone = false
             inputView.keyboardView.isGone = true
@@ -710,7 +748,7 @@ class KeyboardSwitcher private constructor() {
             inputView.keyboardView.setKeyboard(newKeyboard)
             inputView.root.setKeyboardTopPadding(newKeyboard.mTopPadding)
             inputView.keyboardView.setKeyPreviewPopupEnabled(currentSettingsValues.mKeyPreviewPopupOn)
-            inputView.keyboardView.updateShortcutKey(richImm.isShortcutImeReady)
+            inputView.keyboardView.updateShortcutKey(richImm.isShortcutImeReady || VoiceSettings.isBuiltIn(latinIME.prefs()))
             val subtypeChanged = (oldKeyboard == null) || newKeyboard.mId.subtype != oldKeyboard.mId.subtype
             val languageOnSpacebarFormatType = LanguageOnSpacebarUtils.getLanguageOnSpacebarFormatType(newKeyboard.mId.subtype)
             val hasMultipleEnabledIMEsOrSubtypes = richImm.hasMultipleEnabledIMEsOrSubtypes(true)

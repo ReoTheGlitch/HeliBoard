@@ -80,6 +80,7 @@ import helium314.keyboard.latin.utils.SubtypeState;
 import helium314.keyboard.latin.utils.ToolbarMode;
 import helium314.keyboard.latin.writing.Drafts;
 import helium314.keyboard.latin.writing.SnippetTriggers;
+import helium314.keyboard.latin.voice.VoiceSettings;
 import helium314.keyboard.settings.SettingsActivity2;
 import kotlin.Unit;
 
@@ -781,6 +782,7 @@ public class LatinIME extends InputMethodService implements
     void onStartInputViewInternal(EditorInfo editorInfo, boolean restarting) {
         mClipboardHistoryManager.updateScreenshotWatcher();
         if (!restarting) mKeyboardSwitcher.hideWritingTools(); // the tools are for the text field they were opened in
+        if (!restarting) mKeyboardSwitcher.hideVoiceInput();
         super.onStartInputView(editorInfo, restarting);
 
         setGestureDataGatheringMode(editorInfo, restarting);
@@ -1300,7 +1302,7 @@ public class LatinIME extends InputMethodService implements
     // This method is public for testability of LatinIME, but also in the future it should
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
-        if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
+        if (KeyCode.VOICE_INPUT == event.getKeyCode() && !VoiceSettings.INSTANCE.isBuiltIn(KtxKt.prefs(this))) {
             mRichImm.switchToShortcutIme(this);
         }
         InputTransaction completeInputTransaction =
