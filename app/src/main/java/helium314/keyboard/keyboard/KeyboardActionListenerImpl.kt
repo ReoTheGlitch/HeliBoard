@@ -104,6 +104,9 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     }
 
     override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
+        // backspace right after a snippet brings its short word back, any other key keeps the snippet
+        if (primaryCode == KeyCode.DELETE && !isKeyRepeat && latinIME.revertSnippet()) return
+        latinIME.forgetSnippet()
         when (primaryCode) {
             KeyCode.TOGGLE_AUTOCORRECT -> return settings.toggleAutoCorrect()
             KeyCode.WRITING_TOOLS -> return keyboardSwitcher.toggleWritingTools()

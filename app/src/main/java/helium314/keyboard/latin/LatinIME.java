@@ -969,6 +969,31 @@ public class LatinIME extends InputMethodService implements
         ic.deleteSurroundingText(found.getFirst().length(), 0);
         ic.commitText(found.getSecond() + " ", 1);
         ic.endBatchEdit();
+        mLastSnippet = found;
+        return true;
+    }
+
+    /** the short word and text of the snippet that was just expanded, null after any other key */
+    private kotlin.Pair<String, String> mLastSnippet;
+
+    public void forgetSnippet() {
+        mLastSnippet = null;
+    }
+
+    /** puts the short word back instead of the snippet, if it is right before the cursor */
+    public boolean revertSnippet() {
+        final kotlin.Pair<String, String> last = mLastSnippet;
+        mLastSnippet = null;
+        if (last == null) return false;
+        final InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return false;
+        final String expanded = last.getSecond() + " ";
+        final CharSequence before = ic.getTextBeforeCursor(expanded.length(), 0);
+        if (before == null || !before.toString().equals(expanded)) return false;
+        ic.beginBatchEdit();
+        ic.deleteSurroundingText(expanded.length(), 0);
+        ic.commitText(last.getFirst(), 1);
+        ic.endBatchEdit();
         return true;
     }
 
