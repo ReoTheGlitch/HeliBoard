@@ -3,7 +3,10 @@ package helium314.keyboard.latin.writing
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
@@ -51,7 +54,13 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     private var checkJob: Job? = null
     private var textColor = Color.BLACK
     private val accentColor get() = Settings.getValues().mColors.get(ColorType.ACTION_KEY_BACKGROUND)
-    private val onAccentColor get() = Settings.getValues().mColors.get(ColorType.ACTION_KEY_ICON)
+    /** the text on the accent color: the theme's, or black or white when that is hard to read */
+    private val onAccentColor get() = Settings.getValues().mColors.get(ColorType.ACTION_KEY_ICON).let { color ->
+        val accent = accentColor or 0xff000000.toInt()
+        if (ColorUtils.calculateContrast(color or 0xff000000.toInt(), accent) >= 3) color
+        else if (ColorUtils.calculateContrast(Color.BLACK, accent) > ColorUtils.calculateContrast(Color.WHITE, accent)) Color.BLACK
+        else Color.WHITE
+    }
 
     /** the app's text; null when the keyboard is not connected */
     var inputConnection: () -> InputConnection? = { null }
@@ -71,9 +80,10 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         setPadding(padding, 0, padding, 0)
     }
-    private val content = LinearLayout(context).apply { orientation = VERTICAL; setPadding(gap, 0, gap, gap * 2) }
+    private val content = LinearLayout(context).apply { orientation = VERTICAL; setPadding(gap * 2, gap, gap * 2, gap * 3) }
     private val scroll = ScrollView(context).apply { isFillViewport = true; addView(content) }
     private var checker: GrammarChecker? = null
+    private val divider = View(context)
 
     init {
         orientation = VERTICAL
@@ -94,6 +104,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             }, LayoutParams((44 * density).toInt(), LayoutParams.MATCH_PARENT))
         }
         addView(header, LayoutParams(LayoutParams.MATCH_PARENT, (44 * density).toInt()))
+        addView(divider, LayoutParams(LayoutParams.MATCH_PARENT, maxOf(1, density.toInt())))
         addView(scroll, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
     }
 
@@ -107,6 +118,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         textColor = colors.get(ColorType.KEY_TEXT)
         colors.setBackground(this, ColorType.MAIN_BACKGROUND)
         counter.setTextColor(ColorUtils.setAlphaComponent(textColor, 170))
+        divider.setBackgroundColor(ColorUtils.setAlphaComponent(textColor, 30))
         (findViewWithTag<ImageView>("close"))?.setColorFilter(textColor)
         showTab(tab)
         updateCounter()
@@ -127,7 +139,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         tab = newTab
         tabRow.removeAllViews()
         Tab.entries.forEach { t ->
-            tabRow.addView(chip(context.getString(t.labelId), t == tab) { showTab(t) }, chipParams())
+            tabRow.addView(tabView(context.getString(t.labelId), t == tab) { showTab(t) },
+                LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
         }
         (counter.parent as? ViewGroup)?.removeView(counter)
         content.removeAllViews()
@@ -217,11 +230,11 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             context.startActivity(Intent(context, WritingListEditActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }, rowParams())
         val namesScroll = HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(names) }
-        content.addView(namesScroll, LayoutParams(LayoutParams.MATCH_PARENT, (48 * density).toInt()))
+        content.addView(namesScroll, LayoutParams(LayoutParams.MATCH_PARENT, chipHeight + gap * 2))
         namesScroll.post { names.getChildAt(soundList)?.let { namesScroll.smoothScrollTo(maxOf(0, it.left - padding * 3), 0) } }
         val list = lists.getOrNull(soundList) ?: return
         val entries = FlowLayout(context)
-        list.entries.forEach { entry -> entries.addView(chip(entry, false, big = true) { insert(entry) }, flowParams()) }
+        list.entries.forEach { entry -> entries.addView(chip(entry, false) { insert(entry) }, flowParams()) }
         content.addView(entries)
     }
 
@@ -263,7 +276,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val box = LinearLayout(context).apply {
             orientation = VERTICAL
             setPadding(padding, gap * 2, padding, gap * 2)
-            background = rounded(ColorUtils.setAlphaComponent(textColor, 18), 12f)
+            background = rounded(ColorUtils.setAlphaComponent(textColor, 14), 12f, ColorUtils.setAlphaComponent(textColor, 30))
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { setMargins(gap, gap, gap, gap) }
         }
         val marked = text.substring(issue.start, issue.end)
@@ -290,9 +303,12 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     private fun section(titleId: Int, buttons: List<Pair<String, () -> Unit>>) {
         content.addView(TextView(context).apply {
             text = context.getString(titleId)
-            setTextColor(ColorUtils.setAlphaComponent(textColor, 170))
+            setTextColor(ColorUtils.setAlphaComponent(textColor, 160))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            setPadding(gap * 2, gap * 2, 0, 0)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            letterSpacing = 0.06f
+            isAllCaps = true
+            setPadding(gap * 2, gap * 3, 0, gap)
         })
         val flow = FlowLayout(context)
         buttons.forEach { (label, action) -> flow.addView(chip(label, false) { action() }, flowParams()) }
@@ -307,9 +323,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         setPadding(padding * 2, padding * 2, padding * 2, padding * 2)
     }
 
-    private fun rowParams() = LayoutParams(LayoutParams.WRAP_CONTENT, (40 * density).toInt()).apply { setMargins(gap, gap, gap, gap) }
-    private fun chipParams() = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT).apply { setMargins(gap, gap, gap, gap) }
-    private fun flowParams() = ViewGroup.MarginLayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (40 * density).toInt())
+    private fun rowParams() = LayoutParams(LayoutParams.WRAP_CONTENT, chipHeight).apply { setMargins(gap, gap, gap, gap) }
+    private fun flowParams() = ViewGroup.MarginLayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, chipHeight)
+    private val chipHeight = (36 * density).toInt()
 
     private fun chip(label: String, selected: Boolean, big: Boolean = false, onClick: () -> Unit) = TextView(context).apply {
         text = label
@@ -317,21 +333,50 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
         gravity = Gravity.CENTER
-        minWidth = (44 * density).toInt()
-        setPadding(padding + gap, 0, padding + gap, 0)
+        minWidth = (48 * density).toInt()
+        setPadding(gap * 3, 0, gap * 3, 0)
         setTextColor(if (selected) onAccentColor else textColor)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) 16f else 14f)
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        val outline = ColorUtils.setAlphaComponent(textColor, 50)
+        val fill = if (selected) accentColor else Color.TRANSPARENT
         background = StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_pressed), rounded(ColorUtils.setAlphaComponent(textColor, 64), 100f))
-            addState(intArrayOf(), rounded(if (selected) accentColor else ColorUtils.setAlphaComponent(textColor, 26), 100f))
+            addState(intArrayOf(android.R.attr.state_pressed),
+                rounded(ColorUtils.compositeColors(ColorUtils.setAlphaComponent(textColor, 40), fill), 8f, if (selected) 0 else outline))
+            addState(intArrayOf(), rounded(fill, 8f, if (selected) 0 else outline))
         }
         setOnClickListener { feedback(it); onClick() }
     }
 
-    private fun rounded(color: Int, radiusDp: Float): Drawable = GradientDrawable().apply {
+    private fun rounded(color: Int, radiusDp: Float, stroke: Int = 0): Drawable = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
         cornerRadius = radiusDp * density
         setColor(color)
+        if (stroke != 0) setStroke(maxOf(1, density.toInt()), stroke)
+    }
+
+    /** a tab: its name, with a line under it when it is the shown one */
+    private fun tabView(label: String, selected: Boolean, onClick: () -> Unit) = TextView(context).apply {
+        text = label
+        gravity = Gravity.CENTER
+        setPadding(gap * 4, 0, gap * 4, 0)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        setTextColor(if (selected) textColor else ColorUtils.setAlphaComponent(textColor, 150))
+        if (selected) background = object : Drawable() {
+            private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accentColor }
+            override fun draw(canvas: Canvas) {
+                val b = bounds
+                val h = 3 * density
+                val inset = gap * 3f
+                canvas.drawRoundRect(b.left + inset, b.bottom - h, b.right - inset, b.bottom + h, h, h, paint)
+            }
+            override fun setAlpha(alpha: Int) {}
+            override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {}
+            @Deprecated("Deprecated in Java")
+            override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+        }
+        setOnClickListener { feedback(it); onClick() }
     }
 
     private fun feedback(view: View) = AudioAndHapticFeedbackManager.getInstance()
