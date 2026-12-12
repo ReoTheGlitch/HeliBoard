@@ -41,6 +41,9 @@ internal class GifLibrary private constructor(context: Context, val dbFile: File
         db.execSQL("CREATE INDEX items_seen ON items (seen)")
         db.execSQL("""CREATE TABLE queries (provider TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL, query TEXT NOT NULL,
             PRIMARY KEY (provider, kind, id, query))""")
+        // the answers of the services, see GifSource
+        db.execSQL("CREATE TABLE responses (key TEXT PRIMARY KEY NOT NULL, body TEXT NOT NULL, has_more INTEGER NOT NULL, fetched INTEGER NOT NULL)")
+        db.execSQL("CREATE TABLE calls (provider TEXT NOT NULL, day TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY (provider, day))")
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) { }
@@ -178,8 +181,44 @@ internal class GifLibrary private constructor(context: Context, val dbFile: File
         filesDir.deleteRecursively()
     }
 
-    /** for the tables of other parts in the same file */
-    private fun onClear(db: SQLiteDatabase) { }
+    /** the saved answers go with the library, the counted calls stay */
+    private fun onClear(db: SQLiteDatabase) {
+        db.delete("responses", null, null)
+    }
+
+    class Response(val body: String, val hasMore: Boolean, val fetched: Long)
+
+    fun response(key: String): Response? = readableDatabase.query("responses", arrayOf("body", "has_more", "fetched"), "key = ?",
+        arrayOf(key), null, null, null).use { c -> if (c.moveToFirst()) Response(c.getString(0), c.getInt(1) != 0, c.getLong(2)) else null }
+
+    fun putResponse(key: String, body: String, hasMore: Boolean) {
+        writableDatabase.insertWithOnConflict("responses", null, ContentValues().apply {
+            put("key", key)
+            put("body", body)
+            put("has_more", if (hasMore) 1 else 0)
+            put("fetched", now())
+        }, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    /** counts a request to the API of [provider], for the settings */
+    fun countCall(provider: GifProvider) {
+        // no upsert, older Android versions have an older SQLite
+        val db = writableDatabase
+        val args = arrayOf(provider.name, today())
+        val updated = db.compileStatement("UPDATE calls SET count = count + 1 WHERE provider = ? AND day = ?").use {
+            it.bindAllArgsAsStrings(args)
+            it.executeUpdateDelete()
+        }
+        if (updated == 0) db.insert("calls", null, ContentValues().apply { put("provider", args[0]); put("day", args[1]); put("count", 1) })
+    }
+
+    /** the requests made today to each API */
+    fun callsToday(): Map<GifProvider, Int> = readableDatabase.query("calls", arrayOf("provider", "count"), "day = ?", arrayOf(today()),
+        null, null, null).use { c ->
+        buildMap { while (c.moveToNext()) runCatching { GifProvider.valueOf(c.getString(0)) }.getOrNull()?.let { put(it, c.getInt(1)) } }
+    }
+
+    private fun today() = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(java.util.Date(now()))
 
     private fun query(where: String, args: Array<String>, order: String?, limit: Int?): List<Entry> =
         readableDatabase.query("items", COLUMNS, where, args, null, null, order, limit?.toString()).use { c ->

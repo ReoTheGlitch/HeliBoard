@@ -106,6 +106,8 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
     private var hasMore = false
     private var loading = false
     private var termsJob: Job? = null
+    private var headerTerms = emptyList<String>()
+    private var headerNote: String? = null
     private var autocompleteJob: Job? = null
     /** the type of content the app takes, to send a clip as GIF to an app that does not take videos */
     var acceptedMimeTypes: () -> Array<String> = { emptyArray() }
@@ -332,6 +334,8 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
     private fun reload() {
         loadJob?.cancel()
         termsJob?.cancel()
+        headerTerms = emptyList()
+        headerNote = null
         loading = false
         items.clear()
         page = 0
@@ -381,14 +385,21 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         }
         loadJob = scope.launch {
             try {
-                val result = withContext(Dispatchers.IO) {
-                    p.load(key, kind, q, newPage, GifProvider.customerId(prefs)).also { page ->
-                        // everything the service returns is kept, the files are downloaded in the background
-                        if (GifLibrary.enabled(context)) {
-                            runCatching { GifLibrary.get(context).add(p, page.results, q) }.onFailure { GifLibrary.log("adding to library failed", it) }
-                            GifDownloader.start(context)
-                        }
+                // a search that was made before is shown from the library, the service is asked only when it is old
+                val loaded = withContext(Dispatchers.IO) {
+                    GifSource.load(context, p, key, kind, q, newPage, GifProvider.customerId(prefs), remember = !incognito())
+                }
+                // everything the service returns is kept, the files are downloaded in the background
+                if (loaded.origin == GifSource.Origin.LIVE) GifDownloader.start(context)
+                val result = loaded.page
+                if (newPage == 0) {
+                    // the service could not be asked, the results are older ones from the library
+                    headerNote = when {
+                        loaded.origin != GifSource.Origin.STALE && loaded.origin != GifSource.Origin.OFFLINE -> null
+                        loaded.error is GifRateLimitException -> context.getString(R.string.gif_saved_results_limit, p.label)
+                        else -> context.getString(R.string.gif_saved_results_offline)
                     }
+                    updateHeader()
                 }
                 page = newPage
                 hasMore = result.hasMore && result.results.isNotEmpty()
@@ -413,25 +424,36 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         }
     }
 
+    private fun incognito() = runCatching { Settings.getValues().mIncognitoModeEnabled }.getOrDefault(false)
+
     /** chips above the results: trending searches and categories, or searches related to the one shown */
     private fun loadTerms(p: GifProvider, key: String, kind: GifKind, q: String) {
         termsJob?.cancel()
+        val remember = !incognito()
         termsJob = scope.launch {
             val terms = withContext(Dispatchers.IO) {
-                if (q.isEmpty()) {
-                    val trending = runCatching { p.parseTerms(GifHttp.get(p.trendingTermsUrl(key))) }.getOrDefault(emptyList())
-                    val categories = runCatching { p.categoriesUrl(key, kind)?.let { p.parseCategories(GifHttp.get(it)) } }.getOrNull().orEmpty()
-                    (trending + categories).distinctBy { it.lowercase() }
-                } else runCatching { p.parseTerms(GifHttp.get(p.relatedUrl(key, q))) }.getOrDefault(emptyList())
-                    .filter { !it.equals(q, true) }
+                fun terms(which: GifSource.Terms) = GifSource.terms(context, p, key, which, kind, q, remember)
+                if (q.isEmpty()) (terms(GifSource.Terms.TRENDING) + terms(GifSource.Terms.CATEGORIES)).distinctBy { it.lowercase() }
+                else terms(GifSource.Terms.RELATED).filter { !it.equals(q, true) }
             }
-            if (terms.isEmpty() || shownQuery != q || shownProvider != p || shownTab?.kind != kind) return@launch
-            setTerms(Terms(terms))
+            if (shownQuery != q || shownProvider != p || shownTab?.kind != kind) return@launch
+            headerTerms = terms
+            updateHeader()
         }
     }
 
-    private fun setTerms(terms: Terms) {
-        if (items.firstOrNull() is Terms) {
+    /** the row above the results: search terms to tap, and a note when the results are older ones */
+    private fun updateHeader() {
+        val hasHeader = items.firstOrNull() is Terms
+        if (headerTerms.isEmpty() && headerNote == null) {
+            if (hasHeader) {
+                items.removeAt(0)
+                adapter.notifyItemRemoved(0)
+            }
+            return
+        }
+        val terms = Terms(headerTerms, headerNote)
+        if (hasHeader) {
             items[0] = terms
             adapter.notifyItemChanged(0)
         } else {
@@ -453,7 +475,8 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         val key = p.key(prefs)
         autocompleteJob = scope.launch {
             kotlinx.coroutines.delay(AUTOCOMPLETE_DELAY) // not for each letter when typing fast
-            val terms = withContext(Dispatchers.IO) { runCatching { p.parseTerms(GifHttp.get(p.autocompleteUrl(key, q))) }.getOrDefault(emptyList()) }
+            val remember = !incognito()
+            val terms = withContext(Dispatchers.IO) { GifSource.terms(context, p, key, GifSource.Terms.AUTOCOMPLETE, tab.kind!!, q, remember) }
             if (!typing || query.toString().trim() != q) return@launch
             if (terms.isEmpty()) return@launch showTabs()
             tabRow.removeAllViews()
@@ -502,7 +525,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
                     }
                 }
                 sendFile(file, mimeType, result.pageUrl)
-                launch(Dispatchers.IO) { runCatching { p.onSent(key, result, q, GifProvider.customerId(prefs)) } }
+                launch(Dispatchers.IO) { GifSource.onSent(context, p, key, result, q, GifProvider.customerId(prefs)) }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 Log.w(TAG, "sending GIF failed", e)
