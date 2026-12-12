@@ -22,3 +22,10 @@ The sources of the dialect word lists are listed in the README of the dialects p
 commit `99701e07d3d1fe1bdbcdb14964547f0fd592966f`), unchanged, under the
 [SIL Open Font License 1.1](app/src/main/assets/fonts/NotoColorEmoji-LICENSE.txt).
 It is only used to draw emojis on the keyboard; it can be turned off in Appearance settings.
+
+# Grammar check in the app
+
+`app/src/main/jniLibs/*/libharper_android.so` is [Harper](https://github.com/automattic/harper) 3.2.0
+(`harper-core`, Apache-2.0, by Automattic and the Harper contributors) with a small JNI bridge in `harper-android/`,
+built with `harper-android/build.sh`. It checks spelling and grammar on the phone; no text leaves the device.
+The words in `app/src/main/assets/writing/allowed_words.txt` (from `slang_en`) are never marked as misspelled.
