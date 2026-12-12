@@ -3,6 +3,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=hard-on,f=165,possibly_offensive=true
  word=shit,f=165,possibly_offensive=true
  word=fuck,f=162,possibly_offensive=true
+  shortcut=🍆,f=14
+  shortcut=🍑,f=13
+  shortcut=😩,f=12
   bigram=me,f=245
   bigram=you,f=240
   bigram=my,f=235
@@ -27,6 +30,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=yeah,f=175
  word=yeah,f=162
  word=fucking,f=161,possibly_offensive=true
+  shortcut=🥵,f=14
+  shortcut=😩,f=13
+  shortcut=🍆,f=12
   bigram=me,f=240
   bigram=you,f=235
   bigram=my,f=230
@@ -96,6 +102,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=be,f=180
  word=y'all,f=154
  word=ass,f=153,possibly_offensive=true
+  shortcut=🍑,f=14
+  shortcut=😏,f=13
   bigram=up,f=240
   bigram=in,f=235
   bigram=and,f=230
@@ -123,6 +131,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=him,f=190
  word=facts,f=147
  word=dick,f=146,possibly_offensive=true
+  shortcut=🍆,f=14
+  shortcut=😏,f=13
   bigram=in,f=240
   bigram=into,f=235
   bigram=inside,f=230
@@ -133,6 +143,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=and,f=195
  word=ya,f=146
  word=fucked,f=144,possibly_offensive=true
+  shortcut=🥵,f=14
+  shortcut=💦,f=13
   bigram=me,f=240
   bigram=you,f=235
   bigram=her,f=230
@@ -165,6 +177,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=yep,f=139
  word=asshole,f=138,possibly_offensive=true
  word=daddy,f=138
+  shortcut=😈,f=14
+  shortcut=🥵,f=13
   bigram=please,f=235
   bigram=fuck,f=230
   bigram=harder,f=225
@@ -182,6 +196,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=fuckin',f=138,possibly_offensive=true
  word=bloody,f=137,possibly_offensive=true
  word=butt,f=137,possibly_offensive=true
+  shortcut=🍑,f=14
   bigram=plug,f=240
  word=lmao,f=137
  word=huh,f=136
@@ -190,6 +205,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=sex,f=240
  word=pissed,f=136,possibly_offensive=true
  word=pussy,f=136,possibly_offensive=true
+  shortcut=😺,f=14
+  shortcut=💦,f=13
+  shortcut=👅,f=12
   bigram=is,f=240
   bigram=so,f=235
   bigram=juices,f=230
@@ -202,6 +220,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=ye,f=136
  word=yea,f=136
  word=cock,f=135,possibly_offensive=true
+  shortcut=🍆,f=14
+  shortcut=😈,f=13
   bigram=in,f=240
   bigram=into,f=235
   bigram=inside,f=230
@@ -238,6 +258,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=cope,f=131
  word=cos,f=131
  word=cum,f=131,possibly_offensive=true
+  shortcut=💦,f=14
+  shortcut=🥵,f=13
+  shortcut=🍆,f=12
   bigram=inside,f=245
   bigram=in,f=240
   bigram=on,f=235
@@ -267,6 +290,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=screwed,f=130,possibly_offensive=true
  word=ta,f=130
  word=tits,f=130,possibly_offensive=true
+  shortcut=🍒,f=14
+  shortcut=😍,f=13
   bigram=and,f=240
   bigram=are,f=225
   bigram=bounce,f=220
@@ -278,6 +303,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=anal,f=128,possibly_offensive=true
   bigram=sex,f=240
  word=boobs,f=128,possibly_offensive=true
+  shortcut=🍒,f=14
+  shortcut=😍,f=13
  word=chad,f=128
  word=def,f=128
  word=dodge,f=128
@@ -308,6 +335,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=i'm,f=215
   bigram=i,f=210
  word=whore,f=127,possibly_offensive=true
+  shortcut=😈,f=14
   bigram=for,f=240
   bigram=and,f=235
  word=asap,f=126
@@ -326,10 +354,14 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=thru,f=126
  word=whoa,f=126
  word=asses,f=125,possibly_offensive=true
+  shortcut=🍑,f=14
  word=bf,f=125
  word=doin,f=125
  word=dong,f=125,possibly_offensive=true
  word=horny,f=125,possibly_offensive=true
+  shortcut=🥵,f=14
+  shortcut=😈,f=13
+  shortcut=💦,f=12
   bigram=for,f=240
   bigram=slut,f=235
   bigram=and,f=230
@@ -345,6 +377,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=queer,f=124,possibly_offensive=true
  word=selfie,f=124
  word=slut,f=124,possibly_offensive=true
+  shortcut=😈,f=14
+  shortcut=💦,f=13
   bigram=for,f=230
   bigram=and,f=225
   bigram=like,f=220
@@ -375,6 +409,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=binge,f=121
  word=darn,f=121
  word=dicks,f=121,possibly_offensive=true
+  shortcut=🍆,f=14
  word=hmmm,f=121
  word=ig,f=121
  word=mf,f=121,possibly_offensive=true
@@ -490,6 +525,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=her,f=195
   bigram=him,f=190
  word=bite,f=120
+  shortcut=🫦,f=14
+  shortcut=😈,f=13
   bigram=my,f=240
   bigram=your,f=235
   bigram=me,f=230
@@ -512,6 +549,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=you,f=235
  word=body,f=120
  word=booty,f=120,possibly_offensive=true
+  shortcut=🍑,f=14
+  shortcut=😏,f=13
  word=bounce,f=120
   bigram=on,f=240
  word=bouncing,f=120
@@ -525,6 +564,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=her,f=195
   bigram=him,f=190
  word=breed,f=120
+  shortcut=🍆,f=14
+  shortcut=💦,f=13
+  shortcut=🤰,f=12
   bigram=me,f=240
   bigram=my,f=235
   bigram=your,f=230
@@ -534,6 +576,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=it,f=195
   bigram=them,f=190
  word=breeding,f=120
+  shortcut=🍆,f=14
+  shortcut=💦,f=13
+  shortcut=🤰,f=12
   bigram=me,f=240
   bigram=my,f=235
   bigram=your,f=230
@@ -561,6 +606,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=stop,f=235
  word=cheeks,f=120
  word=choke,f=120
+  shortcut=✋,f=14
+  shortcut=😈,f=13
   bigram=me,f=240
   bigram=you,f=235
   bigram=her,f=230
@@ -646,6 +693,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=mind,f=215
  word=display,f=120
  word=dom,f=120
+  shortcut=⛓️,f=14
+  shortcut=😈,f=13
  word=dominant,f=120
  word=don't,f=120
   bigram=stop,f=240
@@ -759,6 +808,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=it,f=195
   bigram=them,f=190
  word=fingers,f=120
+  shortcut=👉,f=14
+  shortcut=💦,f=13
   bigram=in,f=240
   bigram=inside,f=235
   bigram=deep,f=230
@@ -830,6 +881,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=it,f=195
   bigram=them,f=190
  word=grind,f=120
+  shortcut=🍑,f=14
+  shortcut=🥵,f=13
   bigram=on,f=240
   bigram=against,f=235
  word=grinding,f=120
@@ -1077,6 +1130,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=let's,f=120
   bigram=fuck,f=240
  word=lick,f=120
+  shortcut=👅,f=14
+  shortcut=💦,f=13
   bigram=my,f=240
   bigram=your,f=235
   bigram=it,f=230
@@ -1103,6 +1158,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=it,f=235
   bigram=this,f=230
  word=lips,f=120
+  shortcut=🫦,f=14
+  shortcut=💋,f=13
   bigram=around,f=240
   bigram=on,f=235
  word=load,f=120
@@ -1221,6 +1278,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=girl,f=235
   bigram=whore,f=230
  word=naughty,f=120
+  shortcut=😈,f=14
+  shortcut=😏,f=13
   bigram=girl,f=240
   bigram=boy,f=235
   bigram=pet,f=230
@@ -1239,6 +1298,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=dick,f=195
   bigram=inside,f=185
  word=nipples,f=120,possibly_offensive=true
+  shortcut=🍒,f=14
+  shortcut=👅,f=13
  word=now,f=120
   bigram=please,f=240
   bigram=daddy,f=235
@@ -1286,6 +1347,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=off,f=240
   bigram=down,f=235
  word=penis,f=120
+  shortcut=🍆,f=14
  word=perfect,f=120
   bigram=tits,f=240
   bigram=ass,f=235
@@ -1429,6 +1491,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=hard,f=235
   bigram=horny,f=230
  word=ride,f=120
+  shortcut=🍑,f=14
+  shortcut=🍆,f=13
   bigram=my,f=240
   bigram=your,f=235
   bigram=me,f=230
@@ -1443,6 +1507,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=him,f=200
   bigram=them,f=190
  word=riding,f=120
+  shortcut=🍑,f=14
+  shortcut=🍆,f=13
+  shortcut=🥵,f=12
   bigram=my,f=240
   bigram=your,f=235
   bigram=me,f=230
@@ -1533,6 +1600,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=nudes,f=235
   bigram=pics,f=230
  word=sex,f=120
+  shortcut=🍆,f=14
+  shortcut=🍑,f=13
+  shortcut=🥵,f=12
   bigram=with,f=240
  word=shaft,f=120
  word=shaking,f=120
@@ -1614,6 +1684,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=thick,f=175
   bigram=turned,f=175
  word=soaked,f=120
+  shortcut=💦,f=14
   bigram=for,f=240
  word=spit,f=120
   bigram=on,f=240
@@ -1707,12 +1778,17 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=stuffed,f=120
  word=style,f=120
  word=sub,f=120
+  shortcut=⛓️,f=14
+  shortcut=🥺,f=13
  word=such,f=120
   bigram=a,f=240
   bigram=good,f=235
   bigram=dirty,f=230
   bigram=naughty,f=225
  word=suck,f=120
+  shortcut=👅,f=14
+  shortcut=🍆,f=13
+  shortcut=💦,f=12
   bigram=my,f=245
   bigram=it,f=240
   bigram=your,f=235
@@ -1746,6 +1822,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=him,f=190
  word=sucker,f=120
  word=sucking,f=120
+  shortcut=👅,f=14
+  shortcut=🍆,f=13
   bigram=my,f=240
   bigram=your,f=235
   bigram=his,f=230
@@ -1815,6 +1893,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=it,f=195
   bigram=them,f=190
  word=tease,f=120
+  shortcut=😏,f=14
+  shortcut=😈,f=13
   bigram=me,f=240
   bigram=you,f=235
   bigram=my,f=230
@@ -1834,6 +1914,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=them,f=120
  word=there,f=120
  word=thick,f=120
+  shortcut=🍑,f=14
+  shortcut=🥵,f=13
   bigram=cock,f=240
   bigram=cum,f=235
   bigram=thighs,f=230
@@ -1844,6 +1926,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=thinking,f=120
   bigram=about,f=240
  word=thirsty,f=120
+  shortcut=🥵,f=14
+  shortcut=💦,f=13
   bigram=for,f=240
  word=this,f=120
  word=those,f=120
@@ -1863,6 +1947,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=it,f=195
   bigram=them,f=190
  word=tied,f=120
+  shortcut=🪢,f=14
+  shortcut=😈,f=13
   bigram=up,f=240
  word=tight,f=120
   bigram=pussy,f=235
@@ -2167,6 +2253,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=her,f=195
   bigram=him,f=190
  word=teasing,f=119
+  shortcut=😏,f=14
+  shortcut=😈,f=13
   bigram=me,f=240
   bigram=you,f=235
   bigram=my,f=230
@@ -2179,6 +2267,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=b-day,f=118
  word=crappy,f=118,possibly_offensive=true
  word=dripping,f=118
+  shortcut=💦,f=14
+  shortcut=🥵,f=13
   bigram=wet,f=240
   bigram=pussy,f=235
   bigram=cum,f=230
@@ -2191,6 +2281,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=jk,f=118
  word=knob,f=118,possibly_offensive=true
  word=licking,f=118
+  shortcut=👅,f=14
+  shortcut=💦,f=13
   bigram=my,f=240
   bigram=your,f=235
   bigram=her,f=230
@@ -2208,6 +2300,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=wide-on,f=118,possibly_offensive=true
  word=brat,f=117
  word=cocks,f=117,possibly_offensive=true
+  shortcut=🍆,f=14
  word=cracker,f=117,possibly_offensive=true
  word=crackers,f=117,possibly_offensive=true
  word=crave,f=117
@@ -2242,6 +2335,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=it,f=195
   bigram=them,f=190
  word=dildo,f=116,possibly_offensive=true
+  shortcut=🍆,f=14
+  shortcut=📳,f=13
  word=edgy,f=116
  word=eff,f=116,possibly_offensive=true
  word=fab,f=116
@@ -2252,15 +2347,21 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=meh,f=116
  word=milf,f=116,possibly_offensive=true
  word=moaning,f=116
+  shortcut=😩,f=14
+  shortcut=🥵,f=13
   bigram=for,f=240
   bigram=my,f=235
   bigram=your,f=230
  word=screwing,f=116,possibly_offensive=true
  word=shitting,f=116,possibly_offensive=true
  word=soaking,f=116
+  shortcut=💦,f=14
   bigram=wet,f=240
  word=vid,f=116
  word=blowjob,f=115,possibly_offensive=true
+  shortcut=🍆,f=14
+  shortcut=👄,f=13
+  shortcut=💦,f=12
   bigram=and,f=240
  word=bog,f=115,possibly_offensive=true
  word=bop,f=115
@@ -2276,8 +2377,12 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=your,f=230
  word=ik,f=115
  word=kinky,f=115
+  shortcut=😈,f=14
+  shortcut=⛓️,f=13
  word=lmfao,f=115,possibly_offensive=true
  word=moan,f=115
+  shortcut=😩,f=14
+  shortcut=🥵,f=13
   bigram=for,f=240
   bigram=my,f=235
   bigram=your,f=230
@@ -2352,6 +2457,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=for,f=240
  word=bcs,f=113
  word=bj,f=113,possibly_offensive=true
+  shortcut=🍆,f=14
+  shortcut=👄,f=13
  word=camel-jockey,f=113,possibly_offensive=true
  word=dank,f=113
  word=glaze,f=113
@@ -2363,6 +2470,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=slaying,f=113
  word=sorta,f=113
  word=spanking,f=113
+  shortcut=🍑,f=14
+  shortcut=👋,f=13
+  shortcut=😈,f=12
   bigram=me,f=240
   bigram=you,f=235
   bigram=my,f=230
@@ -2378,11 +2488,16 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=anus,f=112,possibly_offensive=true
  word=bling,f=112
  word=boner,f=112,possibly_offensive=true
+  shortcut=🍆,f=14
+  shortcut=😳,f=13
  word=brodie,f=112
  word=bulge,f=112,possibly_offensive=true
  word=clam,f=112,possibly_offensive=true
  word=cock-up,f=112,possibly_offensive=true
  word=cumming,f=112,possibly_offensive=true
+  shortcut=💦,f=14
+  shortcut=🥵,f=13
+  shortcut=😩,f=12
   bigram=inside,f=240
   bigram=in,f=235
   bigram=on,f=230
@@ -2419,6 +2534,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=motherfucking,f=112,possibly_offensive=true
  word=naw,f=112
  word=nudes,f=112
+  shortcut=📸,f=14
+  shortcut=🍑,f=13
+  shortcut=😏,f=12
   bigram=please,f=240
  word=orgy,f=112,possibly_offensive=true
  word=peng,f=112
@@ -2431,6 +2549,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=her,f=195
   bigram=him,f=190
  word=pussies,f=112,possibly_offensive=true
+  shortcut=😺,f=14
  word=railing,f=112
   bigram=me,f=240
   bigram=my,f=235
@@ -2444,8 +2563,12 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=sketchy,f=112
  word=sod,f=112,possibly_offensive=true
  word=submissive,f=112
+  shortcut=⛓️,f=14
+  shortcut=🥺,f=13
  word=takin,f=112
  word=titties,f=112,possibly_offensive=true
+  shortcut=🍒,f=14
+  shortcut=😍,f=13
  word=trembling,f=112
  word=workin,f=112
  word=y'know,f=112
@@ -2468,6 +2591,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=ride,f=215
   bigram=lick,f=210
  word=lewd,f=111,possibly_offensive=true
+  shortcut=😏,f=14
+  shortcut=😈,f=13
  word=livin,f=111
  word=lotta,f=111
  word=nerdy,f=111
@@ -2481,6 +2606,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=slaps,f=111
  word=sluts,f=111,possibly_offensive=true
  word=squirt,f=111,possibly_offensive=true
+  shortcut=💦,f=14
+  shortcut=🥵,f=13
   bigram=for,f=240
   bigram=on,f=235
   bigram=all,f=230
@@ -2566,6 +2693,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
   bigram=dick,f=235
   bigram=for,f=230
  word=vibrator,f=109
+  shortcut=📳,f=14
+  shortcut=💦,f=13
  word=blindfolded,f=108
  word=cock-drunk,f=108,possibly_offensive=true
  word=coon,f=108,possibly_offensive=true
@@ -2582,6 +2711,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=prolly,f=108
  word=promos,f=108
  word=spank,f=108
+  shortcut=🍑,f=14
+  shortcut=👋,f=13
+  shortcut=😈,f=12
   bigram=me,f=240
   bigram=you,f=235
   bigram=my,f=230
@@ -2612,6 +2744,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=cus,f=107
  word=erotica,f=107
  word=fingering,f=107,possibly_offensive=true
+  shortcut=👉,f=14
+  shortcut=👌,f=13
+  shortcut=💦,f=12
   bigram=me,f=240
   bigram=myself,f=235
   bigram=my,f=230
@@ -2637,6 +2772,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=ya'll,f=107
  word=bff,f=106
  word=boobies,f=106,possibly_offensive=true
+  shortcut=🍒,f=14
  word=booby,f=106,possibly_offensive=true
  word=clem,f=106,possibly_offensive=true
  word=convo,f=106
@@ -2653,6 +2789,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=mong,f=106,possibly_offensive=true
  word=panting,f=106
  word=sexting,f=106,possibly_offensive=true
+  shortcut=📱,f=14
+  shortcut=😏,f=13
  word=sheesh,f=106
  word=shithole,f=106,possibly_offensive=true
  word=srs,f=106
@@ -2719,6 +2857,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=retards,f=104,possibly_offensive=true
  word=shemale,f=104,possibly_offensive=true
  word=spanked,f=104
+  shortcut=🍑,f=14
+  shortcut=👋,f=13
   bigram=me,f=215
   bigram=you,f=210
   bigram=my,f=205
@@ -2728,6 +2868,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=tipsy,f=104
  word=trolled,f=104
  word=wetter,f=104
+  shortcut=💦,f=14
   bigram=for,f=240
  word=wth,f=104
  word=bangers,f=103
@@ -2822,6 +2963,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=rimmed,f=101,possibly_offensive=true
  word=shat,f=101,possibly_offensive=true
  word=squirting,f=101,possibly_offensive=true
+  shortcut=💦,f=14
+  shortcut=🥵,f=13
   bigram=for,f=240
   bigram=on,f=235
   bigram=all,f=230
@@ -2879,6 +3022,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=stoners,f=99
  word=striptease,f=99
  word=thicc,f=99,possibly_offensive=true
+  shortcut=🍑,f=14
+  shortcut=🥵,f=13
  word=throb,f=99,possibly_offensive=true
  word=wankers,f=99,possibly_offensive=true
  word=whimper,f=99
@@ -2923,6 +3068,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=chink,f=97,possibly_offensive=true
  word=clenching,f=97
  word=creampie,f=97,possibly_offensive=true
+  shortcut=💦,f=14
+  shortcut=🍆,f=13
   bigram=me,f=240
  word=dirtbag,f=97,possibly_offensive=true
  word=dumbasses,f=97,possibly_offensive=true
@@ -3068,6 +3215,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=cumhungry,f=95,possibly_offensive=true
  word=cumload,f=95,possibly_offensive=true
  word=cummed,f=95,possibly_offensive=true
+  shortcut=💦,f=14
  word=cumplay,f=95,possibly_offensive=true
  word=cumrag,f=95,possibly_offensive=true
  word=cumshots,f=95,possibly_offensive=true
@@ -3083,6 +3231,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=dago,f=95,possibly_offensive=true
  word=dagos,f=95,possibly_offensive=true
  word=deepthroat,f=95,possibly_offensive=true
+  shortcut=🍆,f=14
+  shortcut=😮,f=13
+  shortcut=💦,f=12
   bigram=your,f=240
   bigram=my,f=235
   bigram=it,f=230
@@ -3109,6 +3260,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=dommy,f=95,possibly_offensive=true
  word=doofus,f=95
  word=dtf,f=95,possibly_offensive=true
+  shortcut=😈,f=14
+  shortcut=🍆,f=13
  word=eyefuck,f=95,possibly_offensive=true
  word=facefuck,f=95,possibly_offensive=true
   bigram=me,f=240
@@ -3189,6 +3342,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=horndog,f=95,possibly_offensive=true
  word=horndogs,f=95,possibly_offensive=true
  word=hornier,f=95,possibly_offensive=true
+  shortcut=🥵,f=14
+  shortcut=😈,f=13
  word=horniest,f=95,possibly_offensive=true
  word=horniness,f=95,possibly_offensive=true
  word=hornyy,f=95,possibly_offensive=true
@@ -3315,6 +3470,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=seggs,f=95,possibly_offensive=true
  word=sexpot,f=95
  word=sext,f=95,possibly_offensive=true
+  shortcut=📱,f=14
+  shortcut=😏,f=13
   bigram=me,f=240
  word=sexted,f=95,possibly_offensive=true
  word=sexter,f=95,possibly_offensive=true
@@ -3983,3 +4140,27 @@ dictionary=slang:en,locale=en,description=English slang,date=1797099423,version=
  word=cockblocker,f=60,possibly_offensive=true
  word=craptacular,f=60,possibly_offensive=true
  word=cuntish,f=60,possibly_offensive=true
+ word=bondage,f=120,not_a_word=true
+  shortcut=⛓️,f=14
+  shortcut=🪢,f=13
+ word=climax,f=120,not_a_word=true
+  shortcut=🥵,f=14
+  shortcut=💦,f=13
+ word=condom,f=120,not_a_word=true
+  shortcut=🍆,f=14
+ word=curvy,f=120,not_a_word=true
+  shortcut=🍑,f=14
+ word=lube,f=120,not_a_word=true
+  shortcut=💧,f=14
+ word=moans,f=120,not_a_word=true
+  shortcut=😩,f=14
+ word=nude,f=120,not_a_word=true
+  shortcut=🍑,f=14
+  shortcut=😳,f=13
+ word=orgasm,f=120,not_a_word=true
+  shortcut=🥵,f=14
+  shortcut=💦,f=13
+  shortcut=😩,f=12
+ word=seduce,f=120,not_a_word=true
+  shortcut=😏,f=14
+  shortcut=💋,f=13

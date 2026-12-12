@@ -74,3 +74,11 @@ bigram as 4 bits between the target's unigram f and 255.
 
 Adults only: the script stops if any word matches a list of patterns about minors (teen, young, little, school,
 loli, child, kid ...), incest, bestiality or rape.
+
+## Emoji
+
+`slang_en-emoji.txt` lists sexting emoji for crude and sexual words (written for this app). `slang_en-emoji.py`
+adds them to `slang_en.combined` as shortcuts, which the keyboard suggests after the word like the emoji
+dictionary's; run it after `slang_en-predictions.py`. Shortcut frequencies are 4 bits: 14, 13, 12 … so the first
+emoji ranks highest; 15 is not used, it would let autocorrect replace the word with the emoji. Words that are not in
+the list are added with `not_a_word=true`.

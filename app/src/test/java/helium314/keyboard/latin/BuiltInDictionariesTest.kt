@@ -49,6 +49,12 @@ class BuiltInDictionariesTest {
             ?.bigrams.orEmpty().map { it.mWord }
         assertTrue("my" in next("suck"), next("suck").toString())
         listOf("dick", "cock", "pussy").forEach { assertTrue(it in next("my"), next("my").toString()) }
+        // sexting emoji are suggested after the word
+        fun emoji(word: String) = helium314.keyboard.latin.makedict.FusionDictionary.findWordInTree(dict.mRootNodeArray, word)
+            ?.shortcutTargets.orEmpty().map { it.mWord }
+        assertEquals("🍆", emoji("dick").firstOrNull())
+        assertEquals("🍑", emoji("ass").firstOrNull())
+        assertTrue("💦" in emoji("cum"))
     }
 
     @Test
