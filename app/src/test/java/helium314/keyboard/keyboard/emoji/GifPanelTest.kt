@@ -21,6 +21,7 @@ import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.prefs
 import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -40,6 +41,13 @@ class GifPanelTest {
     private val latinIME = Robolectric.setupService(LatinIME::class.java)
     private val keyboardSwitcher = KeyboardSwitcher.getInstance()
     private val requests = mutableListOf<String>()
+
+    @Before
+    fun setUp() {
+        // FileProvider keeps the folders of the first test that used it, each test has other ones
+        androidx.core.content.FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }
+            .let { (it.get(null) as MutableMap<*, *>).clear() }
+    }
 
     @After
     fun tearDown() {
@@ -182,6 +190,100 @@ class GifPanelTest {
         assertEquals("", panel.currentQuery)
     }
 
+    @Test
+    fun stickerPacks() {
+        val id = "9b3dc73b241dd5809e2d92fd8509eff7"
+        val key = "213e27f3e8b28158a9b4b83caf15adf61e93c2764d0e84869f37f7f9208e48ab"
+        assertEquals(id to key, StickerPacks.parseSignalLink("look https://signal.art/addstickers/#pack_id=$id&pack_key=$key"))
+        assertEquals(id to key, StickerPacks.parseSignalLink("sgnl://addstickers/?pack_id=$id&pack_key=$key"))
+        assertEquals(null, StickerPacks.parseSignalLink("https://signal.art/addstickers/#pack_id=$id"))
+
+        // a Signal pack: the manifest and the stickers are encrypted with keys from the pack key
+        val manifest = proto(1, "Cats".toByteArray()) + proto(2, "Me".toByteArray()) +
+            proto(3, byteArrayOf(8, 0)) + proto(4, byteArrayOf(8, 0, 0x12, 1, 0x41)) + proto(4, byteArrayOf(8, 1))
+        GifHttp.fakeResponses = { url ->
+            requests.add(url)
+            when {
+                url.endsWith("/manifest.proto") -> signalEncrypt(manifest, key)
+                url.endsWith("/full/0") -> signalEncrypt(GIF, key)
+                url.endsWith("/full/1") -> signalEncrypt(WEBP, key)
+                else -> throw java.io.IOException(url)
+            }
+        }
+        val pack = StickerPacks.installSignal(latinIME, id, key)
+        assertEquals("https://cdn-ca.signal.org/stickers/$id/manifest.proto", requests.first())
+        assertEquals("Cats", pack.title)
+        assertEquals("Me", pack.author)
+        assertEquals(listOf("000.gif", "001.webp"), pack.stickers.map { it.name })
+        assertTrue(runCatching { StickerPacks.installSignal(latinIME, id, key.replace('2', '3')) }.isFailure, "wrong key")
+
+        // a WhatsApp pack file, the tray icon is not a sticker
+        val zip = java.io.ByteArrayOutputStream()
+        java.util.zip.ZipOutputStream(zip).use { out ->
+            listOf("title.txt" to "Dogs".toByteArray(), "tray.png" to PNG, "1.webp" to WEBP, "../2.png" to PNG, "x.txt" to "hi".toByteArray())
+                .forEach { (name, bytes) -> out.putNextEntry(java.util.zip.ZipEntry(name)); out.write(bytes); out.closeEntry() }
+        }
+        val dogs = StickerPacks.importZip(latinIME, zip.toByteArray().inputStream(), "dogs file")
+        assertEquals("Dogs", dogs.title)
+        assertEquals(listOf("000.webp", "001.png"), dogs.stickers.map { it.name })
+        assertEquals(listOf("Dogs", "Cats"), StickerPacks.list(latinIME).map { it.title })
+
+        // the saved tab shows each pack with its title
+        val inputView = keyboardSwitcher.onCreateInputView(latinIME, false)
+        keyboardSwitcher.reloadMainKeyboard()
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        activity.setContentView(inputView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        keyboardSwitcher.setEmojiKeyboard()
+        idle()
+        val tabs = keyboardSwitcher.emojiTabStrip as ViewGroup
+        assertTrue((0 until tabs.childCount).map { tabs.getChildAt(it) }.first { it.tag == EmojiCategory.Category.GIFS }.performClick())
+        idle()
+        val panel = (keyboardSwitcher.visibleKeyboardView as EmojiPalettesView).findViewById<GifPanel>(R.id.gif_panel)
+        val sent = mutableListOf<InputContentInfoCompat>()
+        panel.start(object : KeyboardActionListener.Adapter() {
+            override fun onContent(content: InputContentInfoCompat) { sent.add(content) }
+        })
+        panel.selectTab(GifPanel.Tab.SAVED)
+        idle()
+        val grid = panel.findGrid()
+        assertEquals(1 + 3 + 3, grid.adapter!!.itemCount, "add, Dogs with 2, Cats with 2")
+        grid.measure(View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(900, View.MeasureSpec.EXACTLY))
+        grid.layout(0, 0, 720, 900)
+        assertTrue(panel.allText().contains("Dogs"), panel.allText())
+        assertTrue(panel.allText().contains("Cats  ·  Me"), panel.allText())
+        screenshot(inputView, "sticker-packs")
+        // a sticker is sent as webp and shows up in the recents
+        grid.findViewHolderForAdapterPosition(2)!!.itemView.performClick()
+        waitFor({ "${sent.size} ${RecentGifs.list(latinIME)} ${grid.findViewHolderForAdapterPosition(2)?.itemView}" }) { sent.isNotEmpty() && RecentGifs.list(latinIME).isNotEmpty() }
+        assertTrue(sent[0].description.hasMimeType("image/webp"))
+        assertTrue(sent[0].contentUri.toString().contains("sticker_packs"), sent[0].contentUri.toString())
+        // removing a pack needs two taps
+        val header = grid.findViewHolderForAdapterPosition(1)!!.itemView as ViewGroup
+        header.getChildAt(1).performClick()
+        idle()
+        assertEquals(2, StickerPacks.list(latinIME).size)
+        (grid.findViewHolderForAdapterPosition(1)!!.itemView as ViewGroup).getChildAt(1).performClick()
+        idle()
+        assertEquals(listOf("Cats"), StickerPacks.list(latinIME).map { it.title })
+        assertEquals(1 + 3, grid.adapter!!.itemCount)
+    }
+
+    private fun proto(field: Int, bytes: ByteArray) = byteArrayOf((field shl 3 or 2).toByte(), bytes.size.toByte()) + bytes
+
+    private fun signalEncrypt(data: ByteArray, packKey: String): ByteArray {
+        fun hmac(k: ByteArray, d: ByteArray) = javax.crypto.Mac.getInstance("HmacSHA256")
+            .apply { init(javax.crypto.spec.SecretKeySpec(k, "HmacSHA256")) }.doFinal(d)
+        val ikm = ByteArray(32) { packKey.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
+        val prk = hmac(ByteArray(32), ikm)
+        val aes = hmac(prk, "Sticker Pack".toByteArray() + 1)
+        val mac = hmac(prk, aes + "Sticker Pack".toByteArray() + 2)
+        val iv = ByteArray(16) { it.toByte() }
+        val cipher = javax.crypto.Cipher.getInstance("AES/CBC/PKCS5Padding")
+        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, javax.crypto.spec.SecretKeySpec(aes, "AES"), javax.crypto.spec.IvParameterSpec(iv))
+        val body = iv + cipher.doFinal(data)
+        return body + hmac(mac, body)
+    }
+
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
     private fun View.allText(): String = if (this is android.widget.TextView) "[$text]"
@@ -220,6 +322,9 @@ class GifPanelTest {
         // a red 1×1 GIF
         val GIF = byteArrayOf(0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 1, 0, 1, 0, 0x80.toByte(), 0, 0, 0xFF.toByte(), 0, 0,
             0, 0, 0, 0x2C, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 1, 0, 0x3B)
+
+        val WEBP = "RIFF\u0000\u0000\u0000\u0000WEBPVP8 ".toByteArray()
+        val PNG = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
 
         const val KLIPY_JSON = """{"result":true,"data":{"current_page":1,"per_page":30,"has_next":true,"data":[
             {"id":1,"slug":"dancing-cat","title":"cat","type":"gif","file":{

@@ -1469,6 +1469,20 @@ New dictionary:
     <string name="gif_saved">Saved</string>
     <string name="gif_removed">Removed</string>
     <string name="gif_imported">Images added: %d</string>
+    <string name="sticker_add_pictures">Pictures from the phone</string>
+    <string name="sticker_add_pack_file">Sticker pack file (.zip, .wastickers)</string>
+    <string name="sticker_add_signal_link">Signal sticker pack link</string>
+    <string name="sticker_find_packs">Find sticker packs (signalstickers.org)</string>
+    <string name="sticker_find_packs_hint">Tap \"Add to Signal\" on a pack and open it with the keyboard, or copy the pack link and add it with +</string>
+    <string name="sticker_signal_link_message">Paste a link like signal.art/addstickers/#pack_id=…&amp;pack_key=…. The pack is downloaded from Signal and kept on the phone.</string>
+    <string name="sticker_install_question">Download this sticker pack from Signal and add it to the keyboard?</string>
+    <string name="sticker_install">Add</string>
+    <string name="sticker_installing">Adding stickers…</string>
+    <string name="sticker_pack_added">Sticker pack added: %s</string>
+    <string name="sticker_pack_failed">Could not add the sticker pack. Check the link or file and the connection.</string>
+    <string name="sticker_bad_link">That is not a Signal sticker pack link</string>
+    <string name="sticker_pack_remove">Remove</string>
+    <string name="sticker_pack_remove_confirm">Tap again to remove the pack</string>
     <string name="gif_klipy_key">KLIPY API key for GIFs</string>
     <string name="gif_klipy_key_info">Free key from partner.klipy.com. With a key, the GIF tab searches KLIPY: your searches go to KLIPY.</string>
     <string name="gif_giphy_key">GIPHY API key for GIFs</string>

@@ -119,7 +119,8 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         setPadding(padding * 2, padding, padding * 2, padding)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
     }
-    private val items = mutableListOf<Any>() // GifResult, File, or ADD
+    private val items = mutableListOf<Any>() // GifResult, File, StickerPack (its title above its stickers), or ADD
+    private var packToRemove: StickerPack? = null
     private val adapter = GifAdapter()
     lateinit var inputKeyboard: ClipboardInputKeyboard
         private set
@@ -145,7 +146,12 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         content.addView(grid, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         content.addView(status, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         grid.adapter = adapter
-        grid.layoutManager = GridLayoutManager(context, 3)
+        grid.layoutManager = GridLayoutManager(context, 3).apply {
+            // the title of a sticker pack takes the whole row
+            spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                override fun getSpanSize(position: Int) = if (items.getOrNull(position) is StickerPack) spanCount else 1
+            }
+        }
         grid.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 // more are loaded when scrolling down, or when the first ones don't fill the grid
@@ -302,6 +308,13 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         if (tab == Tab.SAVED) {
             items.add(ADD)
             items.addAll(SavedGifs.list(context))
+            StickerPacks.list(context).forEach { pack ->
+                val stickers = pack.stickers
+                if (stickers.isEmpty()) return@forEach
+                items.add(pack)
+                items.addAll(stickers)
+            }
+            packToRemove = null
             adapter.notifyDataSetChanged()
             setStatus(if (items.size == 1) context.getString(R.string.gif_saved_empty) else "")
             return
@@ -440,6 +453,32 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         toast(context.getString(R.string.gif_removed))
     }
 
+    /** the first tap asks, the second removes the whole pack */
+    private fun removePack(pack: StickerPack) {
+        if (packToRemove !== pack) {
+            packToRemove = pack
+            adapter.notifyItemChanged(items.indexOf(pack))
+            toast(context.getString(R.string.sticker_pack_remove_confirm))
+            return
+        }
+        StickerPacks.remove(pack)
+        packToRemove = null
+        reload()
+        toast(context.getString(R.string.gif_removed))
+    }
+
+    /** a saved sticker that is sent also shows up in the recent ones */
+    private fun addToRecents(file: File) {
+        if (Settings.getValues().mIncognitoModeEnabled) return
+        scope.launch(Dispatchers.IO) {
+            runCatching {
+                val recent = File(RecentGifs.dir(context), "saved-${file.parentFile?.name}-${file.name}")
+                if (recent.length() > 0) recent.setLastModified(System.currentTimeMillis())
+                else writeAtomically(recent, file.readBytes())
+            }
+        }
+    }
+
     private fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 
     // previews are kept in memory only while the panel is open, GIPHY does not allow keeping them
@@ -494,7 +533,44 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
     private inner class GifAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         override fun getItemCount() = items.size
 
+        override fun getItemViewType(position: Int) = if (items[position] is StickerPack) TYPE_PACK else TYPE_IMAGE
+
+        private fun packHeader(): View {
+            val title = TextView(context).apply {
+                setSingleLine(true)
+                ellipsize = TextUtils.TruncateAt.END
+                gravity = Gravity.CENTER_VERTICAL
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            }
+            val remove = TextView(context).apply {
+                gravity = Gravity.CENTER
+                setPadding(padding, 0, padding, 0)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            }
+            return LinearLayout(context).apply {
+                orientation = HORIZONTAL
+                setPadding(padding, gap * 2, gap, 0)
+                layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (44 * density).toInt())
+                addView(title, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
+                addView(remove, LayoutParams(LayoutParams.WRAP_CONTENT, (32 * density).toInt()).apply { gravity = Gravity.CENTER_VERTICAL })
+            }
+        }
+
+        private fun bindPackHeader(view: LinearLayout, pack: StickerPack) {
+            val title = view.getChildAt(0) as TextView
+            val remove = view.getChildAt(1) as TextView
+            title.text = if (pack.author.isBlank()) pack.title else "${pack.title}  ·  ${pack.author}"
+            title.setTextColor(ColorUtils.setAlphaComponent(textColor, 200))
+            val confirming = packToRemove === pack
+            remove.text = context.getString(R.string.sticker_pack_remove) + if (confirming) "?" else ""
+            remove.setTextColor(if (confirming) onAccentColor else ColorUtils.setAlphaComponent(textColor, 200))
+            remove.background = pill(if (confirming) accentColor else ColorUtils.setAlphaComponent(textColor, 20))
+            remove.contentDescription = context.getString(R.string.sticker_pack_remove) + " " + pack.title
+            remove.setOnClickListener { feedback(it); removePack(pack) }
+        }
+
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+            if (viewType == TYPE_PACK) return object : RecyclerView.ViewHolder(packHeader()) {}
             val image = ImageView(context).apply {
                 layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cellSize())
                 // a soft tile for each cell, seen while it loads and around GIFs that are not square; darker when pressed
@@ -509,8 +585,12 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            val image = holder.itemView as ImageView
             val item = items[position]
+            if (item is StickerPack) {
+                bindPackHeader(holder.itemView as LinearLayout, item)
+                return
+            }
+            val image = holder.itemView as ImageView
             image.animate().cancel()
             image.alpha = 1f
             val size = cellSize()
@@ -534,6 +614,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
                     is File -> SavedGifs.mimeType(item)?.let { mime ->
                         sendFile(item, mime, null)
                         if (tab == Tab.RECENT && !Settings.getValues().mIncognitoModeEnabled) item.setLastModified(System.currentTimeMillis())
+                        else if (tab == Tab.SAVED) addToRecents(item)
                     }
                     is GifResult -> send(item, it)
                 }
@@ -549,7 +630,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         }
 
         override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
-            val image = holder.itemView as ImageView
+            val image = holder.itemView as? ImageView ?: return
             imageJobs.remove(image)?.cancel() // scrolled away before it was loaded
             (image.drawable as? Animatable)?.stop()
             image.setImageDrawable(null)
@@ -609,5 +690,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         private const val TAG = "GifPanel"
         private const val TRENDING_KEEP_MILLIS = 20 * 60 * 1000L
         private val ADD = Any()
+        private const val TYPE_IMAGE = 0
+        private const val TYPE_PACK = 1
     }
 }

@@ -95,8 +95,27 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
             android:theme="@style/platformActivityTheme" android:excludeFromRecents="true" android:taskAffinity=""
             android:label="@string/clipboard_edit_clip" android:windowSoftInputMode="adjustResize|stateAlwaysVisible" />
 
-        <activity android:name="helium314.keyboard.keyboard.emoji.StickerImportActivity" android:exported="false"
-            android:theme="@style/TransparentActivityTheme" android:excludeFromRecents="true" android:taskAffinity="" />
+        <!-- exported for Signal sticker pack links and shared sticker pack files, they are installed after asking -->
+        <activity android:name="helium314.keyboard.keyboard.emoji.StickerImportActivity" android:exported="true"
+            android:theme="@style/TransparentActivityTheme" android:excludeFromRecents="true" android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="sgnl" android:host="addstickers" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="signal.art" android:pathPrefix="/addstickers" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/zip" />
+            </intent-filter>
+        </activity>
 
         <activity android:name="helium314.keyboard.keyboard.emoji.EmojiSearchActivity" android:exported="false"
             android:theme="@style/TransparentActivityTheme" android:excludeFromRecents="true" android:noHistory="true"
