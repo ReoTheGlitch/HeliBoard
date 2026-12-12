@@ -9,7 +9,7 @@ import helium314.keyboard.latin.utils.prefs
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import kotlin.concurrent.thread
+import java.util.concurrent.Executors
 
 /** a text that was in a field when the keyboard closed, to get it back if the app lost it */
 data class Draft(val app: String, val text: String, val time: Long)
@@ -25,15 +25,21 @@ object Drafts {
     private const val SAME_START = 20
     private const val FILE = "drafts.json"
     private val lock = Any()
+    private val cache = FileCache<List<Draft>>()
+    // one thread for all saves, not a new one each time the keyboard closes
+    private val saver = Executors.newSingleThreadExecutor { Thread(it, "drafts").apply { isDaemon = true } }
 
     fun enabled(context: Context) = context.prefs().getBoolean(PREF, true)
 
-    private fun file(context: Context) = File(File(context.filesDir, "writing").apply { mkdirs() }, FILE)
+    // the folder is made when a file is written
+    private fun file(context: Context) = File(File(context.filesDir, "writing"), FILE)
 
-    fun load(context: Context): List<Draft> = synchronized(lock) {
-        val f = file(context)
+    /** read again only when the file changed */
+    fun load(context: Context): List<Draft> = synchronized(lock) { file(context).let { f -> cache.get(f) { read(f) } } }
+
+    private fun read(f: File): List<Draft> {
         if (!f.isFile) return emptyList()
-        try {
+        return try {
             val array = JSONArray(f.readText())
             (0 until array.length()).map { i -> array.getJSONObject(i).let { Draft(it.optString("app"), it.optString("text"), it.optLong("time")) } }
         } catch (e: Exception) {
@@ -78,6 +84,6 @@ object Drafts {
             .getOrNull()?.trim() ?: return
         if (text.length < MIN_LENGTH || text.length > MAX_LENGTH) return
         val app = context.applicationContext
-        thread { runCatching { keep(app, packageName, text) } }
+        saver.execute { runCatching { keep(app, packageName, text) } }
     }
 }

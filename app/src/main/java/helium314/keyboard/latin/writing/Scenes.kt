@@ -24,10 +24,15 @@ object Scenes {
         val scene: Scene? get() = scenes.getOrNull(active)
     }
 
-    private fun file(context: Context) = File(File(context.filesDir, "writing").apply { mkdirs() }, FILE)
+    private val cache = FileCache<State>()
 
-    fun load(context: Context): State {
-        val f = file(context)
+    // the folder is made when a file is written
+    private fun file(context: Context) = File(File(context.filesDir, "writing"), FILE)
+
+    /** read again only when the file changed */
+    fun load(context: Context): State = file(context).let { f -> cache.get(f) { read(f) } }
+
+    private fun read(f: File): State {
         if (!f.isFile) return State(emptyList(), 0, 0)
         return try {
             val json = JSONObject(f.readText())

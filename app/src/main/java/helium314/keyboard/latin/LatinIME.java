@@ -958,10 +958,12 @@ public class LatinIME extends InputMethodService implements
         final InputAttributes attributes = mSettings.getCurrent().mInputAttributes;
         // not in passwords, addresses, numbers or searches, and not when text is selected (it would be replaced)
         if (ic == null || attributes.mIsPasswordField || !attributes.mIsGeneralTextInput) return false;
-        final CharSequence selected = ic.getSelectedText(0);
-        if (selected != null && selected.length() > 0) return false;
+        // this runs on every space: ask the app for its text only if there are short words, and for the selection only on a match
+        if (!SnippetTriggers.hasAny(this)) return false;
         final kotlin.Pair<String, String> found = SnippetTriggers.find(this, ic.getTextBeforeCursor(40, 0));
         if (found == null) return false;
+        final CharSequence selected = ic.getSelectedText(0);
+        if (selected != null && selected.length() > 0) return false;
         mInputLogic.finishInput();
         ic.beginBatchEdit();
         ic.deleteSurroundingText(found.getFirst().length(), 0);

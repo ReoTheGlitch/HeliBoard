@@ -22,7 +22,11 @@ object WritingLists {
     private const val RECENT = "recent.txt"
     private const val MAX_RECENT = 30
 
-    fun file(context: Context) = File(File(context.filesDir, "writing").apply { mkdirs() }, FILE)
+    private val listsCache = FileCache<List<WritingList>>()
+    private val recentCache = FileCache<List<String>>()
+
+    // the folder is made when a file is written
+    fun file(context: Context) = File(File(context.filesDir, "writing"), FILE)
 
     /** the text to edit: the user's lists, or the defaults */
     fun text(context: Context): String = file(context).takeIf { it.isFile }?.readText()
@@ -42,8 +46,9 @@ object WritingLists {
     private fun write(target: File, text: String) = WritingFiles.write(target, text)
 
     /** the last inserted entries, newest first */
-    fun recent(context: Context): List<String> =
-        File(file(context).parentFile, RECENT).takeIf { it.isFile }?.readLines()?.filter { it.isNotBlank() } ?: emptyList()
+    fun recent(context: Context): List<String> = File(file(context).parentFile, RECENT).let { f ->
+        recentCache.get(f) { f.takeIf { it.isFile }?.readLines()?.filter { it.isNotBlank() } ?: emptyList() }
+    }
 
     fun addRecent(context: Context, entry: String) {
         val list = (listOf(entry) + recent(context).filter { it != entry }).take(MAX_RECENT)
@@ -92,7 +97,8 @@ object WritingLists {
     private fun headerName(header: String) = header.removePrefix("## ").replace(TAG, "").trim()
     private val TAG = Regex("\\[(nsfw|her|him|beat|moan|talk)]", RegexOption.IGNORE_CASE)
 
-    fun load(context: Context): List<WritingList> = parse(text(context))
+    /** read and parsed again only when the user's file changed (or was added) */
+    fun load(context: Context): List<WritingList> = listsCache.get(file(context)) { parse(text(context)) }
 
     fun parse(text: String): List<WritingList> {
         val lists = mutableListOf<WritingList>()
