@@ -15,15 +15,29 @@ import kotlinx.serialization.json.Json
 object EmojiUsage {
     private val prefs get() = Settings.getCurrentContext().prefs()
 
+    // the decoded counts of the last read or written setting, so typing an emoji does not decode them every time
+    private var cachedPref: String? = null
+    private var cachedCounts: Map<String, Int> = emptyMap()
+
     @JvmStatic
+    @Synchronized
     fun getCounts(): MutableMap<String, Int> {
         val pref = prefs.getString(Settings.PREF_EMOJI_USAGE_COUNTS, Defaults.PREF_EMOJI_USAGE_COUNTS)
         if (pref.isNullOrEmpty()) return mutableMapOf()
-        return runCatching { Json.decodeFromString<MutableMap<String, Int>>(pref) }.getOrNull() ?: mutableMapOf()
+        // the same string object while the setting is unchanged; a copy, so the cached counts are never changed
+        if (pref === cachedPref) return LinkedHashMap(cachedCounts)
+        val counts = runCatching { Json.decodeFromString<MutableMap<String, Int>>(pref) }.getOrNull() ?: return mutableMapOf()
+        cachedPref = pref
+        cachedCounts = LinkedHashMap(counts)
+        return counts
     }
 
+    @Synchronized
     private fun setCounts(counts: Map<String, Int>) {
-        prefs.edit { putString(Settings.PREF_EMOJI_USAGE_COUNTS, Json.encodeToString(counts)) }
+        val pref = Json.encodeToString(counts)
+        prefs.edit { putString(Settings.PREF_EMOJI_USAGE_COUNTS, pref) }
+        cachedPref = pref
+        cachedCounts = LinkedHashMap(counts)
     }
 
     @JvmStatic
