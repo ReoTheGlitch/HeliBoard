@@ -342,7 +342,13 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val allowedEntries = allowed.flatMapTo(HashSet()) { it.entries }
         // combos are not in a list, so they are kept as long as their parts could be
         val recent = WritingLists.recent(context).filter { it in allowedEntries || it.contains(' ') && spicyAllowed() }
-        val shown = (if (recent.isEmpty()) emptyList() else listOf(WritingList(context.getString(R.string.writing_recent), false, recent))) + lists
+        val favorites = WritingLists.favorites(context).filter { it in allowedEntries || it.contains(' ') && spicyAllowed() }
+        // lists that are not in the file: they can't be added to, their lines are changed in their own lists
+        val made = listOfNotNull(
+            recent.takeIf { it.isNotEmpty() }?.let { WritingList(context.getString(R.string.writing_recent), false, it) },
+            favorites.takeIf { it.isNotEmpty() }?.let { WritingList(context.getString(R.string.writing_favorites), false, it) },
+        )
+        val shown = made + lists
         val list = shown.firstOrNull { it.name == soundListName } ?: lists.firstOrNull() ?: shown.firstOrNull()
         val sceneState = Scenes.load(context)
         val scene = sceneState.scene
@@ -410,9 +416,73 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val selected = shown.indexOf(list)
         namesScroll.post { names.getChildAt(selected)?.let { namesScroll.scrollTo(maxOf(0, it.left - padding * 3), 0) } }
         if (list == null) return
+        val inFile = list !in made
+        val favoriteSet = favorites.toSet()
+        // a held line: star, change or remove it
+        lineAction?.takeIf { it in list.entries }?.let { entry -> content.addView(lineActions(entry, list, inFile, entry in favoriteSet)) }
         val entries = FlowLayout(context)
-        list.entries.forEach { entry -> entries.addView(chip(fill(entry), false, wrap = true) { insertEntry(entry, fill) }, flowParams()) }
+        list.entries.forEach { entry ->
+            val label = (if (entry in favoriteSet) "★ " else "") + fill(entry)
+            entries.addView(chip(label, entry == lineAction, wrap = true) {
+                lineAction = null
+                insertEntry(entry, fill)
+            }.apply {
+                setOnLongClickListener { lineAction = entry; deletePending = false; showTab(Tab.SOUNDS); true }
+            }, flowParams())
+        }
+        if (inFile) entries.addView(chip("+ " + context.getString(R.string.writing_line_new), false) { editLine(list.name, null) }, flowParams())
         content.addView(entries)
+        content.addView(TextView(context).apply {
+            setText(R.string.writing_sounds_help)
+            setTextColor(ColorUtils.setAlphaComponent(textColor, 140))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setPadding(gap * 2, gap, gap * 2, gap)
+        })
+    }
+
+    private var lineAction: String? = null
+    private var deletePending = false
+
+    private fun lineActions(entry: String, list: WritingList, inFile: Boolean, favorite: Boolean): View {
+        val row = FlowLayout(context)
+        row.addView(chip(context.getString(if (favorite) R.string.writing_line_unstar else R.string.writing_line_star), favorite) {
+            WritingLists.toggleFavorite(context, entry)
+            lineAction = null
+            showTab(Tab.SOUNDS)
+        }, flowParams())
+        // lines of Recent and Favourites are changed in the list they are from
+        val home = if (inFile) list.name else WritingLists.load(context).firstOrNull { entry in it.entries }?.name
+        if (home != null) {
+            row.addView(chip("✎ " + context.getString(R.string.writing_line_change), false) {
+                lineAction = null
+                editLine(home, entry)
+            }, flowParams())
+            row.addView(chip(context.getString(if (deletePending) R.string.writing_line_delete_sure else R.string.writing_line_delete), deletePending) {
+                if (!deletePending) {
+                    deletePending = true
+                } else {
+                    WritingLists.save(context, WritingLists.withChangedLine(WritingLists.text(context), home, entry, null))
+                    if (entry in WritingLists.favorites(context)) WritingLists.toggleFavorite(context, entry)
+                    toast(context.getString(R.string.writing_line_deleted))
+                    lineAction = null
+                    deletePending = false
+                }
+                showTab(Tab.SOUNDS)
+            }, flowParams())
+        }
+        row.addView(chip(context.getString(R.string.writing_cancel), false) {
+            lineAction = null
+            deletePending = false
+            showTab(Tab.SOUNDS)
+        }, flowParams())
+        return row
+    }
+
+    private fun editLine(list: String, line: String?) {
+        context.startActivity(Intent(context, WritingLineEditActivity::class.java)
+            .putExtra(WritingLineEditActivity.EXTRA_LIST, list)
+            .putExtra(WritingLineEditActivity.EXTRA_LINE, line)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     private fun sideways(row: View) = HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(row) }

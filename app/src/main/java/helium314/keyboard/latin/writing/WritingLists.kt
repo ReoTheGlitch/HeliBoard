@@ -21,9 +21,11 @@ object WritingLists {
     private const val FILE = "sounds.txt"
     private const val RECENT = "recent.txt"
     private const val MAX_RECENT = 30
+    private const val FAVORITES = "favorites.txt"
 
     private val listsCache = FileCache<List<WritingList>>()
     private val recentCache = FileCache<List<String>>()
+    private val favoritesCache = FileCache<List<String>>()
 
     // the folder is made when a file is written
     fun file(context: Context) = File(File(context.filesDir, "writing"), FILE)
@@ -53,6 +55,45 @@ object WritingLists {
     fun addRecent(context: Context, entry: String) {
         val list = (listOf(entry) + recent(context).filter { it != entry }).take(MAX_RECENT)
         write(File(file(context).parentFile, RECENT), list.joinToString("\n"))
+    }
+
+    /** the lines the user starred, newest first */
+    fun favorites(context: Context): List<String> = File(file(context).parentFile, FAVORITES).let { f ->
+        favoritesCache.get(f) { f.takeIf { it.isFile }?.readLines()?.filter { it.isNotBlank() } ?: emptyList() }
+    }
+
+    /** stars or unstars [entry] */
+    fun toggleFavorite(context: Context, entry: String) {
+        val now = favorites(context)
+        val list = if (entry in now) now - entry else listOf(entry) + now
+        write(File(file(context).parentFile, FAVORITES), list.joinToString("\n"))
+    }
+
+    /** [text] with [line] at the end of the list [listName] */
+    fun withLine(text: String, listName: String, line: String): String {
+        val lines = text.lines().toMutableList()
+        val range = section(lines, listName) ?: return text.trimEnd() + "\n\n## $listName\n$line\n"
+        var last = range.first
+        for (i in range) if (lines[i].isNotBlank()) last = i
+        lines.add(last + 1, line)
+        return lines.joinToString("\n")
+    }
+
+    /** [text] with the first [old] in the list [listName] replaced by [new] (removed if [new] is null) */
+    fun withChangedLine(text: String, listName: String, old: String, new: String?): String {
+        val lines = text.lines().toMutableList()
+        val range = section(lines, listName) ?: return text
+        val i = range.firstOrNull { it > range.first && lines[it].trim() == old } ?: return text
+        if (new == null) lines.removeAt(i) else lines[i] = new
+        return lines.joinToString("\n")
+    }
+
+    /** the lines of the list [listName], from its header to the line before the next header */
+    private fun section(lines: List<String>, listName: String): IntRange? {
+        val start = lines.indexOfFirst { it.trim().startsWith("## ") && headerName(it.trim()).equals(listName, true) }
+        if (start < 0) return null
+        val next = (start + 1 until lines.size).firstOrNull { lines[it].trim().startsWith("## ") } ?: lines.size
+        return start until next
     }
 
     /**

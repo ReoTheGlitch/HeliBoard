@@ -1475,6 +1475,20 @@ New dictionary:
     <string name="writing_card_share">Share</string>
     <!-- Writing tools: the title of a duplicated card, %s is the old title -->
     <string name="writing_card_copy_title">%s (copy)</string>
+    <string name="writing_favorites">★ Favourites</string>
+    <string name="writing_sounds_help">Tap to insert, hold to star, change or remove a line.</string>
+    <string name="writing_line_new">Add line</string>
+    <string name="writing_line_star">☆ Star</string>
+    <string name="writing_line_unstar">★ Unstar</string>
+    <string name="writing_line_change">Change</string>
+    <string name="writing_line_delete">🗑 Remove</string>
+    <string name="writing_line_delete_sure">Tap again to remove</string>
+    <string name="writing_line_deleted">Removed, the lists before are in “Edit lists”</string>
+    <!-- Writing tools: title of the screen to add a line, %s is the list -->
+    <string name="writing_line_add">Add to %s</string>
+    <!-- Writing tools: title of the screen to change a line, %s is the list -->
+    <string name="writing_line_edit">Change in %s</string>
+    <string name="writing_line_help">Names: {me}, {her}, {other}, {her1}…{her5}, {them}.</string>
     <string name="writing_undo">Undo the last change</string>
     <string name="writing_undo_gone">The text changed since, nothing to undo</string>
     <string name="writing_no_person">No I, you, he or she found</string>

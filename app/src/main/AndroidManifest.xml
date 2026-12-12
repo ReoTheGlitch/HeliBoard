@@ -120,6 +120,9 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
         <activity android:name="helium314.keyboard.latin.writing.WritingListEditActivity" android:exported="false"
             android:label="@string/writing_edit_lists" android:windowSoftInputMode="adjustResize|stateAlwaysVisible"
             android:theme="@style/writingEditorTheme" />
+        <activity android:name="helium314.keyboard.latin.writing.WritingLineEditActivity" android:exported="false"
+            android:label="@string/writing_tab_sounds" android:windowSoftInputMode="adjustResize|stateAlwaysVisible"
+            android:theme="@style/writingEditorTheme" />
         <activity android:name="helium314.keyboard.latin.writing.CardEditActivity" android:exported="false"
             android:label="@string/writing_tab_cards" android:windowSoftInputMode="adjustResize"
             android:theme="@style/writingEditorTheme" />
