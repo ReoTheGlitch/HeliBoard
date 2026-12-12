@@ -2,6 +2,9 @@ Data and libraries used by the writing tools and dictionaries
 
 Grammar check: Harper (harper-core 3.2.0), Apache License 2.0, https://github.com/Automattic/harper
 
+AI writing (optional): llama.cpp and ggml (tag b13209), MIT License, Copyright (c) 2023-2026 The ggml authors,
+https://github.com/ggml-org/llama.cpp. Built into libwinter_llm.so with llm-android/build.sh.
+
 English slang dictionary and the allowed-words list: word frequencies from wordfreq (data CC BY-SA 4.0),
 word lists from Wiktionary (CC BY-SA 4.0), and a list written for this app. See dictionaries/slang_en-SOURCES.md
 in the source code.
