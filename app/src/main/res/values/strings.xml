@@ -1574,6 +1574,10 @@ New dictionary:
     <string name="gif_tab_saved_description">Saved</string>
     <string name="gif_tab_gifs">GIFs</string>
     <string name="gif_tab_stickers">Stickers</string>
+    <string name="gif_tab_library">Library</string>
+    <string name="gif_tab_library_description">Library: every GIF found in searches, also without internet</string>
+    <string name="gif_search_library">Search the library</string>
+    <string name="gif_library_empty">Everything that searches find is kept here, to find it again without internet. It can be turned off and deleted in Settings › Advanced.</string>
     <string name="gif_tab_clips">Clips</string>
     <string name="gif_tab_clips_description">Clips: short videos with sound</string>
     <string name="gif_tab_memes">Memes</string>

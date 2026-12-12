@@ -67,6 +67,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
     enum class Tab(val labelId: Int, val descriptionId: Int, val weight: Float, val kind: GifKind?) {
         RECENT(R.string.gif_tab_recent, R.string.gif_tab_recent_description, 0.7f, null),
         SAVED(R.string.gif_tab_saved, R.string.gif_tab_saved_description, 0.7f, null),
+        LIBRARY(R.string.gif_tab_library, R.string.gif_tab_library_description, 0.7f, null),
         GIFS(R.string.gif_tab_gifs, R.string.gif_tab_gifs, 1f, GifKind.GIFS),
         STICKERS(R.string.gif_tab_stickers, R.string.gif_tab_stickers, 1.2f, GifKind.STICKERS),
         CLIPS(R.string.gif_tab_clips, R.string.gif_tab_clips_description, 1f, GifKind.CLIPS),
@@ -269,7 +270,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         if (!tab.isShown(provider)) tab = Tab.GIFS
         showTabs()
         showQuery()
-        if (!tab.isLocal) reload()
+        if (!tab.isLocal || tab == Tab.LIBRARY) reload()
     }
 
     fun setTyping(on: Boolean) {
@@ -289,7 +290,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         }
     }
 
-    private fun searchable() = !tab.isLocal && (provider?.canSearch(tab.kind!!) ?: true)
+    private fun searchable() = tab == Tab.LIBRARY || !tab.isLocal && (provider?.canSearch(tab.kind!!) ?: true)
 
     /** searches what was typed, or shows the trending ones for an empty search */
     fun search() {
@@ -312,6 +313,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
     private fun showQuery() {
         field.text = query
         field.hint = when {
+            tab == Tab.LIBRARY -> context.getString(R.string.gif_search_library)
             tab.isLocal -> context.getString(provider?.searchHintId ?: R.string.gif_search)
             provider != null -> context.getString(provider!!.searchHintId)
             else -> context.getString(R.string.gif_search)
@@ -373,8 +375,35 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         loadPage(0)
     }
 
+    /** everything the service of the tab returned before, found by the words of the search; works without internet */
+    private fun loadLibraryPage(p: GifProvider, newPage: Int) {
+        val q = shownQuery
+        loading = true
+        loadJob = scope.launch {
+            try {
+                val found = withContext(Dispatchers.IO) {
+                    runCatching { GifLibrary.get(context).search(p, null, q, false, LIBRARY_PAGE_SIZE, newPage * LIBRARY_PAGE_SIZE) }
+                        .getOrDefault(emptyList())
+                }
+                page = newPage
+                hasMore = found.size == LIBRARY_PAGE_SIZE
+                val start = items.size
+                items.addAll(found.map { it.result })
+                adapter.notifyItemRangeInserted(start, found.size)
+                setStatus(when {
+                    items.isNotEmpty() -> ""
+                    q.isNotEmpty() -> context.getString(R.string.gif_no_results)
+                    else -> context.getString(R.string.gif_library_empty)
+                })
+            } finally {
+                loading = false
+            }
+        }
+    }
+
     private fun loadPage(newPage: Int) {
         val p = provider ?: return
+        if (tab == Tab.LIBRARY) return loadLibraryPage(p, newPage)
         val key = p.key(prefs)
         val q = shownQuery
         val kind = tab.kind ?: return
@@ -402,10 +431,13 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
                     updateHeader()
                 }
                 page = newPage
-                hasMore = result.hasMore && result.results.isNotEmpty()
+                // a later page can have some of the earlier ones again
+                val shown = if (newPage == 0) emptySet() else items.mapNotNullTo(HashSet()) { (it as? GifResult)?.id }
+                val new = result.results.filter { shown.isEmpty() || it.id !in shown }
+                hasMore = result.hasMore && new.isNotEmpty()
                 val start = items.size
-                items.addAll(result.results)
-                adapter.notifyItemRangeInserted(start, result.results.size)
+                items.addAll(new)
+                adapter.notifyItemRangeInserted(start, new.size)
                 if (newPage == 0 && q.isEmpty()) trendingLoadedAt = System.currentTimeMillis()
                 setStatus(if (items.none { it is GifResult }) context.getString(R.string.gif_no_results) else "")
             } catch (e: GifKeyException) {
@@ -907,6 +939,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         private const val TYPE_PACK = 1
         private const val TYPE_TERMS = 2
         private const val AUTOCOMPLETE_DELAY = 400L
+        private const val LIBRARY_PAGE_SIZE = 150
     }
 
     /** search terms to tap, and a [note] about the results */

@@ -93,10 +93,10 @@ internal class GifLibrary private constructor(context: Context, val dbFile: File
 
     /** the ones whose files are not all downloaded yet, newest first; ones that failed often are left */
     fun pending(limit: Int): List<Entry> = query(
-        "(preview_file IS NULL OR send_file IS NULL) AND tries < $MAX_TRIES", emptyArray(), "seen DESC, rowid DESC", limit)
+        "(preview_file IS NULL OR send_file IS NULL) AND tries < $MAX_TRIES", emptyArray(), "seen DESC, rowid DESC", limit.toString())
 
     fun entry(provider: GifProvider, kind: GifKind, id: String): Entry? =
-        query("provider = ? AND kind = ? AND id = ?", arrayOf(provider.name, kind.name, id), null, 1).firstOrNull()
+        query("provider = ? AND kind = ? AND id = ?", arrayOf(provider.name, kind.name, id), null, "1").firstOrNull()
 
     fun entries(provider: GifProvider, kind: GifKind, ids: List<String>): List<Entry> {
         if (ids.isEmpty()) return emptyList()
@@ -111,7 +111,7 @@ internal class GifLibrary private constructor(context: Context, val dbFile: File
      * the ones of [provider] that were found for searches with all the words of [query], or have them in the title,
      * newest first; all when [query] is empty; only of [kind] when it is not null
      */
-    fun search(provider: GifProvider, kind: GifKind?, query: String, onlyDownloaded: Boolean, limit: Int = 500): List<Entry> {
+    fun search(provider: GifProvider, kind: GifKind?, query: String, onlyDownloaded: Boolean, limit: Int = 500, offset: Int = 0): List<Entry> {
         val where = StringBuilder("provider = ?")
         val args = mutableListOf(provider.name)
         if (kind != null) {
@@ -126,7 +126,7 @@ internal class GifLibrary private constructor(context: Context, val dbFile: File
             args.add(like)
             args.add(like)
         }
-        return query(where.toString(), args.toTypedArray(), "seen DESC, rowid DESC", limit)
+        return query(where.toString(), args.toTypedArray(), "seen DESC, rowid DESC", if (offset > 0) "$offset,$limit" else limit.toString())
     }
 
     fun queries(provider: GifProvider, kind: GifKind, id: String): List<String> = readableDatabase.query("queries", arrayOf("query"),
@@ -220,8 +220,8 @@ internal class GifLibrary private constructor(context: Context, val dbFile: File
 
     private fun today() = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(java.util.Date(now()))
 
-    private fun query(where: String, args: Array<String>, order: String?, limit: Int?): List<Entry> =
-        readableDatabase.query("items", COLUMNS, where, args, null, null, order, limit?.toString()).use { c ->
+    private fun query(where: String, args: Array<String>, order: String?, limit: String?): List<Entry> =
+        readableDatabase.query("items", COLUMNS, where, args, null, null, order, limit).use { c ->
             val list = ArrayList<Entry>(c.count)
             while (c.moveToNext()) {
                 val provider = runCatching { GifProvider.valueOf(c.getString(0)) }.getOrNull() ?: continue

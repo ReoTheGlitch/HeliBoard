@@ -194,6 +194,100 @@ class GifPanelTest {
     }
 
     @Test
+    fun libraryAndClips() {
+        val prefs = latinIME.prefs()
+        prefs.edit {
+            putString(Settings.PREF_GIF_KLIPY_KEY, "key"); remove(Settings.PREF_GIF_GIPHY_KEY); remove(Settings.PREF_GIF_TAB)
+            remove(Settings.PREF_GIF_LIBRARY_SAVE); remove(Settings.PREF_GIF_LIBRARY_WIFI_ONLY)
+        }
+        GifDownloader.pause = 0
+        GifSource.resetPauses()
+        val online: (String) -> ByteArray = { url ->
+            synchronized(requests) { requests.add(url) }
+            when {
+                url.substringBefore('?').let { it.endsWith(".gif") || it.endsWith(".webp") || it.endsWith(".mp4") } -> GIF
+                "/clips/" in url -> GifApiTest.KLIPY_CLIPS.toByteArray()
+                else -> KLIPY_JSON.toByteArray()
+            }
+        }
+        GifHttp.fakeResponses = online
+        val inputView = keyboardSwitcher.onCreateInputView(latinIME, false)
+        keyboardSwitcher.reloadMainKeyboard()
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        activity.setContentView(inputView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        keyboardSwitcher.setEmojiKeyboard()
+        idle()
+        val tabs = keyboardSwitcher.emojiTabStrip as ViewGroup
+        assertTrue((0 until tabs.childCount).map { tabs.getChildAt(it) }.first { it.tag == EmojiCategory.Category.GIFS }.performClick())
+        idle()
+        val panel = (keyboardSwitcher.visibleKeyboardView as EmojiPalettesView).findViewById<GifPanel>(R.id.gif_panel)
+        val sent = mutableListOf<InputContentInfoCompat>()
+        panel.start(object : KeyboardActionListener.Adapter() {
+            override fun onContent(content: InputContentInfoCompat) { sent.add(content) }
+        })
+        panel.acceptedMimeTypes = { arrayOf("image/gif", "image/png") }
+        val grid = panel.findGrid()
+        fun layout() {
+            grid.measure(View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(900, View.MeasureSpec.EXACTLY))
+            grid.layout(0, 0, 720, 900)
+        }
+        val library = GifLibrary.get(latinIME)
+        library.clear() // the other tests searched too
+
+        // a search: the results go into the library and are downloaded in the background
+        panel.searchFor("cat")
+        waitFor({ "${grid.adapter!!.itemCount} $requests" + panel.allText() }) { grid.adapter!!.itemCount == 1 && synchronized(requests) { requests.any { "/search?q=cat&" in it } } }
+        waitFor({ "${library.pending(10).size} $requests" }) { library.pending(10).isEmpty() && !GifDownloader.running }
+        assertEquals(1, library.stats().items)
+        assertEquals(2, library.stats().files)
+        // the same search again: no request
+        val searches = synchronized(requests) { requests.count { "/search?" in it } }
+        panel.searchFor("cat")
+        waitFor { grid.adapter!!.itemCount == 1 }
+        assertEquals(searches, requests.count { "/search?" in it })
+
+        // offline and the search is old: the saved results, with a note
+        GifHttp.fakeResponses = { throw java.io.IOException("offline") }
+        val now = System.currentTimeMillis()
+        GifLibrary.now = { now + 8 * 24 * GifSource.HOUR }
+        try {
+            panel.searchFor("cat")
+            waitFor({ panel.allText() }) { panel.allText().contains(latinIME.getString(R.string.gif_saved_results_offline)) }
+            assertEquals(2, grid.adapter!!.itemCount, "the note and the GIF")
+        } finally {
+            GifLibrary.now = { System.currentTimeMillis() }
+        }
+
+        // the library tab, also offline; tap sends the downloaded file
+        panel.selectTab(GifPanel.Tab.LIBRARY)
+        waitFor({ panel.allText() }) { grid.adapter!!.itemCount == 1 }
+        layout()
+        grid.findViewHolderForAdapterPosition(0)!!.itemView.performClick()
+        waitFor { sent.size == 1 }
+        assertTrue(sent[0].description.hasMimeType("image/gif"))
+        panel.searchFor("nothing")
+        waitFor { panel.allText().contains(latinIME.getString(R.string.gif_no_results)) }
+        assertEquals(GifPanel.Tab.LIBRARY, panel.tab, "the library is searched")
+
+        // a clip goes as GIF to an app that takes no videos, and as video to one that does
+        GifHttp.fakeResponses = online
+        panel.searchFor("")
+        panel.selectTab(GifPanel.Tab.CLIPS)
+        waitFor({ panel.allText() + requests }) { grid.adapter!!.itemCount == 1 }
+        assertTrue(requests.any { it.startsWith("https://api.klipy.com/api/v1/key/clips/trending?") })
+        layout()
+        grid.findViewHolderForAdapterPosition(0)!!.itemView.performClick()
+        waitFor { sent.size == 2 }
+        assertTrue(sent[1].description.hasMimeType("image/gif"))
+        panel.acceptedMimeTypes = { arrayOf("image/*", "video/mp4") }
+        grid.findViewHolderForAdapterPosition(0)!!.itemView.performClick()
+        waitFor { sent.size == 3 }
+        assertTrue(sent[2].description.hasMimeType("video/mp4"))
+        waitFor { synchronized(requests) { requests.any { it == "https://api.klipy.com/api/v1/key/clips/share/they-love-me-spider-man" } } }
+        prefs.edit { remove(Settings.PREF_GIF_TAB) }
+    }
+
+    @Test
     fun stickerPacks() {
         val id = "9b3dc73b241dd5809e2d92fd8509eff7"
         val key = "213e27f3e8b28158a9b4b83caf15adf61e93c2764d0e84869f37f7f9208e48ab"
