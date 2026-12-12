@@ -66,6 +66,9 @@ object Drafts {
         write(context, load(context).filter { it != draft })
     }
 
+    /** removes all drafts, when the user asks for it */
+    fun clear(context: Context) = synchronized(lock) { write(context, emptyList()) }
+
     /** called when the keyboard closes */
     @JvmStatic
     fun capture(context: Context, ic: InputConnection?, packageName: String?, settings: SettingsValues) {

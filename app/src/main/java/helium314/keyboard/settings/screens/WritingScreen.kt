@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.settings.screens
+
+import android.content.Context
+import android.content.Intent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import helium314.keyboard.latin.R
+import helium314.keyboard.latin.utils.NextScreenIcon
+import helium314.keyboard.latin.utils.Theme
+import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.utils.previewDark
+import helium314.keyboard.latin.writing.CardEditActivity
+import helium314.keyboard.latin.writing.CardKind
+import helium314.keyboard.latin.writing.Cards
+import helium314.keyboard.latin.writing.Drafts
+import helium314.keyboard.latin.writing.SceneEditActivity
+import helium314.keyboard.latin.writing.Scenes
+import helium314.keyboard.latin.writing.SpicyApps
+import helium314.keyboard.latin.writing.WritingListEditActivity
+import helium314.keyboard.settings.SearchSettingsScreen
+import helium314.keyboard.settings.SettingsDestination
+import helium314.keyboard.settings.dialogs.ConfirmationDialog
+import helium314.keyboard.settings.initPreview
+import helium314.keyboard.settings.preferences.Preference
+import helium314.keyboard.settings.preferences.PreferenceCategory
+import helium314.keyboard.settings.preferences.SwitchPreference
+
+/** everything of the writing tools in one place: cards, sound lists, scenes, spicy per app and drafts */
+@Composable
+fun WritingScreen(
+    onClickBack: () -> Unit,
+) {
+    val ctx = LocalContext.current
+    val prefs = ctx.prefs()
+    // the editors are activities, so reload when coming back
+    var version by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        version++
+        onPauseOrDispose { }
+    }
+    val cards = remember(version) { Cards.load(ctx).sortedWith(compareBy({ it.kind }, { it.title.lowercase() })) }
+    val scene = remember(version) { Scenes.load(ctx).scene }
+    val spicyOff = remember(version) { prefs.getStringSet(SpicyApps.PREF, emptySet()).orEmpty().sortedBy { appLabel(ctx, it).lowercase() } }
+    val draftCount = remember(version) { Drafts.load(ctx).size }
+    var confirmDrafts by remember { mutableStateOf(false) }
+
+    SearchSettingsScreen(
+        onClickBack = onClickBack,
+        title = stringResource(R.string.writing_tools),
+        settings = emptyList(),
+    ) {
+        Scaffold(contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) { innerPadding ->
+            Column(Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding))) {
+                Text(
+                    stringResource(R.string.writing_settings_intro),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+                Preference(
+                    name = stringResource(R.string.settings_screen_toolbar),
+                    description = stringResource(R.string.writing_settings_toolbar),
+                    onClick = { SettingsDestination.navigateTo(SettingsDestination.Toolbar) },
+                ) { NextScreenIcon() }
+
+                PreferenceCategory(stringResource(R.string.writing_tab_cards))
+                listOf(CardKind.CHARACTER to R.string.writing_card_character, CardKind.BIBLE to R.string.writing_card_bible,
+                    CardKind.SNIPPET to R.string.writing_card_snippet).forEach { (kind, label) ->
+                    Preference(
+                        name = "+ ${kind.icon} " + stringResource(label),
+                        onClick = { ctx.startActivity(Intent(ctx, CardEditActivity::class.java).putExtra(CardEditActivity.EXTRA_KIND, kind.name)) },
+                    )
+                }
+                cards.forEach { card ->
+                    Preference(
+                        name = "${card.kind.icon} ${card.title}",
+                        description = listOfNotNull(card.trigger.takeIf { it.isNotBlank() },
+                            card.text.lineSequence().firstOrNull()?.take(80)).joinToString(" · "),
+                        onClick = { ctx.startActivity(Intent(ctx, CardEditActivity::class.java).putExtra(CardEditActivity.EXTRA_ID, card.id)) },
+                    ) { NextScreenIcon() }
+                }
+
+                PreferenceCategory(stringResource(R.string.writing_tab_sounds))
+                Preference(
+                    name = stringResource(R.string.writing_edit_lists),
+                    description = stringResource(R.string.writing_settings_lists),
+                    onClick = { ctx.startActivity(Intent(ctx, WritingListEditActivity::class.java)) },
+                ) { NextScreenIcon() }
+                Preference(
+                    name = stringResource(R.string.writing_scenes),
+                    description = scene?.let { s -> (listOf(s.name) + listOf(s.me).filter { it.isNotBlank() } + s.partners).joinToString(" · ") }
+                        ?: stringResource(R.string.writing_settings_scenes),
+                    onClick = { ctx.startActivity(Intent(ctx, SceneEditActivity::class.java)) },
+                ) { NextScreenIcon() }
+
+                PreferenceCategory(stringResource(R.string.writing_settings_spicy))
+                Text(
+                    stringResource(R.string.writing_settings_spicy_info),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                )
+                if (spicyOff.isEmpty())
+                    Preference(name = stringResource(R.string.writing_settings_spicy_everywhere), onClick = { })
+                spicyOff.forEach { pkg ->
+                    Preference(
+                        name = appLabel(ctx, pkg),
+                        description = stringResource(R.string.writing_settings_spicy_turn_on),
+                        onClick = { SpicyApps.set(prefs, pkg, true); version++ },
+                    )
+                }
+
+                PreferenceCategory(stringResource(R.string.writing_settings_drafts))
+                SwitchPreference(
+                    name = stringResource(R.string.writing_settings_keep_drafts),
+                    description = stringResource(R.string.writing_settings_keep_drafts_info),
+                    key = Drafts.PREF,
+                    default = true,
+                )
+                if (draftCount > 0)
+                    Preference(
+                        name = stringResource(R.string.writing_settings_delete_drafts, draftCount),
+                        onClick = { confirmDrafts = true },
+                    )
+            }
+        }
+    }
+    if (confirmDrafts)
+        ConfirmationDialog(
+            onDismissRequest = { confirmDrafts = false },
+            onConfirmed = { Drafts.clear(ctx); version++ },
+            content = { Text(stringResource(R.string.writing_settings_delete_drafts_confirm, draftCount)) },
+            confirmButtonText = stringResource(R.string.writing_card_delete),
+        )
+}
+
+private fun appLabel(context: Context, packageName: String): String = runCatching {
+    val pm = context.packageManager
+    pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
+}.getOrDefault(packageName)
+
+@Preview
+@Composable
+private fun Preview() {
+    initPreview(LocalContext.current)
+    Theme(previewDark) {
+        Surface {
+            WritingScreen { }
+        }
+    }
+}

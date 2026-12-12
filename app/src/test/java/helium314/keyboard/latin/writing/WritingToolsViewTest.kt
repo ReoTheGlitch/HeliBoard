@@ -151,7 +151,7 @@ class WritingToolsViewTest {
         panel.packageName = { "com.example.work" }
         panel.spicyAllowed = { SpicyApps.allowed(prefs, "com.example.work") }
         soundsTab(panel)
-        assertNotNull(panel.findText("Rough"))
+        assertNotNull(panel.findText("Rough"), panel.allText())
         tap("🌶 Spicy here")
         assertTrue(panel.findText("Rough") == null, "no spicy lists where they are not wanted")
         assertTrue(!SpicyApps.allowed(prefs, "com.example.work") && SpicyApps.allowed(prefs, "com.example.chat"))

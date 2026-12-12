@@ -1502,6 +1502,21 @@ New dictionary:
     <string name="writing_scene_partner">Partner %d</string>
     <string name="writing_scene_delete">Delete scene</string>
     <string name="writing_scene_delete_confirm">Delete the scene \"%s\"?</string>
+    <!-- Settings page of the writing tools -->
+    <string name="writing_settings_summary">Cards, sound lists, scene names, spicy per app, drafts</string>
+    <string name="writing_settings_intro">Open the writing tools with the pen key ✎ in the keyboard\'s toolbar: Edit (case, wrap, moans, point of view, synonyms), Sounds, Cards and Check (grammar and repeated words). Everything can also be set up here.</string>
+    <string name="writing_settings_toolbar">Show or move the pen key ✎ of the writing tools</string>
+    <string name="writing_settings_lists">Change, add or remove sounds and lines; add new lines from app updates</string>
+    <string name="writing_settings_scenes">Names for {me}, {her}, {other} and {them} in the lines</string>
+    <string name="writing_settings_spicy">Spicy per app</string>
+    <string name="writing_settings_spicy_info">Spicy lists and crude suggestions are on in every app. Turn them off for an app with the 🌶 chip in the Sounds tab while typing in it. Apps where it\'s off:</string>
+    <string name="writing_settings_spicy_everywhere">None: spicy is on everywhere</string>
+    <string name="writing_settings_spicy_turn_on">Spicy off · tap to turn it on again</string>
+    <string name="writing_settings_drafts">Drafts</string>
+    <string name="writing_settings_keep_drafts">Keep drafts</string>
+    <string name="writing_settings_keep_drafts_info">Keeps the text of a field when the keyboard closes, to paste it back from the Cards tab if an app lost it. Not in password fields or incognito mode.</string>
+    <string name="writing_settings_delete_drafts">Delete all drafts (%d)</string>
+    <string name="writing_settings_delete_drafts_confirm">Delete all %d drafts?</string>
     <!-- Writing tools: the tab with character cards, story bibles and snippets to paste -->
     <string name="writing_tab_cards">Cards</string>
     <!-- Cards tab: texts of fields kept when the keyboard closed, to get them back -->
@@ -1554,6 +1569,11 @@ New dictionary:
     <string name="gif_saved">Saved</string>
     <string name="gif_removed">Removed</string>
     <string name="gif_imported">Images added: %d</string>
+    <!-- About: licences of the data used by the writing tools and dictionaries -->
+    <string name="data_licenses">Data licences</string>
+    <string name="data_licenses_summary">Grammar check, slang dictionary, synonyms (WordNet)</string>
+    <string name="sticker_settings">Add stickers</string>
+    <string name="sticker_settings_summary">Pictures, sticker pack files or Signal sticker packs, for the Saved tab of the GIF panel</string>
     <string name="sticker_add_pictures">Pictures from the phone</string>
     <string name="sticker_add_pack_file">Sticker pack file (.zip, .wastickers)</string>
     <string name="sticker_add_signal_link">Signal sticker pack link</string>

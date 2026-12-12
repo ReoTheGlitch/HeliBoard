@@ -68,6 +68,8 @@ private fun createSettings(context: Context) = createAboutSettings(context) + cr
         if (JniUtils.sHaveGestureLib) createGestureTypingSettings(context) else emptyList()
 
 object SettingsWithoutKey {
+    const val STICKERS = "stickers"
+    const val DATA_LICENSES = "data_licenses"
     const val EDIT_PERSONAL_DICTIONARY = "edit_personal_dictionary"
     const val APP = "app"
     const val VERSION = "version"

@@ -55,6 +55,7 @@ fun AboutScreen(
         SettingsWithoutKey.APP,
         SettingsWithoutKey.VERSION,
         SettingsWithoutKey.LICENSE,
+        SettingsWithoutKey.DATA_LICENSES,
         SettingsWithoutKey.HIDDEN_FEATURES,
         SettingsWithoutKey.GITHUB_WIKI,
         SettingsWithoutKey.COMMUNITY_LINKS,
@@ -105,6 +106,23 @@ fun createAboutSettings(context: Context) = listOf(
                 intent.data = Links.LICENSE.toUri()
                 intent.action = Intent.ACTION_VIEW
                 ctx.startActivity(intent)
+            },
+            icon = R.drawable.ic_settings_about_license
+        )
+    },
+    Setting(context, SettingsWithoutKey.DATA_LICENSES, R.string.data_licenses, R.string.data_licenses_summary) {
+        val ctx = LocalContext.current
+        Preference(
+            name = it.title,
+            description = it.description,
+            onClick = {
+                // the licences of the dictionaries, thesaurus and grammar check; WordNet asks for its notice in all copies
+                val text = ctx.assets.open("licenses/data_licenses.txt").bufferedReader().readText()
+                AlertDialog.Builder(ctx)
+                    .setTitle(R.string.data_licenses)
+                    .setMessage(text)
+                    .setPositiveButton(R.string.dialog_close, null)
+                    .show()
             },
             icon = R.drawable.ic_settings_about_license
         )
