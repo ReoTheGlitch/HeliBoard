@@ -69,6 +69,8 @@ private fun createSettings(context: Context) = createAboutSettings(context) + cr
 
 object SettingsWithoutKey {
     const val STICKERS = "stickers"
+    const val GIF_LIBRARY = "gif_library"
+    const val GIF_API_CALLS = "gif_api_calls"
     const val DATA_LICENSES = "data_licenses"
     const val EDIT_PERSONAL_DICTIONARY = "edit_personal_dictionary"
     const val APP = "app"

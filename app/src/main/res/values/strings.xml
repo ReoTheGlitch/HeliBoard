@@ -1618,5 +1618,14 @@ New dictionary:
     <string name="gif_klipy_key_info">Free key from partner.klipy.com. With a key, the GIF tab searches KLIPY: your searches go to KLIPY.</string>
     <string name="gif_giphy_key">GIPHY API key for GIFs</string>
     <string name="gif_giphy_key_info">Free key from developers.giphy.com. With a key, the GIF tab searches GIPHY: your searches go to GIPHY.</string>
+    <string name="gif_library_save">Save every GIF from searches</string>
+    <string name="gif_library_save_summary">Downloads all GIFs, stickers, clips and memes that searches and trending lists return, in the background, to find them again in the Library tab and without internet. Searches made before are shown again without asking the service. Note: the KLIPY and GIPHY terms ask apps not to keep copies of their media.</string>
+    <string name="gif_library_wifi_only">Download the GIF library on Wi-Fi only</string>
+    <string name="gif_library_wifi_only_summary">Or on another network that is not metered</string>
+    <string name="gif_library_delete">Delete GIF library</string>
+    <string name="gif_library_size">%1$d GIFs, %2$d files, %3$.1f MB</string>
+    <string name="gif_library_delete_question">Delete GIF library?</string>
+    <string name="gif_library_delete_message">Deletes the downloaded GIFs, stickers, clips and memes (%s) and the saved search results. Your saved (★) and recently sent ones are kept.</string>
+    <string name="gif_api_calls">API requests today</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>
