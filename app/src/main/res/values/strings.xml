@@ -1574,6 +1574,11 @@ New dictionary:
     <string name="gif_tab_saved_description">Saved</string>
     <string name="gif_tab_gifs">GIFs</string>
     <string name="gif_tab_stickers">Stickers</string>
+    <string name="gif_tab_clips">Clips</string>
+    <string name="gif_tab_clips_description">Clips: short videos with sound</string>
+    <string name="gif_tab_memes">Memes</string>
+    <string name="gif_tab_emoji">Emoji</string>
+    <string name="gif_clips_not_approved">GIPHY gives clips only to API keys it approved. Ask GIPHY for clips access, or use the KLIPY key for clips.</string>
     <string name="gif_add_images">Add your own images</string>
     <string name="gif_no_key">To search GIFs and stickers, add a free KLIPY or GIPHY API key in Settings › Advanced. Saved ones work without it.</string>
     <string name="gif_key_rejected">The %s API key was not accepted. Check it in Settings › Advanced.</string>

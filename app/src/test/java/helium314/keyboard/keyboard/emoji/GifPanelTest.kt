@@ -57,26 +57,27 @@ class GifPanelTest {
     @Test
     fun parsesKlipyAndGiphy() {
         GifHttp.fakeResponses = { url -> requests.add(url); if ("giphy" in url) GIPHY_JSON.toByteArray() else KLIPY_JSON.toByteArray() }
-        val klipy = GifProvider.KLIPY.load("key/1", "cat dance", false, 0, "abc")
+        val klipy = GifProvider.KLIPY.load("key/1", GifKind.GIFS, "cat dance", 0, "abc")
         assertEquals(listOf("dancing-cat"), klipy.results.map { it.id }, "the ad without files is skipped")
         assertEquals("https://static.klipy.com/sm.gif", klipy.results[0].previewUrl)
         assertEquals("https://static.klipy.com/md.gif", klipy.results[0].sendUrl)
         assertTrue(klipy.hasMore)
-        assertEquals("https://api.klipy.com/api/v1/key%2F1/gifs/search?q=cat+dance&page=1&per_page=30&customer_id=abc&locale=US", requests.last())
-        GifProvider.KLIPY.load("k", "", true, 1, "abc")
+        assertEquals("https://api.klipy.com/api/v1/key%2F1/gifs/search?q=cat+dance&page=1&per_page=50&customer_id=abc&locale=US&content_filter=off", requests.last())
+        GifProvider.KLIPY.load("k", GifKind.STICKERS, "", 1, "abc")
         assertTrue(requests.last().startsWith("https://api.klipy.com/api/v1/k/stickers/trending?page=2&"), requests.last())
 
-        val giphy = GifProvider.GIPHY.load("gk", "cat", true, 1, "abc")
+        val giphy = GifProvider.GIPHY.load("gk", GifKind.STICKERS, "cat", 1, "abc")
         assertEquals(listOf("g1"), giphy.results.map { it.id })
         assertEquals("https://media.giphy.com/small.gif", giphy.results[0].previewUrl)
         assertEquals("https://media.giphy.com/downsized.gif", giphy.results[0].sendUrl)
         assertEquals("https://giphy.com/gifs/g1", giphy.results[0].pageUrl)
         assertTrue(!giphy.hasMore, "31 of 31")
         assertTrue(requests.last().startsWith("https://api.giphy.com/v1/stickers/search?q=cat&"), requests.last())
-        assertTrue(requests.last().endsWith("api_key=gk&limit=30&offset=30"), requests.last())
-        GifProvider.GIPHY.onSent("gk", giphy.results[0], "cat", true, "abc")
+        assertTrue(requests.last().endsWith("&rating=r&api_key=gk&limit=50&offset=50"), requests.last())
+        GifProvider.GIPHY.onSent("gk", giphy.results[0], "cat", "abc")
         assertTrue(requests.last().startsWith("https://pingback.giphy.com/sent?x=1&ts="), requests.last())
-        GifProvider.KLIPY.onSent("k", klipy.results[0], "cat dance", false, "abc")
+        assertTrue(requests.last().endsWith("&customer_id=abc"), requests.last())
+        GifProvider.KLIPY.onSent("k", klipy.results[0], "cat dance", "abc")
         assertEquals("https://api.klipy.com/api/v1/k/gifs/share/dancing-cat", requests.last())
     }
 

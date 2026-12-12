@@ -64,12 +64,18 @@ import kotlin.math.max
  * Tap sends a GIF to the app, long-press saves it; long-press removes a saved one.
  */
 internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(context, attrs) {
-    enum class Tab(val labelId: Int, val descriptionId: Int, val weight: Float) {
-        RECENT(R.string.gif_tab_recent, R.string.gif_tab_recent_description, 0.7f),
-        SAVED(R.string.gif_tab_saved, R.string.gif_tab_saved_description, 0.7f),
-        GIFS(R.string.gif_tab_gifs, R.string.gif_tab_gifs, 1f),
-        STICKERS(R.string.gif_tab_stickers, R.string.gif_tab_stickers, 1.2f);
-        val isLocal get() = this == RECENT || this == SAVED
+    enum class Tab(val labelId: Int, val descriptionId: Int, val weight: Float, val kind: GifKind?) {
+        RECENT(R.string.gif_tab_recent, R.string.gif_tab_recent_description, 0.7f, null),
+        SAVED(R.string.gif_tab_saved, R.string.gif_tab_saved_description, 0.7f, null),
+        GIFS(R.string.gif_tab_gifs, R.string.gif_tab_gifs, 1f, GifKind.GIFS),
+        STICKERS(R.string.gif_tab_stickers, R.string.gif_tab_stickers, 1.2f, GifKind.STICKERS),
+        CLIPS(R.string.gif_tab_clips, R.string.gif_tab_clips_description, 1f, GifKind.CLIPS),
+        MEMES(R.string.gif_tab_memes, R.string.gif_tab_memes, 1.1f, GifKind.MEMES),
+        EMOJI(R.string.gif_tab_emoji, R.string.gif_tab_emoji, 1f, GifKind.EMOJI);
+        val isLocal get() = kind == null
+
+        /** the local tabs, and the kinds the service has */
+        fun isShown(provider: GifProvider?) = kind == null || kind == GifKind.GIFS || kind == GifKind.STICKERS || provider?.kinds?.contains(kind) == true
     }
 
     private val density = resources.displayMetrics.density
@@ -99,6 +105,10 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
     private val imageJobs = HashMap<ImageView, Job>()
     private var hasMore = false
     private var loading = false
+    private var termsJob: Job? = null
+    private var autocompleteJob: Job? = null
+    /** the type of content the app takes, to send a clip as GIF to an app that does not take videos */
+    var acceptedMimeTypes: () -> Array<String> = { emptyArray() }
 
     private val field = TextView(context).apply {
         setSingleLine(true)
@@ -113,13 +123,19 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         listener.onCodeInput(KeyCode.ALPHA, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
     }
     private val tabRow = LinearLayout(context).apply { orientation = HORIZONTAL }
+    // more tabs than fit on a small phone: the row scrolls
+    private val tabScroller = android.widget.HorizontalScrollView(context).apply {
+        isHorizontalScrollBarEnabled = false
+        isFillViewport = true
+        addView(tabRow, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    }
     private val grid = RecyclerView(context)
     private val status = TextView(context).apply {
         gravity = Gravity.CENTER
         setPadding(padding * 2, padding, padding * 2, padding)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
     }
-    private val items = mutableListOf<Any>() // GifResult, File, StickerPack (its title above its stickers), or ADD
+    private val items = mutableListOf<Any>() // GifResult, File, StickerPack (its title above its stickers), Terms, or ADD
     private var packToRemove: StickerPack? = null
     private val adapter = GifAdapter()
     lateinit var inputKeyboard: ClipboardInputKeyboard
@@ -140,7 +156,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
             addView(closeButton, LayoutParams((44 * density).toInt(), LayoutParams.MATCH_PARENT))
         }
         addView(header, 0, LayoutParams(LayoutParams.MATCH_PARENT, (52 * density).toInt()))
-        addView(tabRow, 1, LayoutParams(LayoutParams.MATCH_PARENT, (40 * density).toInt()).apply { marginStart = gap; marginEnd = gap })
+        addView(tabScroller, 1, LayoutParams(LayoutParams.MATCH_PARENT, (40 * density).toInt()).apply { marginStart = gap; marginEnd = gap })
         val content = findViewById<FrameLayout>(R.id.gif_content)
         // the grid takes the place of the keyboard, the hidden keyboard keeps the height the same when typing
         content.addView(grid, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
@@ -149,7 +165,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         grid.layoutManager = GridLayoutManager(context, 3).apply {
             // the title of a sticker pack takes the whole row
             spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                override fun getSpanSize(position: Int) = if (items.getOrNull(position) is StickerPack) spanCount else 1
+                override fun getSpanSize(position: Int) = items.getOrNull(position).let { if (it is StickerPack || it is Terms) spanCount else 1 }
             }
         }
         grid.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -162,10 +178,11 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
             }
         })
         inputKeyboard = ClipboardInputKeyboard(context, findViewById<MainKeyboardView>(R.id.gif_keyboard)).apply {
-            onText = { query.append(it); showQuery() }
+            onText = { query.append(it); showQuery(); autocomplete() }
             onDelete = {
                 if (query.isNotEmpty()) query.setLength(query.length - Character.charCount(Character.codePointBefore(query, query.length)))
                 showQuery()
+                autocomplete()
             }
             onEnter = { search() }
         }
@@ -201,6 +218,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         val savedProvider = prefs.getString(Settings.PREF_GIF_PROVIDER, Defaults.PREF_GIF_PROVIDER)
         provider = available.firstOrNull { it.name == savedProvider } ?: available.firstOrNull()
         tab = runCatching { Tab.valueOf(prefs.getString(Settings.PREF_GIF_TAB, Defaults.PREF_GIF_TAB)!!) }.getOrDefault(Tab.GIFS)
+        if (!tab.isShown(provider)) tab = Tab.GIFS
         inputKeyboard.feedbackListener = listener
         inputKeyboard.start(shift = false) // also when not typing, the keyboard gives the height
         query.setLength(0)
@@ -245,29 +263,45 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         if (available.size < 2) return
         provider = available[(available.indexOf(provider) + 1) % available.size]
         prefs.edit { putString(Settings.PREF_GIF_PROVIDER, provider!!.name) }
+        if (!tab.isShown(provider)) tab = Tab.GIFS
         showTabs()
         showQuery()
         if (!tab.isLocal) reload()
     }
 
     fun setTyping(on: Boolean) {
+        val wasTyping = typing
         typing = on
         inputKeyboard.view.visibility = if (on) View.VISIBLE else View.INVISIBLE
         grid.isVisible = !on
         status.isVisible = !on && status.text.isNotEmpty()
-        if (on && tab.isLocal) { // saved and recent ones are not searched
+        if (on && !searchable()) { // saved and recent ones are not searched, emoji can't be searched
             tab = Tab.GIFS
             showTabs()
             showQuery()
         }
+        if (wasTyping && !on) {
+            autocompleteJob?.cancel()
+            showTabs()
+        }
     }
+
+    private fun searchable() = !tab.isLocal && (provider?.canSearch(tab.kind!!) ?: true)
 
     /** searches what was typed, or shows the trending ones for an empty search */
     fun search() {
-        if (tab.isLocal) tab = Tab.GIFS
+        if (!searchable()) tab = Tab.GIFS
         setTyping(false)
         showTabs()
         reload()
+    }
+
+    /** searches [term], e.g. a tapped suggestion */
+    fun searchFor(term: String) {
+        query.setLength(0)
+        query.append(term)
+        showQuery()
+        search()
     }
 
     val currentQuery: String get() = query.toString()
@@ -283,7 +317,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
 
     private fun showTabs() {
         tabRow.removeAllViews()
-        Tab.entries.forEach { t ->
+        Tab.entries.filter { it.isShown(provider) }.forEach { t ->
             tabRow.addView(chip(context.getString(t.labelId), t == tab) { selectTab(t) }
                 .apply { contentDescription = context.getString(t.descriptionId) }, chipParams(t.weight))
         }
@@ -296,6 +330,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
 
     private fun reload() {
         loadJob?.cancel()
+        termsJob?.cancel()
         loading = false
         items.clear()
         page = 0
@@ -337,30 +372,83 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         val p = provider ?: return
         val key = p.key(prefs)
         val q = shownQuery
-        val stickers = tab == Tab.STICKERS
+        val kind = tab.kind ?: return
         loading = true
-        if (newPage == 0) setStatus("…")
+        if (newPage == 0) {
+            setStatus("…")
+            loadTerms(p, key, kind, q)
+        }
         loadJob = scope.launch {
             try {
-                val result = withContext(Dispatchers.IO) { p.load(key, q, stickers, newPage, GifProvider.customerId(prefs)) }
+                val result = withContext(Dispatchers.IO) { p.load(key, kind, q, newPage, GifProvider.customerId(prefs)) }
                 page = newPage
                 hasMore = result.hasMore && result.results.isNotEmpty()
                 val start = items.size
                 items.addAll(result.results)
                 adapter.notifyItemRangeInserted(start, result.results.size)
                 if (newPage == 0 && q.isEmpty()) trendingLoadedAt = System.currentTimeMillis()
-                setStatus(if (items.isEmpty()) context.getString(R.string.gif_no_results) else "")
+                setStatus(if (items.none { it is GifResult }) context.getString(R.string.gif_no_results) else "")
             } catch (e: GifKeyException) {
+                // GIPHY gives clips only to keys it approved
+                val message = if (kind == GifKind.CLIPS && p == GifProvider.GIPHY) context.getString(R.string.gif_clips_not_approved)
+                    else context.getString(R.string.gif_key_rejected, p.label)
                 // the shown ones stay, the message would cover them
-                if (items.isEmpty()) setStatus(context.getString(R.string.gif_key_rejected, p.label))
-                else toast(context.getString(R.string.gif_key_rejected, p.label))
+                if (items.none { it is GifResult }) setStatus(message) else toast(message)
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 Log.w(TAG, "loading GIFs failed", e)
-                if (items.isEmpty()) setStatus(context.getString(R.string.gif_no_connection))
+                if (items.none { it is GifResult }) setStatus(context.getString(R.string.gif_no_connection))
             } finally {
                 loading = false
             }
+        }
+    }
+
+    /** chips above the results: trending searches and categories, or searches related to the one shown */
+    private fun loadTerms(p: GifProvider, key: String, kind: GifKind, q: String) {
+        termsJob?.cancel()
+        termsJob = scope.launch {
+            val terms = withContext(Dispatchers.IO) {
+                if (q.isEmpty()) {
+                    val trending = runCatching { p.parseTerms(GifHttp.get(p.trendingTermsUrl(key))) }.getOrDefault(emptyList())
+                    val categories = runCatching { p.categoriesUrl(key, kind)?.let { p.parseCategories(GifHttp.get(it)) } }.getOrNull().orEmpty()
+                    (trending + categories).distinctBy { it.lowercase() }
+                } else runCatching { p.parseTerms(GifHttp.get(p.relatedUrl(key, q))) }.getOrDefault(emptyList())
+                    .filter { !it.equals(q, true) }
+            }
+            if (terms.isEmpty() || shownQuery != q || shownProvider != p || shownTab?.kind != kind) return@launch
+            setTerms(Terms(terms))
+        }
+    }
+
+    private fun setTerms(terms: Terms) {
+        if (items.firstOrNull() is Terms) {
+            items[0] = terms
+            adapter.notifyItemChanged(0)
+        } else {
+            items.add(0, terms)
+            adapter.notifyItemInserted(0)
+            grid.scrollToPosition(0)
+        }
+    }
+
+    /** while typing, the row of tabs shows completions of what is typed */
+    private fun autocomplete() {
+        autocompleteJob?.cancel()
+        val p = provider ?: return
+        val q = query.toString().trim()
+        if (!typing || tab.isLocal || q.length < 2) {
+            if (typing) showTabs()
+            return
+        }
+        val key = p.key(prefs)
+        autocompleteJob = scope.launch {
+            kotlinx.coroutines.delay(AUTOCOMPLETE_DELAY) // not for each letter when typing fast
+            val terms = withContext(Dispatchers.IO) { runCatching { p.parseTerms(GifHttp.get(p.autocompleteUrl(key, q))) }.getOrDefault(emptyList()) }
+            if (!typing || query.toString().trim() != q) return@launch
+            if (terms.isEmpty()) return@launch showTabs()
+            tabRow.removeAllViews()
+            terms.forEach { term -> tabRow.addView(chip(term, false) { searchFor(term) }, chipParams(1f)) }
         }
     }
 
@@ -384,7 +472,9 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         val p = provider ?: return
         val key = p.key(prefs)
         val q = shownQuery
-        val stickers = tab == Tab.STICKERS
+        // e.g. a clip is sent as video, or as GIF to an app that takes no videos
+        val (url, mimeType) = result.format(acceptedMimeTypes())
+        val extension = SavedGifs.extension(mimeType) ?: "gif"
         view.alpha = 0.4f
         scope.launch {
             try {
@@ -393,17 +483,17 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
                         // not kept in the recents; only the last few stay in the cache, apps may read them a bit later
                         val dir = File(context.cacheDir, "gifs").apply { mkdirs() }
                         dir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(4)?.forEach { it.delete() }
-                        File(dir, "${System.currentTimeMillis()}.gif").apply { writeBytes(GifHttp.get(result.sendUrl)) }
+                        File(dir, "${System.currentTimeMillis()}.$extension").apply { writeBytes(GifHttp.get(url)) }
                     } else {
                         // kept in the recents, a GIF that was sent before is not loaded again
-                        val recent = RecentGifs.fileFor(context, p, result.id)
+                        val recent = RecentGifs.fileFor(context, p, result.id, result.kind, extension)
                         if (recent.length() > 0) recent.setLastModified(System.currentTimeMillis())
-                        else writeAtomically(recent, GifHttp.get(result.sendUrl))
+                        else writeAtomically(recent, GifHttp.get(url))
                         recent
                     }
                 }
-                sendFile(file, "image/gif", result.pageUrl)
-                launch(Dispatchers.IO) { runCatching { p.onSent(key, result, q, stickers, GifProvider.customerId(prefs)) } }
+                sendFile(file, mimeType, result.pageUrl)
+                launch(Dispatchers.IO) { runCatching { p.onSent(key, result, q, GifProvider.customerId(prefs)) } }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 Log.w(TAG, "sending GIF failed", e)
@@ -416,15 +506,16 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
 
     private fun sendFile(file: File, mimeType: String, link: String?) {
         val uri = FileProvider.getUriForFile(context, context.getString(R.string.clipboard_provider_authority), file)
-        listener.onContent(InputContentInfoCompat(uri, ClipDescription("GIF", arrayOf(mimeType)), link?.toUri()))
+        listener.onContent(InputContentInfoCompat(uri, ClipDescription(if (mimeType.startsWith("video")) "Clip" else "GIF", arrayOf(mimeType)), link?.toUri()))
     }
 
     private fun save(result: GifResult) {
         scope.launch {
             try {
                 withContext(Dispatchers.IO) {
-                    val recent = provider?.let { RecentGifs.fileFor(context, it, result.id) }
-                    SavedGifs.add(context, recent?.takeIf { it.length() > 0 }?.readBytes() ?: GifHttp.get(result.sendUrl), "gif")
+                    val extension = SavedGifs.extension(result.sendMimeType) ?: "gif"
+                    val recent = provider?.let { RecentGifs.fileFor(context, it, result.id, result.kind, extension) }
+                    SavedGifs.add(context, recent?.takeIf { it.length() > 0 }?.readBytes() ?: GifHttp.get(result.sendUrl), extension)
                 }
                 toast(context.getString(R.string.gif_saved))
             } catch (e: Exception) {
@@ -493,6 +584,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         imageJobs[image] = scope.launch {
             val drawable = withContext(Dispatchers.IO) {
                 try {
+                    if (item is File && item.extension.equals("mp4", true)) return@withContext videoFrame(item, size)
                     val bytes = when (item) {
                         is File -> item.readBytes()
                         is GifResult -> previews.get(item.previewUrl) ?: GifHttp.get(item.previewUrl).also { previews.put(item.previewUrl, it) }
@@ -511,6 +603,23 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
             image.alpha = 0f
             image.animate().alpha(1f).setDuration(120).start()
         }
+    }
+
+    /** a clip shows its first picture */
+    private fun videoFrame(file: File, size: Int): Drawable? = try {
+        val retriever = android.media.MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(file.path)
+            val frame = retriever.frameAtTime ?: return null
+            val scale = if (size > 0) size.toFloat() / max(frame.width, frame.height) else 1f
+            val scaled = if (scale < 1f) android.graphics.Bitmap.createScaledBitmap(frame, max(1, (frame.width * scale).toInt()),
+                max(1, (frame.height * scale).toInt()), true) else frame
+            BitmapDrawable(resources, scaled)
+        } finally {
+            retriever.release()
+        }
+    } catch (e: Exception) {
+        null
     }
 
     private fun decode(bytes: ByteArray, size: Int): Drawable? = try {
@@ -533,7 +642,45 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
     private inner class GifAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         override fun getItemCount() = items.size
 
-        override fun getItemViewType(position: Int) = if (items[position] is StickerPack) TYPE_PACK else TYPE_IMAGE
+        override fun getItemViewType(position: Int) = when (items[position]) {
+            is StickerPack -> TYPE_PACK
+            is Terms -> TYPE_TERMS
+            else -> TYPE_IMAGE
+        }
+
+        /** a row of chips to tap, and a note above them */
+        private fun termsRow(): View {
+            val note = TextView(context).apply {
+                setPadding(padding, gap, padding, 0)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            }
+            val chips = LinearLayout(context).apply { orientation = HORIZONTAL }
+            val scroller = android.widget.HorizontalScrollView(context).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(chips, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (40 * density).toInt()))
+            }
+            return LinearLayout(context).apply {
+                orientation = VERTICAL
+                layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                addView(note, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+                addView(scroller, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+            }
+        }
+
+        private fun bindTerms(view: LinearLayout, terms: Terms) {
+            val note = view.getChildAt(0) as TextView
+            note.text = terms.note.orEmpty()
+            note.isVisible = !terms.note.isNullOrEmpty()
+            note.setTextColor(ColorUtils.setAlphaComponent(textColor, 180))
+            val scroller = view.getChildAt(1)
+            scroller.isVisible = terms.terms.isNotEmpty()
+            val chips = (scroller as ViewGroup).getChildAt(0) as LinearLayout
+            chips.removeAllViews()
+            terms.terms.forEach { term ->
+                chips.addView(chip(term, false) { searchFor(term) },
+                    LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT).apply { setMargins(gap, gap, gap, gap) })
+            }
+        }
 
         private fun packHeader(): View {
             val title = TextView(context).apply {
@@ -571,6 +718,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
             if (viewType == TYPE_PACK) return object : RecyclerView.ViewHolder(packHeader()) {}
+            if (viewType == TYPE_TERMS) return object : RecyclerView.ViewHolder(termsRow()) {}
             val image = ImageView(context).apply {
                 layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cellSize())
                 // a soft tile for each cell, seen while it loads and around GIFs that are not square; darker when pressed
@@ -590,6 +738,10 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
                 bindPackHeader(holder.itemView as LinearLayout, item)
                 return
             }
+            if (item is Terms) {
+                bindTerms(holder.itemView as LinearLayout, item)
+                return
+            }
             val image = holder.itemView as ImageView
             image.animate().cancel()
             image.alpha = 1f
@@ -604,7 +756,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
             } else {
                 image.scaleType = ImageView.ScaleType.FIT_CENTER
                 image.clearColorFilter()
-                image.contentDescription = if (item is File) item.name else (item as GifResult).id
+                image.contentDescription = if (item is File) item.name else (item as GifResult).let { it.title.ifEmpty { it.id } }
                 loadImage(image, item, image.layoutParams.height)
             }
             image.setOnClickListener {
@@ -638,11 +790,13 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         }
     }
 
-    private fun chipParams(weight: Float = 1f) = LayoutParams(0, LayoutParams.MATCH_PARENT, weight).apply { setMargins(gap, gap, gap, gap) }
+    // as wide as the text, the extra space when they don't fill the row is shared by the weights
+    private fun chipParams(weight: Float = 1f) = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT, weight).apply { setMargins(gap, gap, gap, gap) }
 
     private fun chip(label: String, selected: Boolean, onClick: () -> Unit) = TextView(context).apply {
         text = label
         contentDescription = label
+        setPadding(padding, 0, padding, 0)
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
         gravity = Gravity.CENTER
@@ -692,5 +846,10 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         private val ADD = Any()
         private const val TYPE_IMAGE = 0
         private const val TYPE_PACK = 1
+        private const val TYPE_TERMS = 2
+        private const val AUTOCOMPLETE_DELAY = 400L
     }
+
+    /** search terms to tap, and a [note] about the results */
+    private class Terms(val terms: List<String>, val note: String? = null)
 }
