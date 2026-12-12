@@ -14,7 +14,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Arabic, Egyptian and other dialects, Arabizi and emoji dictionaries are in the app */
+/** Arabic, Egyptian and other dialects, Arabizi, English slang and emoji dictionaries are in the app */
 @RunWith(RobolectricTestRunner::class)
 class BuiltInDictionariesTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
@@ -24,9 +24,20 @@ class BuiltInDictionariesTest {
 
     @Test
     fun arabicHasMainDialectsAndEmoji() {
-        assertEquals(listOf("arabizi_en.dict", "emoji_en.dict", "main_en-US.dict").sorted(), builtIn("en-US", true).sorted())
+        assertEquals(listOf("arabizi_en.dict", "emoji_en.dict", "main_en-US.dict", "slang_en.dict").sorted(), builtIn("en-US", true).sorted())
         assertEquals(listOf("dialects_ar.dict", "emoji_ar.dict", "main_ar.dict").sorted(), builtIn("ar", true).sorted())
         assertTrue(builtIn("ar", false).none { it.startsWith("emoji") }, "no emoji suggestions when they are off")
+    }
+
+    @Test
+    fun englishSlangDictionary() {
+        // the header is read by native code, which is not in tests: check the magic number, version 202 and the attributes
+        val bytes = context.assets.open("dicts/slang_en.dict").use { it.readBytes() }
+        assertEquals("9bc13afe00ca", bytes.take(6).joinToString("") { "%02x".format(it) })
+        val header = String(bytes, 0, 200, Charsets.ISO_8859_1).split('\u001f')
+        assertEquals("slang:en", header[header.indexOf("dictionary") + 1])
+        assertEquals("en", header[header.indexOf("locale") + 1].take(2))
+        assertTrue("slang_en.dict" in builtIn("en-GB", false))
     }
 
     @Test
