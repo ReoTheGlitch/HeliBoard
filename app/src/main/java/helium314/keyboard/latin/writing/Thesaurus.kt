@@ -14,9 +14,12 @@ object Thesaurus {
 
     private fun load(context: Context): Map<String, List<String>> = map ?: synchronized(this) {
         map ?: runCatching {
+            // about 100k synonyms, but only 29k different words: each word is kept once in memory
+            val words = HashMap<String, String>()
             context.assets.open("writing/thesaurus.txt").bufferedReader().useLines { lines ->
                 lines.filter { '|' in it }.associate { line ->
-                    line.substringBefore('|') to line.substringAfter('|').split(',').filter { it.isNotBlank() }
+                    line.substringBefore('|').let { words.getOrPut(it) { it } } to line.substringAfter('|').split(',')
+                        .filter { it.isNotBlank() }.map { words.getOrPut(it) { it } }
                 }
             }
         }.getOrDefault(emptyMap()).also { map = it }
