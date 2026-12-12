@@ -19,7 +19,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import helium314.keyboard.keyboard.KeyboardActionListener
 import helium314.keyboard.keyboard.KeyboardLayoutSet
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.emoji.GifLibrary
+import helium314.keyboard.keyboard.emoji.GifProvider
 import helium314.keyboard.keyboard.emoji.StickerImportActivity
+import helium314.keyboard.settings.dialogs.ConfirmationDialog
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import helium314.keyboard.keyboard.emoji.SupportedEmojis
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
@@ -84,6 +94,10 @@ fun AdvancedSettingsScreen(
         Settings.PREF_SHOW_MOST_USED_EMOJIS,
         Settings.PREF_GIF_KLIPY_KEY,
         Settings.PREF_GIF_GIPHY_KEY,
+        Settings.PREF_GIF_LIBRARY_SAVE,
+        if (prefs.getBoolean(Settings.PREF_GIF_LIBRARY_SAVE, Defaults.PREF_GIF_LIBRARY_SAVE)) Settings.PREF_GIF_LIBRARY_WIFI_ONLY else null,
+        SettingsWithoutKey.GIF_LIBRARY,
+        SettingsWithoutKey.GIF_API_CALLS,
         SettingsWithoutKey.STICKERS,
         Settings.PREF_CUSTOM_CURRENCY_KEY,
         Settings.PREF_MORE_POPUP_KEYS,
@@ -213,6 +227,54 @@ fun createAdvancedSettings(context: Context) = listOf(
     },
     Setting(context, Settings.PREF_GIF_GIPHY_KEY, R.string.gif_giphy_key) { setting ->
         TextInputPreference(setting, Defaults.PREF_GIF_GIPHY_KEY, stringResource(R.string.gif_giphy_key_info))
+    },
+    Setting(context, Settings.PREF_GIF_LIBRARY_SAVE, R.string.gif_library_save, R.string.gif_library_save_summary) {
+        SwitchPreference(it, Defaults.PREF_GIF_LIBRARY_SAVE)
+    },
+    Setting(context, Settings.PREF_GIF_LIBRARY_WIFI_ONLY, R.string.gif_library_wifi_only, R.string.gif_library_wifi_only_summary) {
+        SwitchPreference(it, Defaults.PREF_GIF_LIBRARY_WIFI_ONLY)
+    },
+    Setting(context, SettingsWithoutKey.GIF_LIBRARY, R.string.gif_library_delete) { setting ->
+        val ctx = LocalContext.current
+        var showDialog by rememberSaveable { mutableStateOf(false) }
+        var deleted by remember { mutableIntStateOf(0) }
+        val scope = rememberCoroutineScope()
+        // counting the files can take a moment
+        val stats by produceState<GifLibrary.Stats?>(null, deleted) {
+            value = withContext(Dispatchers.IO) { runCatching { GifLibrary.get(ctx).stats() }.getOrNull() }
+        }
+        val size = stats?.let { stringResource(R.string.gif_library_size, it.items, it.files, it.bytes / 1024f / 1024f) }
+        Preference(
+            name = setting.title,
+            description = size ?: "…",
+            onClick = { showDialog = true }
+        )
+        if (showDialog) {
+            ConfirmationDialog(
+                onDismissRequest = { showDialog = false },
+                onConfirmed = {
+                    // many files can take a moment
+                    scope.launch {
+                        withContext(Dispatchers.IO) { runCatching { GifLibrary.get(ctx).clear() } }
+                        deleted++
+                    }
+                },
+                title = { Text(stringResource(R.string.gif_library_delete_question)) },
+                content = { Text(stringResource(R.string.gif_library_delete_message, size ?: "")) },
+                confirmButtonText = stringResource(R.string.delete)
+            )
+        }
+    },
+    Setting(context, SettingsWithoutKey.GIF_API_CALLS, R.string.gif_api_calls) { setting ->
+        val ctx = LocalContext.current
+        val calls by produceState<Map<GifProvider, Int>?>(null) {
+            value = withContext(Dispatchers.IO) { runCatching { GifLibrary.get(ctx).callsToday() }.getOrNull() }
+        }
+        Preference(
+            name = setting.title,
+            description = calls?.let { c -> GifProvider.entries.joinToString("  ·  ") { "${it.label}: ${c[it] ?: 0}" } } ?: "…",
+            onClick = { }
+        )
     },
     Setting(context, SettingsWithoutKey.STICKERS, R.string.sticker_settings, R.string.sticker_settings_summary) { setting ->
         val ctx = LocalContext.current

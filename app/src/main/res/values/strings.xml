@@ -1592,6 +1592,17 @@ New dictionary:
     <string name="gif_tab_saved_description">Saved</string>
     <string name="gif_tab_gifs">GIFs</string>
     <string name="gif_tab_stickers">Stickers</string>
+    <string name="gif_tab_library">Library</string>
+    <string name="gif_tab_library_description">Library: every GIF found in searches, also without internet</string>
+    <string name="gif_search_library">Search the library</string>
+    <string name="gif_library_empty">Everything that searches find is kept here, to find it again without internet. It can be turned off and deleted in Settings › Advanced.</string>
+    <string name="gif_tab_clips">Clips</string>
+    <string name="gif_tab_clips_description">Clips: short videos with sound</string>
+    <string name="gif_tab_memes">Memes</string>
+    <string name="gif_tab_emoji">Emoji</string>
+    <string name="gif_saved_results_offline">No connection: these are saved results</string>
+    <string name="gif_saved_results_limit">%s allows no more requests right now: these are saved results</string>
+    <string name="gif_clips_not_approved">GIPHY gives clips only to API keys it approved. Ask GIPHY for clips access, or use the KLIPY key for clips.</string>
     <string name="gif_add_images">Add your own images</string>
     <string name="gif_no_key">To search GIFs and stickers, add a free KLIPY or GIPHY API key in Settings › Advanced. Saved ones work without it.</string>
     <string name="gif_key_rejected">The %s API key was not accepted. Check it in Settings › Advanced.</string>
@@ -1625,5 +1636,14 @@ New dictionary:
     <string name="gif_klipy_key_info">Free key from partner.klipy.com. With a key, the GIF tab searches KLIPY: your searches go to KLIPY.</string>
     <string name="gif_giphy_key">GIPHY API key for GIFs</string>
     <string name="gif_giphy_key_info">Free key from developers.giphy.com. With a key, the GIF tab searches GIPHY: your searches go to GIPHY.</string>
+    <string name="gif_library_save">Save every GIF from searches</string>
+    <string name="gif_library_save_summary">Downloads all GIFs, stickers, clips and memes that searches and trending lists return, in the background, to find them again in the Library tab and without internet. Searches made before are shown again without asking the service. Note: the KLIPY and GIPHY terms ask apps not to keep copies of their media.</string>
+    <string name="gif_library_wifi_only">Download the GIF library on Wi-Fi only</string>
+    <string name="gif_library_wifi_only_summary">Or on another network that is not metered</string>
+    <string name="gif_library_delete">Delete GIF library</string>
+    <string name="gif_library_size">%1$d GIFs, %2$d files, %3$.1f MB</string>
+    <string name="gif_library_delete_question">Delete GIF library?</string>
+    <string name="gif_library_delete_message">Deletes the downloaded GIFs, stickers, clips and memes (%s) and the saved search results. Your saved (★) and recently sent ones are kept.</string>
+    <string name="gif_api_calls">API requests today</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

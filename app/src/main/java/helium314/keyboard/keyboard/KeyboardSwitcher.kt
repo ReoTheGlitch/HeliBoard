@@ -36,6 +36,7 @@ import helium314.keyboard.keyboard.internal.ShiftMode
 import helium314.keyboard.keyboard.internal.keyboard_parser.loadEmojiDefaultVersionsAndPopupSpecs
 import helium314.keyboard.latin.CapsMode
 import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.keyboard.emoji.GifPanel
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.RichInputMethodManager
 import helium314.keyboard.latin.RichInputMethodSubtype
@@ -81,6 +82,8 @@ class KeyboardSwitcher private constructor() {
         val view = mainKeyboardFrame.emojiPalettes.inflate() as EmojiPalettesView
         view.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled)
         view.setKeyboardActionListener(latinIME.mKeyboardActionListener)
+        view.findViewById<GifPanel>(R.id.gif_panel)?.acceptedMimeTypes =
+            { androidx.core.view.inputmethod.EditorInfoCompat.getContentMimeTypes(latinIME.currentInputEditorInfo) }
         emojiPalettes = view
         return view
     }
