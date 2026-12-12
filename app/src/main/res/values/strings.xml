@@ -1537,7 +1537,7 @@ New dictionary:
     <string name="writing_scene_delete_confirm">Delete the scene \"%s\"?</string>
     <!-- Settings page of the writing tools -->
     <string name="writing_settings_summary">Cards, sound lists, scene names, spicy per app, drafts</string>
-    <string name="writing_settings_intro">Where: the pen key ✎ on the bar above the keyboard, at the left of the suggestions (if it is not there, tap the arrow at the left of the bar). It opens the writing tools over the keyboard: Sounds (moans, dirty talk, beats, 🔀 Combo, 🎲 Random, names of the scene), Cards (characters, story bibles, snippets, drafts), Edit (case, wrap, moans, point of view, synonyms) and Check (grammar). Spicy lists are hidden in apps where 🌶 is off. Everything can also be set up here.</string>
+    <string name="writing_settings_intro">Where: the pen key ✎ on the bar above the keyboard, at the left of the suggestions (if it is not there, tap the arrow at the left of the bar). It opens the writing tools over the keyboard: Sounds (moans, dirty talk, beats, 🔀 Combo, 🎲 Random, names of the scene), Cards (characters, story bibles, snippets, drafts), Edit (case, wrap, moans, point of view, synonyms), Check (grammar) and AI (an optional model on the phone, see below). Spicy lists are hidden in apps where 🌶 is off. Everything can also be set up here.</string>
     <string name="writing_settings_toolbar">Show or move the pen key ✎ of the writing tools</string>
     <string name="writing_settings_lists">Change, add or remove sounds and lines; add new lines from app updates</string>
     <string name="writing_settings_scenes">Names for {me}, {her}, {other} and {them} in the lines</string>
@@ -1550,6 +1550,20 @@ New dictionary:
     <string name="writing_settings_keep_drafts_info">Keeps the text of a field when the keyboard closes, to paste it back from the Cards tab if an app lost it. Not in password fields or incognito mode.</string>
     <string name="writing_settings_delete_drafts">Delete all drafts (%d)</string>
     <string name="writing_settings_delete_drafts_confirm">Delete all %d drafts?</string>
+    <string name="writing_settings_ai">AI writing (on this phone)</string>
+    <string name="writing_settings_ai_info">An optional language model that runs on this phone, without internet: in the AI tab of the writing tools it fixes, rewrites, continues, shortens or spices up your text, explicit text included. Download a model once (Wi-Fi is best), it stays until you delete it. Bigger models write better, but are slower and need more free memory. The model is freed when the keyboard was hidden for 2 minutes.</string>
+    <string name="writing_settings_ai_on">Use AI writing</string>
+    <string name="writing_settings_ai_on_info">The AI tab of the writing tools uses the model below</string>
+    <string name="writing_settings_ai_model_info">%1$s download · needs about %2$s of memory · %3$s</string>
+    <string name="writing_settings_ai_tap_download">Tap to download</string>
+    <string name="writing_settings_ai_downloading">Downloading %1$d%% (%2$s) · tap to stop</string>
+    <string name="writing_settings_ai_tap_use">Downloaded · tap to use</string>
+    <string name="writing_settings_ai_in_use">In use</string>
+    <string name="writing_settings_ai_failed">The download failed · tap to try again, it goes on where it stopped</string>
+    <string name="writing_settings_ai_bad_file">The downloaded file was damaged · tap to download again</string>
+    <string name="writing_settings_ai_delete_confirm">Delete %1$s (%2$s)?</string>
+    <string name="writing_settings_ai_max">Longest reply</string>
+    <string name="writing_settings_ai_max_value">About %d words</string>
     <!-- Writing tools: the tab with character cards, story bibles and snippets to paste -->
     <string name="writing_tab_cards">Cards</string>
     <string name="writing_tab_ai">AI</string>
