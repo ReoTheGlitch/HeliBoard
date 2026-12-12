@@ -27,11 +27,15 @@ data class Card(
 /** the cards, saved in files/writing/cards.json; only the user removes them */
 object Cards {
     private const val FILE = "cards.json"
+    private val cache = FileCache<List<Card>>()
 
-    private fun file(context: Context) = File(File(context.filesDir, "writing").apply { mkdirs() }, FILE)
+    // the folder is made when a file is written
+    private fun file(context: Context) = File(File(context.filesDir, "writing"), FILE)
 
-    fun load(context: Context): List<Card> {
-        val f = file(context)
+    /** read again only when the file changed */
+    fun load(context: Context): List<Card> = file(context).let { f -> cache.get(f) { read(f) } }
+
+    private fun read(f: File): List<Card> {
         if (!f.isFile) return emptyList()
         return try {
             val array = JSONArray(f.readText())

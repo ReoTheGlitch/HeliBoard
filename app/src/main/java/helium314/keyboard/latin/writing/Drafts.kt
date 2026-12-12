@@ -25,15 +25,19 @@ object Drafts {
     private const val SAME_START = 20
     private const val FILE = "drafts.json"
     private val lock = Any()
+    private val cache = FileCache<List<Draft>>()
 
     fun enabled(context: Context) = context.prefs().getBoolean(PREF, true)
 
-    private fun file(context: Context) = File(File(context.filesDir, "writing").apply { mkdirs() }, FILE)
+    // the folder is made when a file is written
+    private fun file(context: Context) = File(File(context.filesDir, "writing"), FILE)
 
-    fun load(context: Context): List<Draft> = synchronized(lock) {
-        val f = file(context)
+    /** read again only when the file changed */
+    fun load(context: Context): List<Draft> = synchronized(lock) { file(context).let { f -> cache.get(f) { read(f) } } }
+
+    private fun read(f: File): List<Draft> {
         if (!f.isFile) return emptyList()
-        try {
+        return try {
             val array = JSONArray(f.readText())
             (0 until array.length()).map { i -> array.getJSONObject(i).let { Draft(it.optString("app"), it.optString("text"), it.optLong("time")) } }
         } catch (e: Exception) {
