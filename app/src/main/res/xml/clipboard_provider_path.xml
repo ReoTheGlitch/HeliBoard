@@ -6,6 +6,9 @@
     <files-path
         name="stickers"
         path="stickers/"/>
+    <files-path
+        name="recent_gifs"
+        path="recent_gifs/"/>
     <cache-path
         name="gifs"
         path="gifs/"/>

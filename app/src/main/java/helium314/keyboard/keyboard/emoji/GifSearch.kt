@@ -163,11 +163,18 @@ internal object GifHttp {
     }
 }
 
-/**
- * GIFs, stickers and images the user saved, in the app's files. They are only removed when the user removes them.
- */
-internal object SavedGifs {
-    fun dir(context: Context) = File(context.filesDir, "stickers").apply { mkdirs() }
+/** GIFs, stickers and images the user saved, in the app's files. They are only removed when the user removes them. */
+internal val SavedGifs = GifFolder("stickers")
+
+/** the GIFs and stickers that were sent, kept so they can be sent again quickly and without internet; removed only by the user */
+internal val RecentGifs = GifFolder("recent_gifs")
+
+internal class GifFolder(private val name: String) {
+    fun dir(context: Context) = File(context.filesDir, name).apply { mkdirs() }
+
+    /** the file of a GIF from a service, the same GIF always gets the same file */
+    fun fileFor(context: Context, provider: GifProvider, id: String) =
+        File(dir(context), provider.name.lowercase() + "-" + id.replace(Regex("[^A-Za-z0-9_-]"), "_").take(80) + ".gif")
 
     /** newest first */
     fun list(context: Context): List<File> = dir(context).listFiles()?.filter { it.isFile && mimeType(it) != null }

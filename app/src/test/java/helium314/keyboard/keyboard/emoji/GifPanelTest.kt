@@ -134,9 +134,26 @@ class GifPanelTest {
         waitFor { sent.isNotEmpty() }
         assertTrue(sent[0].description.hasMimeType("image/gif"))
         assertTrue(sent[0].contentUri.toString().startsWith("content://"))
+        // sent GIFs are kept in the recents, sending one again does not load it again
+        assertEquals(1, RecentGifs.list(latinIME).size)
+        val gifLoads = requests.count { it.endsWith("md.gif") }
+        grid.findViewHolderForAdapterPosition(0)!!.itemView.performClick()
+        waitFor { sent.size == 2 }
+        assertEquals(gifLoads, requests.count { it.endsWith("md.gif") })
+        assertEquals(1, RecentGifs.list(latinIME).size)
         // long-press saves it
         grid.findViewHolderForAdapterPosition(0)!!.itemView.performLongClick()
         waitFor { SavedGifs.list(latinIME).size == 2 }
+        // the recents tab works without internet
+        GifHttp.fakeResponses = { throw java.io.IOException("offline") }
+        panel.selectTab(GifPanel.Tab.RECENT)
+        idle()
+        assertEquals(1, grid.adapter!!.itemCount)
+        grid.measure(View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY))
+        grid.layout(0, 0, 720, 600)
+        grid.findViewHolderForAdapterPosition(0)!!.itemView.performClick()
+        waitFor { sent.size == 3 }
+        assertTrue(sent[2].contentUri.toString().contains("recent_gifs"))
 
         // saved: tap sends the file, long-press removes it
         panel.selectTab(GifPanel.Tab.SAVED)

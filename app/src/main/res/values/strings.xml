@@ -1449,7 +1449,10 @@ New dictionary:
     <string name="gif_search_giphy">Search GIPHY</string>
     <string name="gif_powered_by_giphy">Powered by GIPHY</string>
     <string name="gif_search">Search</string>
-    <string name="gif_tab_saved">★ Saved</string>
+    <string name="gif_tab_recent">🕘</string>
+    <string name="gif_tab_saved">★</string>
+    <string name="gif_tab_recent_description">Recently sent</string>
+    <string name="gif_tab_saved_description">Saved</string>
     <string name="gif_tab_gifs">GIFs</string>
     <string name="gif_tab_stickers">Stickers</string>
     <string name="gif_add_images">Add your own images</string>
@@ -1457,9 +1460,10 @@ New dictionary:
     <string name="gif_key_rejected">The %s API key was not accepted. Check it in Settings › Advanced.</string>
     <string name="gif_no_connection">Could not load. Check the connection.</string>
     <string name="gif_no_results">Nothing found</string>
+    <string name="gif_recent_empty">GIFs and stickers you send show up here, and can be sent again without internet. Long-press one to remove it.</string>
     <string name="gif_saved_empty">Long-press a GIF or sticker to save it here, or add your own images with +. Long-press a saved one to remove it.</string>
     <string name="gif_saved">Saved</string>
-    <string name="gif_removed">Removed from saved</string>
+    <string name="gif_removed">Removed</string>
     <string name="gif_imported">Images added: %d</string>
     <string name="gif_klipy_key">KLIPY API key for GIFs</string>
     <string name="gif_klipy_key_info">Free key from partner.klipy.com. With a key, the GIF tab searches KLIPY: your searches go to KLIPY.</string>

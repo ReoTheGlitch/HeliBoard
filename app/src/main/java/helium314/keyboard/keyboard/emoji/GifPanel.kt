@@ -64,7 +64,13 @@ import kotlin.math.max
  * Tap sends a GIF to the app, long-press saves it; long-press removes a saved one.
  */
 internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(context, attrs) {
-    enum class Tab(val labelId: Int) { SAVED(R.string.gif_tab_saved), GIFS(R.string.gif_tab_gifs), STICKERS(R.string.gif_tab_stickers) }
+    enum class Tab(val labelId: Int, val descriptionId: Int, val weight: Float) {
+        RECENT(R.string.gif_tab_recent, R.string.gif_tab_recent_description, 0.7f),
+        SAVED(R.string.gif_tab_saved, R.string.gif_tab_saved_description, 0.7f),
+        GIFS(R.string.gif_tab_gifs, R.string.gif_tab_gifs, 1f),
+        STICKERS(R.string.gif_tab_stickers, R.string.gif_tab_stickers, 1.2f);
+        val isLocal get() = this == RECENT || this == SAVED
+    }
 
     private val density = resources.displayMetrics.density
     private val gap = (4 * density).toInt()
@@ -214,7 +220,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         prefs.edit { putString(Settings.PREF_GIF_PROVIDER, provider!!.name) }
         showTabs()
         showQuery()
-        if (tab != Tab.SAVED) reload()
+        if (!tab.isLocal) reload()
     }
 
     fun setTyping(on: Boolean) {
@@ -222,7 +228,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         inputKeyboard.view.visibility = if (on) View.VISIBLE else View.INVISIBLE
         grid.isVisible = !on
         status.isVisible = !on && status.text.isNotEmpty()
-        if (on && tab == Tab.SAVED) { // saved ones are not searched
+        if (on && tab.isLocal) { // saved and recent ones are not searched
             tab = Tab.GIFS
             showTabs()
             showQuery()
@@ -231,7 +237,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
 
     /** searches what was typed, or shows the trending ones for an empty search */
     fun search() {
-        if (tab == Tab.SAVED) tab = Tab.GIFS
+        if (tab.isLocal) tab = Tab.GIFS
         setTyping(false)
         showTabs()
         reload()
@@ -242,7 +248,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
     private fun showQuery() {
         field.text = query
         field.hint = when {
-            tab == Tab.SAVED -> context.getString(R.string.gif_tab_saved)
+            tab.isLocal -> context.getString(provider?.searchHintId ?: R.string.gif_search)
             provider != null -> context.getString(provider!!.searchHintId)
             else -> context.getString(R.string.gif_search)
         }
@@ -250,7 +256,10 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
 
     private fun showTabs() {
         tabRow.removeAllViews()
-        Tab.entries.forEach { t -> tabRow.addView(chip(context.getString(t.labelId), t == tab) { selectTab(t) }, chipParams()) }
+        Tab.entries.forEach { t ->
+            tabRow.addView(chip(context.getString(t.labelId), t == tab) { selectTab(t) }
+                .apply { contentDescription = context.getString(t.descriptionId) }, chipParams(t.weight))
+        }
         val p = provider ?: return
         // GIPHY results must say where they come from, KLIPY says it in the search field
         val label = if (p == GifProvider.GIPHY) context.getString(R.string.gif_powered_by_giphy) else p.label
@@ -271,6 +280,12 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
             items.addAll(SavedGifs.list(context))
             adapter.notifyDataSetChanged()
             setStatus(if (items.size == 1) context.getString(R.string.gif_saved_empty) else "")
+            return
+        }
+        if (tab == Tab.RECENT) {
+            items.addAll(RecentGifs.list(context))
+            adapter.notifyDataSetChanged()
+            setStatus(if (items.isEmpty()) context.getString(R.string.gif_recent_empty) else "")
             return
         }
         adapter.notifyDataSetChanged()
@@ -323,10 +338,18 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         scope.launch {
             try {
                 val file = withContext(Dispatchers.IO) {
-                    val dir = File(context.cacheDir, "gifs").apply { mkdirs() }
-                    // only the GIF that is sent is kept, until the next one is sent; apps may read it a bit later
-                    dir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(4)?.forEach { it.delete() }
-                    File(dir, "${System.currentTimeMillis()}.gif").apply { writeBytes(GifHttp.get(result.sendUrl)) }
+                    if (Settings.getValues().mIncognitoModeEnabled) {
+                        // not kept in the recents; only the last few stay in the cache, apps may read them a bit later
+                        val dir = File(context.cacheDir, "gifs").apply { mkdirs() }
+                        dir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(4)?.forEach { it.delete() }
+                        File(dir, "${System.currentTimeMillis()}.gif").apply { writeBytes(GifHttp.get(result.sendUrl)) }
+                    } else {
+                        // kept in the recents, a GIF that was sent before is not loaded again
+                        val recent = RecentGifs.fileFor(context, p, result.id)
+                        if (recent.length() > 0) recent.setLastModified(System.currentTimeMillis())
+                        else writeAtomically(recent, GifHttp.get(result.sendUrl))
+                        recent
+                    }
                 }
                 sendFile(file, "image/gif", result.pageUrl)
                 launch(Dispatchers.IO) { runCatching { p.onSent(key, result, q, stickers, GifProvider.customerId(prefs)) } }
@@ -348,7 +371,10 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
     private fun save(result: GifResult) {
         scope.launch {
             try {
-                withContext(Dispatchers.IO) { SavedGifs.add(context, GifHttp.get(result.sendUrl), "gif") }
+                withContext(Dispatchers.IO) {
+                    val recent = provider?.let { RecentGifs.fileFor(context, it, result.id) }
+                    SavedGifs.add(context, recent?.takeIf { it.length() > 0 }?.readBytes() ?: GifHttp.get(result.sendUrl), "gif")
+                }
                 toast(context.getString(R.string.gif_saved))
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
@@ -357,14 +383,22 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         }
     }
 
+    /** a file that is only partly written would be shown as broken, so it is written next to it and then renamed */
+    private fun writeAtomically(file: File, bytes: ByteArray) {
+        val temp = File(file.parentFile, file.name + ".part")
+        temp.writeBytes(bytes)
+        if (!temp.renameTo(file)) { temp.delete(); file.writeBytes(bytes) }
+    }
+
     private fun removeSaved(file: File) {
-        SavedGifs.remove(file)
+        file.delete()
         val i = items.indexOf(file)
         if (i >= 0) {
             items.removeAt(i)
             adapter.notifyItemRemoved(i)
         }
-        if (items.size == 1) setStatus(context.getString(R.string.gif_saved_empty))
+        if (tab == Tab.SAVED && items.size == 1) setStatus(context.getString(R.string.gif_saved_empty))
+        if (tab == Tab.RECENT && items.isEmpty()) setStatus(context.getString(R.string.gif_recent_empty))
         toast(context.getString(R.string.gif_removed))
     }
 
@@ -453,7 +487,10 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
                 feedback(it)
                 when (item) {
                     ADD -> context.startActivity(Intent(context, StickerImportActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    is File -> SavedGifs.mimeType(item)?.let { mime -> sendFile(item, mime, null) }
+                    is File -> SavedGifs.mimeType(item)?.let { mime ->
+                        sendFile(item, mime, null)
+                        if (tab == Tab.RECENT && !Settings.getValues().mIncognitoModeEnabled) item.setLastModified(System.currentTimeMillis())
+                    }
                     is GifResult -> send(item, it)
                 }
             }
