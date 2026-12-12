@@ -35,6 +35,15 @@ class WritingListEditActivity : Activity() {
             })
             addView(field, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
             addView(Button(this@WritingListEditActivity).apply {
+                setText(R.string.writing_add_defaults)
+                setOnClickListener {
+                    val merged = WritingLists.mergeDefaults(field.text.toString(), WritingLists.defaults(this@WritingListEditActivity))
+                    val added = merged.lines().count { it.isNotBlank() } - field.text.toString().lines().count { it.isNotBlank() }
+                    field.setText(merged)
+                    Toast.makeText(this@WritingListEditActivity, getString(R.string.writing_added_defaults, added), Toast.LENGTH_SHORT).show()
+                }
+            })
+            addView(Button(this@WritingListEditActivity).apply {
                 setText(R.string.writing_save)
                 setOnClickListener {
                     Toast.makeText(this@WritingListEditActivity, R.string.writing_saved, Toast.LENGTH_SHORT).show()

@@ -1469,6 +1469,30 @@ New dictionary:
     <string name="writing_check_unavailable">The grammar check is not available on this device</string>
     <string name="writing_fix_spelling">Fix all spelling</string>
     <string name="writing_remove">(remove)</string>
+    <!-- Sounds tab: the filter for what she says, what he says, or both -->
+    <string name="writing_voice_all">All lines</string>
+    <string name="writing_voice_her">Her lines</string>
+    <string name="writing_voice_him">His lines</string>
+    <!-- Sounds tab: inserts a random entry of the open list -->
+    <string name="writing_random">🎲 Random</string>
+    <!-- Sounds tab: inserts an action, a sound and a line together -->
+    <string name="writing_combo">🔀 Combo</string>
+    <!-- Sounds tab: the last used entries -->
+    <string name="writing_recent">🕘 Recent</string>
+    <!-- Sounds tab: opens the names of the scene -->
+    <string name="writing_scene_names">👥 Names</string>
+    <!-- List editor: adds lists and lines of the app that are missing -->
+    <string name="writing_add_defaults">Add new lines from the app</string>
+    <string name="writing_added_defaults">%d lines added</string>
+    <string name="writing_scenes">Scenes and names</string>
+    <string name="writing_scene_help">The names fill {me}, {her}, {other} and {them} in the sounds. Pick who {her} is in the sounds tab. Make a scene for each roleplay.</string>
+    <string name="writing_scene_default">Scene</string>
+    <string name="writing_scene_new">+ New scene</string>
+    <string name="writing_scene_name">Scene name</string>
+    <string name="writing_scene_me">Your character ({me})</string>
+    <string name="writing_scene_partner">Partner %d</string>
+    <string name="writing_scene_delete">Delete scene</string>
+    <string name="writing_scene_delete_confirm">Delete the scene \"%s\"?</string>
     <string name="clipboard_screenshots">Screenshots in clipboard history</string>
     <string name="clipboard_screenshots_summary">New screenshots are added to the clipboard history, to paste them. Needs access to photos.</string>
     <string name="screenshot_clip_label">Screenshot</string>

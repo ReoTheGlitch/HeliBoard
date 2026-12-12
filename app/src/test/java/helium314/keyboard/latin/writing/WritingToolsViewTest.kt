@@ -91,6 +91,44 @@ class WritingToolsViewTest {
         tap("fuuuck")
         assertEquals("hey fuuuck", field.text.toString())
         screenshot(inputView, "writing-sounds")
+        // the last used are on top
+        panel.showTab(WritingToolsView.Tab.SOUNDS)
+        idle()
+        assertNotNull(panel.findText("🕘 Recent"))
+
+        // the filter: her lines, his lines, all
+        tap("All lines")
+        assertNotNull(panel.findText("Her lines"))
+        assertNotNull(panel.findText("Rough"))
+        assertTrue(panel.findText("Dom (him)") == null)
+        tap("Her lines")
+        assertNotNull(panel.findText("Dom (him)"))
+        assertTrue(panel.findText("Rough") == null)
+        tap("His lines")
+
+        // names of the scene fill the lines, the chosen partner is {her}
+        Scenes.save(latinIME, Scenes.State(listOf(Scene("Night out", "Jake", listOf("Mia", "Sara", "Lexi"))), 0, 0))
+        soundsTab(panel)
+        tap("Group (him)")
+        assertNotNull(panel.findText("Mia, kiss Sara"))
+        assertNotNull(panel.findText("look at me, Mia, Sara and Lexi"))
+        tap("Sara")
+        assertNotNull(panel.findText("Sara, kiss Lexi"))
+        type("")
+        tap("Sara, kiss Lexi")
+        assertEquals("Sara, kiss Lexi", field.text.toString())
+        assertNotNull(panel.findText("👥 Night out"))
+        screenshot(inputView, "writing-scene")
+
+        // a combo is an action, a sound and a line
+        type("")
+        tap("🔀 Combo")
+        assertTrue(field.text.toString().startsWith("*"), field.text.toString())
+        type("")
+        tap("🎲 Random")
+        assertTrue(field.text.isNotEmpty())
+        tap("All lines")
+
         panel.spicyAllowed = { false }
         panel.showTab(WritingToolsView.Tab.SOUNDS)
         assertTrue(panel.findText("Rough") == null, "no spicy lists where they are not wanted")
@@ -109,9 +147,51 @@ class WritingToolsViewTest {
         assertEquals(listOf(false, true), lists.map { it.nsfw })
         assertEquals(listOf("mm", "ah"), lists[0].entries)
         // the defaults have spicy lists
-        assertTrue(WritingLists.load(latinIME).any { it.nsfw && "Dirty talk" == it.name })
+        assertTrue(WritingLists.load(latinIME).any { it.nsfw && "Dirty talk (her)" == it.name && it.voice == Voice.HER && it.kind == Kind.TALK })
+        // tags are not part of the name
+        val tagged = WritingLists.parse("## Group [nsfw] [him] [talk]\nline\n## Beats [beat]\n*x*")
+        assertEquals(listOf("Group", "Beats"), tagged.map { it.name })
+        assertEquals(listOf(Voice.HIM, null), tagged.map { it.voice })
+        assertEquals(listOf(Kind.TALK, Kind.BEAT), tagged.map { it.kind })
         WritingLists.save(latinIME, "## Mine\nhehe")
         assertEquals(listOf("Mine"), WritingLists.load(latinIME).map { it.name })
+    }
+
+    @Test
+    fun mergeDefaults() {
+        val user = "# mine\n## Soft\nmm\nmy own\n\n## Mine\nhehe\n"
+        val defaults = "## Soft [her]\nmm\nah\n\n## Loud [nsfw]\nAH!\n"
+        val merged = WritingLists.mergeDefaults(user, defaults)
+        assertEquals("# mine\n## Soft\nmm\nmy own\nah\n\n## Mine\nhehe\n\n## Loud [nsfw]\nAH!\n", merged)
+        // nothing more to add the second time
+        assertEquals(merged, WritingLists.mergeDefaults(merged, defaults))
+        // the app's lists have every line
+        val all = WritingLists.defaults(latinIME)
+        assertEquals(WritingLists.parse(all), WritingLists.parse(WritingLists.mergeDefaults(all, all)))
+    }
+
+    @Test
+    fun names() {
+        val scene = Scene("s", "Jake", listOf("Mia", "Sara"))
+        assertEquals("fuck, Jake", Scenes.fill("fuck, {me}", scene, 0))
+        assertEquals("Sara, kiss Mia", Scenes.fill("{her}, kiss {other}", scene, 1))
+        assertEquals("Mia and Sara", Scenes.fill("{them}", scene, 0))
+        assertEquals("Sara", Scenes.fill("{her2}", scene, 0))
+        // without names, words that fit
+        assertEquals("good girl, baby", Scenes.fill("good girl, {her}", null, 0))
+        assertEquals("look at me, you two", Scenes.fill("look at me, {them}", Scene("s"), 0))
+        assertEquals("no {braces} changed", Scenes.fill("no {braces} changed", scene, 0))
+        Scenes.save(latinIME, Scenes.State(listOf(scene, Scene("t")), 1, 1))
+        assertEquals(Scenes.State(listOf(scene, Scene("t")), 1, 1), Scenes.load(latinIME))
+        // a line that is never filled: every placeholder of the app's lists is known
+        WritingLists.parse(WritingLists.defaults(latinIME)).flatMap { it.entries }.forEach {
+            assertTrue(!Scenes.fill(it, scene, 0).contains('{'), it)
+        }
+    }
+
+    private fun soundsTab(panel: WritingToolsView) {
+        panel.showTab(WritingToolsView.Tab.SOUNDS)
+        idle()
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()

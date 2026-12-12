@@ -30,6 +30,7 @@ import helium314.keyboard.latin.AudioAndHapticFeedbackManager
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -73,7 +74,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     var tab = Tab.EDIT
         private set
-    private var soundList = 0
+    private var soundListName: String? = null
     private val tabRow = LinearLayout(context).apply { orientation = HORIZONTAL }
     private val counter = TextView(context).apply {
         gravity = Gravity.CENTER_VERTICAL or Gravity.END
@@ -219,23 +220,79 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     // ---------- sounds ----------
     private fun showSounds() {
-        val lists = WritingLists.load(context).filter { !it.nsfw || spicyAllowed() }
-        if (soundList > lists.lastIndex) soundList = 0
-        // the lists in one row that scrolls sideways, so the sounds show right away
-        val names = LinearLayout(context).apply { orientation = HORIZONTAL }
-        lists.forEachIndexed { i, list ->
-            names.addView(chip(list.name, i == soundList) { soundList = i; showTab(Tab.SOUNDS) }, rowParams())
+        val prefs = context.prefs()
+        val voice = prefs.getString(PREF_VOICE, null)?.let { v -> Voice.entries.firstOrNull { it.name == v } }
+        val allowed = WritingLists.load(context).filter { !it.nsfw || spicyAllowed() }
+        val lists = allowed.filter { voice == null || it.voice == null || it.voice == voice }
+        val allowedEntries = allowed.flatMapTo(HashSet()) { it.entries }
+        // combos are not in a list, so they are kept as long as their parts could be
+        val recent = WritingLists.recent(context).filter { it in allowedEntries || it.contains(' ') && spicyAllowed() }
+        val shown = (if (recent.isEmpty()) emptyList() else listOf(WritingList(context.getString(R.string.writing_recent), false, recent))) + lists
+        val list = shown.firstOrNull { it.name == soundListName } ?: lists.firstOrNull() ?: shown.firstOrNull()
+        val sceneState = Scenes.load(context)
+        val scene = sceneState.scene
+        val fill = { text: String -> Scenes.fill(text, scene, sceneState.focus) }
+
+        // tools: filter, random, combo, who {her} is, names, lists
+        val tools = LinearLayout(context).apply { orientation = HORIZONTAL }
+        val voiceLabel = when (voice) { Voice.HER -> R.string.writing_voice_her; Voice.HIM -> R.string.writing_voice_him; null -> R.string.writing_voice_all }
+        tools.addView(chip(context.getString(voiceLabel), voice != null) {
+            val next = when (voice) { null -> Voice.HER; Voice.HER -> Voice.HIM; Voice.HIM -> null }
+            prefs.edit().putString(PREF_VOICE, next?.name).apply()
+            showTab(Tab.SOUNDS)
+        }, rowParams())
+        if (list != null) tools.addView(chip(context.getString(R.string.writing_random), false) {
+            insertEntry(list.entries.random(), fill)
+        }, rowParams())
+        tools.addView(chip(context.getString(R.string.writing_combo), false) { combo(allowed, voice, fill) }, rowParams())
+        val partners = scene?.partners.orEmpty()
+        if (partners.size > 1) partners.forEachIndexed { i, name ->
+            tools.addView(chip(name, i == sceneState.focus) {
+                Scenes.save(context, sceneState.copy(focus = i))
+                showTab(Tab.SOUNDS)
+            }, rowParams())
         }
-        names.addView(chip("✎ " + context.getString(R.string.writing_edit_lists), false) {
+        tools.addView(chip(scene?.name?.takeIf { it.isNotBlank() }?.let { "👥 $it" } ?: context.getString(R.string.writing_scene_names), false) {
+            context.startActivity(Intent(context, SceneEditActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }, rowParams())
+        tools.addView(chip("✎ " + context.getString(R.string.writing_edit_lists), false) {
             context.startActivity(Intent(context, WritingListEditActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }, rowParams())
-        val namesScroll = HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(names) }
+        content.addView(sideways(tools), LayoutParams(LayoutParams.MATCH_PARENT, chipHeight + gap * 2))
+
+        // the lists in one row that scrolls sideways, so the sounds show right away
+        val names = LinearLayout(context).apply { orientation = HORIZONTAL }
+        shown.forEach { l ->
+            names.addView(chip(l.name, l == list) { soundListName = l.name; showTab(Tab.SOUNDS) }, rowParams())
+        }
+        val namesScroll = sideways(names)
         content.addView(namesScroll, LayoutParams(LayoutParams.MATCH_PARENT, chipHeight + gap * 2))
-        namesScroll.post { names.getChildAt(soundList)?.let { namesScroll.smoothScrollTo(maxOf(0, it.left - padding * 3), 0) } }
-        val list = lists.getOrNull(soundList) ?: return
+        val selected = shown.indexOf(list)
+        namesScroll.post { names.getChildAt(selected)?.let { namesScroll.scrollTo(maxOf(0, it.left - padding * 3), 0) } }
+        if (list == null) return
         val entries = FlowLayout(context)
-        list.entries.forEach { entry -> entries.addView(chip(entry, false) { insert(entry) }, flowParams()) }
+        list.entries.forEach { entry -> entries.addView(chip(fill(entry), false) { insertEntry(entry, fill) }, flowParams()) }
         content.addView(entries)
+    }
+
+    private fun sideways(row: View) = HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false; addView(row) }
+
+    private fun insertEntry(entry: String, fill: (String) -> String) {
+        insert(fill(entry))
+        WritingLists.addRecent(context, entry)
+    }
+
+    /** an action, a sound and a line, of her or him (a random one of both without the filter) */
+    private fun combo(lists: List<WritingList>, voice: Voice?, fill: (String) -> String) {
+        val who = voice ?: Voice.entries.random()
+        fun pick(kind: Kind): String? {
+            // spicy before clean, and hers or his before lists for both
+            val candidates = lists.filter { it.kind == kind && (it.voice == null || it.voice == who) }
+            val pool = candidates.filter { it.nsfw && it.voice == who }.ifEmpty { candidates.filter { it.nsfw } }.ifEmpty { candidates }
+            return pool.randomOrNull()?.entries?.randomOrNull()
+        }
+        val parts = listOfNotNull(pick(Kind.BEAT), pick(Kind.MOAN), pick(Kind.TALK))
+        if (parts.isNotEmpty()) insertEntry(parts.joinToString(" "), fill)
     }
 
     // ---------- grammar check ----------
@@ -420,6 +477,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     companion object {
+        private const val PREF_VOICE = "writing_voice"
         val WRAPS = listOf("*" to "*", "((" to "))", "\"" to "\"", "_" to "_", "**" to "**", "~~" to "~~", "(" to ")", "[" to "]")
         val PUNCTUATION = listOf("—", "–", "…", "“", "”", "‘", "’", "~", "♡", "❤")
     }

@@ -4,8 +4,14 @@ package helium314.keyboard.latin.writing
 import android.content.Context
 import java.io.File
 
-/** a list of the sounds tab: sounds, dirty talk, beats; [nsfw] lists are spicy */
-data class WritingList(val name: String, val nsfw: Boolean, val entries: List<String>)
+/**
+ * A list of the sounds tab: sounds, dirty talk, beats. [nsfw] lists are spicy, [her] and [him] lists are what she or he
+ * says or does, for the filter; [beat], [moan] and [talk] lists make the combos.
+ */
+data class WritingList(val name: String, val nsfw: Boolean, val entries: List<String>, val voice: Voice? = null, val kind: Kind? = null)
+
+enum class Voice { HER, HIM }
+enum class Kind { BEAT, MOAN, TALK }
 
 /**
  * The lists of the sounds tab. The defaults are in assets/writing/sounds.txt; once edited, the user's copy in
@@ -13,6 +19,8 @@ data class WritingList(val name: String, val nsfw: Boolean, val entries: List<St
  */
 object WritingLists {
     private const val FILE = "sounds.txt"
+    private const val RECENT = "recent.txt"
+    private const val MAX_RECENT = 30
 
     fun file(context: Context) = File(File(context.filesDir, "writing").apply { mkdirs() }, FILE)
 
@@ -20,12 +28,66 @@ object WritingLists {
     fun text(context: Context): String = file(context).takeIf { it.isFile }?.readText()
         ?: context.assets.open("writing/$FILE").bufferedReader().readText()
 
-    fun save(context: Context, text: String) {
-        val target = file(context)
-        val temp = File(target.parentFile, "$FILE.part")
+    fun defaults(context: Context): String = context.assets.open("writing/$FILE").bufferedReader().readText()
+
+    fun save(context: Context, text: String) = write(file(context), text)
+
+    private fun write(target: File, text: String) {
+        val temp = File(target.parentFile, "${target.name}.part")
         temp.writeText(text)
         if (!temp.renameTo(target)) { target.writeText(text); temp.delete() }
     }
+
+    /** the last inserted entries, newest first */
+    fun recent(context: Context): List<String> =
+        File(file(context).parentFile, RECENT).takeIf { it.isFile }?.readLines()?.filter { it.isNotBlank() } ?: emptyList()
+
+    fun addRecent(context: Context, entry: String) {
+        val list = (listOf(entry) + recent(context).filter { it != entry }).take(MAX_RECENT)
+        write(File(file(context).parentFile, RECENT), list.joinToString("\n"))
+    }
+
+    /**
+     * Adds the default lists and lines that are missing in [user] (new ones from an update, or removed ones): missing
+     * lists at the end, missing lines at the end of their list. Nothing is removed or changed.
+     */
+    fun mergeDefaults(user: String, defaults: String): String {
+        val userLists = parse(user)
+        val have = userLists.associate { it.name.lowercase() to it.entries.toSet() }
+        val out = StringBuilder()
+        var current: String? = null
+        val missingLines = parse(defaults).associate { d -> d.name.lowercase() to d.entries.filter { it !in (have[d.name.lowercase()] ?: emptySet()) } }
+        fun endList() {
+            val name = current ?: return
+            val lines = missingLines[name].orEmpty()
+            if (name in have && lines.isNotEmpty()) {
+                while (out.endsWith("\n\n")) out.setLength(out.length - 1)
+                if (!out.endsWith("\n")) out.append('\n')
+                lines.forEach { out.append(it).append('\n') }
+                out.append('\n')
+            }
+        }
+        user.lines().forEach { line ->
+            if (line.trim().startsWith("## ")) {
+                endList()
+                current = headerName(line.trim()).lowercase()
+            }
+            out.append(line).append('\n')
+        }
+        endList()
+        val newLists = defaults.split(Regex("(?m)^(?=## )")).filter { part ->
+            part.startsWith("## ") && headerName(part.lineSequence().first().trim()).lowercase() !in have
+        }
+        if (newLists.isNotEmpty()) {
+            while (out.endsWith("\n\n")) out.setLength(out.length - 1)
+            out.append('\n')
+            newLists.forEach { out.append(it.trimEnd()).append("\n\n") }
+        }
+        return out.toString().trimEnd() + "\n"
+    }
+
+    private fun headerName(header: String) = header.removePrefix("## ").replace(TAG, "").trim()
+    private val TAG = Regex("\\[(nsfw|her|him|beat|moan|talk)]", RegexOption.IGNORE_CASE)
 
     fun load(context: Context): List<WritingList> = parse(text(context))
 
@@ -33,9 +95,11 @@ object WritingLists {
         val lists = mutableListOf<WritingList>()
         var name: String? = null
         var nsfw = false
+        var voice: Voice? = null
+        var kind: Kind? = null
         val entries = mutableListOf<String>()
         fun finish() {
-            name?.let { if (entries.isNotEmpty()) lists.add(WritingList(it, nsfw, entries.toList())) }
+            name?.let { if (entries.isNotEmpty()) lists.add(WritingList(it, nsfw, entries.toList(), voice, kind)) }
             entries.clear()
         }
         text.lines().forEach { line ->
@@ -44,7 +108,13 @@ object WritingLists {
                 trimmed.startsWith("## ") -> {
                     finish()
                     nsfw = trimmed.contains("[nsfw]", true)
-                    name = trimmed.removePrefix("## ").replace("[nsfw]", "", true).trim()
+                    voice = when {
+                        trimmed.contains("[her]", true) -> Voice.HER
+                        trimmed.contains("[him]", true) -> Voice.HIM
+                        else -> null
+                    }
+                    kind = Kind.entries.firstOrNull { trimmed.contains("[${it.name}]", true) }
+                    name = headerName(trimmed)
                 }
                 trimmed.isEmpty() || trimmed.startsWith("#") -> Unit
                 name != null -> entries.add(trimmed)

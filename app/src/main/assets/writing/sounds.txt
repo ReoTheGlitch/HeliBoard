@@ -1,16 +1,24 @@
-# Default lists of the writing tools. Copied to the phone when first edited; edit there, not here.
-# "## Name" starts a list, "[nsfw]" after the name makes it a spicy list (only shown in the apps you choose).
-# One entry per line.
+# Default lists of the writing tools. Edit them on the phone with "Edit lists"; your copy is kept.
+# "## Name" starts a list. Tags after the name:
+#   [nsfw] spicy list (only shown in the apps you choose)
+#   [her] / [him] what she or he says or does, for the "Her lines" / "His lines" filter
+#   [beat] [moan] [talk] parts for the combo button
+# Names from the scene: {me} your character, {her} the partner you picked, {other} the next partner,
+# {her1} … {her5} a partner by number, {them} all partners.
+# All characters are adults.
 
-## Soft
+## Soft [her] [moan]
 mm
 mmh
+mmm~
 hmm
 hm~
 ah
 ahh
+ah~
 oh
 ohh
+oh~
 haah
 hah
 nn
@@ -18,39 +26,72 @@ nnh
 mhm
 mmf
 hnn
-huh
-oh~
-ah~
+hnnh~
+mm… yes
+ahn~
+nngh…
+mmh, {me}…
+oh, {me}~
+ha… ah…
+mm, right there
+oh… oh…
+ah, ah~
+yesss~
+mmmh~
 
-## Needy [nsfw]
+## Needy [nsfw] [her] [moan]
 please
 pleeease
 p-please
 mmh~ please
 hnn… more
+more…
 don't stop
 d-don't stop
+please don't stop
 right there
+right there, right there
 yes, yes
 fuck, yes
 mm, more
 need you
+I need you
+I need it
+I need your cock
+I need you inside me
 ah… ah…
 nngh~
 haah… hah…
 ngh, please
 harder, please
+deeper, please
+faster…
+slower… please…
 f-fuck… please…
-daddy, please
-mommy, please
-I need it
-I need your cock
+please, {me}
+{me}, please
+please, I'm begging
+I'll be good, I promise
 fill me…
+fill me up, please
 don't pull out
 let me cum
 please let me cum
+can I cum? please?
+I'm so close…
+I'm gonna… I'm gonna…
+don't you dare stop
+just like that
+just like that, don't stop
+it's so deep…
+you're so big…
+it feels so good…
+I can't… ah…
+it's too much… don't stop
+make me yours
+I want all of it
 
-## Rough [nsfw]
+## Rough [nsfw] [her] [moan]
 ugh
 ungh
 nngh
@@ -66,8 +107,23 @@ grr
 ghh
 ahh, fuck
 hah… fuck
+f-fuck
+fuck, fuck, fuck
+holy fuck
+oh my fucking god
+jesus christ
+shit, shit…
+nngh, fuck
+fuck me…
+fuck, {me}
+god, {me}…
+ah, fuck, yes
+hah… hah… fuck…
+oh, fuck yes
+mmf— fuck
+ungh, fuck, right there
 
-## Loud [nsfw]
+## Loud [nsfw] [her] [moan]
 AH!
 AHH!
 OH!
@@ -81,47 +137,73 @@ AAH~!
 FUUUCK!
 HARDER!
 DEEPER!
+FASTER!
 FUCK ME!
 FUCK ME HARDER!
 DON'T STOP!
+DON'T YOU DARE STOP!
 RIGHT THERE!
+RIGHT THERE, RIGHT THERE!
 YES, YES, YES!
 OH FUCK, YES!
 OH MY GOD!
+OH MY FUCKING GOD!
 SHIT, SHIT, SHIT!
 FUCK, HARDER!
 FUCK, MOMMY!
 FUCK, DADDY!
 HARDER, MOMMY!
 HARDER, DADDY!
+YES, DADDY!
 FUCK MY PUSSY!
 FUCK MY ASS!
 FUCK MY THROAT!
 BREED ME!
+FILL ME UP!
+CUM INSIDE ME!
 I'M CUMMING!
+I'M CUMMING AGAIN!
 GONNA CUM!
 CUMMING!
 SO FUCKING DEEP!
+IT'S TOO BIG!
 AHH FUCK!
 HNNGH, FUCK!
+{me}!
+FUCK, {me}!
+PLEASE!
+MORE!
+DON'T PULL OUT!
 
-## His moans [nsfw]
+## His moans [nsfw] [him] [moan]
 ngh
 ugh
 hngh
 fuck
 fuck, baby
 fuck yes
+fuuuck
 shit
 goddamn
 jesus fuck
+holy shit
 that's it
+there it is
 mm, fuck
 hah… fuck…
 so fucking good
 you feel amazing
+fuck, you're tight
+fuck, you're so wet
+fuck, {her}
+god, {her}…
 I'm close
 I'm gonna cum
+I'm cumming
+fuck, take it
+nngh, fuck, yes
+damn, baby
+oh, fuck
 *groans*
 *grunts*
 *growls*
@@ -130,32 +212,52 @@ I'm gonna cum
 *breathes heavily*
 *groans into your neck*
 *groans your name*
+*groans {her}'s name*
+*grunts with every thrust*
+*moans low*
+*breath shudders*
 
-## Gasps and breathing
+## Gasps and breathing [moan]
 *gasp*
 *gasps*
 haah
 hah… hah…
 *pants*
+*panting*
 *breath hitches*
 *sharp inhale*
 *shaky breath*
 *exhales*
+*holds her breath*
+*breathes hard*
+*catches her breath*
+*catches his breath*
 huff
 *sighs*
+*sighs happily*
 phew
+*gasps for air*
+*heavy breathing*
 
-## Whimpers and crying
+## Whimpers and crying [her]
 *whimper*
 *whimpers*
 *whines*
+*whines softly*
 nnh…
 hic
 *sniffles*
 *sobs*
+*sobs with pleasure*
+*cries out*
+*tears up*
 mmn…
 hnnn~
 *mewls*
+*whimpers your name*
+*whimpers {me}'s name*
+*squeals*
+*yelps*
 
 ## Laughs
 haha
@@ -166,8 +268,13 @@ pfft
 *snickers*
 *laughs*
 *chuckles*
+*chuckles darkly*
+*laughs softly*
 lmao
 ahaha
+lol
+*grins*
+*snorts*
 
 ## Surprise and reactions
 eh?
@@ -182,14 +289,29 @@ ah—
 tch
 *blushes*
 *flustered*
+*blushes deeply*
+*eyes widen*
+*jaw drops*
+*freezes*
+*stares*
+*gulps*
+seriously?
+no way
+wait, what?
+ugh, fine
+*pouts*
+*huffs*
+*rolls eyes*
 
 ## Flirting
 hey stranger
+hey, {her}
 miss me?
 you up?
 thinking about you
 I can't stop thinking about you
 you look good today
+you look really good in that
 are you always this cute?
 you're cute when you blush
 you're blushing, aren't you?
@@ -206,20 +328,53 @@ I'm bored, entertain me
 tell me something about you
 is it hot in here or is it you?
 I like you
+I like you a lot
+you're making it hard to focus
+you know exactly what you're doing
+don't look at me like that
+keep looking at me like that
+what are you thinking about?
+you smell so good
+I could get used to this
+you're mine tonight
+dance with me
+come closer
+I don't bite… unless you want me to
 *winks*
 *smirks at you*
 *bites lip*
+*plays with hair*
+*leans in close*
 
-## Sexting [nsfw]
+## Pickup lines
+are you a parking ticket? because you've got fine written all over you
+do you have a map? I keep getting lost in your eyes
+is your name Wi-Fi? because I'm feeling a connection
+are you tired? you've been running through my mind all day
+I'd say God bless you, but it looks like he already did
+are you made of copper and tellurium? because you're Cu-Te
+if you were a vegetable you'd be a cute-cumber
+do you believe in love at first sight, or should I walk by again?
+I'm not a photographer, but I can picture us together
+you must be a magician, because everyone else disappears when I see you
+are you French? because Eiffel for you
+my lips are like skittles: wanna taste the rainbow?
+I'm not drunk, I'm just intoxicated by you
+is it illegal to look this good?
+
+## Sexting [nsfw] [talk]
 what are you wearing?
 take it off
 show me
 send me a pic
+send me a video
 are you alone?
 guess what I'm not wearing
 I'm in bed thinking about you
+I'm in the shower, wish you were here
 I can't stop touching myself
 touch yourself for me
+show me how you touch yourself
 tell me what you'd do to me
 what would you do if I was there?
 I'm so wet thinking about you
@@ -229,152 +384,297 @@ I want you here right now
 I can't wait to taste you
 I want you inside me
 I want to be inside you
-
-## Dirty talk [nsfw]
-good girl
-good boy
-such a good slut
-you like that?
-look at me
+I keep thinking about last night
+I want you to ruin me tonight
+come over and fuck me
+I'm not wearing panties
+I'm rock hard right now
+you're making me so wet
+you're driving me crazy
+I want to hear you moan
+call me, I want to hear you
+tell me how bad you want it
 beg for it
-say please
-take it
-all of it
-you're mine
+I've been thinking about your mouth all day
+can't stop thinking about your cock
+can't stop thinking about your pussy
+
+## Dirty talk (her) [nsfw] [her] [talk]
 fuck me
+fuck me harder
 harder
+deeper
+faster
+don't stop
 use me
 ruin me
-cum for me
-cum inside
-don't you dare stop
-so fucking tight
-so wet for me
-on your knees
-open your mouth
-spread your legs
-ride me
-choke me
-breed me
-fill me up
 make me cum
 I'm so close
 I'm gonna cum
-mark me
+I'm cumming
+cum inside me
+cum for me
+fill me up
+breed me
+choke me
 pull my hair
 spank me
 slap my ass
+mark me
+let me ride you
+I want to ride you
+let me taste you
+I want your cock in my mouth
+I want to suck you dry
+your cock feels so good
+you feel so good inside me
+you're so fucking deep
+you're so big
+I'm so wet for you
+I'm all yours
+I'm yours, {me}
+yes, {me}
+harder, {me}
+fuck me, {me}
 harder, daddy
-harder, mommy
 fuck me, daddy
-fuck mommy harder
 yes, daddy
+harder, mommy
 yes, mommy
+don't you dare stop
+look at me while you fuck me
+kiss me while you fuck me
+I love your cock
+I need you so bad
+take me
+I'm gonna ride you till you cum
+cum with me
+cum all over me
 
-## Filthy [nsfw]
+## Filthy (her) [nsfw] [her] [talk]
 fuck my pussy
 fuck my ass
 fuck my throat
+fuck my mouth
 fuck me like you hate me
+fuck me like a slut
 pound my pussy
 wreck my pussy
 ruin my pussy
+destroy my pussy
 stretch me out
+stretch my ass
 use my holes
+use me like a toy
 your cock feels so good
-your pussy feels so good
 so fucking deep
 pussy's dripping
+I'm dripping for you
 so fucking wet
 make me squirt
+I'm gonna squirt
 fill my pussy
 cum in my pussy
 cum in my ass
 cum on my face
+cum on my tits
 cum down my throat
 cum all over me
 breed this pussy
+paint me with your cum
 I'm your slut
 I'm your whore
 I'm your fucktoy
+I'm your cumslut
+I'm your dirty slut
 your dirty slut
 fuck your slut
 mommy's pussy
 daddy's cock
 eat my pussy
-sit on my face
-suck my cock
-choke on it
-gag on it
+eat my ass
+let me sit on your face
+suck my tits
+bite my tits
+I want to choke on it
+let me gag on it
 spit in my mouth
+spit on it
 lick it clean
+I'll lick it clean
 don't you dare pull out
-I'm all yours
-take my cock
-take it all, slut
+I want to taste myself on you
+make me your whore
+treat me like a slut
+I'm such a slut for your cock
 
-## Dom (him) [nsfw]
+## Dirty talk (him) [nsfw] [him] [talk]
+fuck, you feel good
+you're so fucking tight
+you're so fucking wet
+you like that?
+you like that, {her}?
+look at me
+look at me while I fuck you
+say my name
+say it
+moan for me
+louder
+let me hear you
+cum for me
+cum on my cock
+cum all over my cock
+I'm gonna cum
+I'm gonna fill you up
+where do you want it?
+open your mouth
+swallow it
+take it
+take all of it
+take every inch
+you take it so well
+ride me
+ride my cock
+bounce on it
+sit on my face
+spread your legs
+spread for me
+bend over
+get on your knees
+I'm gonna fuck you so hard
+I'm gonna ruin you
+I'm not done with you yet
+again
+one more
+I want to taste you
+let me eat you out
+you taste so good
+you're mine
+this pussy is mine
+I love fucking you
+I'm gonna make you scream
+nobody fucks you like I do
+tell me how bad you want it
+
+## Dom (him) [nsfw] [him] [talk]
 SUCK THAT DICK, SLUT
 suck that dick, slut
+suck it
 open wide
 on your knees
+on your knees, now
 choke on it
 gag on my cock
 look at me while you suck it
+eyes on me
 take every inch
+all the way down
 swallow it all
+don't spill a drop
 spread your legs
 bend over
 arch your back
 ass up, face down
 hands behind your back
 don't move
+stay still
+don't you dare move
 whose pussy is this?
+whose slut are you?
 say it
 tell me who you belong to
 beg for my cock
+beg for it
+beg properly
 be a good slut and take it
 don't you dare cum yet
+you cum when I say
+cum. now.
 cum on my cock
 I'm gonna ruin you
 I'm gonna fill you up
+I'm gonna use you
+I'm gonna fuck you till you can't walk
 your pussy's so fucking tight
 I didn't say stop
+did I say you could stop?
 louder
 count them
+thank me
+crawl to me
+come here
+strip
+show me
+present yourself
+open your mouth and stick out your tongue
+you're gonna take it
+you'll take what I give you
+good. now again.
 
-## Daddy [nsfw]
+## Daddy [nsfw] [him] [talk]
 come to daddy
 daddy's here
 who's your daddy?
+say it, who's your daddy?
 be a good girl for daddy
 open up for daddy
 take daddy's cock
 daddy's gonna fuck you now
 daddy's gonna take care of you
+daddy's gonna fill you up
 cum for daddy
 beg daddy for it
 daddy's proud of you
 that's daddy's good girl
 whose slut are you?
+does daddy make you feel good?
+tell daddy what you want
+daddy knows what you need
+daddy's not done with you yet
+let daddy hear you
+show daddy how wet you are
+spread for daddy
+ride daddy's cock
+daddy wants to taste you
+don't make daddy wait
+you missed daddy, didn't you?
+daddy's gonna ruin you
+that's it, take it for daddy
 
-## Mommy (her) [nsfw]
+## Mommy (her) [nsfw] [her] [talk]
 come here, baby
 mommy's got you
+mommy's here
 be a good boy for mommy
 mommy wants to taste you
 suck mommy's tits
 fuck mommy harder
+fuck mommy like you mean it
 fill mommy up
 cum for mommy
 cum inside mommy
 don't you dare cum yet
+not yet, baby, hold it for mommy
 who's mommy's good boy?
 mommy's so proud of you
 mommy's so wet for you
 lie back, let mommy ride you
+let mommy take care of you
+let mommy do all the work
+mommy needs you
+mommy needs your cock
+does mommy feel good?
+tell mommy what you want
+show mommy how hard you are
+you're so big for mommy
+mommy's gonna milk you dry
+eat mommy's pussy
+look at mommy
+good boy, just like that
+use mommy's pussy
+breed mommy
 
-## Mommy's boy [nsfw]
+## Mommy's boy [nsfw] [him] [talk]
 mommy…
 mommy, please
 mommy, I need you
@@ -390,24 +690,273 @@ mommy, don't stop
 mommy, I'm close
 mommy, I'm gonna cum
 can I fill you up, mommy?
+can I cum inside, mommy?
 use me, mommy
 I'm all yours, mommy
 thank you, mommy
+mommy, you feel so good
+mommy, your tits…
+I missed you, mommy
+I need mommy's pussy
+mommy, I'm so hard for you
+can I be your good boy?
+tell me I'm good, mommy
 
-## Breeding [nsfw]
+## Praise (him) [nsfw] [him] [talk]
+good girl
+such a good girl
+that's my good girl
+good girl, {her}
+you're doing so good
+you take it so well
+you're so perfect
+you're so beautiful like this
+look how good you look
+so fucking pretty
+you're perfect for me
+you were made for me
+I love the way you moan
+I love how wet you get
+your body is unreal
+just like that, good girl
+that's it, keep going
+you're amazing
+I'm so proud of you
+you did so good
+
+## Praise (her) [nsfw] [her] [talk]
+good boy
+such a good boy
+that's my good boy
+good boy, {me}
+you're doing so good
+you fuck me so good
+you're so big
+you fill me up so good
+nobody fucks me like you
+you feel perfect
+I love your cock
+I love how you touch me
+you know exactly what I like
+you're amazing
+you're so hot like this
+I love the noises you make
+
+## Slutty (her) [nsfw] [her] [talk]
+I'm such a slut for you
+I'm a dirty slut
+I'm your dirty whore
+I'm a cockslut
+I only think about your cock
+I've been so naughty
+I've been a bad girl
+punish me
+I deserve it
+I'm just a hole for you
+use me however you want
+I'll do anything
+I'll be your toy
+I'll be your good slut
+I'm gonna be so good for you
+treat me like the slut I am
+call me your slut
+call me your whore
+I love being used
+I love when you're rough
+
+## Degradation (him) [nsfw] [him] [talk]
+dirty slut
+filthy whore
+such a slut
+you're my slut
+you're just a hole
+you're my fucktoy
+look at you, begging for it
+you're dripping, you slut
+you love this, don't you?
+you were made to be fucked
+pathetic
+look how desperate you are
+you're nothing but a cumslut
+that's all you're good for
+say you're a slut
+tell me what you are
+beg like the slut you are
+you love being used
+such a needy slut
+good slut
+
+## Teasing [nsfw] [talk]
+not yet
+not so fast
+patience
+you want it?
+how bad do you want it?
+tell me how bad you want it
+beg for it
+you'll have to earn it
+make me
+maybe… if you're good
+is this what you want?
+you want more?
+say please
+say pretty please
+what's the magic word?
+I can feel how much you want it
+look how wet you are
+look how hard you are
+I'm gonna take my time with you
+we've got all night
+*slowly pulls away*
+*teases with just the tip*
+*traces a finger along your thigh*
+*kisses everywhere but there*
+*smirks and stops*
+
+## Edging and denial [nsfw] [talk]
+not yet
+don't cum
+don't you dare cum
+hold it
+hold it for me
+almost…
+stop. breathe.
+again
+you cum when I say
+you'll cum when I let you
+beg me to let you cum
+no
+not until I say so
+count down from ten
+ten… nine… eight…
+three… two… one… cum
+I'm gonna keep you on the edge
+you're so close, aren't you?
+*stops right before*
+*pulls away at the last second*
+*starts again slowly*
+good, now again
+how many times was that?
+
+## Possessive [nsfw] [talk]
+you're mine
+all mine
+mine
+you belong to me
+say you're mine
+tell me who you belong to
+nobody else gets to touch you
+nobody else gets to see you like this
+I'm the only one
+this is mine
+I'm yours
+only yours
+I'm all yours
+I don't share
+*marks your neck*
+*leaves a hickey*
+*bites to leave a mark*
+*grips you possessively*
+look at me, not them
+you're wearing my marks now
+
+## Romantic
+I love you
+I missed you
+I've missed you so much
+you're beautiful
+you're everything to me
+stay with me
+don't let go
+hold me
+I've got you
+just us tonight
+I want to wake up next to you
+you make me so happy
+I'm so lucky
+kiss me
+*kisses you softly*
+*holds your hand*
+*rests forehead against yours*
+*tucks your hair behind your ear*
+*holds you close*
+*kisses your knuckles*
+*smiles into the kiss*
+*cuddles closer*
+
+## Making love [nsfw] [talk]
+slow…
+take your time
+I want to feel all of you
+look at me
+stay inside me
+just like that, slowly
+I love you so much
+you feel perfect
+I want to remember this
+don't rush
+*moves slowly inside you*
+*laces fingers with yours*
+*kisses you deeply*
+*holds you tight as you cum*
+*whispers I love you*
+
+## Public and risky [nsfw] [talk]
+be quiet
+shh, someone will hear
+cover your mouth
+bite down on this
+quiet, or they'll hear you
+someone's coming
+hurry
+right here?
+not here… okay, here
+lock the door
+we have five minutes
+they're right outside
+keep your voice down
+what if someone sees?
+let them watch
+don't make a sound
+under the table
+in the car
+in the shower
+in the bathroom
+*pulls you into the stall*
+*hand over your mouth*
+*glances at the door*
+
+## Breeding (her) [nsfw] [her] [talk]
 breed me
 breed this pussy
+breed me, {me}
 knock me up
 put a baby in me
+make me a mommy
 fill me up
 pump me full
+fill me to the brim
 I want your cum inside me
 cum deep inside
+cum as deep as you can
 stay inside me
 keep it in
 don't let it drip out
+don't pull out
+don't you dare pull out
+give me every drop
+I want all of it
+I'm not on anything
+make me pregnant
+I want to carry your baby
+again, fill me again
+I can feel you throbbing inside me
+it's so warm…
+
+## Breeding (him) [nsfw] [him] [talk]
 I'm gonna breed you
 I'm gonna knock you up
+I'm gonna put a baby in you
 I'm not pulling out
 take my load
 take every drop
@@ -415,30 +964,142 @@ feel me filling you?
 you're gonna carry my baby
 one more load
 again
+keep it in
+don't let a drop out
+you're gonna be so full
+I'm gonna fill you till you're dripping
+I'm gonna breed you all night
+you want my baby?
+beg me to breed you
+I'm gonna make you mine
 *holds you down while he cums*
 *keeps you full*
-*legs lock around your waist*
 *pushes it back in*
+*stays buried deep*
 
-## Taboo [nsfw]
+## Group (him) [nsfw] [him] [talk]
+both of you, on your knees
+all of you, on your knees
+take turns
+who's next?
+line up
+which one of you wants it first?
+{her}, you first
+{other}, you're next
+{her}, kiss {other}
+{other}, taste her
+{her}, ride my face while {other} rides my cock
+{her}, hold her legs open
+{other}, lick it off her
+{her}, lick it clean off {other}
+watch {her} take it
+watch how good {her} takes it
+don't be jealous, {other}, you're next
+share it
+share it, girls
+both of you, open wide
+look at me, {them}
+you're all mine
+{them}, you're all mine tonight
+I'm gonna fill every one of you
+who wants it inside?
+kiss each other
+make out while I watch
+{her}, sit on {other}'s face
+show {other} how it's done
+you two are gonna make me cum
+I'm gonna cum on both of you
+fight over it
+beg for it, all of you
+that's it, all of you together
+on the bed, all of you
+one on each side
+{her} on the left, {other} on the right
+whoever cums first gets it next
+switch
+
+## Group (her) [nsfw] [her] [talk]
+share him with me
+let's share him
+{other}, look how big he is
+my turn
+it's my turn, {other}
+can I go next?
+kiss me while he fucks you
+let's both suck it
+taste him off me
+I want to taste him off you
+{me}, fuck her next
+{me}, fuck {other} next
+fill us both up
+cum on both of us
+cum on us
+don't be greedy, {other}
+she's so lucky
+watch me take him
+he's ours tonight
+we're all yours, {me}
+which one of us is better?
+I can make him cum faster
+*kisses {other}*
+*pulls {other} closer*
+*lies next to {other}*
+*watches {other} ride you*
+*shares the kiss*
+
+## Taboo (her) [nsfw] [her] [talk]
 step-bro, what are you doing?
+step-bro, I'm stuck
+help me, step-bro, I'm stuck
+don't stop, step-bro
+stepdad, we shouldn't…
+stepdad, mom's home
+bro, what are you doing?
+bro… we can't…
+we're both adults, bro
+it's just us, bro
+you're my brother…
+don't tell mom
+don't tell dad
+mom and dad are asleep
+mom can't find out
+this is so wrong
+we shouldn't be doing this
+it feels so wrong… don't stop
+nobody has to know
+it's our secret
+we can't tell anyone
+be quiet, they'll hear us
+lock the door
+just this once
+okay… just once more
+you've wanted this for a long time, haven't you?
+I've wanted this for a long time
+
+## Taboo (him) [nsfw] [him] [talk]
 step-sis, what are you doing?
 stepmom, we shouldn't…
-stepdad, we shouldn't…
+stepmom, dad's home
 auntie, please…
+auntie, what if uncle finds out?
+sis, what are you doing?
+sis… we can't…
+we're both adults, sis
+it's just us, sis
+you're my sister…
+don't tell mom
+don't tell dad
+don't tell your uncle
 this is so wrong
 we shouldn't be doing this
 nobody has to know
 it's our secret
-we can't tell anyone
-don't tell your dad
-don't tell your uncle
 be quiet, they'll hear us
 lock the door
-you've wanted this for a long time, haven't you?
-don't stop, step-bro
-help me, step-bro, I'm stuck
 just this once
+you've wanted this for a long time, haven't you?
+I've wanted you for a long time
+nobody can find out about this
 
 ## Pet names [nsfw]
 mommy
@@ -449,19 +1110,28 @@ master
 mistress
 baby
 babe
+sweetheart
+darling
+gorgeous
 princess
 kitten
 puppy
 pet
+bunny
+angel
 slut
 whore
 toy
+fucktoy
+cumslut
 good girl
 good boy
 bad girl
 dirty girl
+my girl
+my love
 
-## Beats (actions)
+## Beats (actions) [beat]
 *bites her lip*
 *bites his lip*
 *smirks*
@@ -473,6 +1143,7 @@ dirty girl
 *pulls you closer*
 *cups your face*
 *runs a hand through her hair*
+*runs a hand through his hair*
 *crosses her arms*
 *steps back*
 *freezes*
@@ -482,36 +1153,61 @@ dirty girl
 *whispers in your ear*
 *traces a finger along your jaw*
 *smiles softly*
+*kisses you*
+*kisses your neck*
+*hugs you from behind*
+*pins you against the wall*
+*looks you up and down*
+*licks her lips*
+*brushes against you*
+*grabs your collar*
+*pushes you onto the bed*
 
-## Spicy beats [nsfw]
+## Spicy beats (her) [nsfw] [her] [beat]
 *grinds against you*
-*pins you to the wall*
-*pulls your hair*
 *arches her back*
 *digs her nails into your back*
 *wraps her legs around you*
 *kisses down your neck*
 *bites your neck*
 *slides a hand between your thighs*
-*grips your hips*
-*thrusts harder*
 *clenches around you*
 *moans into the kiss*
 *shudders*
 *trembles*
 *legs shake*
 *squeezes your ass*
-*spanks you*
-*chokes you lightly*
 *drags her tongue along*
 *sinks down on you*
-*pushes you onto the bed*
 *straddles you*
 *tugs at your clothes*
 *eyes roll back*
+*rides you harder*
+*bounces on your cock*
+*throws her head back*
+*grips the sheets*
+*squirts*
+*cums hard*
+*tightens around you*
+*takes you deeper*
+*gags on your cock*
+*swallows*
+*licks the tip*
+*strokes you slowly*
+*spreads her legs for you*
+*pulls her panties aside*
+*cups her tits*
+*plays with her clit*
+*begs with her eyes*
+*kneels in front of you*
+*looks up at you*
+*presses her tits together*
+*wiggles her ass*
+*pulls you deeper with her legs*
 
-## His beats [nsfw]
+## His beats [nsfw] [him] [beat]
 *grabs your hips*
+*grabs her hips*
 *pins your wrists above your head*
 *wraps a hand around your throat*
 *pulls your hair back*
@@ -531,8 +1227,39 @@ dirty girl
 *cock twitches*
 *fills you up*
 *pulls out and cums on you*
+*cums deep inside*
 *lifts you up*
 *carries you to the bed*
+*flips you over*
+*pulls you onto his lap*
+*lifts your leg*
+*fucks you against the wall*
+*slows down to tease*
+*speeds up*
+*buries his face between your thighs*
+*sucks on your clit*
+*sucks your tits*
+*squeezes your tits*
+*slaps your ass*
+*grabs a fistful of your hair*
+*kisses you roughly*
+*bites your shoulder*
+*holds your jaw*
+*makes you look at him*
+
+## Group beats [nsfw] [beat]
+*pulls {her} close while {other} watches*
+*kisses {her}, then {other}*
+*pushes {her} down next to {other}*
+*grabs {her}'s hips and {other}'s hair*
+*fucks {her} while {other} kisses her*
+*switches to {other}*
+*cums on {them}*
+*lines {them} up on the bed*
+*watches {her} and {other} kiss*
+*{her} and {other} share a kiss*
+*{other} licks {her} clean*
+*{her} sits on {other}'s face*
 
 ## Aftercare
 you did so good
@@ -543,12 +1270,20 @@ drink some water
 you were amazing
 come here, cuddle me
 I love you
+want a bath?
+are you hungry?
+rest, I'm right here
+was that okay?
+anything hurt?
 *pulls you into his arms*
 *pulls you into her arms*
 *kisses your forehead*
 *strokes your hair*
 *wraps you in a blanket*
 *runs you a bath*
+*brings you water*
+*rubs your back*
+*cleans you up gently*
 
 ## Check-ins
 color?
@@ -560,6 +1295,10 @@ want me to stop?
 more?
 tell me if it's too much
 what's your safeword?
+you okay?
+do you like this?
+want me to keep going?
+too rough?
 
 ## OOC
 (( brb ))
@@ -571,3 +1310,9 @@ what's your safeword?
 (( is this okay? ))
 (( lol ))
 (( love this rp ))
+(( one sec ))
+(( back ))
+(( want to add someone? ))
+(( any limits? ))
+(( what do you want to happen next? ))
+(( good night! ))
