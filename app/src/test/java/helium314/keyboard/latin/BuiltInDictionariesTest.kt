@@ -14,7 +14,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Arabic, Egyptian and other dialects, Arabizi, English slang and emoji dictionaries are in the app */
+/** Arabic, Egyptian and other dialects, Arabizi, English, Arabic and Arabizi slang and emoji dictionaries are in the app */
 @RunWith(RobolectricTestRunner::class)
 class BuiltInDictionariesTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
@@ -24,8 +24,8 @@ class BuiltInDictionariesTest {
 
     @Test
     fun arabicHasMainDialectsAndEmoji() {
-        assertEquals(listOf("arabizi_en.dict", "emoji_en.dict", "main_en-US.dict", "slang_en.dict").sorted(), builtIn("en-US", true).sorted())
-        assertEquals(listOf("dialects_ar.dict", "emoji_ar.dict", "main_ar.dict").sorted(), builtIn("ar", true).sorted())
+        assertEquals(listOf("arabizi_en.dict", "arabizislang_en.dict", "emoji_en.dict", "main_en-US.dict", "slang_en.dict").sorted(), builtIn("en-US", true).sorted())
+        assertEquals(listOf("dialects_ar.dict", "emoji_ar.dict", "main_ar.dict", "slang_ar.dict").sorted(), builtIn("ar", true).sorted())
         assertTrue(builtIn("ar", false).none { it.startsWith("emoji") }, "no emoji suggestions when they are off")
     }
 
@@ -55,6 +55,69 @@ class BuiltInDictionariesTest {
         assertEquals("🍆", emoji("dick").firstOrNull())
         assertEquals("🍑", emoji("ass").firstOrNull())
         assertTrue("💦" in emoji("cum"))
+    }
+
+    @Test
+    fun arabicAndArabiziSlangDictionaries() {
+        listOf("slang_ar.dict" to "slang:ar", "arabizislang_en.dict" to "arabizislang:en").forEach { (asset, id) ->
+            val bytes = context.assets.open("dicts/$asset").use { it.readBytes() }
+            assertEquals("9bc13afe00ca", bytes.take(6).joinToString("") { "%02x".format(it) })
+            val header = String(bytes, 0, 200, Charsets.ISO_8859_1).split('\u001f')
+            assertEquals(id, header[header.indexOf("dictionary") + 1])
+        }
+        // Arabizi slang loads wherever Arabizi loads
+        listOf("en-US", "en-GB", "en").forEach {
+            val dicts = builtIn(it, false)
+            assertTrue("arabizi_en.dict" in dicts && "arabizislang_en.dict" in dicts, dicts.toString())
+        }
+        assertTrue("slang_ar.dict" in builtIn("ar", false))
+    }
+
+    private fun readSource(name: String) = helium314.keyboard.latin.makedict.DictIO.readCombinedDictionary(
+        listOf("../dictionaries/$name", "dictionaries/$name").first { java.io.File(it).exists() })
+
+    @Test
+    fun arabicSlangDictionaryPredictsTheNextWord() {
+        // the binary dictionary can only be read by native code, so read its source (dictionaries/slang_ar.combined)
+        val dict = readSource("slang_ar.combined")
+        fun word(w: String) = assertNotNull(helium314.keyboard.latin.makedict.FusionDictionary.findWordInTree(dict.mRootNodeArray, w), w)
+        fun next(w: String) = word(w).bigrams.orEmpty().map { it.mWord }
+        assertTrue("زبي" in next("مص"), next("مص").toString()) // suck my dick
+        listOf("كسك", "طيزك").forEach { assertTrue(it in next("انيك"), next("انيك").toString()) }
+        assertTrue("شرموطة" in next("يا"), next("يا").toString())
+        assertTrue(word("شرموطة").isPossiblyOffensive)
+        assertTrue(word("شرموطه").isPossiblyOffensive) // also with ه for ة
+        assertTrue(!word("حبيبتي").isPossiblyOffensive)
+        assertEquals("🍆", word("زب").shortcutTargets.orEmpty().firstOrNull()?.mWord)
+    }
+
+    @Test
+    fun arabiziSlangDictionaryPredictsTheNextWord() {
+        val dict = readSource("arabizislang_en.combined")
+        fun word(w: String) = assertNotNull(helium314.keyboard.latin.makedict.FusionDictionary.findWordInTree(dict.mRootNodeArray, w), w)
+        fun next(w: String) = word(w).bigrams.orEmpty().map { it.mWord }
+        assertTrue("zebi" in next("mosi"), next("mosi").toString())
+        assertTrue("aneekek" in next("3ayez"), next("3ayez").toString())
+        assertTrue("sharmota" in next("ya"), next("ya").toString())
+        assertTrue(word("sharmota").isPossiblyOffensive)
+        assertTrue(!word("7abibti").isPossiblyOffensive)
+        assertEquals("🍑", word("teez").shortcutTargets.orEmpty().firstOrNull()?.mWord)
+    }
+
+    @Test
+    fun slangBigramsCanBeStored() {
+        // the binary format stores a bigram as 4 bits between the unigram f of the target and 255, and only
+        // for a target in the same dictionary; shortcut f 15 would let autocorrect replace the word with the emoji
+        listOf("slang_en.combined", "slang_ar.combined", "arabizislang_en.combined").forEach { name ->
+            val dict = readSource(name)
+            dict.forEach { word ->
+                word.mShortcutTargets.orEmpty().forEach { assertTrue(it.probability in 12..14, "$name ${word.mWord} ${it.mWord}") }
+                word.mNgrams.orEmpty().forEach { ngram ->
+                    val target = assertNotNull(helium314.keyboard.latin.makedict.FusionDictionary.findWordInTree(dict.mRootNodeArray, ngram.mTargetWord.mWord), "$name ${ngram.mTargetWord.mWord}")
+                    assertTrue(ngram.mTargetWord.probability >= target.probability + 10, "$name ${word.mWord} -> ${ngram.mTargetWord.mWord}")
+                }
+            }
+        }
     }
 
     @Test
