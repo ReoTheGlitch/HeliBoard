@@ -25,7 +25,7 @@ from lemminflect import getAllInflections, getInflection
 from nltk.corpus.reader.wordnet import WordNetCorpusReader
 from wordfreq import top_n_list, zipf_frequency
 
-TOP_N = 25000          # candidate head words (wordfreq English, most frequent first)
+TOP_N = 50000          # candidate head words (wordfreq English, most frequent first); ~25k end up with synonyms
 MAX_SYNS = 12
 MIN_ZIPF = 2.5         # WordNet synonyms must be at least this frequent
 MIN_ZIPF_PHRASE_WORD = 4.0  # each word of a two-word WordNet phrase
@@ -33,7 +33,7 @@ MIN_ZIPF_INFLECTED_CURATED = 1.5  # generated inflections of curated words (kill
 MIN_POS_SHARE = 0.15   # skip a part of speech the head is rarely used as (SemCor counts)
 MIN_REL_SCORE = 0.1    # skip synonyms scoring under 10% of the head's best synonym (rare senses)
 MIN_ABS_SCORE = 0.02   # and under 2% of the total sense weight ("dog" -> "frankfurter")
-WORD_RE = re.compile(r"^[a-z][a-z'-]*[a-z]$")
+WORD_RE = re.compile(r"^[a-z][a-z-]*[a-z]$")  # no apostrophes: drops possessives and e'er-style forms
 
 # ---------------------------------------------------------------------------------------------
 # Curated groups, written for this project. Format: `<pos> head: syn, syn, ...`
