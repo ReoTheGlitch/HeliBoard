@@ -35,7 +35,7 @@ internal object StickerPacks {
     fun dir(context: Context) = File(context.filesDir, "sticker_packs").apply { mkdirs() }
 
     /** newest first */
-    fun list(context: Context): List<StickerPack> = dir(context).listFiles()?.mapNotNull { packDir ->
+    fun list(context: Context): List<StickerPack> = dir(context).listFiles()?.filter { !it.name.endsWith(".part") && !it.name.endsWith(".old") }?.mapNotNull { packDir ->
         val info = File(packDir, INFO_FILE).takeIf { it.isFile }?.readLines() ?: return@mapNotNull null
         StickerPack(packDir, info.getOrNull(0).orEmpty(), info.getOrNull(1).orEmpty())
     }?.sortedByDescending { File(it.dir, INFO_FILE).lastModified() }.orEmpty()
@@ -111,11 +111,21 @@ internal object StickerPacks {
     private fun finish(context: Context, temp: File, name: String, title: String, author: String): StickerPack {
         File(temp, INFO_FILE).writeText(title.replace('\n', ' ') + "\n" + author.replace('\n', ' ') + "\n")
         val target = File(dir(context), name)
-        target.deleteRecursively()
-        if (!temp.renameTo(target)) {
-            target.mkdirs()
-            temp.listFiles()?.forEach { it.copyTo(File(target, it.name), true) }
+        // the pack that was there stays until the new one is in place
+        val old = File(dir(context), "$name.old")
+        old.deleteRecursively()
+        if (target.exists() && !target.renameTo(old)) throw IOException("can't replace the pack")
+        try {
+            if (!temp.renameTo(target)) {
+                target.mkdirs()
+                temp.listFiles()?.forEach { it.copyTo(File(target, it.name), true) }
+            }
+        } catch (e: Exception) {
+            target.deleteRecursively()
+            old.renameTo(target)
+            throw e
         }
+        old.deleteRecursively()
         File(target, INFO_FILE).setLastModified(System.currentTimeMillis())
         return StickerPack(target, title, author)
     }

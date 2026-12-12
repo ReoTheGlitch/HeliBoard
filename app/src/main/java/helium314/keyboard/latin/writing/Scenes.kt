@@ -39,7 +39,7 @@ object Scenes {
             }
             State(scenes, json.optInt("active"), json.optInt("focus"))
         } catch (e: Exception) {
-            // keep the broken file, a new one is only written when the user changes something
+            WritingFiles.keepBroken(f) // a copy stays, the next save would replace the file
             State(emptyList(), 0, 0)
         }
     }
@@ -51,10 +51,7 @@ object Scenes {
             .put("scenes", JSONArray(state.scenes.map { scene ->
                 JSONObject().put("name", scene.name).put("me", scene.me).put("partners", JSONArray(scene.partners))
             }))
-        val target = file(context)
-        val temp = File(target.parentFile, "$FILE.part")
-        temp.writeText(json.toString(2))
-        if (!temp.renameTo(target)) { target.writeText(temp.readText()); temp.delete() }
+        WritingFiles.write(file(context), json.toString(2))
     }
 
     private val PLACEHOLDER = Regex("\\{(me|her|other|them|her[1-5])}")

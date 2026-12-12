@@ -30,13 +30,16 @@ object WritingLists {
 
     fun defaults(context: Context): String = context.assets.open("writing/$FILE").bufferedReader().readText()
 
-    fun save(context: Context, text: String) = write(file(context), text)
-
-    private fun write(target: File, text: String) {
-        val temp = File(target.parentFile, "${target.name}.part")
-        temp.writeText(text)
-        if (!temp.renameTo(target)) { target.writeText(text); temp.delete() }
+    /** saves the lists; the ones before stay in sounds.txt.bak, to get them back */
+    fun save(context: Context, text: String) {
+        val f = file(context)
+        if (f.isFile) runCatching { f.copyTo(backup(context), overwrite = true) }
+        write(f, text)
     }
+
+    fun backup(context: Context) = File(file(context).parentFile, "$FILE.bak")
+
+    private fun write(target: File, text: String) = WritingFiles.write(target, text)
 
     /** the last inserted entries, newest first */
     fun recent(context: Context): List<String> =

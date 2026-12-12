@@ -37,15 +37,13 @@ object Drafts {
             val array = JSONArray(f.readText())
             (0 until array.length()).map { i -> array.getJSONObject(i).let { Draft(it.optString("app"), it.optString("text"), it.optLong("time")) } }
         } catch (e: Exception) {
+            WritingFiles.keepBroken(f) // a copy stays, the next draft would replace the file
             emptyList()
         }
     }
 
     private fun write(context: Context, drafts: List<Draft>) {
-        val target = file(context)
-        val temp = File(target.parentFile, "$FILE.part")
-        temp.writeText(JSONArray(drafts.map { JSONObject().put("app", it.app).put("text", it.text).put("time", it.time) }).toString())
-        if (!temp.renameTo(target)) { target.writeText(temp.readText()); temp.delete() }
+        WritingFiles.write(file(context), JSONArray(drafts.map { JSONObject().put("app", it.app).put("text", it.text).put("time", it.time) }).toString())
     }
 
     /** the drafts with [text]: the same text moves to the top, a draft of the app that grew is updated, else it's added */
@@ -53,7 +51,9 @@ object Drafts {
         val same = drafts.indexOfFirst { it.text == text }
         if (same >= 0) return listOf(drafts[same].copy(time = time)) + drafts.filterIndexed { i, _ -> i != same }
         val start = text.take(SAME_START)
-        val growing = drafts.indexOfFirst { it.app == app }.takeIf { it >= 0 && drafts[it].text.take(SAME_START) == start }
+        // only a longer text replaces a draft: retyping the start of a lost text must not remove it
+        val growing = drafts.indexOfFirst { it.app == app }
+            .takeIf { it >= 0 && drafts[it].text.take(SAME_START) == start && text.length >= drafts[it].text.length }
         val rest = if (growing != null) drafts.filterIndexed { i, _ -> i != growing } else drafts
         return listOf(Draft(app, text, time)) + rest
     }

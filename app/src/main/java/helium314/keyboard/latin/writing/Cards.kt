@@ -35,9 +35,12 @@ object Cards {
         if (!f.isFile) return emptyList()
         return try {
             val array = JSONArray(f.readText())
-            (0 until array.length()).mapNotNull { i -> fromJson(array.getJSONObject(i)) }
+            val cards = (0 until array.length()).mapNotNull { i -> runCatching { fromJson(array.getJSONObject(i)) }.getOrNull() }
+            if (cards.size < array.length()) WritingFiles.keepBroken(f)
+            cards
         } catch (e: Exception) {
-            emptyList() // the file stays as it is, it's only replaced when the user saves a card
+            WritingFiles.keepBroken(f) // a copy stays, the next save would replace the file
+            emptyList()
         }
     }
 
@@ -54,10 +57,7 @@ object Cards {
     fun remove(context: Context, id: String) = write(context, load(context).filter { it.id != id })
 
     private fun write(context: Context, cards: List<Card>) {
-        val target = file(context)
-        val temp = File(target.parentFile, "$FILE.part")
-        temp.writeText(JSONArray(cards.map { toJson(it) }).toString(1))
-        if (!temp.renameTo(target)) { target.writeText(temp.readText()); temp.delete() }
+        WritingFiles.write(file(context), JSONArray(cards.map { toJson(it) }).toString(1))
     }
 
     /** the text to paste; a story bible brings the text of its characters */

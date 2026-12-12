@@ -224,9 +224,10 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
                     throw Exception("nothing to restore in the given file")
 
                 Database.copyFromDb(restoredDb, ctx)
-                // the clipboard history is merged with the backup, so the files of the clips that were here before are kept
-                File(filesDir2, "clipboard").listFiles()?.forEach {
-                    val target = File(File(filesDir, "clipboard"), it.name)
+                // files that are not in the backup are kept: the files of clips that were here before (the history is
+                // merged with the backup), writing tools, sticker packs and saved GIFs
+                filesDir2.walk().filter { it.isFile }.forEach {
+                    val target = File(filesDir, it.relativeTo(filesDir2).path)
                     if (!target.exists()) {
                         target.parentFile?.mkdirs()
                         it.copyTo(target)
@@ -366,4 +367,5 @@ private val backupFilePatterns by lazy { listOf(
     "custom_font".toRegex(),
     "custom_emoji_font".toRegex(),
     "clipboard/.*".toRegex(),
+    "writing${File.separator}[^${File.separator}]+\\.(json|txt)".toRegex(), // cards, scenes, drafts, sound lists
 ) }
