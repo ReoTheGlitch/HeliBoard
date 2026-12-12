@@ -106,4 +106,14 @@ class LlmPromptsTest {
         assertEquals("She kisses him, hard.", AiResult.replacement(AiAction.CONTINUE, "She kisses him", "She kisses him", ", hard."))
         assertEquals("*moans* Yes.", AiResult.replacement(AiAction.CONTINUE, "*moans*", "*moans*", "Yes."))
     }
+
+    @Test
+    fun adultsOnly() {
+        kotlin.test.assertTrue(LlmPrompts.involvesMinors("she is 15 years old"))
+        kotlin.test.assertTrue(LlmPrompts.involvesMinors("an underage girl"))
+        kotlin.test.assertTrue(LlmPrompts.involvesMinors("بنت قاصر"))
+        kotlin.test.assertFalse(LlmPrompts.involvesMinors("she is 25 years old and wants you"))
+        kotlin.test.assertFalse(LlmPrompts.involvesMinors("fuck me harder, Sara"))
+        kotlin.test.assertTrue(LlmPrompts.SYSTEM.contains("18"))
+    }
 }

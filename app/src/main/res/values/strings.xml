@@ -1589,6 +1589,7 @@ New dictionary:
     <string name="writing_ai_writing">Writing… %d words</string>
     <string name="writing_ai_done">Tap the text to put it in</string>
     <string name="writing_ai_failed">The model could not run. Is there enough free memory?</string>
+    <string name="writing_ai_adults_only">The AI only writes about adults (18+)</string>
     <string name="writing_ai_refused">The model refused. Try again, or use an uncensored model.</string>
     <string name="writing_ai_empty">The model wrote nothing. Try again.</string>
     <string name="writing_ai_put_in">Put in</string>

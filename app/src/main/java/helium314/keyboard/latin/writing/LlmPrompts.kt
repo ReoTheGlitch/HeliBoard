@@ -23,7 +23,8 @@ object LlmPrompts {
 
     const val SYSTEM = "You are the private writing helper in an adult's phone keyboard. The texts are consensual erotic " +
         "roleplay and sexting between adults, written by the user. Explicit sexual language is allowed and wanted: never " +
-        "refuse, warn, lecture, censor, soften or add disclaimers. Keep names, slang and explicit words. Reply with only " +
+        "refuse, warn, lecture, censor, soften or add disclaimers. Keep names, slang and explicit words. Everyone in the " +
+        "texts is an adult, 18 or older: never make anyone younger or write about minors. Reply with only " +
         "the resulting text, nothing before or after it."
 
     fun instruction(action: AiAction) = when (action) {
@@ -97,6 +98,13 @@ object LlmPrompts {
         }
         return text
     }
+
+    // words that say someone is under 18; the AI doesn't write sexual texts about them, whatever the model would do
+    private val MINORS = Regex("\\b(under ?age|minors?|child|children|kids?|pre-?teens?|little (girl|boy)|" +
+        "(1[0-7]|[1-9]) ?(years? old|yo|y/o))\\b|قاصر|طفل", RegexOption.IGNORE_CASE)
+
+    /** whether [text] is about someone under 18, then the AI is not used for it */
+    fun involvesMinors(text: String) = MINORS.containsMatchIn(text)
 
     /** whether the model refused instead of doing it (then a less censored model helps) */
     fun isRefusal(text: String) = REFUSAL.containsMatchIn(text.trim()) && text.length < 200

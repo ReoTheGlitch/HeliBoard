@@ -825,6 +825,10 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             toast(context.getString(R.string.writing_nothing_selected))
             return
         }
+        if (LlmPrompts.involvesMinors(source)) {
+            toast(context.getString(R.string.writing_ai_adults_only))
+            return
+        }
         cancelAi()
         val run = AiRun(action, source)
         aiRun = run
@@ -853,6 +857,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
                 output == null -> run.error = R.string.writing_ai_failed
                 text.isNullOrBlank() -> run.error = R.string.writing_ai_empty
                 LlmPrompts.isRefusal(text) -> run.error = R.string.writing_ai_refused
+                LlmPrompts.involvesMinors(text) -> run.error = R.string.writing_ai_adults_only
                 else -> run.result = text
             }
             if (tab == Tab.AI && run == aiRun) showTab(Tab.AI)
