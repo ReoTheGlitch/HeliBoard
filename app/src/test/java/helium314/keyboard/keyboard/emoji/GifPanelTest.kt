@@ -85,6 +85,8 @@ class GifPanelTest {
     fun gifTab() {
         val prefs = latinIME.prefs()
         prefs.edit { remove(Settings.PREF_GIF_KLIPY_KEY); remove(Settings.PREF_GIF_GIPHY_KEY) }
+        // the library has its own test, its downloads would be counted here
+        prefs.edit { putBoolean(Settings.PREF_GIF_LIBRARY_SAVE, false) }
         GifHttp.fakeResponses = { url -> requests.add(url); if (url.endsWith(".gif")) GIF else KLIPY_JSON.toByteArray() }
         val inputView = keyboardSwitcher.onCreateInputView(latinIME, false)
         keyboardSwitcher.reloadMainKeyboard()

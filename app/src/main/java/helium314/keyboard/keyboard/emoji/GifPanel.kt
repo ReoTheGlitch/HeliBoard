@@ -230,6 +230,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
             && items.isNotEmpty() && System.currentTimeMillis() - trendingLoadedAt < TRENDING_KEEP_MILLIS
         if (keepShown) setStatus("") else reload()
         isVisible = true
+        GifDownloader.start(context) // what was not downloaded last time
     }
 
     /** hides the panel, the search is dropped so it doesn't show up in another app */
@@ -380,7 +381,15 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         }
         loadJob = scope.launch {
             try {
-                val result = withContext(Dispatchers.IO) { p.load(key, kind, q, newPage, GifProvider.customerId(prefs)) }
+                val result = withContext(Dispatchers.IO) {
+                    p.load(key, kind, q, newPage, GifProvider.customerId(prefs)).also { page ->
+                        // everything the service returns is kept, the files are downloaded in the background
+                        if (GifLibrary.enabled(context)) {
+                            runCatching { GifLibrary.get(context).add(p, page.results, q) }.onFailure { GifLibrary.log("adding to library failed", it) }
+                            GifDownloader.start(context)
+                        }
+                    }
+                }
                 page = newPage
                 hasMore = result.hasMore && result.results.isNotEmpty()
                 val start = items.size
@@ -488,7 +497,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
                         // kept in the recents, a GIF that was sent before is not loaded again
                         val recent = RecentGifs.fileFor(context, p, result.id, result.kind, extension)
                         if (recent.length() > 0) recent.setLastModified(System.currentTimeMillis())
-                        else writeAtomically(recent, GifHttp.get(url))
+                        else writeAtomically(recent, libraryFile(p, result, url) ?: GifHttp.get(url))
                         recent
                     }
                 }
@@ -525,11 +534,38 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         }
     }
 
-    /** a file that is only partly written would be shown as broken, so it is written next to it and then renamed */
-    private fun writeAtomically(file: File, bytes: ByteArray) {
-        val temp = File(file.parentFile, file.name + ".part")
-        temp.writeBytes(bytes)
-        if (!temp.renameTo(file)) { temp.delete(); file.writeBytes(bytes) }
+    private fun writeAtomically(file: File, bytes: ByteArray) = GifDownloader.writeAtomically(file, bytes)
+
+    /**
+     * the file to send from the library, without loading it again; if it is not there yet it is loaded and kept in the
+     * library; null for another format than the library keeps, and in incognito mode
+     */
+    private fun libraryFile(p: GifProvider, result: GifResult, url: String): ByteArray? {
+        if (url != result.sendUrl || Settings.getValues().mIncognitoModeEnabled) return null
+        return runCatching {
+            val library = GifLibrary.get(context)
+            val file = library.sendFile(p, result)
+            if (file.length() > 0) return file.readBytes()
+            if (!GifLibrary.enabled(context) || library.entry(p, result.kind, result.id) == null) return null
+            GifHttp.get(url).also { writeAtomically(file, it); library.setFile(p, result.kind, result.id, false, file) }
+        }.getOrNull()
+    }
+
+    /** the preview from the library, or loaded and kept there */
+    private fun previewBytes(result: GifResult): ByteArray {
+        val p = shownProvider
+        if (p == null || Settings.getValues().mIncognitoModeEnabled) return GifHttp.get(result.previewUrl)
+        val library = runCatching { GifLibrary.get(context) }.getOrNull() ?: return GifHttp.get(result.previewUrl)
+        val file = library.previewFile(p, result.kind, result.id, result.previewUrl)
+        if (file.length() > 0) return runCatching { file.readBytes() }.getOrNull() ?: GifHttp.get(result.previewUrl)
+        val bytes = GifHttp.get(result.previewUrl)
+        if (GifLibrary.enabled(context)) runCatching {
+            if (library.entry(p, result.kind, result.id) != null) {
+                writeAtomically(file, bytes)
+                library.setFile(p, result.kind, result.id, true, file)
+            }
+        }
+        return bytes
     }
 
     private fun removeSaved(file: File) {
@@ -572,7 +608,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
 
     private fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 
-    // previews are kept in memory only while the panel is open, GIPHY does not allow keeping them
+    // previews are kept in memory while the panel is open; the library keeps them as files if the user wants that
     private val previews = object : LruCache<String, ByteArray>(12 * 1024 * 1024) {
         override fun sizeOf(key: String, value: ByteArray) = value.size
     }
@@ -587,7 +623,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
                     if (item is File && item.extension.equals("mp4", true)) return@withContext videoFrame(item, size)
                     val bytes = when (item) {
                         is File -> item.readBytes()
-                        is GifResult -> previews.get(item.previewUrl) ?: GifHttp.get(item.previewUrl).also { previews.put(item.previewUrl, it) }
+                        is GifResult -> previews.get(item.previewUrl) ?: previewBytes(item).also { previews.put(item.previewUrl, it) }
                         else -> null
                     }
                     bytes?.let { decode(it, size) }

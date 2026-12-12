@@ -216,6 +216,8 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_GIF_TAB = "gif_tab";
     public static final String PREF_GIF_PROVIDER = "gif_provider";
     public static final String PREF_GIF_CUSTOMER_ID = "gif_customer_id";
+    public static final String PREF_GIF_LIBRARY_SAVE = "gif_library_save";
+    public static final String PREF_GIF_LIBRARY_WIFI_ONLY = "gif_library_wifi_only";
     public static final String PREF_SHOW_MOST_USED_EMOJIS = "show_most_used_emojis";
     public static final String PREF_LAST_SHOWN_EMOJI_CATEGORY_ID = "last_shown_emoji_category_id";
     public static final String PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID = "last_shown_emoji_category_page_id";
@@ -240,7 +242,8 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
         return switch (key) {
             case PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID, PREF_LAST_SHOWN_EMOJI_CATEGORY_ID, PREF_RECENT_EMOJIS, PREF_FAVORITE_EMOJIS, PREF_EMOJI_USAGE_COUNTS, PREF_BIG_LETTERS_RECENTS,
                  PREF_RUNES_TEXT_RECENTS, PREF_GALACTIC_TEXT_RECENTS, PREF_TEXT_STYLE,
-                 PREF_GIF_KLIPY_KEY, PREF_GIF_GIPHY_KEY, PREF_GIF_TAB, PREF_GIF_PROVIDER, PREF_GIF_CUSTOMER_ID, PREF_CLIPBOARD_SCREENSHOTS,
+                 PREF_GIF_KLIPY_KEY, PREF_GIF_GIPHY_KEY, PREF_GIF_TAB, PREF_GIF_PROVIDER, PREF_GIF_CUSTOMER_ID, PREF_GIF_LIBRARY_SAVE, PREF_GIF_LIBRARY_WIFI_ONLY,
+                 PREF_CLIPBOARD_SCREENSHOTS,
                  "writing_voice", "writing_spicy_off_apps", "writing_drafts",
                  PREF_DONT_SHOW_MISSING_DICTIONARY_DIALOG, PREF_SELECTED_SUBTYPE -> false;
             default -> !key.startsWith(PREF_SAVED_APP_SUBTYPE_PREFIX) && !key.startsWith("floating_pos");
