@@ -1631,6 +1631,7 @@ New dictionary:
     <string name="sticker_pack_failed">Could not add the sticker pack. Check the link or file and the connection.</string>
     <string name="sticker_bad_link">That is not a Signal sticker pack link</string>
     <string name="sticker_pack_remove">Remove</string>
+    <string name="gif_remove_confirm">Hold again to remove it, tap to keep it</string>
     <string name="sticker_pack_remove_confirm">Tap again to remove the pack</string>
     <string name="gif_klipy_key">KLIPY API key for GIFs</string>
     <string name="gif_klipy_key_info">Free key from partner.klipy.com. With a key, the GIF tab searches KLIPY: your searches go to KLIPY.</string>

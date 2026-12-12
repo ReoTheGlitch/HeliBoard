@@ -166,12 +166,22 @@ class GifPanelTest {
         waitFor { sent.size == 3 }
         assertTrue(sent[2].contentUri.toString().contains("recent_gifs"))
 
-        // saved: tap sends the file, long-press removes it
+        // saved: tap sends the file, holding it twice removes it (a tap in between keeps it)
         panel.selectTab(GifPanel.Tab.SAVED)
         idle()
         assertEquals(3, grid.adapter!!.itemCount)
         grid.measure(View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY))
         grid.layout(0, 0, 720, 600)
+        val sentBefore = sent.size
+        grid.findViewHolderForAdapterPosition(2)!!.itemView.performLongClick()
+        idle()
+        assertTrue(saved.exists())
+        grid.findViewHolderForAdapterPosition(2)!!.itemView.performClick() // keeps it, sends nothing
+        idle()
+        assertEquals(sentBefore, sent.size)
+        grid.findViewHolderForAdapterPosition(2)!!.itemView.performLongClick()
+        idle()
+        assertTrue(saved.exists())
         grid.findViewHolderForAdapterPosition(2)!!.itemView.performLongClick()
         idle()
         assertTrue(!saved.exists())

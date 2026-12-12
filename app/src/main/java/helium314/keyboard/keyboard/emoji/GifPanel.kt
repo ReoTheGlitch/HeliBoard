@@ -140,6 +140,8 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
     }
     private val items = mutableListOf<Any>() // GifResult, File, StickerPack (its title above its stickers), Terms, or ADD
     private var packToRemove: StickerPack? = null
+    /** a saved GIF or sticker held once: holding it again removes it */
+    private var fileToRemove: File? = null
     private val adapter = GifAdapter()
     lateinit var inputKeyboard: ClipboardInputKeyboard
         private set
@@ -357,6 +359,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
                 items.addAll(stickers)
             }
             packToRemove = null
+            fileToRemove = null
             adapter.notifyDataSetChanged()
             setStatus(if (items.size == 1) context.getString(R.string.gif_saved_empty) else "")
             return
@@ -624,6 +627,15 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
     }
 
     private fun removeSaved(file: File) {
+        if (fileToRemove != file) {
+            val before = fileToRemove?.let { items.indexOf(it) } ?: -1
+            fileToRemove = file
+            if (before >= 0) adapter.notifyItemChanged(before)
+            adapter.notifyItemChanged(items.indexOf(file))
+            toast(context.getString(R.string.gif_remove_confirm))
+            return
+        }
+        fileToRemove = null
         file.delete()
         val i = items.indexOf(file)
         if (i >= 0) {
@@ -835,7 +847,7 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
             }
             val image = holder.itemView as ImageView
             image.animate().cancel()
-            image.alpha = 1f
+            image.alpha = if (item is File && item == fileToRemove) 0.35f else 1f
             val size = cellSize()
             if (image.layoutParams.height != size) image.layoutParams = image.layoutParams.apply { height = size }
             if (item === ADD) {
@@ -852,6 +864,11 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
             }
             image.setOnClickListener {
                 feedback(it)
+                fileToRemove?.let { held -> // a tap anywhere keeps the held one, a tap on it only does that
+                    fileToRemove = null
+                    items.indexOf(held).takeIf { i -> i >= 0 }?.let { i -> adapter.notifyItemChanged(i) }
+                    if (held == item) return@setOnClickListener
+                }
                 when (item) {
                     ADD -> context.startActivity(Intent(context, StickerImportActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     is File -> SavedGifs.mimeType(item)?.let { mime ->
