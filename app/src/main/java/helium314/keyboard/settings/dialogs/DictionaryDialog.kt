@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,6 +43,7 @@ import java.util.Locale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import helium314.keyboard.dictionarypack.DictionaryPackConstants
+import helium314.keyboard.latin.dictionary.DictionaryFactory
 import helium314.keyboard.latin.dictionary.DictionaryInfoUtils
 import helium314.keyboard.latin.dictionary.createDictionaryTextAnnotated
 import helium314.keyboard.latin.utils.IntentUtils
@@ -85,6 +88,15 @@ fun DictionaryDialog(
                     )
                     addonDicts.forEach { DictionaryDetails(it) }
                 }
+                val builtInTypes = DictionaryFactory.getBuiltInAddOnTypes(ctx, locale)
+                if (builtInTypes.isNotEmpty()) {
+                    HorizontalDivider()
+                    Text(stringResource(R.string.built_in_dictionaries_title),
+                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    builtInTypes.forEach { BuiltInDictionarySwitch(it, locale) }
+                }
                 val dictString = createDictionaryTextAnnotated(locale)
                 if (dictString.isNotEmpty()) {
                     HorizontalDivider()
@@ -104,6 +116,35 @@ fun DictionaryDialog(
             picker.launch(intent)
         }
     )
+}
+
+/** turns a built-in add-on dictionary (slang, arabizi…) on or off for the language of [locale] */
+@Composable
+private fun BuiltInDictionarySwitch(type: String, locale: Locale) {
+    val ctx = LocalContext.current
+    var enabled by remember { mutableStateOf(DictionaryFactory.isBuiltInDictionaryEnabled(ctx, type, locale)) }
+    fun switch(on: Boolean) {
+        enabled = on
+        DictionaryFactory.setBuiltInDictionaryEnabled(ctx, type, locale, on)
+        ctx.sendBroadcast(Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION)) // reload the dictionaries
+    }
+    val name = when (type) {
+        "slang" -> stringResource(R.string.built_in_dictionary_slang)
+        "arabizi" -> stringResource(R.string.built_in_dictionary_arabizi)
+        "arabizislang" -> stringResource(R.string.built_in_dictionary_arabizi_slang)
+        "dialects" -> stringResource(R.string.built_in_dictionary_dialects)
+        else -> type
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { switch(!enabled) }
+            .padding(vertical = 2.dp)
+    ) {
+        Text(name, modifier = Modifier.weight(1f))
+        Switch(checked = enabled, onCheckedChange = { switch(it) })
+    }
 }
 
 @Composable

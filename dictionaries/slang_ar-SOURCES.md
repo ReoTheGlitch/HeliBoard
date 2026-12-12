@@ -6,7 +6,8 @@ with the app's own writer (`DictIO.writeBinaryDictionary(out, DictIO.readCombine
 
 For private use: the user of this keyboard asked for crude words, sexting words, insults and slurs in Arabic and
 Arabizi, suggested and predicted like the English slang dictionary. Every vulgar word and slur is marked
-`possibly_offensive=true`, so "Block offensive words" hides it.
+`possibly_offensive=true`, so "Block offensive words" hides it. Both can be turned off per language in
+Settings > Dictionaries > (language) > Built-in add-on dictionaries.
 
 | File | Header | Loads with | Words | Marked offensive | Bigrams (first words) | Emoji shortcuts |
 |---|---|---|---|---|---|---|

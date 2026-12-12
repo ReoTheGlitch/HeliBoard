@@ -121,6 +121,35 @@ class BuiltInDictionariesTest {
     }
 
     @Test
+    fun builtInAddOnDictionariesCanBeTurnedOff() {
+        val en = "en-US".constructLocale()
+        assertEquals(listOf("arabizi", "arabizislang", "slang"), DictionaryFactory.getBuiltInAddOnTypes(context, en))
+        assertEquals(listOf("dialects", "slang"), DictionaryFactory.getBuiltInAddOnTypes(context, "ar".constructLocale()))
+        assertTrue(DictionaryFactory.isBuiltInDictionaryEnabled(context, "slang", en), "on by default")
+
+        // an extracted built-in dictionary and one added by the user
+        val extracted = assertNotNull(DictionaryInfoUtils.extractAssetsDictionary("slang_en.dict", en, context))
+        val userDict = java.io.File(extracted.parentFile, "slang_user.dict").apply { writeBytes(extracted.readBytes()) }
+        fun cached() = DictionaryFactory.getAvailableDictsForLocale(en, context, true).first.map { it.name }
+        assertTrue("slang.dict" in cached() && "slang_user.dict" in cached(), cached().toString())
+
+        // off for English: not loaded from the assets or the cache folder, for every English locale
+        DictionaryFactory.setBuiltInDictionaryEnabled(context, "slang", en, false)
+        assertTrue("slang.dict" !in cached(), cached().toString())
+        assertTrue("slang_user.dict" in cached(), "added dictionaries are not affected")
+        extracted.delete()
+        listOf("en-US", "en-GB").forEach { assertTrue("slang_en.dict" !in builtIn(it, true), builtIn(it, true).toString()) }
+        assertTrue("arabizislang_en.dict" in builtIn("en-US", true), "other types stay on")
+        assertTrue("slang_ar.dict" in builtIn("ar", true), "other languages stay on")
+        assertTrue(DictionaryFactory.isBuiltInDictionaryEnabled(context, "main", en), "main can't be turned off here")
+
+        // on again
+        DictionaryFactory.setBuiltInDictionaryEnabled(context, "slang", en, true)
+        assertTrue("slang_en.dict" in builtIn("en-US", true))
+        userDict.delete()
+    }
+
+    @Test
     fun emojiDictionaryIsExtractedForEmojiSearch() {
         listOf("en-US" to "emoji_en.dict", "ar" to "emoji_ar.dict").forEach { (locale, asset) ->
             val file = assertNotNull(DictionaryInfoUtils.getCachedDictForLocaleAndType(locale.constructLocale(), "emoji", context), locale)

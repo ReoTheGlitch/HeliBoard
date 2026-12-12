@@ -17,6 +17,8 @@ The files are unchanged copies, only renamed to `<type>_<language>.dict`, except
 `arabizislang_en.dict`, which are built with the app's own dictionary writer from the word lists described in their
 sources files.
 The sources of the dialect word lists are listed in the README of the dialects project.
+The add-on dictionaries (all but `main` and `emoji`) can be turned off per language in Settings > Dictionaries >
+(language) > Built-in add-on dictionaries.
 
 # Emoji font in the app
 
