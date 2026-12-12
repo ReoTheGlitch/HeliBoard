@@ -2,12 +2,20 @@ Data and libraries used by the writing tools and dictionaries
 
 Grammar check: Harper (harper-core 3.2.0), Apache License 2.0, https://github.com/Automattic/harper
 
+AI writing (optional): llama.cpp and ggml (tag b13209), MIT License, Copyright (c) 2023-2026 The ggml authors,
+https://github.com/ggml-org/llama.cpp. Built into libwinter_llm.so with llm-android/build.sh.
+The AI models are not in the app, they are downloaded from Hugging Face only when chosen in the settings,
+all under the Apache License 2.0:
+- Qwen2.5 0.5B and 1.5B Instruct, Copyright Alibaba Cloud (Qwen team), https://huggingface.co/Qwen
+- Qwen2.5 0.5B and 1.5B Instruct abliterated by huihui-ai, GGUF files by mradermacher
+- Qwen3 4B Instruct 2507, Copyright Alibaba Cloud (Qwen team), GGUF file by unsloth
+
 Voice typing: whisper.cpp 1.9.6 and ggml, MIT License, Copyright (c) 2023-2026 The ggml authors,
 https://github.com/ggml-org/whisper.cpp
 Speech models (downloaded by the user): Whisper by OpenAI, MIT License, Copyright (c) 2022 OpenAI,
 in the ggml format from https://huggingface.co/ggerganov/whisper.cpp (MIT)
 
-MIT License (whisper.cpp, ggml, Whisper models)
+MIT License (whisper.cpp, llama.cpp, ggml, Whisper models)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

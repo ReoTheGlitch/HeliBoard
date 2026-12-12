@@ -45,10 +45,10 @@ import java.util.Locale
 /**
  * The writing tools, opened with a toolbar key over the keyboard: case, wrapping, moan tools, point of view and
  * counting for the selection or the word before the cursor, lists of sounds and beats to insert, and a grammar check
- * that runs on the phone.
+ * that runs on the phone, and an optional local AI model that fixes, rewrites or continues the text.
  */
 class WritingToolsView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
-    enum class Tab(val labelId: Int) { EDIT(R.string.writing_tab_edit), SOUNDS(R.string.writing_tab_sounds), CARDS(R.string.writing_tab_cards), CHECK(R.string.writing_tab_check) }
+    enum class Tab(val labelId: Int) { EDIT(R.string.writing_tab_edit), SOUNDS(R.string.writing_tab_sounds), CARDS(R.string.writing_tab_cards), CHECK(R.string.writing_tab_check), AI(R.string.writing_tab_ai) }
 
     private val density = resources.displayMetrics.density
     private val gap = (4 * density).toInt()
@@ -158,6 +158,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     fun stop() {
         scope.coroutineContext.cancelChildren()
+        cancelAi()
         // a check may still run in native code: close when it is done, not under it
         checker?.let { engine -> kotlin.concurrent.thread { synchronized(engine) { engine.close() } } }
         checker = null
@@ -184,6 +185,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             Tab.SOUNDS -> showSounds()
             Tab.CARDS -> showCards()
             Tab.CHECK -> showCheck()
+            Tab.AI -> showAi()
         }
         val y = scrollPositions[tab] ?: 0
         scroll.scrollTo(0, y)
@@ -729,6 +731,155 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             })
         }
         return box
+    }
+
+    // ---------- AI ----------
+    /** what the model was asked: [action] on [source], and what it wrote */
+    private class AiRun(val action: AiAction, val source: String) {
+        val written = StringBuilder()
+        @Volatile var cancelled = false
+        var loading = false
+        var running = true
+        var result: String? = null
+        var error: Int? = null
+    }
+    private var aiRun: AiRun? = null
+    private var aiProgress: TextView? = null
+    private var aiPreview: TextView? = null
+
+    private fun showAi() {
+        aiProgress = null
+        aiPreview = null
+        if (!LlmModels.enabled(context)) {
+            content.addView(message(context.getString(R.string.writing_ai_off)))
+            return
+        }
+        val model = LlmModels.selected(context) ?: run {
+            content.addView(message(context.getString(R.string.writing_ai_no_model)))
+            return
+        }
+        content.addView(TextView(context).apply {
+            text = context.getString(R.string.writing_ai_help, model.name)
+            setTextColor(ColorUtils.setAlphaComponent(textColor, 140))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setPadding(gap * 2, gap, gap * 2, gap)
+        })
+        val actions = FlowLayout(context)
+        AiAction.entries.filter { !it.spicy || spicyAllowed() }.forEach { action ->
+            actions.addView(chip("${action.icon} " + context.getString(action.labelId), aiRun?.action == action) { startAi(action) }, flowParams())
+        }
+        content.addView(actions)
+        val run = aiRun ?: return
+        val progress = TextView(context).apply {
+            setTextColor(ColorUtils.setAlphaComponent(textColor, 170))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setPadding(gap * 3, gap * 2, gap * 3, gap)
+        }
+        content.addView(progress)
+        aiProgress = progress
+        val preview = TextView(context).apply {
+            setTextColor(textColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            setPadding(padding, gap * 2, padding, gap * 2)
+            background = rounded(ColorUtils.setAlphaComponent(textColor, 14), 12f, ColorUtils.setAlphaComponent(textColor, 50))
+            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { setMargins(gap * 2, gap, gap * 2, gap) }
+            setOnClickListener { feedback(it); applyAi(run) }
+        }
+        content.addView(preview)
+        aiPreview = preview
+        val buttons = FlowLayout(context)
+        if (run.running) {
+            buttons.addView(chip(context.getString(R.string.writing_cancel), false) { cancelAi(); aiRun = null; showTab(Tab.AI) }, flowParams())
+        } else {
+            if (run.result != null)
+                buttons.addView(chip(context.getString(R.string.writing_ai_put_in), true) { applyAi(run) }, flowParams())
+            buttons.addView(chip("↻ " + context.getString(R.string.writing_ai_again), false) { startAi(run.action, run.source) }, flowParams())
+            buttons.addView(chip(context.getString(R.string.writing_ai_discard), false) { aiRun = null; showTab(Tab.AI) }, flowParams())
+        }
+        content.addView(buttons)
+        updateAi(run)
+    }
+
+    /** the progress line and the text, while the model writes */
+    private fun updateAi(run: AiRun) {
+        if (run != aiRun) return
+        aiProgress?.text = when {
+            run.loading -> context.getString(R.string.writing_ai_loading)
+            run.running -> context.getString(R.string.writing_ai_writing, WritingText.wordCount(run.written.toString()))
+            run.error != null -> context.getString(run.error!!)
+            else -> context.getString(R.string.writing_ai_done)
+        }
+        aiPreview?.text = run.result ?: run.written.toString().trim().ifEmpty { "…" }
+        aiPreview?.isEnabled = run.result != null
+        aiPreview?.visibility = if (run.error != null && run.written.isBlank()) GONE else VISIBLE
+    }
+
+    /** asks the model, on the selection or the paragraph before the cursor ([again]: the same text again) */
+    private fun startAi(action: AiAction, again: String? = null) {
+        val model = LlmModels.selected(context) ?: return
+        val source = again ?: run {
+            val ic = inputConnection() ?: return
+            EditorText(ic).target(paragraph = true)?.text
+        }
+        if (source.isNullOrBlank()) {
+            toast(context.getString(R.string.writing_nothing_selected))
+            return
+        }
+        cancelAi()
+        val run = AiRun(action, source)
+        aiRun = run
+        val path = LlmModels.file(LlmModels.dir(context), model).path
+        val scene = Scenes.load(context).scene
+        val prompt = LlmPrompts.build(action, source, scene?.let { listOf(it.me) + it.partners }.orEmpty())
+        val params = LlmPrompts.params(action, source, LlmModels.maxTokens(context))
+        showTab(Tab.AI)
+        scope.launch {
+            val output = withContext(WritingAi.dispatcher) {
+                if (run.cancelled) return@withContext null
+                WritingAi.generate(path, prompt, params, onLoading = { post { run.loading = true; updateAi(run) } }) { piece ->
+                    post {
+                        run.loading = false
+                        run.written.append(piece)
+                        updateAi(run)
+                    }
+                    !run.cancelled
+                }
+            }
+            if (run.cancelled) return@launch
+            run.running = false
+            run.loading = false
+            val text = output?.let { LlmPrompts.clean(action, source, it) }
+            when {
+                output == null -> run.error = R.string.writing_ai_failed
+                text.isNullOrBlank() -> run.error = R.string.writing_ai_empty
+                LlmPrompts.isRefusal(text) -> run.error = R.string.writing_ai_refused
+                else -> run.result = text
+            }
+            if (tab == Tab.AI && run == aiRun) showTab(Tab.AI)
+        }
+    }
+
+    private fun cancelAi() {
+        val run = aiRun ?: return
+        if (!run.running) return
+        run.cancelled = true
+        WritingAi.cancel()
+        aiRun = null
+    }
+
+    /** puts the reply in for the text it was written for, ↶ takes it back */
+    private fun applyAi(run: AiRun) {
+        val result = run.result ?: return
+        var changed = false
+        transform(paragraph = true) { current ->
+            AiResult.replacement(run.action, run.source, current, result) ?: current.also { changed = true }
+        }
+        if (changed) {
+            toast(context.getString(R.string.writing_text_changed))
+            return
+        }
+        aiRun = null
+        post { showTab(Tab.AI) }
     }
 
     // ---------- views ----------

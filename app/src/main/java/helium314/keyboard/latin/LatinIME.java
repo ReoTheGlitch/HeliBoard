@@ -82,6 +82,7 @@ import helium314.keyboard.latin.utils.ToolbarMode;
 import helium314.keyboard.latin.writing.Drafts;
 import helium314.keyboard.latin.writing.SnippetTriggers;
 import helium314.keyboard.latin.voice.VoiceSettings;
+import helium314.keyboard.latin.writing.WritingAi;
 import helium314.keyboard.settings.SettingsActivity2;
 import kotlin.Unit;
 
@@ -629,6 +630,7 @@ public class LatinIME extends InputMethodService implements
         mSettings.onDestroy();
         mReceiver.unregisterAll(this);
         mStatsUtilsManager.onDestroy(this /* context */);
+        WritingAi.INSTANCE.free();
         super.onDestroy();
         mHandler.removeCallbacksAndMessages(null);
         deallocateMemory();
@@ -933,6 +935,7 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void onWindowShown() {
         super.onWindowShown();
+        WritingAi.INSTANCE.onKeyboardShown();
         if (isInputViewShown()) {
             mKeyboardSwitcher.onWindowShown();
             setNavigationBarColor();
@@ -944,6 +947,7 @@ public class LatinIME extends InputMethodService implements
     public void onWindowHidden() {
         super.onWindowHidden();
         Log.i(TAG, "onWindowHidden");
+        WritingAi.INSTANCE.onKeyboardHidden(); // the AI model is freed if the keyboard stays hidden
         closeMainKeyboard();
         clearNavigationBarColor();
     }
@@ -1671,6 +1675,7 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
+        WritingAi.INSTANCE.onTrimMemory(level);
         // deallocateMemory already always called on hiding (with a short delay)
         if (level > TRIM_MEMORY_BACKGROUND) {
             KeyboardLayoutSet.Companion.onSystemLocaleChanged(); // clears caches, nothing else

@@ -11,11 +11,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -37,9 +41,14 @@ import helium314.keyboard.latin.writing.CardKind
 import helium314.keyboard.latin.writing.Cards
 import helium314.keyboard.latin.writing.BeatSuggestions
 import helium314.keyboard.latin.writing.Drafts
+import helium314.keyboard.latin.writing.LlmDownloader
+import helium314.keyboard.latin.writing.LlmDownloads
+import helium314.keyboard.latin.writing.LlmModel
+import helium314.keyboard.latin.writing.LlmModels
 import helium314.keyboard.latin.writing.SceneEditActivity
 import helium314.keyboard.latin.writing.Scenes
 import helium314.keyboard.latin.writing.SpicyApps
+import helium314.keyboard.latin.writing.WritingAi
 import helium314.keyboard.latin.writing.WritingListEditActivity
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.SettingsDestination
@@ -47,9 +56,10 @@ import helium314.keyboard.settings.dialogs.ConfirmationDialog
 import helium314.keyboard.settings.initPreview
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.PreferenceCategory
+import helium314.keyboard.settings.preferences.SliderPreference
 import helium314.keyboard.settings.preferences.SwitchPreference
 
-/** everything of the writing tools in one place: cards, sound lists, scenes, spicy per app and drafts */
+/** everything of the writing tools in one place: cards, sound lists, scenes, spicy per app, drafts and the AI model */
 @Composable
 fun WritingScreen(
     onClickBack: () -> Unit,
@@ -67,6 +77,8 @@ fun WritingScreen(
     val spicyOff = remember(version) { prefs.getStringSet(SpicyApps.PREF, emptySet()).orEmpty().sortedBy { appLabel(ctx, it).lowercase() } }
     val draftCount = remember(version) { Drafts.load(ctx).size }
     var confirmDrafts by remember { mutableStateOf(false) }
+    var modelToDelete by remember { mutableStateOf<LlmModel?>(null) }
+    val downloads by LlmDownloads.states.collectAsState()
 
     SearchSettingsScreen(
         onClickBack = onClickBack,
@@ -155,6 +167,61 @@ fun WritingScreen(
                         name = stringResource(R.string.writing_settings_delete_drafts, draftCount),
                         onClick = { confirmDrafts = true },
                     )
+
+                PreferenceCategory(stringResource(R.string.writing_settings_ai))
+                Text(
+                    stringResource(R.string.writing_settings_ai_info),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                )
+                SwitchPreference(
+                    name = stringResource(R.string.writing_settings_ai_on),
+                    description = stringResource(R.string.writing_settings_ai_on_info),
+                    key = LlmModels.PREF_ENABLED,
+                    default = false,
+                )
+                val dir = remember { LlmModels.dir(ctx) }
+                val selected = remember(version, downloads) { LlmModels.selected(ctx, dir) }
+                LlmModels.ALL.forEach { model ->
+                    val downloaded = remember(version, downloads) { LlmModels.isDownloaded(dir, model) }
+                    val state = downloads[model.id]
+                    val running = state != null && state.result == null
+                    val info = stringResource(R.string.writing_settings_ai_model_info, fileSize(ctx, model.size),
+                        fileSize(ctx, model.ramMb * 1_000_000L), model.licence)
+                    val status = when {
+                        running && state != null -> stringResource(R.string.writing_settings_ai_downloading,
+                            (state.done * 100 / state.total.coerceAtLeast(1)).toInt(), fileSize(ctx, state.done))
+                        downloaded && model == selected -> stringResource(R.string.writing_settings_ai_in_use)
+                        downloaded -> stringResource(R.string.writing_settings_ai_tap_use)
+                        state?.result == LlmDownloader.Result.FAILED -> stringResource(R.string.writing_settings_ai_failed)
+                        state?.result == LlmDownloader.Result.BAD_FILE -> stringResource(R.string.writing_settings_ai_bad_file)
+                        else -> stringResource(R.string.writing_settings_ai_tap_download)
+                    }
+                    Preference(
+                        name = (if (downloaded && model == selected) "✓ " else "") + model.name,
+                        description = "$info\n$status",
+                        onClick = {
+                            when {
+                                running -> LlmDownloads.cancel(model)
+                                downloaded -> { LlmModels.select(ctx, model); WritingAi.free() }
+                                else -> LlmDownloads.start(ctx, model)
+                            }
+                            version++
+                        },
+                    ) {
+                        if (downloaded) IconButton(onClick = { modelToDelete = model }) {
+                            Icon(painterResource(R.drawable.ic_bin), stringResource(R.string.writing_card_delete))
+                        }
+                    }
+                }
+                SliderPreference(
+                    name = stringResource(R.string.writing_settings_ai_max),
+                    key = LlmModels.PREF_MAX_TOKENS,
+                    default = LlmModels.DEFAULT_MAX_TOKENS,
+                    description = { stringResource(R.string.writing_settings_ai_max_value, it * 3 / 4) },
+                    range = 32f..512f,
+                    stepSize = 16,
+                )
             }
         }
     }
@@ -165,7 +232,22 @@ fun WritingScreen(
             content = { Text(stringResource(R.string.writing_settings_delete_drafts_confirm, draftCount)) },
             confirmButtonText = stringResource(R.string.writing_card_delete),
         )
+    modelToDelete?.let { model ->
+        ConfirmationDialog(
+            onDismissRequest = { modelToDelete = null },
+            onConfirmed = {
+                WritingAi.free()
+                LlmDownloads.forget(model)
+                LlmModels.delete(LlmModels.dir(ctx), model)
+                version++
+            },
+            content = { Text(stringResource(R.string.writing_settings_ai_delete_confirm, model.name, fileSize(ctx, model.size))) },
+            confirmButtonText = stringResource(R.string.writing_card_delete),
+        )
+    }
 }
+
+private fun fileSize(context: Context, bytes: Long): String = android.text.format.Formatter.formatShortFileSize(context, bytes)
 
 private fun appLabel(context: Context, packageName: String): String = runCatching {
     val pm = context.packageManager
