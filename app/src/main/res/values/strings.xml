@@ -1468,6 +1468,12 @@ New dictionary:
     <string name="writing_check_fine">No mistakes found</string>
     <string name="writing_check_unavailable">The grammar check is not available on this device</string>
     <string name="writing_fix_spelling">Fix all spelling</string>
+    <!-- Edit tab: synonyms of the selected word or the word before the cursor -->
+    <string name="writing_synonyms">Synonyms (selection or last word)</string>
+    <string name="writing_show_synonyms">≈ Show synonyms</string>
+    <string name="writing_no_synonyms">No synonyms for \"%s\"</string>
+    <!-- Check tab: a word used many times, with synonyms -->
+    <string name="writing_repeated">\"%1$s\" is used %2$d times · tap to change the last one</string>
     <string name="writing_remove">(remove)</string>
     <!-- Sounds tab: the filter for what she says, what he says, or both -->
     <!-- Sounds tab: spicy lists and crude suggestions in this app, tap to turn off or on -->

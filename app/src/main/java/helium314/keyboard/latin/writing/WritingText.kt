@@ -234,6 +234,9 @@ object WritingText {
         return matchCase(word, replacement, false)
     }
 
+    /** [replacement] in the case of [original]: Word -> Replacement, WORD -> REPLACEMENT */
+    fun matchCase(original: String, replacement: String) = matchCase(original, replacement, false)
+
     private fun matchCase(original: String, replacement: String, sentenceStart: Boolean): String = when {
         original.length > 1 && original == original.uppercase() && original != "I" -> replacement.uppercase()
         replacement.startsWith("I") && (replacement == "I" || replacement.startsWith("I'")) -> replacement

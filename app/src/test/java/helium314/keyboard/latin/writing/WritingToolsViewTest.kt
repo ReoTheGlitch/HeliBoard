@@ -81,6 +81,13 @@ class WritingToolsViewTest {
         tap("→ she")
         assertEquals("She grab her drink, she's shaking.", field.text.toString())
         assertTrue(panel.allText().contains("6 words"), panel.allText())
+        type("she gives me a look")
+        tap("≈ Show synonyms")
+        tap("stare")
+        assertEquals("she gives me a stare", field.text.toString())
+        type("Look")
+        tap("≈ Show synonyms")
+        assertNotNull(panel.findText("Gaze"))
         screenshot(inputView, "writing-edit")
 
         // sounds are inserted with a space

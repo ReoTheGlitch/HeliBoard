@@ -185,6 +185,29 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             } }
         })
         section(R.string.writing_punctuation, PUNCTUATION.map { it to { insert(it, space = false) } })
+        section(R.string.writing_synonyms, listOf(context.getString(R.string.writing_show_synonyms) to { showSynonyms() }))
+        content.addView(synonymFlow)
+        synonymFlow.removeAllViews()
+    }
+
+    private val synonymFlow by lazy { FlowLayout(context) }
+
+    /** synonyms of the selection or the word before the cursor; a tap replaces the word */
+    private fun showSynonyms() {
+        synonymFlow.removeAllViews()
+        val ic = inputConnection() ?: return
+        val word = EditorText(ic).target(false)?.text?.trim() ?: return
+        val synonyms = Thesaurus.synonyms(context, word)
+        if (synonyms.isEmpty()) {
+            synonymFlow.addView(chip(context.getString(R.string.writing_no_synonyms, word), false) { }.apply { isEnabled = false }, flowParams())
+            return
+        }
+        synonyms.forEach { synonym ->
+            synonymFlow.addView(chip(synonym, false) {
+                transform { old -> synonym + old.substring(old.trimEnd().length) }
+                showSynonyms()
+            }, flowParams())
+        }
     }
 
     private fun transform(paragraph: Boolean = false, change: (String) -> String) {
@@ -393,13 +416,15 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         checkJob?.cancel()
         checkJob = scope.launch {
             val issues = withContext(Dispatchers.Default) { synchronized(engine) { engine.check(text, locale()) } }
+            val repeats = Thesaurus.repeats(text).take(MAX_REPEATS)
             if (tab != Tab.CHECK) return@launch
             content.removeAllViews()
-            if (issues.isEmpty()) {
+            if (issues.isEmpty() && repeats.isEmpty()) {
                 content.addView(message(context.getString(R.string.writing_check_fine)))
                 return@launch
             }
             val canFix = offset >= 0
+            repeats.forEach { (word, count) -> content.addView(repeatView(text, offset, word, count, canFix)) }
             if (canFix && issues.any { it.isSpelling && it.suggestions.isNotEmpty() }) {
                 content.addView(FlowLayout(context).apply {
                     addView(chip(context.getString(R.string.writing_fix_spelling), true) {
@@ -412,6 +437,33 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             }
             issues.forEach { issue -> content.addView(issueView(text, offset, issue, canFix)) }
         }
+    }
+
+    /** a word used often, with synonyms: a tap replaces its last use */
+    private fun repeatView(text: String, offset: Int, word: String, count: Int, canFix: Boolean): View {
+        val box = LinearLayout(context).apply {
+            orientation = VERTICAL
+            setPadding(padding, gap * 2, padding, gap * 2)
+            background = rounded(ColorUtils.setAlphaComponent(textColor, 14), 12f, ColorUtils.setAlphaComponent(textColor, 30))
+            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { setMargins(gap, gap, gap, gap) }
+        }
+        box.addView(TextView(context).apply {
+            this.text = context.getString(R.string.writing_repeated, word, count)
+            setTextColor(textColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        })
+        val last = Regex("(?<![\\p{L}'’])" + Regex.escape(word) + "(?![\\p{L}'’])", RegexOption.IGNORE_CASE).findAll(text).lastOrNull()
+        val fixes = FlowLayout(context)
+        Thesaurus.synonyms(context, word).forEach { synonym ->
+            fixes.addView(chip(synonym, false) {
+                if (!canFix || last == null) return@chip
+                val fix = WritingText.matchCase(last.value, synonym)
+                inputConnection()?.let { EditorText(it).replaceRange(offset + last.range.first, offset + last.range.last + 1, fix) }
+                post { showTab(Tab.CHECK) }
+            }, flowParams())
+        }
+        box.addView(fixes)
+        return box
     }
 
     private fun issueView(text: String, offset: Int, issue: GrammarIssue, canFix: Boolean): View {
@@ -564,6 +616,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     companion object {
         private const val PREF_VOICE = "writing_voice"
         private const val MAX_DRAFTS = 30
+        private const val MAX_REPEATS = 6
         val WRAPS = listOf("*" to "*", "((" to "))", "\"" to "\"", "_" to "_", "**" to "**", "~~" to "~~", "(" to ")", "[" to "]")
         val PUNCTUATION = listOf("—", "–", "…", "“", "”", "‘", "’", "~", "♡", "❤")
     }

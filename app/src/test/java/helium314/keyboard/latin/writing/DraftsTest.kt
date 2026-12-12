@@ -45,4 +45,12 @@ class DraftsTest {
         assertNull(SnippetTriggers.find(context, "hey;intro"))
         assertNull(SnippetTriggers.find(context, "intro"))
     }
+
+    @Test
+    fun thesaurus() {
+        assertEquals(true, Thesaurus.synonyms(context, "said").contains("whispered"))
+        assertEquals(true, Thesaurus.synonyms(context, "Said").contains("Whispered"))
+        assertEquals(emptyList(), Thesaurus.synonyms(context, "qwxz"))
+        assertEquals(listOf("look" to 3), Thesaurus.repeats("I look. You look. They look at that, and that, and that."))
+    }
 }
