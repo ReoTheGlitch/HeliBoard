@@ -5,9 +5,12 @@ import androidx.test.core.app.ApplicationProvider
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.shadows.ShadowSystemClock
 import java.io.File
+import java.time.Duration
 import kotlin.test.assertEquals
 import kotlin.test.assertNotSame
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 
 /** the files of the writing tools are read once, and again after every change */
@@ -93,5 +96,24 @@ class WritingCacheTest {
         val restored = Cards.load(context)
         assertNotSame(previous, restored)
         assertEquals(listOf("Restored"), restored.map { it.title })
+    }
+
+    @Test
+    fun triggersFollowTheCards() {
+        val card = Card(kind = CardKind.SNIPPET, title = "Intro", text = "hello", trigger = ";hi")
+        Cards.save(context, card)
+        assertEquals(true, SnippetTriggers.hasAny(context))
+        assertEquals(";hi" to "hello", SnippetTriggers.find(context, "say ;hi"))
+        Cards.save(context, card.copy(text = "hello there", trigger = ";yo"))
+        assertNull(SnippetTriggers.find(context, "say ;hi"))
+        assertEquals(";yo" to "hello there", SnippetTriggers.find(context, "say ;yo"))
+        Cards.remove(context, card.id)
+        assertEquals(false, SnippetTriggers.hasAny(context))
+        assertNull(SnippetTriggers.find(context, "say ;yo"))
+
+        // a restored file is noticed a moment later
+        File(dir, "cards.json").writeText("""[{"id":"b","kind":"SNIPPET","title":"R","text":"restored","trigger":";r"}]""")
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(3))
+        assertEquals(";r" to "restored", SnippetTriggers.find(context, ";r"))
     }
 }
