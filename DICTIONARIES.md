@@ -29,3 +29,12 @@ It is only used to draw emojis on the keyboard; it can be turned off in Appearan
 (`harper-core`, Apache-2.0, by Automattic and the Harper contributors) with a small JNI bridge in `harper-android/`,
 built with `harper-android/build.sh`. It checks spelling and grammar on the phone; no text leaves the device.
 The words in `app/src/main/assets/writing/allowed_words.txt` (from `slang_en`) are never marked as misspelled.
+
+# Voice typing in the app
+
+`app/src/main/jniLibs/arm64-v8a/libwhisper_jni.so` and `libwhisper_jni_fp16.so` are
+[whisper.cpp](https://github.com/ggml-org/whisper.cpp) v1.9.6 with ggml (MIT, by Georgi Gerganov and the
+whisper.cpp and ggml contributors) and a small JNI bridge in `whisper-android/`, built with `whisper-android/build.sh`.
+The speech models are not in the app: the user downloads them in the settings from
+[ggerganov/whisper.cpp on Hugging Face](https://huggingface.co/ggerganov/whisper.cpp) (MIT). They are OpenAI's
+Whisper models (MIT) converted to the ggml format. Speech is turned into text on the phone; no audio leaves the device.
