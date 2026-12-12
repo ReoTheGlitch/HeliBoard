@@ -761,6 +761,16 @@ language, hence "No language". -->
     <string name="show_setup_wizard_icon_summary">Display application icon in the launcher</string>
     <!-- Headline for the section listing the user-added dictionaries for the language -->
     <string name="dictionary_category_title">Add-on dictionaries</string>
+    <!-- Headline for the switches that turn the add-on dictionaries that come with the app on or off for the language -->
+    <string name="built_in_dictionaries_title">Built-in add-on dictionaries</string>
+    <!-- Name of the built-in slang dictionary (English or Arabic) -->
+    <string name="built_in_dictionary_slang">Slang, crude and sexting words</string>
+    <!-- Name of the built-in Arabizi dictionary -->
+    <string name="built_in_dictionary_arabizi">Arabizi (Arabic in Latin letters)</string>
+    <!-- Name of the built-in Arabizi slang dictionary -->
+    <string name="built_in_dictionary_arabizi_slang">Arabizi slang, crude and sexting words</string>
+    <!-- Name of the built-in Arabic dialects dictionary -->
+    <string name="built_in_dictionary_dialects">Arabic dialects (Egyptian, Gulf, Levantine)</string>
     <!-- Title for dictionaries preference screen -->
     <string name="dictionary_settings_category">Dictionaries</string>
     <!-- Summary text for built-in dictionary -->

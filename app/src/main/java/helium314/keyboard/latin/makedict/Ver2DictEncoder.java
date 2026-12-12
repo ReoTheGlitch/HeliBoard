@@ -227,8 +227,9 @@ public class Ver2DictEncoder implements DictEncoder {
         writeCharacters(ptNode.mChars, ptNode.hasSeveralChars(), codePointToOneByteCodeMap);
         writeFrequency(ptNode.getProbability());
         writeChildrenPosition(ptNode, codePointToOneByteCodeMap);
-        writeBigrams(ptNode.mBigrams, dict);
+        // shortcuts come before bigrams, as the native reader (PtReadingUtils::readPtNodeInfo) and the size computation expect
         writeShortcuts(ptNode.mShortcutTargets, codePointToOneByteCodeMap);
+        writeBigrams(ptNode.mBigrams, dict);
     }
 
     private void writeShortcuts(ArrayList<WeightedString> shortcuts, HashMap<Integer, Integer> codePointToOneByteCodeMap) {
