@@ -13,6 +13,13 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WRITE_USER_DICTIONARY" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- only for searching GIFs and stickers, with an API key the user adds -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- only to download the GIF library on Wi-Fi only, when the user turns that on -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- only to add new screenshots to the clipboard history, when the user turns it on -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 
     <application android:label="@string/english_ime_name"
             android:name="helium314.keyboard.latin.App"
@@ -85,6 +92,45 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
                 <action android:name="android.intent.action.MAIN" />
             </intent-filter>
         </activity>
+
+        <activity android:name="helium314.keyboard.keyboard.clipboard.ClipboardEditActivity" android:exported="false"
+            android:theme="@style/writingEditorTheme" android:excludeFromRecents="true" android:taskAffinity=""
+            android:label="@string/clipboard_edit_clip" android:windowSoftInputMode="adjustResize|stateAlwaysVisible" />
+
+        <!-- exported for Signal sticker pack links and shared sticker pack files, they are installed after asking -->
+        <activity android:name="helium314.keyboard.keyboard.emoji.StickerImportActivity" android:exported="true"
+            android:theme="@style/TransparentActivityTheme" android:excludeFromRecents="true" android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="sgnl" android:host="addstickers" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="signal.art" android:pathPrefix="/addstickers" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/zip" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name="helium314.keyboard.latin.writing.WritingListEditActivity" android:exported="false"
+            android:label="@string/writing_edit_lists" android:windowSoftInputMode="adjustResize|stateAlwaysVisible"
+            android:theme="@style/writingEditorTheme" />
+        <activity android:name="helium314.keyboard.latin.writing.WritingLineEditActivity" android:exported="false"
+            android:label="@string/writing_tab_sounds" android:windowSoftInputMode="adjustResize|stateAlwaysVisible"
+            android:theme="@style/writingEditorTheme" />
+        <activity android:name="helium314.keyboard.latin.writing.CardEditActivity" android:exported="false"
+            android:label="@string/writing_tab_cards" android:windowSoftInputMode="adjustResize"
+            android:theme="@style/writingEditorTheme" />
+        <activity android:name="helium314.keyboard.latin.writing.SceneEditActivity" android:exported="false"
+            android:label="@string/writing_scenes" android:windowSoftInputMode="adjustResize"
+            android:theme="@style/writingEditorTheme" />
 
         <activity android:name="helium314.keyboard.keyboard.emoji.EmojiSearchActivity" android:exported="false"
             android:theme="@style/TransparentActivityTheme" android:excludeFromRecents="true" android:noHistory="true"

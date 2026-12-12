@@ -41,8 +41,8 @@ class ShadowInputMethodManager2 : ShadowInputMethodManager() {
     @Implementation
     override fun getInputMethodList() = listOf(
         if (BuildConfig.BUILD_TYPE == "debug" || BuildConfig.BUILD_TYPE == "debugNoMinify")
-            InputMethodInfo("helium314.keyboard.debug", "LatinIME", "HeliBoard debug", null)
-        else InputMethodInfo("helium314.keyboard", "LatinIME", "HeliBoard", null),
+            InputMethodInfo("io.github.reotheglitch.heliboard.debug", "LatinIME", "HeliBoard debug", null)
+        else InputMethodInfo("io.github.reotheglitch.heliboard", "LatinIME", "HeliBoard", null),
     )
     @Implementation
     fun getShortcutInputMethodsAndSubtypes() = emptyMap<InputMethodInfo, List<InputMethodSubtype>>()
@@ -54,6 +54,12 @@ class ShadowInputMethodManager2 : ShadowInputMethodManager() {
 
 @Implements(BinaryDictionaryUtils::class)
 object ShadowBinaryDictionaryUtils {
+    // the native library is not available in tests, so dictionary files can't be read
+    @Implementation
+    @JvmStatic
+    fun getHeaderWithOffsetAndLength(dictFile: java.io.File, offset: Long, length: Long): helium314.keyboard.latin.makedict.DictionaryHeader =
+        throw java.io.IOException("no native library in tests")
+
     @Implementation
     @JvmStatic
     fun calcNormalizedScore(beforeString: String, afterString: String, score: Int): Float {

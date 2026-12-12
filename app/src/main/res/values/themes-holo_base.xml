@@ -79,6 +79,10 @@
         <item name="iconEmojiSymbolsTab">@drawable/ic_emoji_symbols</item>
         <item name="iconEmojiFlagsTab">@drawable/ic_emoji_flags</item>
         <item name="iconEmojiEmoticonsTab">@drawable/ic_emoji_emoticons</item>
+        <item name="iconEmojiFavoritesTab">@drawable/ic_emoji_favorites</item>
+        <item name="iconEmojiKaomojiTab">@drawable/ic_emoji_kaomoji</item>
+        <item name="iconEmojiLettersTab">@drawable/ic_emoji_letters</item>
+        <item name="iconEmojiGifsTab">@drawable/ic_emoji_gifs</item>
     </style>
     <style
             name="ClipboardHistoryView.HoloBase"

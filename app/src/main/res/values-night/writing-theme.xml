@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <style name="writingEditorTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorBackground">@color/setup_background</item>
+        <item name="android:windowBackground">@color/setup_background</item>
+        <item name="android:alertDialogTheme">@style/AlertDialogTheme</item>
+    </style>
+</resources>

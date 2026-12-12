@@ -41,6 +41,7 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
 
     val shownCategories = listOfNotNull(
         CategoryProperties(Category.RECENTS),
+        CategoryProperties(Category.FAVORITES),
         CategoryProperties(Category.SMILEYS),
         CategoryProperties(Category.PEOPLE),
         CategoryProperties(Category.NATURE),
@@ -50,8 +51,15 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
         CategoryProperties(Category.OBJECTS),
         CategoryProperties(Category.SYMBOLS),
         if (canShowFlagEmoji()) CategoryProperties(Category.FLAGS) else null,
-        CategoryProperties(Category.EMOTICONS)
+        CategoryProperties(Category.EMOTICONS),
+        CategoryProperties(Category.KAOMOJI),
+        // the tabs that are panels instead of emoji pages come last, swiping through the pages ends before them
+        CategoryProperties(Category.LETTERS), // the text converter: big letters, runes and Galactic letters
+        CategoryProperties(Category.GIFS), // searched online with the user's KLIPY or GIPHY key, and saved ones
     )
+
+    /** the categories before the panels, they are the pages that can be swiped through */
+    val pagedCategoryCount get() = shownCategories.count { !it.category.isPanel }
 
     private val categoryKeyboardMap = ConcurrentHashMap<Long, DynamicGridKeyboard>()
 
@@ -76,6 +84,8 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
             currentCategory = defaultCategory
         } else if (currentCategory == Category.RECENTS && recentsKbd.sortedKeys.isEmpty()) {
             currentCategory = defaultCategory
+        } else if (currentCategory == Category.FAVORITES && getKeyboard(Category.FAVORITES, 0).sortedKeys.isEmpty()) {
+            currentCategory = defaultCategory
         }
 
         if (currentCategoryPageId >= computeCategoryPageCount(currentCategory)) {
@@ -85,6 +95,7 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
 
     fun clearKeyboardCache() {
         categoryKeyboardMap.clear()
+        mostUsedKeyboard = null
         for (props in shownCategories) props.mPageCount = -1 // reset page count in case size (number of keys per row) changed
     }
 
@@ -110,10 +121,18 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
 
     val recentTabId get() = getTabIdFromCategoryId(Category.RECENTS)
 
+    val favoritesTabId get() = getTabIdFromCategoryId(Category.FAVORITES)
+
     private fun computeCategoryPageCount(category: Category): Int {
+        if (category.hasNoKeys) return 1
         val keyboard = layoutSet.getKeyboard(category.element)
-        return (keyboard.sortedKeys.size - 1) / computeMaxKeyCountPerPage() + 1
+        return (keyboard.sortedKeys.size - 1) / keysPerPage(category) + 1
     }
+
+    /** kaomoji are wide, fewer of them fit on a page */
+    private fun keysPerPage(category: Category): Int =
+        if (category == Category.KAOMOJI) MAX_LINE_COUNT_PER_PAGE * KAOMOJI_COLUMNS.toInt()
+        else computeMaxKeyCountPerPage()
 
     // Returns a keyboard from the recycler view's adapter position.
     fun getKeyboardFromAdapterPosition(category: Category, position: Int): DynamicGridKeyboard {
@@ -125,6 +144,20 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
     }
 
     fun reloadRecents() = categoryKeyboardMap[getCategoryKeyboardMapKey(Category.RECENTS, 0)]?.loadRecentKeys(categoryKeyboardMap.values)
+
+    private var mostUsedKeyboard: DynamicGridKeyboard? = null
+
+    /** the single row of most used emojis shown above the emoji pages */
+    fun getMostUsedKeyboard(): DynamicGridKeyboard {
+        mostUsedKeyboard?.let { return it }
+        val kbd = DynamicGridKeyboard.ofMostUsed(prefs, layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS),
+            ResourceUtils.getKeyboardWidth(context, Settings.getValues()))
+        mostUsedKeyboard = kbd
+        return kbd
+    }
+
+    fun reloadMostUsed(): DynamicGridKeyboard =
+        getMostUsedKeyboard().also { it.loadMostUsedKeys(categoryKeyboardMap.values) }
 
     fun getKeyboard(category: Category, id: Int): DynamicGridKeyboard {
         synchronized(categoryKeyboardMap) {
@@ -142,12 +175,30 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
                 kbd.loadRecentKeys(categoryKeyboardMap.values)
                 return kbd
             }
+            if (category == Category.FAVORITES) {
+                val kbd = DynamicGridKeyboard.ofFavorites(
+                    prefs, layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS), FavoriteEmojis.MAX_COUNT, currentWidth
+                )
+                categoryKeyboardMap[categoryKeyboardMapKey] = kbd
+                kbd.loadFavoriteKeys(categoryKeyboardMap.values)
+                return kbd
+            }
+
+            if (category.hasNoKeys) {
+                // the text styles tab shows the converter instead of a page, the pager still needs an (empty) page
+                val kbd = DynamicGridKeyboard.ofKeyCount(prefs, layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS), 0, false, currentWidth)
+                categoryKeyboardMap[categoryKeyboardMapKey] = kbd
+                return kbd
+            }
 
             val keyboard = layoutSet.getKeyboard(category.element)
-            val keyCountPerPage = computeMaxKeyCountPerPage()
+            val keyCountPerPage = keysPerPage(category)
             val sortedKeysPages = sortKeysGrouped(keyboard.sortedKeys, keyCountPerPage)
             for (pageId in sortedKeysPages.indices) {
-                val tempKeyboard = DynamicGridKeyboard.ofKeyCount(prefs,
+                val tempKeyboard = if (category == Category.KAOMOJI)
+                    DynamicGridKeyboard.ofColumns(prefs, layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS),
+                        keyCountPerPage, currentWidth, KAOMOJI_COLUMNS)
+                else DynamicGridKeyboard.ofKeyCount(prefs,
                     layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS),
                     keyCountPerPage, category == Category.RECENTS, currentWidth)
                 for (emojiKey in sortedKeysPages[pageId]) {
@@ -181,10 +232,23 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
         OBJECTS(KeyboardElement.EMOJI_OBJECTS, R.styleable.EmojiPalettesView_iconEmojiObjectsTab),
         SYMBOLS(KeyboardElement.EMOJI_SYMBOLS, R.styleable.EmojiPalettesView_iconEmojiSymbolsTab),
         FLAGS(KeyboardElement.EMOJI_FLAGS, R.styleable.EmojiPalettesView_iconEmojiFlagsTab),
-        EMOTICONS(KeyboardElement.EMOJI_EMOTICONS, R.styleable.EmojiPalettesView_iconEmojiEmoticonsTab)
+        EMOTICONS(KeyboardElement.EMOJI_EMOTICONS, R.styleable.EmojiPalettesView_iconEmojiEmoticonsTab),
+        RUNES(KeyboardElement.EMOJI_RUNES, R.styleable.EmojiPalettesView_iconEmojiLettersTab), // not shown, kept for the stored ordinals
+        FAVORITES(KeyboardElement.EMOJI_FAVORITES, R.styleable.EmojiPalettesView_iconEmojiFavoritesTab),
+        GALACTIC(KeyboardElement.EMOJI_GALACTIC, R.styleable.EmojiPalettesView_iconEmojiLettersTab), // not shown, kept for the stored ordinals
+        KAOMOJI(KeyboardElement.EMOJI_KAOMOJI, R.styleable.EmojiPalettesView_iconEmojiKaomojiTab),
+        LETTERS(KeyboardElement.EMOJI_LETTERS, R.styleable.EmojiPalettesView_iconEmojiLettersTab),
+        GIFS(KeyboardElement.EMOJI_GIFS, R.styleable.EmojiPalettesView_iconEmojiGifsTab)
     }
 
+    // the text styles tab (and the old rune and Galactic tabs, which are part of it now) have no emoji keys
+    /** tabs that show a panel with a field and the normal keyboard instead of emoji pages */
+    val Category.isPanel get() = this == Category.LETTERS || this == Category.GIFS
+    private val Category.hasNoKeys get() = isPanel || this == Category.RUNES || this == Category.GALACTIC
+
     companion object {
+        private const val KAOMOJI_COLUMNS = 3f
+
         private val TAG = EmojiCategory::class.java.simpleName
         private val defaultCategory = Category.SMILEYS
 

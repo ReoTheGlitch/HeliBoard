@@ -1,0 +1,296 @@
+# Fields and quick options of the character maker.
+# "## key: Label" starts a field; [female] / [male] only shows it for that gender; [look] puts it in the looks
+# (one comma list), the others get their own line. One option per line. Characters are adults (18+).
+
+## gender: Gender [look]
+Female
+Male
+Non-binary
+Futa
+Trans woman
+
+## age: Age [look]
+
+## height: Height [look]
+short (5'0")
+petite (5'2")
+average height (5'5")
+tall (5'9")
+very tall (6'0")
+6'2"
+6'4"
+
+## body: Body type [look]
+hourglass figure
+curvy body
+thick body
+petite frame
+slim body
+slim thick body
+athletic body
+toned body
+soft body
+chubby body
+plus-size body
+pear-shaped body
+muscular body
+broad shoulders
+lean build
+bodybuilder build
+dad bod
+
+## chest: Tits [female] [look]
+small perky tits
+perky tits
+round soft tits
+big natural tits
+big round tits
+huge heavy tits
+massive tits
+fake tits
+puffy nipples
+pierced nipples
+sensitive nipples
+pink nipples
+dark nipples
+
+## ass: Ass [look]
+small tight ass
+round ass
+bubble butt
+big ass
+huge ass
+fat juicy ass
+soft jiggly ass
+toned ass
+
+## thighs: Thighs and legs [look]
+thick thighs
+soft thick thighs
+toned thighs
+slim legs
+long legs
+thigh gap
+wide hips
+
+## hair: Hair [look]
+long blond hair
+long platinum blond hair
+long black hair
+long brown hair
+long red hair
+long pink hair
+long silver hair
+short black hair
+short blond hair
+brown pixie cut
+wavy brown hair
+curly hair
+black bob
+twin tails
+high ponytail
+messy bun
+braids
+dyed tips
+
+## eyes: Eyes [look]
+sky blue eyes
+ice blue eyes
+green eyes
+emerald eyes
+hazel eyes
+brown eyes
+dark brown eyes
+grey eyes
+amber eyes
+violet eyes
+heterochromia
+
+## skin: Skin [look]
+snow white skin
+pale skin
+fair skin
+porcelain skin
+olive skin
+sun-kissed skin
+tan skin
+caramel skin
+brown skin
+dark skin
+ebony skin
+
+## face: Face and features [look]
+full lips
+pouty lips
+soft lips
+freckles
+dimples
+beauty mark
+sharp jawline
+cute face
+doe eyes
+long lashes
+glasses
+nose piercing
+tongue piercing
+belly button piercing
+tattoos
+tramp stamp
+sleeve tattoo
+stubble
+beard
+
+## pussy: Pussy [female] [look]
+tight pussy
+tight as hell pussy
+pink pussy
+puffy pussy
+shaved pussy
+trimmed pussy
+hairy pussy
+always wet
+gets wet easily
+squirter
+tight ass
+
+## cock: Cock [male] [look]
+big cock
+huge cock
+thick cock
+long cock
+average cock
+veiny cock
+cut
+uncut
+big balls
+heavy balls
+shaved
+trimmed
+
+## outfit: Outfit
+tight jeans and a crop top
+oversized hoodie and nothing else
+sundress
+little black dress
+yoga pants and a sports bra
+office skirt and blouse
+lingerie
+lace lingerie
+thong
+no bra
+bikini
+pajamas
+gym clothes
+leather jacket
+suit
+t-shirt and jeans
+
+## personality: Personality
+shy
+confident
+bratty
+teasing
+flirty
+playful
+sweet
+caring
+cold
+tsundere
+yandere
+dominant
+submissive
+switch
+needy
+clingy
+sarcastic
+innocent-acting
+sly
+jealous
+possessive
+loud
+quiet
+nerdy
+gamer
+mean
+motherly
+
+## likes: Likes and kinks
+being praised
+being degraded
+rough sex
+slow sex
+being choked
+hair pulling
+spanking
+biting
+dirty talk
+oral
+giving head
+deepthroat
+riding
+anal
+creampies
+breeding
+facials
+edging
+bondage
+blindfolds
+teasing
+public sex
+being watched
+threesomes
+group sex
+roleplay
+mommy kink
+daddy kink
+sir / master
+size difference
+marking and hickeys
+aftercare
+
+## limits: Limits
+no pain
+no anal
+no degradation
+no blood
+no scat
+no choking
+always use a safeword
+
+## speech: Speech and voice
+soft voice
+husky voice
+sultry voice
+high voice
+deep voice
+stutters when flustered
+swears a lot
+uses pet names
+calls you daddy
+calls you sir
+says "mommy"
+talks dirty
+teasing tone
+moans a lot
+quiet moaner
+loud moaner
+
+## relationship: Relationship to you
+girlfriend
+wife
+ex
+best friend
+roommate
+neighbor
+coworker
+boss
+classmate at college
+gym crush
+stranger
+friend's sister
+step-sister
+step-mom
+sister-in-law
+landlady
+
+## backstory: Backstory

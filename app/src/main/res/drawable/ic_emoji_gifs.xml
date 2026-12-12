@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    the letters GIF in a rounded box
+    SPDX-License-Identifier: GPL-3.0-only
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:strokeColor="#FFF"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M5,5 L19,5 Q22,5 22,8 L22,16 Q22,19 19,19 L5,19 Q2,19 2,16 L2,8 Q2,5 5,5 Z M9.5,9.5 L7,9.5 Q6,9.5 6,10.5 L6,13.5 Q6,14.5 7,14.5 L9.5,14.5 L9.5,12.3 L8.2,12.3 M12,9.5 L12,14.5 M15,14.5 L15,9.5 L18.2,9.5 M15,12 L17.6,12" />
+</vector>

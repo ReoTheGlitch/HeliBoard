@@ -36,6 +36,7 @@ import helium314.keyboard.keyboard.KeyDetector;
 import helium314.keyboard.keyboard.Keyboard;
 import helium314.keyboard.keyboard.KeyboardView;
 import helium314.keyboard.keyboard.PopupKeysKeyboard;
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
 import helium314.keyboard.keyboard.PopupKeysKeyboardView;
 import helium314.keyboard.keyboard.PopupKeysPanel;
 import helium314.keyboard.keyboard.internal.PopupKeySpec;
@@ -68,6 +69,10 @@ public final class EmojiPageKeyboardView extends KeyboardView implements
         }
         @Override
         public void onRemoveRecentsKey(final Key key) {}
+        @Override
+        public void onAddFavoriteKey(final Key key) {}
+        @Override
+        public void onRemoveFavoriteKey(final Key key) {}
     };
 
     private EmojiViewCallback mEmojiViewCallback = EMPTY_EMOJI_VIEW_CALLBACK;
@@ -320,7 +325,13 @@ public final class EmojiPageKeyboardView extends KeyboardView implements
             (popupKeysPanel != null ? popupKeysPanel : descriptionPanel)
                 .showPopupKeysPanel(this, this, pointX, pointY,
                     (popupKey) -> {
-                        if (keyboard.isRecents()) mEmojiViewCallback.onRemoveRecentsKey(key);
+                        if (keyboard.isRecents()) {
+                            if (popupKey.getCode() == KeyCode.EMOJI_FAVORITE) mEmojiViewCallback.onAddFavoriteKey(key);
+                            else mEmojiViewCallback.onRemoveRecentsKey(key);
+                        } else if (keyboard.isMostUsed()) {
+                            if (popupKey.getCode() == KeyCode.EMOJI_FAVORITE) mEmojiViewCallback.onAddFavoriteKey(key);
+                            else mEmojiViewCallback.onRemoveMostUsedKey(key);
+                        } else if (keyboard.isFavorites()) mEmojiViewCallback.onRemoveFavoriteKey(key);
                         else mEmojiViewCallback.onReleaseKey(popupKey);
                         return Unit.INSTANCE;
                     }

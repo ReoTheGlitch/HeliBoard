@@ -327,6 +327,8 @@ class EmojiSearchActivity : ComponentActivity() {
                 } else null
 
             override fun onRemoveRecentsKey(key: Key?) {}
+            override fun onAddFavoriteKey(key: Key?) {}
+            override fun onRemoveFavoriteKey(key: Key?) {}
         })
         KeyboardSwitcher.getInstance().resetKeyboardStateToAlphabet()
         Log.d(TAG, "init end")

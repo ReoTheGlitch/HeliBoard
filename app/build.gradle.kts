@@ -10,14 +10,15 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "helium314.keyboard"
+        applicationId = "io.github.reotheglitch.heliboard"
         minSdk = 21
         targetSdk = 37
         versionCode = 4300
         versionName = "4.3-beta1"
         ndk {
             abiFilters.clear()
-            abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
+            // only 64-bit ARM phones (all phones from about 2019 on), saves about 8 MB
+            abiFilters.addAll(listOf("arm64-v8a"))
         }
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
@@ -84,6 +85,11 @@ android {
         }
     }
     ndkVersion = "28.0.13004108"
+
+    androidResources {
+        // the bundled emoji font is mapped from the apk instead of being unpacked into memory
+        noCompress += "ttf"
+    }
 
     packaging {
         jniLibs {

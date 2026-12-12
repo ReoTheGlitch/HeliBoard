@@ -104,8 +104,13 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     }
 
     override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
+        // backspace right after a snippet brings its short word back, any other key keeps the snippet
+        if (primaryCode == KeyCode.DELETE && !isKeyRepeat && latinIME.revertSnippet()) return
+        latinIME.forgetSnippet()
         when (primaryCode) {
             KeyCode.TOGGLE_AUTOCORRECT -> return settings.toggleAutoCorrect()
+            KeyCode.WRITING_TOOLS -> return keyboardSwitcher.toggleWritingTools()
+            Constants.CODE_SPACE -> if (latinIME.expandSnippet()) return
             KeyCode.TOGGLE_INCOGNITO_MODE -> {
                 settings.toggleAlwaysIncognitoMode()
                 BackgroundGatheringCache.clear()
@@ -151,7 +156,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
                 mkv?.getKeyX(x) ?: Constants.NOT_A_COORDINATE, mkv?.getKeyY(y) ?: Constants.NOT_A_COORDINATE, isKeyRepeat)
         }
         latinIME.onEvent(event)
-        metaAfterCodeInput(primaryCode)
+        metaAfterCodeInput(primaryCode, isKeyRepeat)
     }
 
     override fun onTextInput(text: String?) = latinIME.onTextInput(text)
@@ -163,6 +168,9 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             connection.commitContent(content, editorInfo)
         } else if (editorMimeTypes.isEmpty()) { // make the fallback optional?
             latinIME.clipboardHistoryManager.pasteWithoutChangingClips(content)
+        } else {
+            // the app takes other kinds of files, e.g. a GIF in a field for photos: the link to it is better than nothing
+            content.linkUri?.let { onTextInput(it.toString()) }
         }
     }
 
@@ -486,7 +494,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         }
     }
 
-    private fun metaAfterCodeInput(primaryCode: Int) {
+    private fun metaAfterCodeInput(primaryCode: Int, isKeyRepeat: Boolean) {
         val metaCode = primaryCode.toMetaState()
         if (metaCode != null) {
             // meta key might be a popup key, we just toggle between set and unset
@@ -501,8 +509,13 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
                 keyboardSwitcher.mainKeyboardView?.updateLockState(primaryCode, false)
             }
         } else if (metaState != 0) {
+            // modifiers that were tapped stay active while a key is held, e.g. shift + arrow to select,
+            // and when the layer is changed, e.g. ctrl on the alt layer and a letter on the letters layer
+            val keepTapped = isKeyRepeat || primaryCode == KeyCode.SYMBOL_ALPHA || primaryCode == KeyCode.ALPHA
+                    || primaryCode == KeyCode.SYMBOL || primaryCode == KeyCode.DPAD
             // non-meta key -> unset all set / released_but_active, and mark pressed as UNSET_ON_RELEASE
             metaPressStates.forEach { key, value ->
+                if (keepTapped && value != MetaPressState.PRESSED) return@forEach
                 if (value == MetaPressState.RELEASED_BUT_ACTIVE || value == MetaPressState.SET) {
                     metaPressStates[key] = MetaPressState.UNSET
                     keyboardSwitcher.mainKeyboardView?.updateLockState(key, false)
@@ -536,6 +549,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             KeyCode.META, KeyCode.META_LOCK -> KeyEvent.META_META_ON
             KeyCode.META_LEFT               -> KeyEvent.META_META_LEFT_ON
             KeyCode.META_RIGHT              -> KeyEvent.META_META_RIGHT_ON
+            KeyCode.SHIFT_META              -> KeyEvent.META_SHIFT_ON
             else -> null
         }
 

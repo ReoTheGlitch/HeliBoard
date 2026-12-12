@@ -9,11 +9,11 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2"
     tools:ignore="MissingTranslation">
     <!-- Name of Android spell checker service. The app name should not be translated. -->
-    <string name="spell_checker_service_name">HeliBoard Spell Checker</string>
+    <string name="spell_checker_service_name">Winter Keyboard Spell Checker</string>
     <!-- Title for IME settings screen. The app name should not be translated. -->
-    <string name="ime_settings">HeliBoard Settings</string>
+    <string name="ime_settings">Winter Keyboard Settings</string>
     <!-- Title for the spell checking service settings screen. The app name should not be translated. -->
-    <string name="android_spell_checker_settings">HeliBoard Spell Checker Settings</string>
+    <string name="android_spell_checker_settings">Winter Keyboard Spell Checker Settings</string>
     <!-- Option to provide vibrate/haptic feedback on keypress -->
     <string name="vibrate_on_keypress">Vibrate on keypress</string>
     <!-- Option to provide vibrate/haptic feedback on keypress even in do not disturb mode -->
@@ -81,7 +81,7 @@
     <!-- Option to show shortcut key to emoji palettes -->
     <string name="show_emoji_key">Emoji key</string>
     <!-- Option to show shortcut key to d-pad -->
-    <string name="show_dpad_key">D-pad key</string>
+    <string name="show_dpad_key">Alt key (Ctrl, Alt, Shift, arrows)</string>
     <!-- Units abbreviation for the duration (milliseconds) -->
     <string name="abbreviation_unit_milliseconds">%s ms</string>
     <!-- Units abbreviation for the duration (minutes) -->
@@ -210,6 +210,102 @@
     <string name="enable_clipboard_history_summary">If disabled, clipboard key will paste clipboard content if any</string>
     <!-- Preferences item for controlling clipboard history retention time -->
     <string name="clipboard_history_retention_time">History retention time</string>
+    <!-- Clipboard panel: folder chip that shows all clips -->
+    <string name="clipboard_folder_all">All</string>
+    <!-- Clipboard panel: folder chip that shows clips which are not in a folder -->
+    <string name="clipboard_folder_unfiled">Unfiled</string>
+    <!-- Clipboard panel: content description of the button that creates a folder -->
+    <string name="clipboard_folder_new">New folder</string>
+    <!-- Clipboard panel: placeholder while typing a folder name -->
+    <string name="clipboard_folder_name_hint">Folder name</string>
+    <!-- Clipboard panel: shown when a folder name is empty or already used -->
+    <string name="clipboard_folder_name_invalid">Folder name is empty or already exists</string>
+    <!-- Clipboard panel: button that starts searching the text clips -->
+    <string name="clipboard_search">Search</string>
+    <!-- Clipboard panel: placeholder in the search line while nothing is typed -->
+    <string name="clipboard_search_hint">Search clips</string>
+    <!-- Clipboard panel: number of selected clips -->
+    <string name="clipboard_selected_count">%d selected</string>
+    <!-- Clipboard panel: selects all shown clips (the folder or the search results), or unselects them if all are selected -->
+    <string name="clipboard_selection_all">Select all</string>
+    <!-- Clipboard panel: action for the selected clips, types their text into the text field -->
+    <string name="clipboard_selection_paste">Paste all</string>
+    <!-- Clipboard panel: action for one selected clip, and title of the screen where its text is changed -->
+    <string name="clipboard_edit_clip">Edit clip</string>
+    <!-- Label of the folder list in the clip editor -->
+    <string name="clipboard_edit_folder">Folder</string>
+    <!-- Button in the clip editor that adds the edited text as another clip, the original clip is kept -->
+    <string name="clipboard_save_as_new">Save as new</string>
+    <!-- Button in the clip editor that replaces the text of the clip -->
+    <string name="clipboard_replace">Replace</string>
+    <!-- Entry in the folder list of the clip editor that creates a folder -->
+    <string name="clipboard_folder_new_entry">+ New folder…</string>
+    <!-- Message when the edited text is the text of a clip that exists already -->
+    <string name="clipboard_edit_exists">A clip with this text exists already, it was put in the chosen folder</string>
+    <!-- Message when the clip was deleted while it was edited -->
+    <string name="clipboard_edit_gone">This clip does not exist anymore, use Save as new</string>
+    <!-- Message when the edited text is empty -->
+    <string name="clipboard_edit_empty">The text is empty</string>
+    <!-- Clipboard panel: action for a folder -->
+    <string name="clipboard_folder_rename">Rename folder</string>
+    <!-- Clipboard panel: action for a folder -->
+    <string name="clipboard_folder_delete">Delete folder</string>
+    <!-- Clipboard panel: question before a folder is deleted, with the folder name -->
+    <string name="clipboard_folder_delete_question">Delete \"%s\"? Its clips are kept.</string>
+    <!-- Clipboard panel: shown after a clip was swiped away, with an undo action -->
+    <string name="clipboard_clip_deleted">Clip deleted</string>
+    <!-- Clipboard panel: message when an action failed -->
+    <string name="clipboard_action_failed">That did not work</string>
+    <!-- Clipboard panel: message when the selected clips are too long to copy at once -->
+    <string name="clipboard_copy_too_long">Too much text to copy at once</string>
+    <!-- Clipboard panel: shown instead of the list when the search finds no clip -->
+    <string name="clipboard_no_results">No clips found</string>
+    <!-- Clipboard panel: closes the search, the text input or the selection -->
+    <string name="clipboard_close">Close</string>
+    <!-- Clipboard panel: label before the folders when choosing where to move the selected clips -->
+    <string name="clipboard_move_to">Move to</string>
+    <!-- Clipboard panel: action for the selected clips, pins them (or unpins them if all are pinned) -->
+    <string name="clipboard_selection_pin">Pin</string>
+    <!-- Clipboard panel: action for the selected clips, then choose the folder to move them to -->
+    <string name="clipboard_selection_move">Move to folder</string>
+    <!-- Clipboard panel: action for the selected clips, copies their text joined with new lines -->
+    <string name="clipboard_selection_copy">Copy all</string>
+    <!-- Clipboard panel: folder choice when moving clips, moves them out of their folder -->
+    <string name="clipboard_selection_no_folder">No folder</string>
+    <!-- Preferences item for saving the clipboard history to a file, or adding clips from such a file -->
+    <string name="clipboard_export_import">Export or import clipboard history</string>
+    <!-- Message of the dialog for exporting or importing the clipboard history -->
+    <string name="clipboard_export_import_message">Export saves all text clips and folders to a JSON file, images are not saved.
+
+To let an AI assistant organize your clips: export, give it the file and ask it to sort the clips into folders (the file tells it how), then import the file it returns.
+
+Import adds the clips you don\'t have yet and moves clips into the folders given in the file. Nothing is removed.</string>
+    <!-- Button for exporting the clipboard history to a file -->
+    <string name="clipboard_export">Export</string>
+    <!-- Button for importing clipboard history from a file -->
+    <string name="clipboard_import">Import</string>
+    <!-- Message of the dialog asking which clips to export -->
+    <string name="clipboard_export_choice_message">Export all text clips, or only the clips that are in no folder yet? The smaller file is easier for an AI assistant to sort.</string>
+    <!-- Button: export all clips -->
+    <string name="clipboard_export_all">All clips</string>
+    <!-- Button: export only the clips that are in no folder -->
+    <string name="clipboard_export_unfiled">Only unfiled</string>
+    <!-- Message after exporting the clipboard history, with the number of clips -->
+    <string name="clipboard_export_done">Exported %d clips</string>
+    <!-- Message after importing clipboard history, with the number of added clips, of clips moved to a folder, and of clips that were not changed -->
+    <string name="clipboard_import_done">Added %1$d clips, moved %2$d into folders, %3$d unchanged</string>
+    <!-- Message when the clipboard history could not be written to the file -->
+    <string name="clipboard_export_error">Cannot write file</string>
+    <!-- Title of the setting that shows the automatic backups of the clipboard history -->
+    <string name="clipboard_auto_backup">Automatic clipboard backups</string>
+    <!-- Description of the automatic clipboard backup setting -->
+    <string name="clipboard_auto_backup_summary">Text clips and folders are saved on this device after every change, one file per day for the last 7 days</string>
+    <!-- Title of the dialog to choose an automatic clipboard backup -->
+    <string name="clipboard_auto_backup_restore">Restore clips from a backup</string>
+    <!-- Message in the dialog to choose an automatic clipboard backup, the placeholder is a folder path -->
+    <string name="clipboard_auto_backup_message">Missing clips and folders are added, nothing is deleted. Images are not saved. The files are in %s and are removed when the app is uninstalled.</string>
+    <!-- Message shown when there is no automatic clipboard backup yet -->
+    <string name="clipboard_auto_backup_none">There is no backup yet. The first one is written a few seconds after the next change of the clipboard history.</string>
     <!-- Preferences item for showing pinned clipboard items first -->
     <string name="clipboard_history_pinned_first">Show pinned items on top</string>
     <!-- Preferences item for extending the clipboard history to files (images or others) -->
@@ -554,7 +650,7 @@ language, hence "No language". -->
     <!-- Name for numpad layout in landscape mode -->
     <string name="layout_numpad_landscape" tools:keep="@string/layout_numpad_landscape">Numpad (landscape)</string>
     <!-- Name for D-pad layout -->
-    <string name="layout_dpad" tools:keep="@string/layout_dpad">D-pad</string>
+    <string name="layout_dpad" tools:keep="@string/layout_dpad">Alt keys</string>
     <!-- Name for number row layout -->
     <string name="layout_number_row" tools:keep="@string/layout_number_row">Number row</string>
     <!-- Name for number row basic layout -->
@@ -580,7 +676,29 @@ language, hence "No language". -->
     <!-- Title setting / dialog for selecting when to switch to main keyboard -->
     <string name="switch_keyboard_after">Switch to main keyboard after…</string>
     <!-- Switch to main keyboard after selecting emoji from emoji view -->
+    <!-- Title of the setting to draw emojis with the font that comes with the app -->
+    <string name="bundled_emoji_font">Use built-in emoji font</string>
+    <!-- Summary of the setting for the built-in emoji font -->
+    <string name="bundled_emoji_font_summary">Noto Color Emoji: shows all emojis on the keyboard, even ones your phone is missing. Other apps still use your phone\'s font</string>
     <string name="after_emoji">Selecting emoji in emoji view</string>
+    <!-- Hint in the text field of the letter emoji tab, the typed text is shown as big letters (regional indicator emojis) -->
+    <string name="big_letters_hint">Type text for big letters</string>
+    <!-- Hint in the text field of the rune tab, the typed text is shown in Elder Futhark runes -->
+    <string name="runes_text_hint">Type text for runes</string>
+    <!-- Hint in the text field of the Standard Galactic Alphabet tab -->
+    <string name="galactic_text_hint">Type text for Galactic letters</string>
+    <!-- Names of the styles in the text converter tab, each starts with a sample of the style -->
+    <string name="text_style_big_letters">🇦 Big letters</string>
+    <string name="text_style_runes">ᚠ Runes</string>
+    <string name="text_style_galactic">⍑ Galactic</string>
+    <!-- Description of the button that types the big letters into the app -->
+    <string name="big_letters_insert">Insert</string>
+    <!-- Description of the button that closes the letter emoji tab and shows the normal keyboard -->
+    <string name="big_letters_close">Back to the keyboard</string>
+    <!-- Title of the setting for the row of most used emojis above the emoji pages -->
+    <string name="show_most_used_emojis">Show most-used emoji row</string>
+    <!-- Summary of the setting for the row of most used emojis -->
+    <string name="show_most_used_emojis_summary">A row of the emojis you type most, above every emoji tab</string>
     <!-- Switch to main keyboard after selecting clipboard history entry -->
     <string name="after_clip">Selecting clipboard history entry</string>
     <!-- Switch to main keyboard after entering a symbol in symbols layout and then pressing space or enter -->
@@ -855,8 +973,9 @@ New dictionary:
 \n► Hold shift or symbol key, press one or more keys, and then release shift or symbol key to return to the previous keyboard. &lt;br&gt; &lt;br&gt;
 \n► Long-press a suggestion in the suggestion strip to show more suggestions, and a delete button to remove this suggestion. &lt;br&gt; &lt;br&gt;
 \n► Swipe up from a suggestion to open more suggestions, and release on the suggestion to select it. &lt;br&gt; &lt;br&gt;
-\n► Long-press an entry in the clipboard history to pin it (keep it in clipboard until you unpin). &lt;br&gt; &lt;br&gt;
-\n► Swipe left in clipboard view to remove an entry (except when it\'s pinned) &lt;br&gt; &lt;br&gt;
+\n► Long-press an entry in the clipboard history to select entries (keep the finger down and drag to select more), then edit, paste, pin, move to a folder or copy all of them (keep pinned entries until you unpin). &lt;br&gt; &lt;br&gt;
+\n► Swipe left in clipboard view to remove an entry (except when it\'s pinned), it can be brought back for a few seconds &lt;br&gt; &lt;br&gt;
+\n► Swipe right in clipboard view to pin or unpin an entry, it keeps its date. &lt;br&gt; &lt;br&gt;
 \n► Select text and press shift to switch between uppercase, lowercase and capitalize words. &lt;br&gt; &lt;br&gt;
 \n► You can add dictionaries by opening them in a file explorer: &lt;br&gt;
 \n\t• This only works with &lt;i&gt;content-uris&lt;/i&gt; and not with &lt;i&gt;file-uris&lt;/i&gt;, meaning that it may not work with some file explorers. &lt;br&gt; &lt;br&gt;
@@ -970,6 +1089,10 @@ New dictionary:
     <string name="auto_hide_toolbar_summary">Hide the toolbar when suggestions become available</string>
     <!-- Toast message shown when content is copied to the clipboard -->
     <string name="toast_msg_clipboard_copy">Content copied</string>
+    <!-- Toast after an emoji was added to the favorites with the star in the long-press menu of a recent emoji -->
+    <string name="emoji_favorite_added">Added to favorites ★</string>
+    <!-- Toast when the favorite emojis can not take more emojis -->
+    <string name="emoji_favorites_full">Too many favorites, remove some first</string>
     <!-- Title of the setting to customize icons for keyboard and toolbar keys -->
     <string name="customize_icons">Customize icons</string>
     <!-- Confirmation message when resetting all custom icons -->
@@ -1321,5 +1444,207 @@ New dictionary:
      string will probably be removed once data gathering is finished (end of 2026 latest) -->
     <string name="gesture_data_swipe_o_scope">Tool for visualizing gesture data: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
 
+    <!-- writing tools: toolbar key and panel -->
+    <string name="writing_tools" tools:keep="@string/writing_tools">Writing tools</string>
+    <string name="writing_tab_edit">Edit</string>
+    <string name="writing_tab_sounds">Sounds</string>
+    <string name="writing_tab_check">Check</string>
+    <string name="writing_case">Case (selection or last word)</string>
+    <string name="writing_wrap">Wrap</string>
+    <string name="writing_moan">Moans and sounds</string>
+    <string name="writing_stretch">Stretch</string>
+    <string name="writing_stutter">S-stutter</string>
+    <string name="writing_trail">Trail ~</string>
+    <string name="writing_intensity">Louder!</string>
+    <string name="writing_broken">Broken…</string>
+    <string name="writing_pov">Point of view (selection or paragraph)</string>
+    <string name="writing_punctuation">Punctuation</string>
+    <string name="writing_count">%1$d words · %2$d chars</string>
+    <string name="writing_edit_lists">Edit lists</string>
+    <string name="writing_edit_lists_help">"## Name" starts a list, one entry per line. Tags after the name: [nsfw] spicy (hidden where spicy is off), [her] or [him] for the Her/His filter, [beat], [moan] or [talk] for 🔀 Combo. Names in lines: {me}, {her}, {other}, {her1}…{her5}, {them}.</string>
+    <string name="writing_save">Save</string>
+    <string name="writing_saved">Saved</string>
+    <string name="writing_checking">Checking…</string>
+    <string name="writing_check_fine">No mistakes found</string>
+    <string name="writing_check_unavailable">The grammar check is not available on this device</string>
+    <string name="writing_fix_spelling">Fix all spelling (%d)</string>
+    <!-- Writing tools: undo the last change of the tools -->
+    <string name="writing_restore_previous">Restore the lists before the last save</string>
+    <string name="writing_restored_previous">Restored, leave or save to keep them</string>
+    <string name="writing_card_duplicate">Duplicate</string>
+    <string name="writing_card_share">Share</string>
+    <!-- Writing tools: the title of a duplicated card, %s is the old title -->
+    <string name="writing_card_copy_title">%s (copy)</string>
+    <string name="writing_favorites">★ Favourites</string>
+    <string name="writing_sounds_help">Tap to insert, hold to star, change or remove a line.</string>
+    <string name="writing_line_new">Add line</string>
+    <string name="writing_line_star">☆ Star</string>
+    <string name="writing_line_unstar">★ Unstar</string>
+    <string name="writing_line_change">Change</string>
+    <string name="writing_line_delete">🗑 Remove</string>
+    <string name="writing_line_delete_sure">Tap again to remove</string>
+    <string name="writing_line_deleted">Removed, the lists before are in “Edit lists”</string>
+    <!-- Writing tools: title of the screen to add a line, %s is the list -->
+    <string name="writing_line_add">Add to %s</string>
+    <!-- Writing tools: title of the screen to change a line, %s is the list -->
+    <string name="writing_line_edit">Change in %s</string>
+    <string name="writing_line_help">Names: {me}, {her}, {other}, {her1}…{her5}, {them}.</string>
+    <string name="writing_undo">Undo the last change</string>
+    <string name="writing_undo_gone">The text changed since, nothing to undo</string>
+    <string name="writing_no_person">No I, you, he or she found</string>
+    <string name="writing_nothing_selected">Select text or put the cursor after a word</string>
+    <string name="writing_spicy_now_off">Spicy off in this app, crude suggestions too</string>
+    <string name="writing_spicy_now_on">Spicy on in this app</string>
+    <string name="writing_cancel">Cancel</string>
+    <string name="writing_check_no_text">Nothing to check here</string>
+    <string name="writing_check_cannot_fix">This app does not let the keyboard fix the text, only show the problems</string>
+    <string name="writing_add_word">Add word</string>
+    <string name="writing_word_added">“%s” added to your words</string>
+    <string name="writing_text_changed">The text changed, checked again</string>
+    <!-- Edit tab: synonyms of the selected word or the word before the cursor -->
+    <string name="writing_synonyms">Synonyms (selection or last word)</string>
+    <string name="writing_show_synonyms">≈ Show synonyms</string>
+    <string name="writing_no_synonyms">No synonyms for \"%s\"</string>
+    <!-- Check tab: a word used many times, with synonyms -->
+    <string name="writing_repeated">\"%1$s\" is used %2$d times · tap to change the last one</string>
+    <string name="writing_remove">(remove)</string>
+    <!-- Sounds tab: the filter for what she says, what he says, or both -->
+    <!-- Sounds tab: spicy lists and crude suggestions in this app, tap to turn off or on -->
+    <string name="writing_spicy_on">🌶 Spicy here</string>
+    <string name="writing_spicy_off">🌶 Spicy off here</string>
+    <string name="writing_voice_all">All lines</string>
+    <string name="writing_voice_her">Her lines</string>
+    <string name="writing_voice_him">His lines</string>
+    <!-- Sounds tab: inserts a random entry of the open list -->
+    <string name="writing_random">🎲 Random</string>
+    <!-- Sounds tab: inserts an action, a sound and a line together -->
+    <string name="writing_combo">🔀 Combo</string>
+    <!-- Sounds tab: the last used entries -->
+    <string name="writing_recent">🕘 Recent</string>
+    <!-- Sounds tab: opens the names of the scene -->
+    <string name="writing_scene_names">👥 Names</string>
+    <!-- List editor: adds lists and lines of the app that are missing -->
+    <string name="writing_add_defaults">Add new lines from the app</string>
+    <string name="writing_added_defaults">%d lines added</string>
+    <string name="writing_scenes">Scenes and names</string>
+    <string name="writing_scene_help">The names fill the sounds: {me} is you, {her} the partner picked in the sounds tab, {other} the next one, {her1}…{her5} each partner and {them} all of them. Make a scene for each roleplay and switch between them in the sounds tab.</string>
+    <string name="writing_scene_default">Scene</string>
+    <string name="writing_scene_new">+ New scene</string>
+    <string name="writing_scene_name">Scene name</string>
+    <string name="writing_scene_me">Your character ({me})</string>
+    <string name="writing_scene_partner">Partner %d</string>
+    <string name="writing_scene_delete">Delete scene</string>
+    <string name="writing_scene_delete_confirm">Delete the scene \"%s\"?</string>
+    <!-- Settings page of the writing tools -->
+    <string name="writing_settings_summary">Cards, sound lists, scene names, spicy per app, drafts</string>
+    <string name="writing_settings_intro">Where: the pen key ✎ on the bar above the keyboard, at the left of the suggestions (if it is not there, tap the arrow at the left of the bar). It opens the writing tools over the keyboard: Sounds (moans, dirty talk, beats, 🔀 Combo, 🎲 Random, names of the scene), Cards (characters, story bibles, snippets, drafts), Edit (case, wrap, moans, point of view, synonyms) and Check (grammar). Spicy lists are hidden in apps where 🌶 is off. Everything can also be set up here.</string>
+    <string name="writing_settings_toolbar">Show or move the pen key ✎ of the writing tools</string>
+    <string name="writing_settings_lists">Change, add or remove sounds and lines; add new lines from app updates</string>
+    <string name="writing_settings_scenes">Names for {me}, {her}, {other} and {them} in the lines</string>
+    <string name="writing_settings_spicy">Spicy per app</string>
+    <string name="writing_settings_spicy_info">Spicy lists and crude suggestions are on in every app. Turn them off for an app with the 🌶 chip in the Sounds tab while typing in it. Apps where it\'s off:</string>
+    <string name="writing_settings_spicy_everywhere">None: spicy is on everywhere</string>
+    <string name="writing_settings_spicy_turn_on">Spicy off · tap to turn it on again</string>
+    <string name="writing_settings_drafts">Drafts</string>
+    <string name="writing_settings_keep_drafts">Keep drafts</string>
+    <string name="writing_settings_keep_drafts_info">Keeps the text of a field when the keyboard closes, to paste it back from the Cards tab if an app lost it. Not in password fields or incognito mode.</string>
+    <string name="writing_settings_delete_drafts">Delete all drafts (%d)</string>
+    <string name="writing_settings_delete_drafts_confirm">Delete all %d drafts?</string>
+    <!-- Writing tools: the tab with character cards, story bibles and snippets to paste -->
+    <string name="writing_tab_cards">Cards</string>
+    <!-- Cards tab: texts of fields kept when the keyboard closed, to get them back -->
+    <string name="writing_drafts">Drafts (hold to delete)</string>
+    <string name="writing_drafts_on">📝 Keep drafts: on</string>
+    <string name="writing_drafts_off">📝 Keep drafts: off</string>
+    <string name="writing_draft_delete">🗑 Tap to delete this draft</string>
+    <string name="writing_card_character">Character</string>
+    <string name="writing_card_bible">Story bible</string>
+    <string name="writing_card_snippet">Snippet</string>
+    <string name="writing_cards_empty">Make character cards, story bibles and snippets here, then paste them with one tap at the start of a roleplay.</string>
+    <string name="writing_cards_help">Tap to paste, hold to edit. Story bibles paste their characters too.</string>
+    <string name="writing_card_name">Name</string>
+    <string name="writing_card_age">Age (18 or older)</string>
+    <string name="writing_card_adults">Characters are adults: 18 or older</string>
+    <string name="writing_card_notes">More (added at the end)</string>
+    <string name="writing_card_format">Text format</string>
+    <string name="writing_card_title">Title</string>
+    <string name="writing_card_text">Text</string>
+    <string name="writing_card_trigger">Short word (optional, e.g. ;intro)</string>
+    <string name="writing_card_cast">Characters (tap to add)</string>
+    <string name="writing_card_no_characters">No character cards yet.</string>
+    <string name="writing_card_make_scene">Use the names for the sounds</string>
+    <string name="writing_card_scene_made">Scene \"%s\" made</string>
+    <string name="writing_card_untitled">Untitled</string>
+    <string name="writing_card_delete">Delete</string>
+    <string name="writing_card_delete_confirm">Delete \"%s\"?</string>
+    <string name="clipboard_screenshots">Screenshots in clipboard history</string>
+    <string name="clipboard_screenshots_summary">New screenshots are added to the clipboard history, to paste them. Needs access to photos.</string>
+    <string name="screenshot_clip_label">Screenshot</string>
+    <!-- GIFs and stickers tab of the emoji keyboard; "Search KLIPY" is required wording of KLIPY -->
+    <string name="text_style_recents_empty">Texts you insert show up here</string>
+    <string name="gif_search_klipy">Search KLIPY</string>
+    <string name="gif_search_giphy">Search GIPHY</string>
+    <string name="gif_powered_by_giphy">Powered by GIPHY</string>
+    <string name="gif_search">Search</string>
+    <string name="gif_tab_recent">🕘</string>
+    <string name="gif_tab_saved">★</string>
+    <string name="gif_tab_recent_description">Recently sent</string>
+    <string name="gif_tab_saved_description">Saved</string>
+    <string name="gif_tab_gifs">GIFs</string>
+    <string name="gif_tab_stickers">Stickers</string>
+    <string name="gif_tab_library">Library</string>
+    <string name="gif_tab_library_description">Library: every GIF found in searches, also without internet</string>
+    <string name="gif_search_library">Search the library</string>
+    <string name="gif_library_empty">Everything that searches find is kept here, to find it again without internet. It can be turned off and deleted in Settings › Advanced.</string>
+    <string name="gif_tab_clips">Clips</string>
+    <string name="gif_tab_clips_description">Clips: short videos with sound</string>
+    <string name="gif_tab_memes">Memes</string>
+    <string name="gif_tab_emoji">Emoji</string>
+    <string name="gif_saved_results_offline">No connection: these are saved results</string>
+    <string name="gif_saved_results_limit">%s allows no more requests right now: these are saved results</string>
+    <string name="gif_clips_not_approved">GIPHY gives clips only to API keys it approved. Ask GIPHY for clips access, or use the KLIPY key for clips.</string>
+    <string name="gif_add_images">Add your own images</string>
+    <string name="gif_no_key">To search GIFs and stickers, add a free KLIPY or GIPHY API key in Settings › Advanced. Saved ones work without it.</string>
+    <string name="gif_key_rejected">The %s API key was not accepted. Check it in Settings › Advanced.</string>
+    <string name="gif_no_connection">Could not load. Check the connection.</string>
+    <string name="gif_no_results">Nothing found</string>
+    <string name="gif_recent_empty">GIFs and stickers you send show up here, and can be sent again without internet. Long-press one to remove it.</string>
+    <string name="gif_saved_empty">Long-press a GIF or sticker to save it here, or add your own images with +. Long-press a saved one to remove it.</string>
+    <string name="gif_saved">Saved</string>
+    <string name="gif_removed">Removed</string>
+    <string name="gif_imported">Images added: %d</string>
+    <!-- About: licences of the data used by the writing tools and dictionaries -->
+    <string name="data_licenses">Data licences</string>
+    <string name="data_licenses_summary">Grammar check, slang dictionary, synonyms (WordNet)</string>
+    <string name="sticker_settings">Add stickers</string>
+    <string name="sticker_settings_summary">Pictures, sticker pack files or Signal sticker packs, for the Saved tab of the GIF panel</string>
+    <string name="sticker_add_pictures">Pictures from the phone</string>
+    <string name="sticker_add_pack_file">Sticker pack file (.zip, .wastickers)</string>
+    <string name="sticker_add_signal_link">Signal sticker pack link</string>
+    <string name="sticker_find_packs">Find sticker packs (signalstickers.org)</string>
+    <string name="sticker_find_packs_hint">Tap \"Add to Signal\" on a pack and open it with the keyboard, or copy the pack link and add it with +</string>
+    <string name="sticker_signal_link_message">Paste a link like signal.art/addstickers/#pack_id=…&amp;pack_key=…. The pack is downloaded from Signal and kept on the phone.</string>
+    <string name="sticker_install_question">Download this sticker pack from Signal and add it to the keyboard?</string>
+    <string name="sticker_install">Add</string>
+    <string name="sticker_installing">Adding stickers…</string>
+    <string name="sticker_pack_added">Sticker pack added: %s</string>
+    <string name="sticker_pack_failed">Could not add the sticker pack. Check the link or file and the connection.</string>
+    <string name="sticker_bad_link">That is not a Signal sticker pack link</string>
+    <string name="sticker_pack_remove">Remove</string>
+    <string name="gif_remove_confirm">Hold again to remove it, tap to keep it</string>
+    <string name="sticker_pack_remove_confirm">Tap again to remove the pack</string>
+    <string name="gif_klipy_key">KLIPY API key for GIFs</string>
+    <string name="gif_klipy_key_info">Free key from partner.klipy.com. With a key, the GIF tab searches KLIPY: your searches go to KLIPY.</string>
+    <string name="gif_giphy_key">GIPHY API key for GIFs</string>
+    <string name="gif_giphy_key_info">Free key from developers.giphy.com. With a key, the GIF tab searches GIPHY: your searches go to GIPHY.</string>
+    <string name="gif_library_save">Save every GIF from searches</string>
+    <string name="gif_library_save_summary">Downloads all GIFs, stickers, clips and memes that searches and trending lists return, in the background, to find them again in the Library tab and without internet. Searches made before are shown again without asking the service. Note: the KLIPY and GIPHY terms ask apps not to keep copies of their media.</string>
+    <string name="gif_library_wifi_only">Download the GIF library on Wi-Fi only</string>
+    <string name="gif_library_wifi_only_summary">Or on another network that is not metered</string>
+    <string name="gif_library_delete">Delete GIF library</string>
+    <string name="gif_library_size">%1$d GIFs, %2$d files, %3$.1f MB</string>
+    <string name="gif_library_delete_question">Delete GIF library?</string>
+    <string name="gif_library_delete_message">Deletes the downloaded GIFs, stickers, clips and memes (%s) and the saved search results. Your saved (★) and recently sent ones are kept.</string>
+    <string name="gif_api_calls">API requests today</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

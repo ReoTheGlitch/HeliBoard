@@ -25,6 +25,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InlineSuggestion;
 import android.view.inputmethod.InlineSuggestionsRequest;
 import android.view.inputmethod.InlineSuggestionsResponse;
+import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodSubtype;
 
 import helium314.keyboard.accessibility.AccessibilityUtils;
@@ -77,6 +78,8 @@ import helium314.keyboard.latin.utils.SubtypeLocaleUtils;
 import helium314.keyboard.latin.utils.SubtypeSettings;
 import helium314.keyboard.latin.utils.SubtypeState;
 import helium314.keyboard.latin.utils.ToolbarMode;
+import helium314.keyboard.latin.writing.Drafts;
+import helium314.keyboard.latin.writing.SnippetTriggers;
 import helium314.keyboard.settings.SettingsActivity2;
 import kotlin.Unit;
 
@@ -504,6 +507,11 @@ public class LatinIME extends InputMethodService implements
         StatsUtils.onCreate(mSettings.getCurrent(), mRichImm);
     }
 
+    /** for settings changed from the keyboard itself, like spicy per app in the writing tools */
+    public void reloadSettings() {
+        loadSettings();
+    }
+
     private void loadSettings() {
         final Locale locale = mRichImm.getCurrentSubtypeLocale();
         final EditorInfo editorInfo = getCurrentInputEditorInfo();
@@ -771,6 +779,8 @@ public class LatinIME extends InputMethodService implements
     }
 
     void onStartInputViewInternal(EditorInfo editorInfo, boolean restarting) {
+        mClipboardHistoryManager.updateScreenshotWatcher();
+        if (!restarting) mKeyboardSwitcher.hideWritingTools(); // the tools are for the text field they were opened in
         super.onStartInputView(editorInfo, restarting);
 
         setGestureDataGatheringMode(editorInfo, restarting);
@@ -942,9 +952,56 @@ public class LatinIME extends InputMethodService implements
         closeMainKeyboard();
     }
 
+    /** replaces a snippet's short word before the cursor with the snippet, returns whether it did */
+    public boolean expandSnippet() {
+        final InputConnection ic = getCurrentInputConnection();
+        final InputAttributes attributes = mSettings.getCurrent().mInputAttributes;
+        // not in passwords, addresses, numbers or searches, and not when text is selected (it would be replaced)
+        if (ic == null || attributes.mIsPasswordField || !attributes.mIsGeneralTextInput) return false;
+        // this runs on every space: ask the app for its text only if there are short words, and for the selection only on a match
+        if (!SnippetTriggers.hasAny(this)) return false;
+        final kotlin.Pair<String, String> found = SnippetTriggers.find(this, ic.getTextBeforeCursor(40, 0));
+        if (found == null) return false;
+        final CharSequence selected = ic.getSelectedText(0);
+        if (selected != null && selected.length() > 0) return false;
+        mInputLogic.finishInput();
+        ic.beginBatchEdit();
+        ic.deleteSurroundingText(found.getFirst().length(), 0);
+        ic.commitText(found.getSecond() + " ", 1);
+        ic.endBatchEdit();
+        mLastSnippet = found;
+        return true;
+    }
+
+    /** the short word and text of the snippet that was just expanded, null after any other key */
+    private kotlin.Pair<String, String> mLastSnippet;
+
+    public void forgetSnippet() {
+        mLastSnippet = null;
+    }
+
+    /** puts the short word back instead of the snippet, if it is right before the cursor */
+    public boolean revertSnippet() {
+        final kotlin.Pair<String, String> last = mLastSnippet;
+        mLastSnippet = null;
+        if (last == null) return false;
+        final InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return false;
+        final String expanded = last.getSecond() + " ";
+        final CharSequence before = ic.getTextBeforeCursor(expanded.length(), 0);
+        if (before == null || !before.toString().equals(expanded)) return false;
+        ic.beginBatchEdit();
+        ic.deleteSurroundingText(expanded.length(), 0);
+        ic.commitText(last.getFirst(), 1);
+        ic.endBatchEdit();
+        return true;
+    }
+
     void onFinishInputViewInternal(final boolean finishingInput) {
         super.onFinishInputView(finishingInput);
         Log.i(TAG, "onFinishInputView");
+        Drafts.capture(this, getCurrentInputConnection(), getCurrentInputEditorInfo() == null ? null
+                : getCurrentInputEditorInfo().packageName, mSettings.getCurrent());
         cleanupInternalStateForFinishInput();
     }
 

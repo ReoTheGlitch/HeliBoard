@@ -9,6 +9,7 @@ import android.content.Context
 import android.text.TextUtils
 import com.android.inputmethod.latin.utils.BinaryDictionaryUtils
 import helium314.keyboard.latin.common.FileUtils
+import helium314.keyboard.latin.common.LocaleUtils
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.common.loopOverCodePoints
 import helium314.keyboard.latin.define.DecoderSpecificConstants
@@ -111,8 +112,17 @@ object DictionaryInfoUtils {
             .map { it.locale() }.filter { getCachedDictForLocaleAndType(it, Dictionary.TYPE_EMOJI, context) != null }
 
     @JvmStatic
-    fun getCachedDictForLocaleAndType(locale: Locale, type: String, context: Context): File? =
-        getCachedDictsForLocale(locale, context).firstOrNull { it.name.substringBefore("_") == type }
+    fun getCachedDictForLocaleAndType(locale: Locale, type: String, context: Context): File? {
+        // a dictionary added by the user (<type>_user.dict) is preferred over the extracted built-in one (<type>.dict)
+        val cached = getCachedDictsForLocale(locale, context).filter { it.name.substringBefore("_").substringBefore(".") == type }
+        cached.firstOrNull { it.name != "$type.dict" }?.let { return it }
+        cached.firstOrNull()?.let { return it }
+        // a built-in dictionary of this type is extracted when it is needed the first time
+        val asset = getAssetsDictionaryList(context)?.filter { it.substringBefore("_") == type }
+            ?.let { assets -> LocaleUtils.getBestMatch(locale, assets) { extractLocaleFromAssetsDictionaryFile(it) } }
+            ?: return null
+        return extractAssetsDictionary(asset, locale, context)
+    }
 
     fun getCachedDictsForLocale(locale: Locale, context: Context) =
         getCacheDirectoryForLocale(locale, context)?.let { File(it).listFiles() }.orEmpty()

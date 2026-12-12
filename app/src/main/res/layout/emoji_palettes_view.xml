@@ -15,6 +15,12 @@
     android:background="@android:color/transparent"
     style="?attr/emojiPalettesViewStyle"
 >
+    <helium314.keyboard.keyboard.emoji.EmojiPageKeyboardView
+        android:id="@+id/emoji_most_used_row"
+        android:layoutDirection="ltr"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/emoji_pager"
         android:layout_width="match_parent"
@@ -23,6 +29,31 @@
         android:id="@+id/emoji_category_page_id_view"
         android:layout_width="match_parent"
         android:layout_height="2dip" />
+    <helium314.keyboard.keyboard.emoji.BigLettersPanel
+        android:id="@+id/big_letters_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone">
+        <helium314.keyboard.keyboard.MainKeyboardView
+            android:id="@+id/big_letters_keyboard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </helium314.keyboard.keyboard.emoji.BigLettersPanel>
+    <helium314.keyboard.keyboard.emoji.GifPanel
+        android:id="@+id/gif_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone">
+        <FrameLayout
+            android:id="@+id/gif_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <helium314.keyboard.keyboard.MainKeyboardView
+                android:id="@+id/gif_keyboard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </FrameLayout>
+    </helium314.keyboard.keyboard.emoji.GifPanel>
     <helium314.keyboard.keyboard.MainKeyboardView
         android:id="@+id/bottom_row_keyboard"
         android:layout_width="match_parent"

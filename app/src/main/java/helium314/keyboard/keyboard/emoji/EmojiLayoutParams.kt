@@ -42,9 +42,11 @@ internal class EmojiLayoutParams(res: Resources) {
         emojiKeyboardHeight = emojiListHeight - emojiCategoryPageIdViewHeight - emojiListBottomMargin
     }
 
-    fun setEmojiListProperties(vp: ViewPager2) {
+    /** [reservedHeight] is taken from the emoji pages, e.g. for the row of most used emojis */
+    @JvmOverloads
+    fun setEmojiListProperties(vp: ViewPager2, reservedHeight: Int = 0) {
         val lp = vp.layoutParams as LinearLayout.LayoutParams
-        lp.height = emojiKeyboardHeight
+        lp.height = emojiKeyboardHeight - reservedHeight
         lp.bottomMargin = emojiListBottomMargin
         vp.layoutParams = lp
     }
