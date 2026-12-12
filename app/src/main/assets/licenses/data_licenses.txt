@@ -4,6 +4,11 @@ Grammar check: Harper (harper-core 3.2.0), Apache License 2.0, https://github.co
 
 AI writing (optional): llama.cpp and ggml (tag b13209), MIT License, Copyright (c) 2023-2026 The ggml authors,
 https://github.com/ggml-org/llama.cpp. Built into libwinter_llm.so with llm-android/build.sh.
+The AI models are not in the app, they are downloaded from Hugging Face only when chosen in the settings,
+all under the Apache License 2.0:
+- Qwen2.5 0.5B and 1.5B Instruct, Copyright Alibaba Cloud (Qwen team), https://huggingface.co/Qwen
+- Qwen2.5 0.5B and 1.5B Instruct abliterated by huihui-ai, GGUF files by mradermacher
+- Qwen3 4B Instruct 2507, Copyright Alibaba Cloud (Qwen team), GGUF file by unsloth
 
 English slang dictionary and the allowed-words list: word frequencies from wordfreq (data CC BY-SA 4.0),
 word lists from Wiktionary (CC BY-SA 4.0), and a list written for this app. See dictionaries/slang_en-SOURCES.md
