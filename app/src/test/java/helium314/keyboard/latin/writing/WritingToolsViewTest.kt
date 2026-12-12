@@ -139,9 +139,17 @@ class WritingToolsViewTest {
         assertEquals("(( Hi! I play Jake. ))", field.text.toString())
         screenshot(inputView, "writing-cards")
 
-        panel.spicyAllowed = { false }
-        panel.showTab(WritingToolsView.Tab.SOUNDS)
+        // spicy is turned off and on again per app
+        val prefs = helium314.keyboard.latin.utils.DeviceProtectedUtils.getSharedPreferences(latinIME)
+        panel.packageName = { "com.example.work" }
+        panel.spicyAllowed = { SpicyApps.allowed(prefs, "com.example.work") }
+        soundsTab(panel)
+        assertNotNull(panel.findText("Rough"))
+        tap("🌶 Spicy here")
         assertTrue(panel.findText("Rough") == null, "no spicy lists where they are not wanted")
+        assertTrue(!SpicyApps.allowed(prefs, "com.example.work") && SpicyApps.allowed(prefs, "com.example.chat"))
+        tap("🌶 Spicy off here")
+        assertNotNull(panel.findText("Rough"))
 
         // closing gives the keyboard back
         tap("Edit")

@@ -286,6 +286,11 @@ class CardEditActivity : Activity() {
         )
         id = card.id
         Cards.save(this, card)
+        when (kind) {
+            CardKind.CHARACTER -> Names.learn(this, listOf(card.title))
+            CardKind.BIBLE -> Names.learn(this, listOfNotNull(values["me"]))
+            CardKind.SNIPPET -> Unit
+        }
         return true
     }
 

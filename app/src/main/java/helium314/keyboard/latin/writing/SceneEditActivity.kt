@@ -129,5 +129,6 @@ class SceneEditActivity : Activity() {
         super.onPause()
         keep()
         Scenes.save(this, Scenes.State(scenes, active, focus.coerceIn(0, maxOf(0, scenes[active].partners.lastIndex))))
+        Names.learn(this, scenes[active].partners + scenes[active].me)
     }
 }

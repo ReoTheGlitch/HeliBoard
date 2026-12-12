@@ -25,6 +25,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InlineSuggestion;
 import android.view.inputmethod.InlineSuggestionsRequest;
 import android.view.inputmethod.InlineSuggestionsResponse;
+import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodSubtype;
 
 import helium314.keyboard.accessibility.AccessibilityUtils;
@@ -77,6 +78,8 @@ import helium314.keyboard.latin.utils.SubtypeLocaleUtils;
 import helium314.keyboard.latin.utils.SubtypeSettings;
 import helium314.keyboard.latin.utils.SubtypeState;
 import helium314.keyboard.latin.utils.ToolbarMode;
+import helium314.keyboard.latin.writing.Drafts;
+import helium314.keyboard.latin.writing.SnippetTriggers;
 import helium314.keyboard.settings.SettingsActivity2;
 import kotlin.Unit;
 
@@ -944,9 +947,25 @@ public class LatinIME extends InputMethodService implements
         closeMainKeyboard();
     }
 
+    /** replaces a snippet's short word before the cursor with the snippet, returns whether it did */
+    public boolean expandSnippet() {
+        final InputConnection ic = getCurrentInputConnection();
+        if (ic == null || mSettings.getCurrent().mInputAttributes.mIsPasswordField) return false;
+        final kotlin.Pair<String, String> found = SnippetTriggers.find(this, ic.getTextBeforeCursor(40, 0));
+        if (found == null) return false;
+        mInputLogic.finishInput();
+        ic.beginBatchEdit();
+        ic.deleteSurroundingText(found.getFirst().length(), 0);
+        ic.commitText(found.getSecond() + " ", 1);
+        ic.endBatchEdit();
+        return true;
+    }
+
     void onFinishInputViewInternal(final boolean finishingInput) {
         super.onFinishInputView(finishingInput);
         Log.i(TAG, "onFinishInputView");
+        Drafts.capture(this, getCurrentInputConnection(), getCurrentInputEditorInfo() == null ? null
+                : getCurrentInputEditorInfo().packageName, mSettings.getCurrent());
         cleanupInternalStateForFinishInput();
     }
 

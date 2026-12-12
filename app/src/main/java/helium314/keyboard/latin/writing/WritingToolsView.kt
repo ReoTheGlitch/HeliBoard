@@ -69,6 +69,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     /** whether spicy lists are shown in the current app */
     var spicyAllowed: () -> Boolean = { true }
     var locale: () -> Locale = { Locale.US }
+    /** the app the keyboard types into */
+    var packageName: () -> String? = { null }
     /** the height of the keyboard below, the panel takes its place */
     var keyboardHeight: () -> Int = { 0 }
 
@@ -237,6 +239,11 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         // tools: filter, random, combo, who {her} is, names, lists
         val tools = LinearLayout(context).apply { orientation = HORIZONTAL }
         val voiceLabel = when (voice) { Voice.HER -> R.string.writing_voice_her; Voice.HIM -> R.string.writing_voice_him; null -> R.string.writing_voice_all }
+        val spicy = spicyAllowed()
+        tools.addView(chip(context.getString(if (spicy) R.string.writing_spicy_on else R.string.writing_spicy_off), spicy) {
+            SpicyApps.set(prefs, packageName(), !spicy)
+            showTab(Tab.SOUNDS)
+        }.apply { isEnabled = packageName() != null || !spicy }, rowParams())
         tools.addView(chip(context.getString(voiceLabel), voice != null) {
             val next = when (voice) { null -> Voice.HER; Voice.HER -> Voice.HIM; Voice.HIM -> null }
             prefs.edit().putString(PREF_VOICE, next?.name).apply()
@@ -303,7 +310,13 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             CardKind.SNIPPET to R.string.writing_card_snippet).forEach { (kind, label) ->
             tools.addView(chip("+ ${kind.icon} " + context.getString(label), false) { editCard(null, kind) }, rowParams())
         }
+        val draftsOn = Drafts.enabled(context)
+        tools.addView(chip(context.getString(if (draftsOn) R.string.writing_drafts_on else R.string.writing_drafts_off), draftsOn) {
+            context.prefs().edit().putBoolean(Drafts.PREF, !draftsOn).apply()
+            showTab(Tab.CARDS)
+        }, rowParams())
         content.addView(sideways(tools), LayoutParams(LayoutParams.MATCH_PARENT, chipHeight + gap * 2))
+        showDrafts()
         val cards = Cards.load(context)
         if (cards.isEmpty()) {
             content.addView(message(context.getString(R.string.writing_cards_empty)))
@@ -328,6 +341,37 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             setPadding(gap * 2, gap * 2, gap * 2, 0)
         })
     }
+
+    /** the saved texts of fields, the ones of this app first; a long press asks to delete */
+    private fun showDrafts() {
+        val app = packageName()
+        val drafts = Drafts.load(context).sortedByDescending { it.app == app }.take(MAX_DRAFTS)
+        if (drafts.isEmpty()) return
+        content.addView(TextView(context).apply {
+            setText(R.string.writing_drafts)
+            setTextColor(ColorUtils.setAlphaComponent(textColor, 160))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            isAllCaps = true
+            letterSpacing = 0.06f
+            setPadding(gap * 2, gap * 3, 0, gap)
+        })
+        val flow = FlowLayout(context)
+        drafts.forEach { draft ->
+            val deleting = draft == draftToRemove
+            val label = if (deleting) context.getString(R.string.writing_draft_delete)
+                else "📝 " + draft.text.replace('\n', ' ').let { if (it.length > 40) it.take(40) + "…" else it }
+            flow.addView(chip(label, deleting) {
+                if (deleting) Drafts.remove(context, draft) else insert(draft.text, space = false)
+                draftToRemove = null
+                showTab(Tab.CARDS)
+            }.apply {
+                setOnLongClickListener { draftToRemove = draft; showTab(Tab.CARDS); true }
+            }, flowParams())
+        }
+        content.addView(flow)
+    }
+    private var draftToRemove: Draft? = null
 
     private fun editCard(id: String?, kind: CardKind) {
         context.startActivity(Intent(context, CardEditActivity::class.java)
@@ -519,6 +563,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     companion object {
         private const val PREF_VOICE = "writing_voice"
+        private const val MAX_DRAFTS = 30
         val WRAPS = listOf("*" to "*", "((" to "))", "\"" to "\"", "_" to "_", "**" to "**", "~~" to "~~", "(" to ")", "[" to "]")
         val PUNCTUATION = listOf("—", "–", "…", "“", "”", "‘", "’", "~", "♡", "❤")
     }

@@ -27,6 +27,7 @@ import helium314.keyboard.event.Event
 import helium314.keyboard.keyboard.KeyboardLayoutSet.Companion.KeyboardLayoutSetException
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.getKeyboardTheme
 import helium314.keyboard.keyboard.clipboard.ClipboardHistoryView
+import helium314.keyboard.latin.writing.SpicyApps
 import helium314.keyboard.latin.writing.WritingToolsView
 import helium314.keyboard.keyboard.emoji.EmojiPalettesView
 import helium314.keyboard.keyboard.internal.KeyboardState
@@ -90,6 +91,8 @@ class KeyboardSwitcher private constructor() {
         view.inputConnection = { latinIME.currentInputConnection }
         view.onClose = { hideWritingTools() }
         view.locale = { Settings.getValues().mLocale }
+        view.packageName = { latinIME.currentInputEditorInfo?.packageName }
+        view.spicyAllowed = { SpicyApps.allowed(latinIME.prefs(), latinIME.currentInputEditorInfo?.packageName) }
         view.keyboardHeight = { keyboardView.measuredHeight }
         writingTools = view
         return view

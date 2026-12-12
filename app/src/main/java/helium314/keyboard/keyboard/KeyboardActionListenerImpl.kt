@@ -107,6 +107,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         when (primaryCode) {
             KeyCode.TOGGLE_AUTOCORRECT -> return settings.toggleAutoCorrect()
             KeyCode.WRITING_TOOLS -> return keyboardSwitcher.toggleWritingTools()
+            Constants.CODE_SPACE -> if (latinIME.expandSnippet()) return
             KeyCode.TOGGLE_INCOGNITO_MODE -> {
                 settings.toggleAlwaysIncognitoMode()
                 BackgroundGatheringCache.clear()

@@ -1470,6 +1470,9 @@ New dictionary:
     <string name="writing_fix_spelling">Fix all spelling</string>
     <string name="writing_remove">(remove)</string>
     <!-- Sounds tab: the filter for what she says, what he says, or both -->
+    <!-- Sounds tab: spicy lists and crude suggestions in this app, tap to turn off or on -->
+    <string name="writing_spicy_on">🌶 Spicy here</string>
+    <string name="writing_spicy_off">🌶 Spicy off here</string>
     <string name="writing_voice_all">All lines</string>
     <string name="writing_voice_her">Her lines</string>
     <string name="writing_voice_him">His lines</string>
@@ -1495,6 +1498,11 @@ New dictionary:
     <string name="writing_scene_delete_confirm">Delete the scene \"%s\"?</string>
     <!-- Writing tools: the tab with character cards, story bibles and snippets to paste -->
     <string name="writing_tab_cards">Cards</string>
+    <!-- Cards tab: texts of fields kept when the keyboard closed, to get them back -->
+    <string name="writing_drafts">Drafts (hold to delete)</string>
+    <string name="writing_drafts_on">📝 Keep drafts: on</string>
+    <string name="writing_drafts_off">📝 Keep drafts: off</string>
+    <string name="writing_draft_delete">🗑 Tap to delete this draft</string>
     <string name="writing_card_character">Character</string>
     <string name="writing_card_bible">Story bible</string>
     <string name="writing_card_snippet">Snippet</string>
