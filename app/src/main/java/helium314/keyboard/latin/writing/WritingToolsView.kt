@@ -518,6 +518,22 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             showTab(Tab.CARDS)
         }, rowParams())
         content.addView(sideways(tools), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        // who {her} is and the scene, the cards fill the names too
+        val sceneState = Scenes.load(context)
+        val who = LinearLayout(context).apply { orientation = HORIZONTAL }
+        if (sceneState.scenes.size > 1) sceneState.scenes.forEachIndexed { i, s ->
+            who.addView(chip("👥 " + s.name.ifBlank { (i + 1).toString() }, i == sceneState.active) {
+                Scenes.save(context, sceneState.copy(active = i, focus = 0))
+                showTab(Tab.CARDS)
+            }, rowParams())
+        }
+        sceneState.scene?.partners.orEmpty().takeIf { it.size > 1 }?.forEachIndexed { i, name ->
+            who.addView(chip(name, i == sceneState.focus) {
+                Scenes.save(context, sceneState.copy(focus = i))
+                showTab(Tab.CARDS)
+            }, rowParams())
+        }
+        if (who.childCount > 0) content.addView(sideways(who), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         val cards = Cards.load(context)
         if (cards.isEmpty()) content.addView(message(context.getString(R.string.writing_cards_empty)))
         else content.addView(TextView(context).apply {
@@ -526,7 +542,6 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setPadding(gap * 2, gap, gap * 2, 0)
         })
-        val sceneState = Scenes.load(context)
         CardKind.entries.forEach { kind ->
             val ofKind = cards.filter { it.kind == kind }.sortedBy { it.title.lowercase() }
             if (ofKind.isEmpty()) return@forEach
