@@ -53,6 +53,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     private val density = resources.displayMetrics.density
     private val gap = (4 * density).toInt()
     private val padding = (10 * density).toInt()
+    // made once, not for each of the many chips
+    private val mediumTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var checkJob: Job? = null
     private var textColor = Color.BLACK
@@ -479,7 +481,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             setText(R.string.writing_drafts)
             setTextColor(ColorUtils.setAlphaComponent(textColor, 160))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            typeface = mediumTypeface
             isAllCaps = true
             letterSpacing = 0.06f
             setPadding(gap * 2, gap * 3, 0, gap)
@@ -650,7 +652,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             text = context.getString(titleId)
             setTextColor(ColorUtils.setAlphaComponent(textColor, 160))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            typeface = mediumTypeface
             letterSpacing = 0.06f
             isAllCaps = true
             setPadding(gap * 2, gap * 3, 0, gap)
@@ -690,7 +692,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         setPadding(gap * 3, gap * 3 / 2, gap * 3, gap * 3 / 2)
         setTextColor(if (selected) onAccentColor else textColor)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) 16f else 14f)
-        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        typeface = mediumTypeface
         val outline = ColorUtils.setAlphaComponent(textColor, 50)
         val fill = if (selected) accentColor else Color.TRANSPARENT
         background = StateListDrawable().apply {
@@ -714,7 +716,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         gravity = Gravity.CENTER
         setPadding(gap * 4, 0, gap * 4, 0)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        typeface = mediumTypeface
         setTextColor(if (selected) textColor else ColorUtils.setAlphaComponent(textColor, 150))
         if (selected) background = object : Drawable() {
             private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accentColor }
