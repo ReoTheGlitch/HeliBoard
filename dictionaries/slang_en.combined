@@ -1,6 +1,7 @@
-dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=1
+dictionary=slang:en,locale=en,description=English slang,date=1797097000,version=2
  word=based,f=165
  word=shit,f=165,possibly_offensive=true
+ word=hard-on,f=165,possibly_offensive=true
  word=fuck,f=162,possibly_offensive=true
  word=yeah,f=162
  word=fucking,f=161,possibly_offensive=true
@@ -45,7 +46,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=fuckin,f=138,possibly_offensive=true
  word=fuckin',f=138,possibly_offensive=true
  word=bloody,f=137,possibly_offensive=true
- word=butt,f=137
+ word=butt,f=137,possibly_offensive=true
  word=lmao,f=137
  word=huh,f=136
  word=nope,f=136
@@ -53,6 +54,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=pussy,f=136,possibly_offensive=true
  word=ye,f=136
  word=yea,f=136
+ word=oral,f=136,possibly_offensive=true
  word=cock,f=135,possibly_offensive=true
  word=ho,f=135,possibly_offensive=true
  word=pic,f=135
@@ -73,6 +75,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=fr,f=132
  word=outta,f=132
  word=tweeted,f=132
+ word=facial,f=132,possibly_offensive=true
  word=btw,f=131
  word=cope,f=131
  word=cos,f=131
@@ -90,6 +93,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=goddamn,f=130,possibly_offensive=true
  word=ta,f=130
  word=tits,f=130,possibly_offensive=true
+ word=screwed,f=130,possibly_offensive=true
  word=af,f=129,possibly_offensive=true
  word=dudes,f=129
  word=goin,f=129
@@ -103,6 +107,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=meme,f=128
  word=ur,f=128
  word=yay,f=128
+ word=anal,f=128,possibly_offensive=true
  word=ahh,f=127
  word=bastard,f=127,possibly_offensive=true
  word=blah,f=127
@@ -126,10 +131,16 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=spill,f=126
  word=thru,f=126
  word=whoa,f=126
+ word=mick,f=126,possibly_offensive=true
+ word=rim,f=126,possibly_offensive=true
+ word=missionary,f=126,possibly_offensive=true
  word=asses,f=125,possibly_offensive=true
  word=bf,f=125
  word=doin,f=125
- word=horny,f=125
+ word=horny,f=125,possibly_offensive=true
+ word=dong,f=125,possibly_offensive=true
+ word=vagina,f=125,possibly_offensive=true
+ word=strap-on,f=125,possibly_offensive=true
  word=bum,f=124
  word=dunno,f=124
  word=gram,f=124
@@ -143,6 +154,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=ty,f=124
  word=xx,f=124
  word=xxx,f=124
+ word=queer,f=124,possibly_offensive=true
  word=assholes,f=123,possibly_offensive=true
  word=badass,f=123,possibly_offensive=true
  word=gettin,f=123
@@ -150,6 +162,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=nothin,f=123
  word=pls,f=123
  word=rn,f=123
+ word=negro,f=123,possibly_offensive=true
+ word=bum-boy,f=123,possibly_offensive=true
+ word=retarded,f=123,possibly_offensive=true
  word=dammit,f=122,possibly_offensive=true
  word=dang,f=122
  word=fucker,f=122,possibly_offensive=true
@@ -169,9 +184,11 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=prick,f=121,possibly_offensive=true
  word=sis,f=121
  word=trolls,f=121
+ word=nigga,f=121,possibly_offensive=true
+ word=redskins,f=121,possibly_offensive=true
  word=arse,f=120,possibly_offensive=true
  word=bae,f=120
- word=booty,f=120
+ word=booty,f=120,possibly_offensive=true
  word=cu,f=120
  word=dumbass,f=120,possibly_offensive=true
  word=ew,f=120
@@ -186,6 +203,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=sup,f=120
  word=vibes,f=120
  word=woah,f=120
+ word=homo,f=120,possibly_offensive=true
+ word=nipples,f=120,possibly_offensive=true
  word=atp,f=119
  word=bruh,f=119
  word=butts,f=119
@@ -200,11 +219,12 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=sigma,f=119
  word=somethin,f=119
  word=tweeting,f=119
+ word=snatch,f=119,possibly_offensive=true
+ word=ons,f=119,possibly_offensive=true
  word=b-day,f=118
  word=crappy,f=118,possibly_offensive=true
  word=dripping,f=118
  word=hanging-out,f=118
- word=hard-on,f=118,possibly_offensive=true
  word=hate-watch,f=118
  word=haters,f=118
  word=jk,f=118
@@ -225,9 +245,14 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=whack,f=117
  word=whoops,f=117
  word=yikes,f=117
+ word=cracker,f=117,possibly_offensive=true
+ word=crackers,f=117,possibly_offensive=true
+ word=faggot,f=117,possibly_offensive=true
+ word=nipple,f=117,possibly_offensive=true
+ word=masturbation,f=117,possibly_offensive=true
  word=boi,f=116
  word=boob,f=116,possibly_offensive=true
- word=cocky,f=116
+ word=cocky,f=116,possibly_offensive=true
  word=dildo,f=116,possibly_offensive=true
  word=edgy,f=116
  word=eff,f=116,possibly_offensive=true
@@ -238,6 +263,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=milf,f=116,possibly_offensive=true
  word=shitting,f=116,possibly_offensive=true
  word=vid,f=116
+ word=screwing,f=116,possibly_offensive=true
  word=blowjob,f=115,possibly_offensive=true
  word=bog,f=115,possibly_offensive=true
  word=bop,f=115
@@ -246,7 +272,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=git,f=115
  word=gon,f=115
  word=hella,f=115
- word=hump,f=115
+ word=hump,f=115,possibly_offensive=true
  word=ik,f=115
  word=lmfao,f=115,possibly_offensive=true
  word=porno,f=115,possibly_offensive=true
@@ -256,6 +282,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=whores,f=115,possibly_offensive=true
  word=wp,f=115
  word=yer,f=115
+ word=dyke,f=115,possibly_offensive=true
+ word=retard,f=115,possibly_offensive=true
  word=cunts,f=114,possibly_offensive=true
  word=dawg,f=114
  word=dodgy,f=114
@@ -269,6 +297,12 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=weirdo,f=114
  word=welp,f=114
  word=yeh,f=114
+ word=nigger,f=114,possibly_offensive=true
+ word=fag,f=114,possibly_offensive=true
+ word=bdsm,f=114,possibly_offensive=true
+ word=doggy,f=114,possibly_offensive=true
+ word=threesome,f=114,possibly_offensive=true
+ word=pervert,f=114,possibly_offensive=true
  word=bcs,f=113
  word=bj,f=113,possibly_offensive=true
  word=dank,f=113
@@ -283,9 +317,11 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=twat,f=113,possibly_offensive=true
  word=wacky,f=113
  word=yee,f=113
+ word=camel-jockey,f=113,possibly_offensive=true
+ word=masturbating,f=113,possibly_offensive=true
  word=anus,f=112,possibly_offensive=true
  word=bling,f=112
- word=boner,f=112
+ word=boner,f=112,possibly_offensive=true
  word=brodie,f=112
  word=clam,f=112,possibly_offensive=true
  word=cock-up,f=112,possibly_offensive=true
@@ -301,7 +337,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=motherfuckers,f=112,possibly_offensive=true
  word=motherfucking,f=112,possibly_offensive=true
  word=naw,f=112
- word=nudes,f=112,possibly_offensive=true
+ word=nudes,f=112
  word=peng,f=112
  word=pussies,f=112,possibly_offensive=true
  word=sketchy,f=112
@@ -311,6 +347,10 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=workin,f=112
  word=y'know,f=112
  word=yall,f=112
+ word=sissy,f=112,possibly_offensive=true
+ word=midget,f=112,possibly_offensive=true
+ word=bulge,f=112,possibly_offensive=true
+ word=orgy,f=112,possibly_offensive=true
  word=bitching,f=111,possibly_offensive=true
  word=bums,f=111
  word=farts,f=111
@@ -329,6 +369,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=suckers,f=111
  word=swag,f=111
  word=vids,f=111
+ word=cripple,f=111,possibly_offensive=true
+ word=squirt,f=111,possibly_offensive=true
  word=coz,f=110
  word=deluded,f=110
  word=fave,f=110
@@ -347,6 +389,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=turd,f=110,possibly_offensive=true
  word=u,f=110
  word=xo,f=110
+ word=slant,f=110,possibly_offensive=true
+ word=masturbate,f=110,possibly_offensive=true
+ word=edging,f=110,possibly_offensive=true
  word=bitchy,f=109,possibly_offensive=true
  word=bollocks,f=109,possibly_offensive=true
  word=bonkers,f=109
@@ -372,6 +417,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=slutty,f=109,possibly_offensive=true
  word=smurf,f=109
  word=tfw,f=109
+ word=niggas,f=109,possibly_offensive=true
+ word=throbbing,f=109,possibly_offensive=true
  word=damnit,f=108,possibly_offensive=true
  word=flexing,f=108
  word=prolly,f=108
@@ -380,6 +427,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=teh,f=108
  word=waitin,f=108
  word=walkin,f=108
+ word=coon,f=108,possibly_offensive=true
+ word=fingered,f=108,possibly_offensive=true
+ word=pegged,f=108,possibly_offensive=true
  word=asl,f=107
  word=banger,f=107
  word=brah,f=107
@@ -400,6 +450,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=tru,f=107
  word=wut,f=107
  word=ya'll,f=107
+ word=negroes,f=107,possibly_offensive=true
+ word=fingering,f=107,possibly_offensive=true
  word=bff,f=106
  word=boobies,f=106,possibly_offensive=true
  word=booby,f=106,possibly_offensive=true
@@ -412,7 +464,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=goddamned,f=106,possibly_offensive=true
  word=hoes,f=106,possibly_offensive=true
  word=ight,f=106
- word=sexting,f=106
+ word=sexting,f=106,possibly_offensive=true
  word=sheesh,f=106
  word=shithole,f=106,possibly_offensive=true
  word=srs,f=106
@@ -425,6 +477,11 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=weirdos,f=106
  word=woulda,f=106
  word=yolo,f=106
+ word=jap,f=106,possibly_offensive=true
+ word=tranny,f=106,possibly_offensive=true
+ word=mong,f=106,possibly_offensive=true
+ word=panting,f=106
+ word=groping,f=106,possibly_offensive=true
  word=assed,f=105,possibly_offensive=true
  word=butthole,f=105,possibly_offensive=true
  word=cocked,f=105,possibly_offensive=true
@@ -447,6 +504,16 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=totes,f=105
  word=wank,f=105,possibly_offensive=true
  word=whatcha,f=105
+ word=niggers,f=105,possibly_offensive=true
+ word=faggots,f=105,possibly_offensive=true
+ word=fags,f=105,possibly_offensive=true
+ word=poof,f=105,possibly_offensive=true
+ word=sexier,f=105
+ word=clitoris,f=105,possibly_offensive=true
+ word=gagging,f=105
+ word=jerked,f=105
+ word=thrusting,f=105
+ word=gasped,f=105
  word=alr,f=104
  word=baller,f=104,possibly_offensive=true
  word=blazed,f=104
@@ -462,12 +529,18 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=tipsy,f=104
  word=trolled,f=104
  word=wth,f=104
+ word=dykes,f=104,possibly_offensive=true
+ word=shemale,f=104,possibly_offensive=true
+ word=retards,f=104,possibly_offensive=true
+ word=gasps,f=104
+ word=spanked,f=104
+ word=wetter,f=104
  word=bangers,f=103
  word=dipshit,f=103,possibly_offensive=true
  word=faves,f=103
  word=girlie,f=103
  word=gn,f=103
- word=humping,f=103
+ word=humping,f=103,possibly_offensive=true
  word=ikr,f=103
  word=killin,f=103
  word=omfg,f=103
@@ -476,6 +549,11 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=shitload,f=103,possibly_offensive=true
  word=tryna,f=103
  word=urs,f=103
+ word=wop,f=103,possibly_offensive=true
+ word=boned,f=103,possibly_offensive=true
+ word=bimbo,f=103,possibly_offensive=true
+ word=cowgirl,f=103,possibly_offensive=true
+ word=knotted,f=103
  word=addy,f=102
  word=amped,f=102
  word=arsehole,f=102,possibly_offensive=true
@@ -485,7 +563,7 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=craps,f=102,possibly_offensive=true
  word=cryin,f=102
  word=dildos,f=102,possibly_offensive=true
- word=fap,f=102
+ word=fap,f=102,possibly_offensive=true
  word=farted,f=102
  word=fml,f=102
  word=ftw,f=102
@@ -498,6 +576,12 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=probs,f=102
  word=whacked,f=102
  word=woohoo,f=102
+ word=gimp,f=102,possibly_offensive=true
+ word=moaned,f=102
+ word=collared,f=102,possibly_offensive=true
+ word=perv,f=102,possibly_offensive=true
+ word=seducing,f=102
+ word=hookups,f=102
  word=asf,f=101,possibly_offensive=true
  word=buh,f=101,possibly_offensive=true
  word=butthurt,f=101
@@ -515,6 +599,13 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=shat,f=101,possibly_offensive=true
  word=stans,f=101
  word=vidya,f=101
+ word=honky,f=101,possibly_offensive=true
+ word=pansy,f=101,possibly_offensive=true
+ word=batty-boy,f=101,possibly_offensive=true
+ word=phat,f=101,possibly_offensive=true
+ word=groped,f=101,possibly_offensive=true
+ word=squirting,f=101,possibly_offensive=true
+ word=quickie,f=101
  word=arsed,f=100,possibly_offensive=true
  word=chuffed,f=100
  word=dickheads,f=100,possibly_offensive=true
@@ -536,6 +627,10 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=vag,f=100,possibly_offensive=true
  word=watchin,f=100
  word=yas,f=100
+ word=vulva,f=100,possibly_offensive=true
+ word=railed,f=100
+ word=foursome,f=100,possibly_offensive=true
+ word=baddies,f=100
  word=bday,f=99
  word=berk,f=99,possibly_offensive=true
  word=eek,f=99
@@ -547,8 +642,12 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=skank,f=99,possibly_offensive=true
  word=spunk,f=99,possibly_offensive=true
  word=stoners,f=99
- word=thicc,f=99
+ word=thicc,f=99,possibly_offensive=true
  word=wankers,f=99,possibly_offensive=true
+ word=squaw,f=99,possibly_offensive=true
+ word=whimper,f=99
+ word=grope,f=99,possibly_offensive=true
+ word=throb,f=99,possibly_offensive=true
  word=aight,f=98
  word=altho,f=98
  word=bitchin,f=98,possibly_offensive=true
@@ -570,6 +669,10 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=twats,f=98,possibly_offensive=true
  word=woot,f=98
  word=xoxo,f=98
+ word=spastic,f=98,possibly_offensive=true
+ word=midgets,f=98,possibly_offensive=true
+ word=fetishes,f=98
+ word=pegging,f=98,possibly_offensive=true
  word=amirite,f=97
  word=ayy,f=97
  word=ballin,f=97
@@ -588,6 +691,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=sry,f=97
  word=uwu,f=97
  word=wanking,f=97,possibly_offensive=true
+ word=chink,f=97,possibly_offensive=true
+ word=gangbang,f=97,possibly_offensive=true
+ word=hotties,f=97
  word=ballsy,f=96,possibly_offensive=true
  word=bby,f=96
  word=bestest,f=96
@@ -613,6 +719,9 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=stg,f=96
  word=turds,f=96,possibly_offensive=true
  word=waifu,f=96
+ word=gringo,f=96,possibly_offensive=true
+ word=queers,f=96,possibly_offensive=true
+ word=vibrators,f=96
  word=aish,f=95,possibly_offensive=true
  word=besties,f=95
  word=bffs,f=95
@@ -633,12 +742,171 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=sleepin,f=95
  word=stan's,f=95
  word=yeet,f=95
+ word=cocksucker,f=95,possibly_offensive=true
+ word=shagging,f=95,possibly_offensive=true
+ word=boners,f=95,possibly_offensive=true
+ word=fwb,f=95,possibly_offensive=true
+ word=humped,f=95,possibly_offensive=true
+ word=knockers,f=95,possibly_offensive=true
+ word=shagged,f=95,possibly_offensive=true
+ word=thots,f=95,possibly_offensive=true
+ word=sext,f=95,possibly_offensive=true
+ word=handjobs,f=95,possibly_offensive=true
+ word=skanky,f=95,possibly_offensive=true
+ word=cocksuckers,f=95,possibly_offensive=true
+ word=fuckboy,f=95,possibly_offensive=true
+ word=jizzed,f=95,possibly_offensive=true
+ word=hornier,f=95,possibly_offensive=true
+ word=hardon,f=95,possibly_offensive=true
+ word=horniest,f=95,possibly_offensive=true
+ word=wanked,f=95,possibly_offensive=true
+ word=sexts,f=95,possibly_offensive=true
+ word=buttplug,f=95,possibly_offensive=true
+ word=fuckboi,f=95,possibly_offensive=true
+ word=rimjob,f=95,possibly_offensive=true
+ word=cummed,f=95,possibly_offensive=true
+ word=sexted,f=95,possibly_offensive=true
+ word=horndog,f=95,possibly_offensive=true
+ word=dilf,f=95,possibly_offensive=true
+ word=cumslut,f=95,possibly_offensive=true
+ word=nakey,f=95
+ word=niggaz,f=95,possibly_offensive=true
+ word=nigguh,f=95,possibly_offensive=true
+ word=niggah,f=95,possibly_offensive=true
+ word=nig,f=95,possibly_offensive=true
+ word=nigs,f=95,possibly_offensive=true
+ word=coons,f=95,possibly_offensive=true
+ word=spic,f=95,possibly_offensive=true
+ word=spics,f=95,possibly_offensive=true
+ word=spick,f=95,possibly_offensive=true
+ word=wetback,f=95,possibly_offensive=true
+ word=wetbacks,f=95,possibly_offensive=true
+ word=chinks,f=95,possibly_offensive=true
+ word=gook,f=95,possibly_offensive=true
+ word=gooks,f=95,possibly_offensive=true
+ word=japs,f=95,possibly_offensive=true
+ word=kike,f=95,possibly_offensive=true
+ word=kikes,f=95,possibly_offensive=true
+ word=yid,f=95,possibly_offensive=true
+ word=yids,f=95,possibly_offensive=true
+ word=raghead,f=95,possibly_offensive=true
+ word=ragheads,f=95,possibly_offensive=true
+ word=towelhead,f=95,possibly_offensive=true
+ word=towelheads,f=95,possibly_offensive=true
+ word=sandnigger,f=95,possibly_offensive=true
+ word=paki,f=95,possibly_offensive=true
+ word=pakis,f=95,possibly_offensive=true
+ word=wog,f=95,possibly_offensive=true
+ word=wogs,f=95,possibly_offensive=true
+ word=dago,f=95,possibly_offensive=true
+ word=dagos,f=95,possibly_offensive=true
+ word=wops,f=95,possibly_offensive=true
+ word=gyp,f=95,possibly_offensive=true
+ word=gyppo,f=95,possibly_offensive=true
+ word=pikey,f=95,possibly_offensive=true
+ word=pikeys,f=95,possibly_offensive=true
+ word=kraut,f=95,possibly_offensive=true
+ word=krauts,f=95,possibly_offensive=true
+ word=beaner,f=95,possibly_offensive=true
+ word=beaners,f=95,possibly_offensive=true
+ word=honkies,f=95,possibly_offensive=true
+ word=gringos,f=95,possibly_offensive=true
+ word=redskin,f=95,possibly_offensive=true
+ word=injun,f=95,possibly_offensive=true
+ word=zipperhead,f=95,possibly_offensive=true
+ word=slants,f=95,possibly_offensive=true
+ word=micks,f=95,possibly_offensive=true
+ word=polack,f=95,possibly_offensive=true
+ word=polacks,f=95,possibly_offensive=true
+ word=hymie,f=95,possibly_offensive=true
+ word=chigga,f=95,possibly_offensive=true
+ word=faggy,f=95,possibly_offensive=true
+ word=faggotry,f=95,possibly_offensive=true
+ word=lesbo,f=95,possibly_offensive=true
+ word=lesbos,f=95,possibly_offensive=true
+ word=homos,f=95,possibly_offensive=true
+ word=trannies,f=95,possibly_offensive=true
+ word=troon,f=95,possibly_offensive=true
+ word=troons,f=95,possibly_offensive=true
+ word=shemales,f=95,possibly_offensive=true
+ word=ladyboy,f=95,possibly_offensive=true
+ word=ladyboys,f=95,possibly_offensive=true
+ word=poofter,f=95,possibly_offensive=true
+ word=poofters,f=95,possibly_offensive=true
+ word=poofs,f=95,possibly_offensive=true
+ word=tard,f=95,possibly_offensive=true
+ word=tards,f=95,possibly_offensive=true
+ word=fucktard,f=95,possibly_offensive=true
+ word=fucktards,f=95,possibly_offensive=true
+ word=spaz,f=95,possibly_offensive=true
+ word=spazz,f=95,possibly_offensive=true
+ word=mongs,f=95,possibly_offensive=true
+ word=mongoloid,f=95,possibly_offensive=true
+ word=cripples,f=95,possibly_offensive=true
+ word=gimps,f=95,possibly_offensive=true
+ word=autist,f=95,possibly_offensive=true
+ word=window-licker,f=95,possibly_offensive=true
+ word=sodomite,f=95,possibly_offensive=true
+ word=kys,f=95,possibly_offensive=true
+ word=jeet,f=95,possibly_offensive=true
+ word=jeets,f=95,possibly_offensive=true
+ word=hornyy,f=95,possibly_offensive=true
+ word=dickpic,f=95,possibly_offensive=true
+ word=dickpics,f=95,possibly_offensive=true
+ word=schlong,f=95,possibly_offensive=true
+ word=coochie,f=95,possibly_offensive=true
+ word=cooch,f=95,possibly_offensive=true
+ word=bootycall,f=95,possibly_offensive=true
+ word=fuckbuddy,f=95,possibly_offensive=true
+ word=fucktoy,f=95,possibly_offensive=true
+ word=fuckable,f=95,possibly_offensive=true
+ word=bjs,f=95,possibly_offensive=true
+ word=deepthroat,f=95,possibly_offensive=true
+ word=deepthroated,f=95,possibly_offensive=true
+ word=rimming,f=95,possibly_offensive=true
+ word=fingerbang,f=95,possibly_offensive=true
+ word=jackoff,f=95,possibly_offensive=true
+ word=jerkoff,f=95,possibly_offensive=true
+ word=masturbated,f=95,possibly_offensive=true
+ word=fapping,f=95,possibly_offensive=true
+ word=whimpers,f=95
+ word=whimpered,f=95
+ word=makeout,f=95
+ word=makeouts,f=95
+ word=necking,f=95
+ word=hickeys,f=95
+ word=spanks,f=95
+ word=orgasmed,f=95,possibly_offensive=true
+ word=climaxed,f=95
+ word=squirted,f=95,possibly_offensive=true
+ word=domme,f=95,possibly_offensive=true
+ word=subby,f=95,possibly_offensive=true
+ word=bratty,f=95,possibly_offensive=true
+ word=kinkster,f=95,possibly_offensive=true
+ word=safeword,f=95
+ word=aftercare,f=95
+ word=whorish,f=95,possibly_offensive=true
+ word=strapon,f=95,possibly_offensive=true
+ word=lubed,f=95,possibly_offensive=true
+ word=doggystyle,f=95,possibly_offensive=true
+ word=bukkake,f=95,possibly_offensive=true
+ word=dilfs,f=95,possibly_offensive=true
+ word=gilf,f=95,possibly_offensive=true
+ word=baddie,f=95
+ word=sexpot,f=95
+ word=onlyfans,f=95,possibly_offensive=true
+ word=lewds,f=95,possibly_offensive=true
+ word=hornball,f=95,possibly_offensive=true
+ word=nympho,f=95,possibly_offensive=true
+ word=nymphomaniac,f=95,possibly_offensive=true
+ word=pervy,f=95,possibly_offensive=true
+ word=pervs,f=95,possibly_offensive=true
+ word=dtf,f=95,possibly_offensive=true
  word=arses,f=94,possibly_offensive=true
  word=asw,f=94
  word=bae's,f=94
  word=ball-buster,f=94,possibly_offensive=true
  word=bitched,f=94,possibly_offensive=true
- word=cocksucker,f=94,possibly_offensive=true
  word=dafuq,f=94
  word=gz,f=94
  word=hittin,f=94
@@ -647,24 +915,19 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=lulz,f=94
  word=okie,f=94
  word=pupper,f=94
- word=shagging,f=94,possibly_offensive=true
  word=tmr,f=94
  word=arse-clown,f=93,possibly_offensive=true
  word=arseholes,f=93,possibly_offensive=true
  word=ass-eater,f=93,possibly_offensive=true
  word=asshat,f=93,possibly_offensive=true
  word=binging,f=93
- word=boners,f=93
  word=bonk,f=93
  word=crapped,f=93,possibly_offensive=true
  word=dming,f=93
  word=fangirl,f=93
- word=fwb,f=93
  word=gaf,f=93
  word=goober,f=93
- word=humped,f=93
  word=ily,f=93
- word=knockers,f=93
  word=lmaooo,f=93
  word=pog,f=93
  word=skint,f=93
@@ -687,10 +950,8 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=nop,f=92
  word=normie,f=92
  word=obvs,f=92
- word=shagged,f=92,possibly_offensive=true
  word=shitheads,f=92,possibly_offensive=true
  word=swole,f=92
- word=thots,f=92,possibly_offensive=true
  word=wassup,f=92
  word=weeb,f=92
  word=afk,f=91
@@ -718,7 +979,6 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=fuckup,f=90,possibly_offensive=true
  word=getcha,f=90
  word=musta,f=90
- word=sext,f=90
  word=shitshow,f=90,possibly_offensive=true
  word=shitstorm,f=90,possibly_offensive=true
  word=simp,f=90
@@ -731,7 +991,6 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=douches,f=89,possibly_offensive=true
  word=feck,f=89,possibly_offensive=true
  word=fking,f=89,possibly_offensive=true
- word=handjobs,f=89,possibly_offensive=true
  word=hatin,f=89
  word=jomo,f=89
  word=lotsa,f=89
@@ -809,7 +1068,6 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=mofos,f=86,possibly_offensive=true
  word=nerfed,f=86
  word=pwn,f=86
- word=skanky,f=86,possibly_offensive=true
  word=sodding,f=86,possibly_offensive=true
  word=speedrun,f=86
  word=thnx,f=86
@@ -819,18 +1077,15 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=bcuz,f=85
  word=bitchy-pants,f=85,possibly_offensive=true
  word=blud,f=85
- word=cocksuckers,f=85,possibly_offensive=true
  word=cojones,f=85,possibly_offensive=true
  word=deffo,f=85
  word=dipshits,f=85,possibly_offensive=true
  word=dirtbags,f=85,possibly_offensive=true
  word=fcking,f=85,possibly_offensive=true
- word=fuckboy,f=85,possibly_offensive=true
  word=fukin,f=85,possibly_offensive=true
  word=grats,f=85
  word=gyal,f=85
  word=ibr,f=85
- word=jizzed,f=85,possibly_offensive=true
  word=mkay,f=85
  word=obvi,f=85
  word=oml,f=85
@@ -876,7 +1131,6 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=gtg,f=82
  word=hafta,f=82
  word=half-assed,f=82,possibly_offensive=true
- word=hornier,f=82
  word=hypebeast,f=82
  word=kewl,f=82
  word=memeing,f=82
@@ -908,8 +1162,6 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=broski,f=80
  word=fih,f=80
  word=fluffer,f=80
- word=hardon,f=80,possibly_offensive=true
- word=horniest,f=80
  word=idek,f=80
  word=iwd,f=80
  word=jannie,f=80
@@ -917,7 +1169,6 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=oneshot,f=80
  word=quids,f=80
  word=simps,f=80
- word=wanked,f=80,possibly_offensive=true
  word=wanks,f=80,possibly_offensive=true
  word=wbu,f=80
  word=yuo,f=80
@@ -932,18 +1183,15 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=mmkay,f=79
  word=okies,f=79
  word=rizz,f=79
- word=sexts,f=79
  word=tldr,f=79
  word=yus,f=79
  word=badassery,f=78,possibly_offensive=true
  word=bollock,f=78,possibly_offensive=true
- word=buttplug,f=78,possibly_offensive=true
  word=cockblock,f=78,possibly_offensive=true
  word=crappiest,f=78,possibly_offensive=true
  word=cummin,f=78,possibly_offensive=true
  word=dih,f=78
  word=fanboying,f=78
- word=fuckboi,f=78,possibly_offensive=true
  word=fuckups,f=78,possibly_offensive=true
  word=fuckwits,f=78,possibly_offensive=true
  word=glhf,f=78
@@ -971,7 +1219,6 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=okk,f=77
  word=pogchamp,f=77
  word=respek,f=77
- word=rimjob,f=77,possibly_offensive=true
  word=shitholes,f=77,possibly_offensive=true
  word=shitters,f=77,possibly_offensive=true
  word=tryhard,f=77
@@ -982,13 +1229,11 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=babygirl,f=76
  word=bcz,f=76
  word=candy-arsed,f=76,possibly_offensive=true
- word=cummed,f=76,possibly_offensive=true
  word=dmed,f=76
  word=fmu,f=76
  word=fuckboys,f=76,possibly_offensive=true
  word=nite-nite,f=76
  word=roflmao,f=76
- word=sexted,f=76
  word=txs,f=76
  word=angy,f=75
  word=arse-kisser,f=75,possibly_offensive=true
@@ -1018,7 +1263,6 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=flexin,f=74
  word=ggwp,f=74
  word=highkey,f=74
- word=horndog,f=74,possibly_offensive=true
  word=kitteh,f=74
  word=lmfaoo,f=74
  word=mayb,f=74
@@ -1044,7 +1288,6 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=booba,f=72
  word=boujee,f=72
  word=cummy,f=72,possibly_offensive=true
- word=dilf,f=72,possibly_offensive=true
  word=sleazebag,f=72,possibly_offensive=true
  word=stronk,f=72
  word=vajayjay,f=72,possibly_offensive=true
@@ -1112,7 +1355,6 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=barse,f=66,possibly_offensive=true
  word=bootyhole,f=66,possibly_offensive=true
  word=bussin,f=66
- word=cumslut,f=66,possibly_offensive=true
  word=pleaseee,f=66
  word=redpilled,f=66
  word=yeeting,f=66
@@ -1189,7 +1431,6 @@ dictionary=slang:en,locale=en,description=English slang,date=1797094337,version=
  word=ya'know,f=64
  word=cock-sucka,f=63,possibly_offensive=true
  word=gotchya,f=63
- word=nakey,f=63
  word=shitposter,f=63,possibly_offensive=true
  word=wagwan,f=63
  word=bawbag,f=62,possibly_offensive=true

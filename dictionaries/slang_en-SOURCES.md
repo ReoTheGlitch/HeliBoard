@@ -34,3 +34,8 @@ bitch, wank, twat, jizz, motherf, bullshit, asshole, arsehole, dickhead and cock
 Mild words such as darn, dang, hell, butt, poop and fart are not flagged.
 
 Scripts: /tmp/claude-0/s/557829259434/scratchpad/scripts/{fetch.py,curated.py,build.py}
+
+## Addition for private use
+At the request of the user of this keyboard (private use, role play), `slang_en-addon.py` adds slurs and
+sexting words to the list (version 2): 1,459 words, 638 marked `possibly_offensive=true`. Words not in wordfreq
+get f=95, so they are not corrected to other words. Turning on "Block offensive words" hides every marked word.
