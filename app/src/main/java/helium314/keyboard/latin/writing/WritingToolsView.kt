@@ -46,7 +46,7 @@ import java.util.Locale
  * that runs on the phone.
  */
 class WritingToolsView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
-    enum class Tab(val labelId: Int) { EDIT(R.string.writing_tab_edit), SOUNDS(R.string.writing_tab_sounds), CHECK(R.string.writing_tab_check) }
+    enum class Tab(val labelId: Int) { EDIT(R.string.writing_tab_edit), SOUNDS(R.string.writing_tab_sounds), CARDS(R.string.writing_tab_cards), CHECK(R.string.writing_tab_check) }
 
     private val density = resources.displayMetrics.density
     private val gap = (4 * density).toInt()
@@ -149,6 +149,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         when (tab) {
             Tab.EDIT -> showEdit()
             Tab.SOUNDS -> showSounds()
+            Tab.CARDS -> showCards()
             Tab.CHECK -> showCheck()
         }
     }
@@ -293,6 +294,46 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         val parts = listOfNotNull(pick(Kind.BEAT), pick(Kind.MOAN), pick(Kind.TALK))
         if (parts.isNotEmpty()) insertEntry(parts.joinToString(" "), fill)
+    }
+
+    // ---------- cards ----------
+    private fun showCards() {
+        val tools = LinearLayout(context).apply { orientation = HORIZONTAL }
+        listOf(CardKind.CHARACTER to R.string.writing_card_character, CardKind.BIBLE to R.string.writing_card_bible,
+            CardKind.SNIPPET to R.string.writing_card_snippet).forEach { (kind, label) ->
+            tools.addView(chip("+ ${kind.icon} " + context.getString(label), false) { editCard(null, kind) }, rowParams())
+        }
+        content.addView(sideways(tools), LayoutParams(LayoutParams.MATCH_PARENT, chipHeight + gap * 2))
+        val cards = Cards.load(context)
+        if (cards.isEmpty()) {
+            content.addView(message(context.getString(R.string.writing_cards_empty)))
+            return
+        }
+        val sceneState = Scenes.load(context)
+        CardKind.entries.forEach { kind ->
+            val ofKind = cards.filter { it.kind == kind }.sortedBy { it.title.lowercase() }
+            if (ofKind.isEmpty()) return@forEach
+            val flow = FlowLayout(context)
+            ofKind.forEach { card ->
+                flow.addView(chip("${kind.icon} ${card.title}", false) {
+                    insert(Scenes.fill(Cards.pasteText(card, cards), sceneState.scene, sceneState.focus), space = false)
+                }.apply { setOnLongClickListener { editCard(card.id, kind); true } }, flowParams())
+            }
+            content.addView(flow)
+        }
+        content.addView(TextView(context).apply {
+            setText(R.string.writing_cards_help)
+            setTextColor(ColorUtils.setAlphaComponent(textColor, 140))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setPadding(gap * 2, gap * 2, gap * 2, 0)
+        })
+    }
+
+    private fun editCard(id: String?, kind: CardKind) {
+        context.startActivity(Intent(context, CardEditActivity::class.java)
+            .putExtra(CardEditActivity.EXTRA_ID, id)
+            .putExtra(CardEditActivity.EXTRA_KIND, kind.name)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     // ---------- grammar check ----------

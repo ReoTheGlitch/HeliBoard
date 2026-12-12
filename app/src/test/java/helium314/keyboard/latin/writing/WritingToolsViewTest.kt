@@ -129,6 +129,16 @@ class WritingToolsViewTest {
         assertTrue(field.text.isNotEmpty())
         tap("All lines")
 
+        // cards paste with one tap, names of the scene filled
+        val card = Card(kind = CardKind.SNIPPET, title = "Intro", text = "(( Hi! I play {me}. ))")
+        Cards.save(latinIME, card)
+        panel.showTab(WritingToolsView.Tab.CARDS)
+        idle()
+        type("")
+        tap("✂ Intro")
+        assertEquals("(( Hi! I play Jake. ))", field.text.toString())
+        screenshot(inputView, "writing-cards")
+
         panel.spicyAllowed = { false }
         panel.showTab(WritingToolsView.Tab.SOUNDS)
         assertTrue(panel.findText("Rough") == null, "no spicy lists where they are not wanted")
