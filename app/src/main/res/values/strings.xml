@@ -1471,6 +1471,10 @@ New dictionary:
     <!-- Writing tools: undo the last change of the tools -->
     <string name="writing_restore_previous">Restore the lists before the last save</string>
     <string name="writing_restored_previous">Restored, leave or save to keep them</string>
+    <string name="writing_card_duplicate">Duplicate</string>
+    <string name="writing_card_share">Share</string>
+    <!-- Writing tools: the title of a duplicated card, %s is the old title -->
+    <string name="writing_card_copy_title">%s (copy)</string>
     <string name="writing_undo">Undo the last change</string>
     <string name="writing_undo_gone">The text changed since, nothing to undo</string>
     <string name="writing_no_person">No I, you, he or she found</string>

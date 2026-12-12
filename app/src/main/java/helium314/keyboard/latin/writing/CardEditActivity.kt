@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.InputType
@@ -77,6 +78,17 @@ class CardEditActivity : Activity() {
             addView(Button(this@CardEditActivity).apply {
                 setText(R.string.writing_card_delete)
                 setOnClickListener { confirmDelete() }
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        })
+        form.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(Button(this@CardEditActivity).apply {
+                setText(R.string.writing_card_duplicate)
+                setOnClickListener { duplicate() }
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(Button(this@CardEditActivity).apply {
+                setText(R.string.writing_card_share)
+                setOnClickListener { share() }
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         })
         setEditorContent(ScrollView(this).apply { addView(form) })
@@ -287,6 +299,27 @@ class CardEditActivity : Activity() {
             CardKind.SNIPPET -> Unit
         }
         return true
+    }
+
+    /** a copy to start a new card from this one (without the short word, it would expand twice) */
+    private fun duplicate() {
+        if (!save(fromButton = true)) return
+        val card = id?.let { Cards.get(this, it) } ?: return
+        val copy = card.copy(id = java.util.UUID.randomUUID().toString(), title = getString(R.string.writing_card_copy_title, card.title),
+            trigger = "", updated = System.currentTimeMillis())
+        Cards.save(this, copy)
+        startActivity(Intent(this, CardEditActivity::class.java).putExtra(EXTRA_ID, copy.id).putExtra(EXTRA_KIND, kind.name))
+        finish()
+    }
+
+    /** the text of the card to another app (a story bible with its characters) */
+    private fun share() {
+        if (!save(fromButton = true)) return
+        val card = id?.let { Cards.get(this, it) } ?: return
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_SUBJECT, card.title)
+            .putExtra(Intent.EXTRA_TEXT, Cards.pasteText(card, Cards.load(this)))
+        startActivity(Intent.createChooser(send, card.title))
     }
 
     private fun makeScene(characters: List<Card>) {
