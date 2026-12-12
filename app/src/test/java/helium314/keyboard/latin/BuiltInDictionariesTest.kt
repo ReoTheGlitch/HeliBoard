@@ -41,6 +41,17 @@ class BuiltInDictionariesTest {
     }
 
     @Test
+    fun englishSlangDictionaryPredictsTheNextWord() {
+        // the binary dictionary can only be read by native code, so read its source (dictionaries/slang_en.combined)
+        val source = listOf("../dictionaries/slang_en.combined", "dictionaries/slang_en.combined").first { java.io.File(it).exists() }
+        val dict = helium314.keyboard.latin.makedict.DictIO.readCombinedDictionary(source)
+        fun next(word: String) = helium314.keyboard.latin.makedict.FusionDictionary.findWordInTree(dict.mRootNodeArray, word)
+            ?.bigrams.orEmpty().map { it.mWord }
+        assertTrue("my" in next("suck"), next("suck").toString())
+        listOf("dick", "cock", "pussy").forEach { assertTrue(it in next("my"), next("my").toString()) }
+    }
+
+    @Test
     fun emojiDictionaryIsExtractedForEmojiSearch() {
         listOf("en-US" to "emoji_en.dict", "ar" to "emoji_ar.dict").forEach { (locale, asset) ->
             val file = assertNotNull(DictionaryInfoUtils.getCachedDictForLocaleAndType(locale.constructLocale(), "emoji", context), locale)
