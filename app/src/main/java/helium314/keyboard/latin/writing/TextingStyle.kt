@@ -52,11 +52,14 @@ object TextingStyle {
             else WritingText.stretch(word)
     }
 
-    /** stretches the words that are said longer in texts, and the last word */
+    /** stretches the words that are said longer in texts, and the last word if it ends in a sound that can be held */
     fun stretched(text: String): String {
         val words = WORD.findAll(text).toList()
         if (words.isEmpty()) return text
-        return replaceWords(text) { i, w -> if (i == words.lastIndex || base(w) in STRETCHY) stretchWord(w) else w }
+        return replaceWords(text) { i, w ->
+            val last = i == words.lastIndex && w.last().lowercaseChar() in END_STRETCH
+            if (last || base(w) in STRETCHY) stretchWord(w) else w
+        }
     }
 
     /** the word lower case and without stretching: "Pleaseee" → "please" */

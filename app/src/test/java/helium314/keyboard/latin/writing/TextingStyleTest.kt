@@ -31,6 +31,7 @@ class TextingStyleTest {
         assertEquals("yesss pleaseee i neeed you sooo bad babyyy", TextingStyle.stretched("yes please i need you so bad baby"))
         // the last word always
         assertEquals("touch meee", TextingStyle.stretched("touch me"))
+        assertEquals("i waaant it", TextingStyle.stretched("i want it"))
         assertEquals("Yesss, pleaseee!", TextingStyle.stretched("Yes, please!"))
         assertEquals("yessss, pleaseeee!", TextingStyle.stretched("yesss, pleaseee!"))
     }
