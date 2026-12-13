@@ -1,13 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.writing
 
+import android.content.Intent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import java.io.File
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
@@ -109,4 +116,36 @@ class PartnersTest {
         val p = Partner(name = "Eve").withAnswer("feet", KinkAnswer.YES)
         assertEquals(Kinks.Group("Other", listOf("feet")), Kinks.withOthers(Kinks.BUILT_IN, p, "Other").last())
     }
+
+    @Test
+    fun editor() {
+        val intent = Intent(context, PartnerEditActivity::class.java).putExtra(PartnerEditActivity.EXTRA_APP, "com.whatsapp")
+        val controller = Robolectric.buildActivity(PartnerEditActivity::class.java, intent).setup()
+        val root = controller.get().window.decorView
+        fun find(text: String) = assertNotNull(root.all().firstOrNull { it is TextView && it !is EditText && it.text.toString() == text },
+            "no $text") as TextView
+        // a new partner from the keyboard starts in its app
+        val edits = root.all().filterIsInstance<EditText>()
+        assertEquals("com.whatsapp", edits[1].text.toString())
+        edits[0].setText("Anna")
+        val spanking = find("spanking")
+        spanking.performClick()
+        assertEquals("✓ spanking", spanking.text.toString())
+        find("anal").performClick()
+        find("✓ anal").performClick()
+        assertTrue(root.all().any { it is TextView && it.text.toString() == "1 yes · 1 maybe · 0 no" })
+        find("no pain").performClick()
+        controller.pause()
+        val anna = Partners.load(context).single()
+        assertEquals("Anna", anna.name)
+        assertEquals(listOf("com.whatsapp"), anna.apps)
+        assertEquals("no pain", anna.limits)
+        assertEquals(mapOf("spanking" to KinkAnswer.YES, "anal" to KinkAnswer.MAYBE), anna.kinks)
+        // opened again, the answers are shown
+        val again = Robolectric.buildActivity(PartnerEditActivity::class.java,
+            Intent(context, PartnerEditActivity::class.java).putExtra(PartnerEditActivity.EXTRA_ID, anna.id)).setup().get()
+        assertTrue(again.window.decorView.all().any { it is TextView && it.text.toString() == "? anal" })
+    }
+
+    private fun View.all(): List<View> = if (this is ViewGroup) listOf(this) + (0 until childCount).flatMap { getChildAt(it).all() } else listOf(this)
 }
