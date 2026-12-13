@@ -101,6 +101,10 @@ class CardsOrganiseTest {
         again.window.decorView.all().first { it is TextView && it.text.toString() == "Save" }.performClick()
         assertEquals(intro.copy(text = "(( Hi! ))", pinned = true, lastUsed = 99, updated = Cards.get(context, intro.id)!!.updated),
             Cards.get(context, intro.id))
+        // a new card can start with a tag
+        val tagged = Robolectric.buildActivity(CardEditActivity::class.java, Intent(context, CardEditActivity::class.java)
+            .putExtra(CardEditActivity.EXTRA_KIND, CardKind.BIBLE.name).putExtra(CardEditActivity.EXTRA_TAG, "Beach")).setup().get()
+        assertEquals("Beach", tagged.window.decorView.all().filterIsInstance<EditText>().last().text.toString())
     }
 
     @Test

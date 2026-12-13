@@ -512,7 +512,10 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val tools = LinearLayout(context).apply { orientation = HORIZONTAL }
         listOf(CardKind.CHARACTER to R.string.writing_card_character, CardKind.BIBLE to R.string.writing_card_bible,
             CardKind.SNIPPET to R.string.writing_card_snippet).forEach { (kind, label) ->
-            tools.addView(chip("+ ${kind.icon} " + context.getString(label), false) { editCard(null, kind) }, rowParams())
+            tools.addView(chip("+ ${kind.icon} " + context.getString(label), false) {
+                // a new card gets the tag that is shown
+                editCard(null, kind, context.prefs().getString(PREF_CARD_TAG, null)?.takeIf { it in Cards.allTags(Cards.load(context)) })
+            }, rowParams())
         }
         val draftsOn = Drafts.enabled(context)
         tools.addView(chip(context.getString(if (draftsOn) R.string.writing_drafts_on else R.string.writing_drafts_off), draftsOn) {
@@ -755,10 +758,11 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         setOnClickListener { feedback(it); onClick() }
     }
 
-    private fun editCard(id: String?, kind: CardKind) {
+    private fun editCard(id: String?, kind: CardKind, tag: String? = null) {
         context.startActivity(Intent(context, CardEditActivity::class.java)
             .putExtra(CardEditActivity.EXTRA_ID, id)
             .putExtra(CardEditActivity.EXTRA_KIND, kind.name)
+            .putExtra(CardEditActivity.EXTRA_TAG, tag)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 

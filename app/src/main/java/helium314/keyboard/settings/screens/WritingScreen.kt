@@ -72,7 +72,7 @@ fun WritingScreen(
         version++
         onPauseOrDispose { }
     }
-    val cards = remember(version) { Cards.load(ctx).sortedWith(compareBy({ it.kind }, { it.title.lowercase() })) }
+    val cards = remember(version) { Cards.load(ctx).sortedWith(compareBy({ it.kind }, { !it.pinned }, { it.title.lowercase() })) }
     val scene = remember(version) { Scenes.load(ctx).scene }
     val spicyOff = remember(version) { prefs.getStringSet(SpicyApps.PREF, emptySet()).orEmpty().sortedBy { appLabel(ctx, it).lowercase() } }
     val draftCount = remember(version) { Drafts.load(ctx).size }
@@ -108,8 +108,9 @@ fun WritingScreen(
                 }
                 cards.forEach { card ->
                     Preference(
-                        name = "${card.kind.icon} ${card.title}",
-                        description = listOfNotNull(card.trigger.takeIf { it.isNotBlank() },
+                        name = (if (card.pinned) "★ " else "") + "${card.kind.icon} ${card.title}",
+                        description = listOfNotNull(card.tags.takeIf { it.isNotEmpty() }?.joinToString(", ") { "🏷 $it" },
+                            card.trigger.takeIf { it.isNotBlank() },
                             card.text.lineSequence().firstOrNull()?.take(80)).joinToString(" · "),
                         onClick = { ctx.startActivity(Intent(ctx, CardEditActivity::class.java).putExtra(CardEditActivity.EXTRA_ID, card.id)) },
                     ) { NextScreenIcon() }

@@ -70,7 +70,7 @@ class CardEditActivity : Activity() {
             CardKind.SNIPPET -> snippetForm(card)
         }
         // tags for every kind, to find the card in the cards tab; the tags of the other cards to tap
-        tagsField = field(getString(R.string.writing_card_tags), card?.tags?.joinToString(", "), 0)
+        tagsField = field(getString(R.string.writing_card_tags), card?.tags?.joinToString(", ") ?: intent.getStringExtra(EXTRA_TAG), 0)
         Cards.allTags(Cards.load(this)).takeIf { it.isNotEmpty() }?.let { form.addView(options(it, tagsField, single = false)) }
         form.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -365,6 +365,8 @@ class CardEditActivity : Activity() {
     companion object {
         const val EXTRA_ID = "card_id"
         const val EXTRA_KIND = "card_kind"
+        /** a tag for a new card */
+        const val EXTRA_TAG = "card_tag"
 
         val BIBLE_FIELDS = listOf(
             "setting" to "Setting and world",

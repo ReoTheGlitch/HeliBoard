@@ -15,6 +15,8 @@ import helium314.keyboard.ShadowInputMethodService
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.utils.prefs
+import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -35,6 +37,13 @@ import kotlin.test.assertTrue
 class WritingCardsTabTest {
     private val latinIME = Robolectric.setupService(LatinIME::class.java)
     private val keyboardSwitcher = KeyboardSwitcher.getInstance()
+
+    // the prefs are kept for the next tests (DeviceProtectedUtils keeps them), they start on the tab they expect
+    @After
+    fun reset() {
+        latinIME.prefs().edit().remove("writing_tab").remove("writing_card_sort").remove("writing_cards_collapsed")
+            .remove("writing_card_tag").commit()
+    }
 
     @Test
     fun cardsTab() {
