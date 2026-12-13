@@ -78,7 +78,7 @@ class CardsTextTest {
         assertEquals("Grew up in Miami.\nMoved to the city for college.", mia.fields["backstory"])
         // an unknown key goes into the notes
         assertEquals("Favorite food: sushi", mia.fields["notes"])
-        assertTrue(mia.text.startsWith("Mia Rose — female, 23, hourglass figure, thick thighs"), mia.text)
+        assertTrue(mia.text.startsWith("Mia Rose — female, 23, long copper curls, hourglass figure, thick thighs"), mia.text)
         assertTrue(mia.text.contains("Favorite food: sushi"), mia.text)
         assertEquals(listOf("imported"), mia.tags)
         assertEquals(listOf("Night out", "beach", "imported"), result.cards[1].tags)

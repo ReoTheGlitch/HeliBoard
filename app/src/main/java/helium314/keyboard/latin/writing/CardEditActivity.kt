@@ -374,6 +374,25 @@ class CardEditActivity : Activity() {
         return edit(value, type, multiLine).also { form.addView(it) }
     }
 
+    /** quick options that wrap: a tap adds the option to the field or takes it out again */
+    private fun options(options: List<String>, edit: EditText, single: Boolean): View {
+        val row = WrapLayout(this)
+        optionMarkers.add {
+            val chosen = edit.text.split(',').map { it.trim().lowercase() }.toSet()
+            for (i in 0 until row.childCount) (row.getChildAt(i) as TextView).let { mark(it, it.text.toString().lowercase() in chosen) }
+        }
+        options.forEach { option ->
+            row.addView(chip(option, false) {
+                val items = edit.text.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()
+                if (single) { items.clear(); items.add(option) }
+                else if (!items.removeAll { it.equals(option, true) }) items.add(option)
+                edit.setText(items.joinToString(", "))
+                edit.setSelection(edit.text.length)
+            })
+        }
+        return row
+    }
+
     private fun chip(text: String, selected: Boolean, onClick: () -> Unit) = TextView(this).apply {
         this.text = text
         gravity = Gravity.CENTER
@@ -548,6 +567,28 @@ class CardEditActivity : Activity() {
         const val EXTRA_PARENT = "card_parent"
         const val EXTRA_ORDER = "card_order"
         private const val OPTION = "option"
+
+        /** the fields of old story bibles (BibleMaker.fields has these and more) */
+        val BIBLE_FIELDS = listOf(
+            "setting" to "Setting and world",
+            "place" to "Time and place",
+            "tone" to "Genre and tone",
+            "pov" to "POV and tense",
+            "me" to "Your character",
+            "relationships" to "Relationships",
+            "rules" to "Rules and limits",
+            "plot" to "Plot so far",
+            "opening" to "Opening scenario",
+            "notes" to "Notes",
+        )
+        val BIBLE_OPTIONS = mapOf(
+            "tone" to listOf("romance", "smut", "slow burn", "fast burn", "dark", "fluff", "comedy", "drama", "fantasy", "sci-fi",
+                "modern", "slice of life", "horror", "mystery", "college", "office"),
+            "pov" to listOf("first person", "second person", "third person", "past tense", "present tense", "one paragraph replies",
+                "long replies", "short replies"),
+            "rules" to listOf("all characters are adults", "no godmodding", "don't speak for my character", "OOC in (( ))",
+                "actions in *asterisks*", "consent is checked", "no limits", "fade to black"),
+        )
     }
 }
 

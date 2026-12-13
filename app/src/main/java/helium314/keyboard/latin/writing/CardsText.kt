@@ -49,7 +49,7 @@ object CardsText {
                 k.key == CharacterMaker.NOTES -> "anything else, added at the end"
                 k.key == TAGS -> "optional, comma between them"
                 field == null || field.options.isEmpty() -> null
-                else -> field.options.take(MAX_HINTS).joinToString(", ") { it.replace(TAG, "").trim() } +
+                else -> field.options.take(MAX_HINTS).joinToString(", ") { it.text.replace(TAG, "").trim() } +
                     (if (field.options.size > MAX_HINTS) ", …" else "")
             }
             val gender = when (field?.gender) { "female" -> " (women only)"; "male" -> " (men only)"; else -> "" }
