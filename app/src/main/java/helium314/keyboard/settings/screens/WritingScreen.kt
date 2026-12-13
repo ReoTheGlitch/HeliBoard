@@ -51,6 +51,9 @@ import helium314.keyboard.latin.writing.LlmDownloader
 import helium314.keyboard.latin.writing.LlmDownloads
 import helium314.keyboard.latin.writing.LlmModel
 import helium314.keyboard.latin.writing.LlmModels
+import helium314.keyboard.latin.writing.KinkAnswer
+import helium314.keyboard.latin.writing.PartnerEditActivity
+import helium314.keyboard.latin.writing.Partners
 import helium314.keyboard.latin.writing.SceneEditActivity
 import helium314.keyboard.latin.writing.Scenes
 import helium314.keyboard.latin.writing.SpicyApps
@@ -154,6 +157,8 @@ fun WritingScreen(
                         onClick = { ctx.startActivity(Intent(ctx, CardEditActivity::class.java).putExtra(CardEditActivity.EXTRA_ID, card.id)) },
                     ) { NextScreenIcon() }
                 }
+
+                PartnersSection(version)
 
                 PreferenceCategory(stringResource(R.string.writing_tab_sounds))
                 Preference(
@@ -286,6 +291,29 @@ fun WritingScreen(
             content = { Text(stringResource(R.string.writing_settings_ai_delete_confirm, model.name, fileSize(ctx, model.size))) },
             confirmButtonText = stringResource(R.string.writing_card_delete),
         )
+    }
+}
+
+/** the partners, each opens her editor, and + Add */
+@Composable
+private fun PartnersSection(version: Int) {
+    val ctx = LocalContext.current
+    val partners = remember(version) { Partners.ordered(Partners.load(ctx), null) }
+    PreferenceCategory(stringResource(R.string.writing_partners))
+    Preference(
+        name = stringResource(R.string.writing_partner_add),
+        description = stringResource(R.string.writing_partner_settings_info),
+        onClick = { ctx.startActivity(Intent(ctx, PartnerEditActivity::class.java)) },
+    )
+    partners.forEach { p ->
+        Preference(
+            name = p.name,
+            description = listOfNotNull(
+                stringResource(R.string.writing_partner_counts, p.count(KinkAnswer.YES), p.count(KinkAnswer.MAYBE), p.count(KinkAnswer.NO)),
+                p.apps.takeIf { it.isNotEmpty() }?.joinToString(", ") { appLabel(ctx, it) },
+            ).joinToString(" · "),
+            onClick = { ctx.startActivity(Intent(ctx, PartnerEditActivity::class.java).putExtra(PartnerEditActivity.EXTRA_ID, p.id)) },
+        ) { NextScreenIcon() }
     }
 }
 

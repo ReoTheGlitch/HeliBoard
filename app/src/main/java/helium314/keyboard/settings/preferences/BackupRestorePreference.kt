@@ -358,7 +358,8 @@ private fun restoreEntryToDir(zip: ZipInputStream, baseDir: File, entryName: Str
 private const val PREFS_FILE_NAME = "preferences.json"
 private const val PROTECTED_PREFS_FILE_NAME = "protected_preferences.json"
 
-private val backupFilePatterns by lazy { listOf(
+/** the files in the backup, paths relative to the files folder */
+internal val backupFilePatterns by lazy { listOf(
     "blacklists${File.separator}.*\\.txt".toRegex(),
     "layouts${File.separator}.*${LayoutUtilsCustom.CUSTOM_LAYOUT_PREFIX}+\\..{0,4}".toRegex(), // can't expect a period at the end, as this would break restoring older backups
     "dicts${File.separator}.*${File.separator}.*user\\.dict".toRegex(),
@@ -367,7 +368,7 @@ private val backupFilePatterns by lazy { listOf(
     "custom_font".toRegex(),
     "custom_emoji_font".toRegex(),
     "clipboard/.*".toRegex(),
-    "writing${File.separator}[^${File.separator}]+\\.(json|txt)".toRegex(), // cards, scenes, drafts, sound lists
+    "writing${File.separator}[^${File.separator}]+\\.(json|txt)".toRegex(), // cards, scenes, partners, drafts, sound lists
     "stickers${File.separator}[^${File.separator}]+".toRegex(), // saved GIFs and stickers
     "sticker_packs${File.separator}(?!.*\\.(part|old)${File.separator}).+".toRegex(),
 ) }

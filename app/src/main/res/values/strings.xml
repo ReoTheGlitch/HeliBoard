@@ -1550,6 +1550,33 @@ New dictionary:
     <string name="writing_scene_partner">Partner %d</string>
     <string name="writing_scene_delete">Delete scene</string>
     <string name="writing_scene_delete_confirm">Delete the scene \"%s\"?</string>
+    <!-- Partners: private notes about each real partner -->
+    <string name="writing_partners">💬 Partners</string>
+    <string name="writing_tab_partners">💬 Partners</string>
+    <string name="writing_partner_add">+ Add</string>
+    <string name="writing_partner_new">New partner</string>
+    <string name="writing_partner_help">Private notes about each partner, so you never mix them up. Only on this phone (and in your backups).</string>
+    <string name="writing_partner_name">Name or nickname</string>
+    <string name="writing_partner_apps">Her apps (package names, comma separated)</string>
+    <string name="writing_partner_likes">What she likes</string>
+    <string name="writing_partner_limits">Her limits</string>
+    <string name="writing_partner_scenes">Stories and scenes with her</string>
+    <string name="writing_partner_recap">Last scene recap</string>
+    <string name="writing_partner_pet_names">Pet names she likes</string>
+    <string name="writing_partner_calls_me">What she calls you</string>
+    <string name="writing_partner_notes">Notes</string>
+    <string name="writing_partner_kinks">Kinks: tap for ✓ yes, ? maybe, ✗ no</string>
+    <string name="writing_partner_kinks_other">Other</string>
+    <string name="writing_partner_counts">%1$d yes · %2$d maybe · %3$d no</string>
+    <string name="writing_partner_delete">Delete partner</string>
+    <string name="writing_partner_delete_confirm">Delete everything about \"%s\"?</string>
+    <string name="writing_partner_edit">✏ Edit</string>
+    <string name="writing_partner_none">No partners yet. Add one to keep her likes, limits and the last scene.</string>
+    <string name="writing_partner_panel_help">Tap a name to see her notes, long press to edit</string>
+    <string name="writing_partner_yes">✓ Yes</string>
+    <string name="writing_partner_maybe">\? Maybe</string>
+    <string name="writing_partner_no">✗ No</string>
+    <string name="writing_partner_settings_info">Likes, limits, kinks, pet names and the last scene of each partner</string>
     <!-- Settings page of the writing tools -->
     <string name="writing_settings_summary">Cards, sound lists, scene names, spicy per app, drafts</string>
     <string name="writing_settings_intro">Where: the pen key ✎ on the bar above the keyboard, at the left of the suggestions (if it is not there, tap the arrow at the left of the bar). It opens the writing tools over the keyboard: Sounds (moans, dirty talk, beats, 🔀 Combo, 🎲 Random, names of the scene), Cards (characters, story bibles, snippets, drafts), Edit (case, wrap, moans, point of view, synonyms), Check (grammar) and AI (an optional model on the phone, see below). Spicy lists are hidden in apps where 🌶 is off. Everything can also be set up here.</string>
