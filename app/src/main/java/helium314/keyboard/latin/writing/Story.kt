@@ -36,6 +36,10 @@ data class SceneStory(
     /** newest last */
     val payments: List<Payment> = emptyList(),
     val debts: List<Debt> = emptyList(),
+    /** how far the scene has gone, 0 ("says no") to [Story.MAX_HEAT] ("insatiable") */
+    val heat: Int = 0,
+    /** the heat of each partner, by name; a partner without one has the scene's */
+    val partnerHeat: Map<String, Int> = emptyMap(),
 )
 
 /**
@@ -44,6 +48,7 @@ data class SceneStory(
  */
 object Story {
     private const val FILE = "story.json"
+    const val MAX_HEAT = 5
     private val cache = FileCache<Map<String, SceneStory>>()
 
     private fun file(context: Context) = File(File(context.filesDir, "writing"), FILE)
@@ -75,6 +80,19 @@ object Story {
         val id = UUID.randomUUID().toString()
         Scenes.save(context, state.copy(scenes = state.scenes.toMutableList().also { it[i] = scene.copy(id = id) }))
         return id
+    }
+
+    /** the heat of the partner [focus] points to, or of the scene */
+    fun heat(scene: Scene?, story: SceneStory, focus: Int): Int {
+        val partner = scene?.partners?.getOrNull(focus)
+        return (partner?.let { story.partnerHeat[it] } ?: story.heat).coerceIn(0, MAX_HEAT)
+    }
+
+    /** the story with the heat of [partner] (or the scene, null) changed by [by] */
+    fun withHeat(story: SceneStory, partner: String?, by: Int): SceneStory {
+        if (partner == null) return story.copy(heat = (story.heat + by).coerceIn(0, MAX_HEAT))
+        val old = story.partnerHeat[partner] ?: story.heat
+        return story.copy(partnerHeat = story.partnerHeat + (partner to (old + by).coerceIn(0, MAX_HEAT)))
     }
 
     /** the people of the scene, and others the story still has something of (e.g. after a name was changed) */
@@ -138,6 +156,8 @@ object Story {
         .put("debts", JSONArray(story.debts.map {
             JSONObject().put("what", it.what).put("amount", it.amount).put("due", it.due).put("paid", it.paid)
         }))
+        .put("heat", story.heat)
+        .put("partnerHeat", JSONObject(story.partnerHeat as Map<*, *>))
 
     // every field may be missing: older files, or one changed by hand
     private fun story(o: JSONObject) = SceneStory(
@@ -156,6 +176,8 @@ object Story {
         debts = objects(o.optJSONArray("debts")).map {
             Debt(it.optString("what"), it.optDouble("amount", 0.0), it.optString("due"), it.optBoolean("paid"))
         },
+        heat = o.optInt("heat"),
+        partnerHeat = o.optJSONObject("partnerHeat")?.let { h -> h.keys().asSequence().associateWith { h.optInt(it) } }.orEmpty(),
     )
 
     private fun strings(array: JSONArray?) = array?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()

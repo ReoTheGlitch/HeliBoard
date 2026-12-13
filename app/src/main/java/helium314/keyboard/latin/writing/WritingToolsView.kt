@@ -342,6 +342,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val voice = prefs.getString(PREF_VOICE, null)?.let { v -> Voice.entries.firstOrNull { it.name == v } }
         val allowed = WritingLists.load(context).filter { !it.nsfw || spicyAllowed() }
         val lists = allowed.filter { voice == null || it.voice == null || it.voice == voice }
+            .let { l -> if (Scenes.heat(context) >= 3) l.sortedByDescending { it.nsfw } else l } // hot scene: spicy first
         val allowedEntries = allowed.flatMapTo(HashSet()) { it.entries }
         // combos are not in a list, so they are kept as long as their parts could be
         val recent = WritingLists.recent(context).filter { it in allowedEntries || it.contains(' ') && spicyAllowed() }
@@ -630,10 +631,32 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             context.startActivity(Intent(context, SceneEditActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }, rowParams())
         content.addView(sideways(who), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        showStoryHeat(scene, story)
         showStoryRecap(scene, story)
         showStoryPeople(scene, story)
         showStorySecrets(story)
         showStoryMoney(story)
+    }
+
+    /** the heat of the scene and of each partner, − and + change it */
+    private fun showStoryHeat(scene: Scene?, story: SceneStory) {
+        heading(R.string.writing_story_heat)
+        val stages = resources.getStringArray(R.array.writing_heat_stages)
+        val rows = listOf<String?>(null) + scene?.partners.orEmpty().filter { it.isNotBlank() }
+        rows.forEach { partner ->
+            val heat = if (partner == null) story.heat else story.partnerHeat[partner] ?: story.heat
+            val row = LinearLayout(context).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            row.addView(chip("−", false) { Story.change(context) { Story.withHeat(it, partner, -1) }; showTab(Tab.STORY) }
+                .apply { setEnabledLook(heat > 0) }, rowParams())
+            val name = partner ?: context.getString(R.string.writing_story_heat_scene)
+            row.addView(chip("$name · ${"🔥".repeat(heat).ifEmpty { "❄" }} ${stages.getOrElse(heat) { "" }}", heat >= 3) {
+                Story.change(context) { Story.withHeat(it, partner, 1) }
+                showTab(Tab.STORY)
+            }, rowParams())
+            row.addView(chip("+", false) { Story.change(context) { Story.withHeat(it, partner, 1) }; showTab(Tab.STORY) }
+                .apply { setEnabledLook(heat < Story.MAX_HEAT) }, rowParams())
+            content.addView(sideways(row), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        }
     }
 
     private fun showStoryRecap(scene: Scene?, story: SceneStory) {

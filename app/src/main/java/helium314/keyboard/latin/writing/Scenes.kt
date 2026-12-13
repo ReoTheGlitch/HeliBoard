@@ -63,6 +63,12 @@ object Scenes {
         WritingFiles.write(file(context), json.toString(2))
     }
 
+    /** how hot the active scene is for the chosen partner: 0 to [Story.MAX_HEAT], see [SceneStory.heat] */
+    fun heat(context: Context): Int {
+        val state = load(context)
+        return Story.heat(state.scene, Story.of(context, state.scene), state.focus)
+    }
+
     private val PLACEHOLDER = Regex("\\{(me|her|other|them|her[1-5]|paid|total|owed)\\}")
 
     /**

@@ -24,6 +24,8 @@ class StoryTest {
         prices = listOf(Price("an hour", 200.0)),
         payments = listOf(Payment("Mike", 200.0, "an hour", "Fri 21:00"), Payment("Tom", 50.5, "a dance")),
         debts = listOf(Debt("rent", 800.0, "Friday"), Debt("phone", 40.0, paid = true)),
+        heat = 2,
+        partnerHeat = mapOf("Sara" to 4),
     )
 
     @Test
@@ -104,6 +106,21 @@ class StoryTest {
         Scenes.save(context, Scenes.State(listOf(scene), 0, 0))
         Story.change(context) { full }
         assertEquals("$800", Scenes.fill("{owed}", Scenes.load(context).scene, 0, Ledger.amounts(context, Scenes.load(context).scene)))
+    }
+
+    @Test
+    fun heat() {
+        val scene = Scene("s", "Jake", listOf("Mia", "Sara"))
+        assertEquals(2, Story.heat(scene, full, 0)) // Mia has the scene's
+        assertEquals(4, Story.heat(scene, full, 1))
+        assertEquals(0, Story.heat(null, SceneStory(), 0))
+        assertEquals(5, Story.withHeat(full, "Sara", 3).partnerHeat["Sara"])
+        assertEquals(3, Story.withHeat(full, "Mia", 1).partnerHeat["Mia"])
+        assertEquals(0, Story.withHeat(full, null, -9).heat)
+        Scenes.save(context, Scenes.State(listOf(scene), 0, 1))
+        assertEquals(0, Scenes.heat(context))
+        Story.change(context) { full }
+        assertEquals(4, Scenes.heat(context))
     }
 
     @Test

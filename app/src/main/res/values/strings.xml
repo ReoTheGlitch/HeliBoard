@@ -1482,6 +1482,16 @@ New dictionary:
     <string name="writing_story_secret_title">Secret</string>
     <string name="writing_story_secret">The secret</string>
     <string name="writing_story_secret_known">Who knows it</string>
+    <string name="writing_story_heat">Heat</string>
+    <string name="writing_story_heat_scene">Scene</string>
+    <string-array name="writing_heat_stages">
+        <item>says no</item>
+        <item>flustered</item>
+        <item>tempted</item>
+        <item>gives in</item>
+        <item>hooked</item>
+        <item>insatiable</item>
+    </string-array>
     <string name="writing_story_money">Money</string>
     <string name="writing_story_money_sum">Paid %1$s · owed %2$s · balance %3$s</string>
     <string name="writing_story_money_help">Tap a 💵 price when it is paid, tap a ⏰ debt when it is paid off, hold to change. In lines: {paid} the last payment, {total} all paid, {owed} still owed.</string>
