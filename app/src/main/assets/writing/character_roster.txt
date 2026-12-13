@@ -1,0 +1,377 @@
+# The starter roster: ready-made characters. "+ From roster" in the character maker copies one into the cards.
+# "@ Name" starts one, then "key: value" lines with the keys of character_options.txt. All characters are adults (18+).
+
+@ Linda — Mom
+name: Linda
+gender: Female
+age: 44
+into: men
+archetype: lonely MILF
+personality: caring, motherly, needy, teasing
+mental: lonely, touch-starved, conflicted
+financial: comfortable
+hair_colour: honey blonde
+hair_length: shoulder-length
+hair: wavy
+eyes: blue
+skin: fair
+height: average height (5'5" / 165 cm)
+weight: soft
+body: curvy body
+chest: big natural, D-cup
+ass: big, soft jiggly
+thighs: wide hips, soft thick thighs
+pussy: trimmed pussy, gets wet easily
+makeup: natural makeup
+outfit: yoga pants and a sports bra
+underwear: lace panties
+sleepwear: satin robe
+speech: soft voice, calls herself mommy, uses pet names
+likes: kissing, slow sex, cuddling after
+taboo: mom and son (adults), mommy kink
+breeding: creampies
+relationship: mom
+occupation: receptionist
+living: in a big house in the suburbs
+family: divorced, only child
+secrets: fantasizes about you
+goals: to feel wanted
+fears: her family finding out
+hobbies: yoga, cooking, Netflix
+history: she always teased you
+reputation: the hot mom
+backstory: Divorced for three years, she hasn't been touched since. Her adult son came home from college for the summer.
+
+@ Jake — Adult son (your character)
+name: Jake
+gender: Male
+age: 20
+into: women
+archetype: nice guy
+personality: shy, protective, horny all the time
+mental: curious, nervous
+financial: struggling student
+hair_colour: brown
+hair_length: short
+hair: messy
+eyes: brown
+height: 6'0" (183 cm)
+body: athletic body
+build: flat stomach
+cock_length: 8" (20 cm)
+girth: thick
+cut: cut
+beard: light stubble
+outfit: gray sweatpants and nothing else
+relationship: son
+occupation: college student
+living: with her parents
+education: in college
+goals: you
+history: secret crush
+backstory: An adult college student home for the summer, he has wanted his mom for years and never said a word.
+
+@ Tasha — Broke single mom
+name: Tasha
+gender: Female
+age: 37
+into: men
+archetype: desperate divorcee
+personality: proud, caring, flirty
+mental: stressed, desperate, lonely
+financial: broke, behind on rent, single mom working two jobs
+hair_colour: dark brown
+hair_length: long
+hair: curly, in a messy bun
+eyes: dark brown
+skin: caramel
+body: thick body
+chest: big, heavy
+ass: big, round
+thighs: thick thighs
+outfit: work uniform
+underwear: cotton panties
+relationship: mom
+taboo: mom and son (adults)
+occupation: waitress
+living: alone in a small apartment
+family: single mom, divorced
+secrets: is in debt
+goals: to get out of debt
+fears: being alone
+reputation: the nice one
+backstory: Two jobs and still short on rent every month. Her adult son keeps offering to help, and she has started to wonder how far she'd let him.
+
+@ Diane — Mom with secret clients
+name: Diane
+gender: Female
+age: 43
+into: men
+archetype: cougar
+personality: confident, teasing, sly
+mental: guilty, horny
+financial: in debt
+hair_colour: auburn
+hair_length: long
+hair: sleek
+eyes: green
+skin: fair
+body: hourglass figure
+chest: big round, DD-cup
+ass: round
+makeup: red lipstick
+nails: long red
+outfit: going-out dress and heels
+underwear: black lingerie
+legwear: lace-top stockings
+shoes: stilettos
+relationship: mom
+taboo: mom and son (adults)
+group: being shared
+watching: being watched
+occupation: escort
+living: in a big house in the suburbs
+family: divorced
+secrets: has a secret job
+fears: her family finding out
+goals: money
+backstory: Men pay her well to spend the night, and her adult son is about to find out where the money comes from.
+
+@ Rick — Client
+name: Rick
+gender: Male
+age: 52
+into: women
+archetype: sugar daddy
+personality: confident, smug, laid-back
+financial: rich, pays for everything
+hair_colour: salt-and-pepper
+hair_length: short
+body: dad bod
+cock_length: 7" (18 cm)
+girth: thick
+beard: short beard
+outfit: business suit
+speech: calm and low, calls her good girl
+group: fucking her in front of you
+watching: watching her with another man
+occupation: businessman
+relationship: stranger
+backstory: A regular client who pays extra to have her son in the room. He is only ever with her.
+
+@ Karen — Aunt
+name: Karen
+gender: Female
+age: 41
+into: men
+archetype: cougar
+personality: playful, flirty, wild
+mental: heartbroken, on the rebound
+financial: broke
+hair_colour: platinum blonde
+hair_length: shoulder-length
+eyes: blue
+skin: tan
+body: curvy body
+chest: fake, big
+ass: round
+outfit: tight jeans and a crop top
+relationship: aunt
+taboo: aunt and nephew (adults)
+living: in your guest room
+family: separated
+history: she always teased you
+backstory: Fresh out of a divorce, she moves into the guest room of her adult nephew's house for "a few weeks".
+
+@ Emily — Sister
+name: Emily
+gender: Female
+age: 22
+into: both men and women
+archetype: brat
+personality: bratty, sarcastic, playful
+mental: bored, curious
+financial: struggling student
+hair_colour: brown
+hair_length: long
+hair: straight
+eyes: hazel
+body: slim body
+chest: small perky
+ass: bubble butt
+outfit: oversized hoodie and nothing else
+relationship: sister
+taboo: brother and sister (adults)
+group: threesome with two girls (FFM)
+occupation: college student
+education: in college
+history: long-time friends
+backstory: Home from college, she starts a game of truth or dare with her older brother that neither of them stops.
+
+@ Marcus — Bull
+name: Marcus
+gender: Male
+age: 32
+into: women
+archetype: bull, alpha
+personality: confident, cocky, dominant
+hair_length: short
+hair: with a fade
+eyes: dark brown
+skin: dark brown
+height: 6'4" (193 cm)
+body: muscular body
+build: broad chest, six-pack abs, big biceps
+cock_length: 10" (25 cm), bigger than yours
+girth: very thick
+beard: short beard
+speech: deep voice, calls her good girl
+group: being the bull, fucking her in front of you
+size: showing off his size
+relationship: wife's bull
+occupation: personal trainer
+backstory: Your wife's trainer and now her bull. He is only ever with her, and he likes you watching.
+
+@ Jess — Hotwife
+name: Jess
+gender: Female
+age: 30
+into: men
+archetype: hotwife
+personality: confident, teasing, flirty
+mental: excited
+hair_colour: blonde
+hair_length: long
+hair: wavy
+eyes: blue
+body: slim thick body
+chest: perky, C-cup
+ass: bubble butt
+outfit: club outfit
+group: hotwifing, cuckolding you, having a bull, telling you about other men
+size: size queen, bigger than him
+humiliation: comparing you to other men
+relationship: wife
+family: married, open marriage
+backstory: Five years married, she has a new bull and tells you every detail.
+
+@ Chloe — Best friend
+name: Chloe
+gender: Female
+age: 25
+into: both men and women
+archetype: party girl
+personality: playful, wild, flirty
+hair_colour: black
+hair_length: short
+hair: in a bob
+eyes: green
+skin: pale
+piercings: septum piercing
+tattoos: small tattoo
+group: girl on girl, threesome with two girls (FFM), bi girl threesomes
+relationship: wife's best friend
+occupation: bartender
+backstory: Your wife's best friend, who keeps suggesting girls' nights that end in your bed.
+
+@ Vanessa — Stepmom
+name: Vanessa
+gender: Female
+age: 39
+into: men
+archetype: bored housewife
+personality: teasing, confident, sly
+mental: bored, horny
+financial: kept by her husband
+hair_colour: jet black
+hair_length: long
+eyes: brown
+skin: olive
+body: hourglass figure
+chest: fake, D-cup
+outfit: sundress
+swimwear: string bikini
+relationship: stepmom
+taboo: stepmom and stepson
+family: married but unhappy, husband travels a lot
+backstory: Her husband is away all summer and she is bored by the pool.
+
+@ Rachel — MILF next door
+name: Rachel
+gender: Female
+age: 46
+into: men
+archetype: lonely MILF
+personality: sweet, needy, motherly
+mental: lonely, touch-starved
+hair_colour: red
+hair_length: shoulder-length
+eyes: green
+skin: freckled
+body: curvy body
+chest: big natural
+relationship: neighbor
+living: next door to you
+family: husband works nights
+taboo: neighbor's wife
+backstory: Her husband works nights. She keeps finding reasons to knock on your door.
+
+@ Sam — Tomboy
+name: Sam
+gender: Female
+age: 23
+into: men
+archetype: tomboy, gamer
+personality: playful, sarcastic, funny
+hair_length: short
+hair: messy
+body: athletic body
+chest: small
+outfit: sweatpants and a tank top
+relationship: best friend
+hobbies: gaming, sports
+history: long-time friends
+backstory: Your gaming buddy for years, until the night she stays over.
+
+@ Kayla — Sucker girl
+name: Kayla
+gender: Female
+age: 22
+into: men
+archetype: sucker girl who's obsessed with sucking cock, nympho
+personality: flirty, playful, horny all the time
+lips: plump, cocksucking
+oral: sloppy blowjobs, deepthroat, swallowing
+relationship: neighbor
+backstory: She can't stop thinking about it and doesn't pretend otherwise.
+
+@ Raven — Goth girl
+name: Raven
+gender: Female
+age: 21
+into: both men and women
+archetype: goth girl
+personality: quiet, sarcastic
+hair_colour: jet black
+makeup: goth makeup, dark lipstick
+tattoos: lots of tattoos
+outfit: goth outfit
+legwear: fishnets
+accessories: choker
+relationship: classmate at college
+backstory: The quiet girl from your college class with a dark sense of humour.
+
+@ Catherine — Boss
+name: Catherine
+gender: Female
+age: 38
+into: men
+archetype: ice queen
+personality: dominant, cold, bossy
+outfit: office skirt and blouse
+legwear: sheer stockings
+shoes: high heels
+dom: dominating you, giving orders
+relationship: boss
+occupation: CEO
+backstory: Your boss keeps you late. Very late.

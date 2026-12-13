@@ -1,9 +1,11 @@
-# Version 3 of slang_en.combined: more crude / sexting words and next-word predictions (bigrams).
+# Version 4 of slang_en.combined: more crude / sexting words and next-word predictions (bigrams).
+# (version 3 added the first predictions, version 4 more forms, size words and degradation bigrams)
 # Private use keyboard; the user asked for crude and sexual words. Adults only: nothing that
 # involves or hints at minors (checked by BANNED below, the script stops if one gets in).
 #
 # usage: python3 slang_en-predictions.py slang_en.combined out.combined [out2.combined ...]
-# (input: the version 2 file; running it again on its own output gives the same words and bigrams)
+# (input: the version 2 or 3 file without emoji shortcuts; running it again on its own output gives the same
+#  words and bigrams; run slang_en-emoji.py afterwards)
 # needs: wordfreq 3.1.1 (pip install wordfreq), data CC BY-SA 4.0
 #
 # Format (read by CombinedInputOutput.kt):
@@ -60,7 +62,7 @@ teabag teabagging rimmer pawg tiddy gangbanger blowbang eyefuck shtup spooge spa
 megadick dickride dickrider dickmatized cockteaser prickteaser permahard horniness unfuckable
 sluttish whorey woodie poundable screwable humpable bareback barebacking blowie beej seggs
 smex sexytime sexytimes nooner facesit facesitting facesitter femdom findom dommy subbie switchy
-painslut buttslut buttplay boobgasm nipplegasm sissygasm gloryhole suckjob fucky-fucky nookie hussy
+painslut buttslut buttplay boobgasm nipplegasm gloryhole suckjob fucky-fucky nookie hussy
 minx ballsac cockhole cockmeat cockshaft cocktip meatstick monstercock pecker peen pussyhole shlong todger
 fuckstick fuckrod fuckpole circlejerk fapper fappable beanflicker shlick vaj
 """
@@ -97,6 +99,30 @@ lovemaking foreplay kinky kink kinks vanilla switch striptease lapdance
 breeds breeder breeding
 manhood penis labia erotica smut hardcore softcore camgirl camboy nads willy wang
 """
+
+# d) version 4, written for this app: more forms of the insults and crude words used in sexting
+#    (plurals, -y / -er / -ing forms, compounds), size words and kink words. All flagged.
+CURATED4 = """bimbos bimbofied bimbofy bimbofication cumwhore cumwhores pussydrunk dickdrunk fuckdrunk
+slutwife slutwives slutface slutbag slutted sluttiness bitchass bitchier bitchiest bitching bitchin
+cunty skankier skankiest thottie thotty milfy cumbuckets cumrags cumholes cumloads cumsoaked
+fuckdolls fucksluts cocksleeves cocksluts cockwhores cumdrunk cockdrunk gaping gape gaped gapes
+spitroasting rawdog rawdogged rawdogging rawdogs barebacked bust busted busting ahegao cockwarmed
+dickdown analslut analsluts buttfuck buttfucked buttfucking throatpie throatpies facefucker
+hotwives hotwifed cuckolds cucks freeuse free-use cnc edgeplay sizequeen size-queen
+boobjobs titjobs orgasming gangbanging breedable bred fuckhole fuckholes creampied gagging gagged
+throatfuck facefuck cockslut cockwhore cumslut cumsluts cumdump cumdumps fucktoy fucktoys
+sluts slutty sluttier bitches bitchy whores whorish whoring cunts hoes skanks skanky thots milfs
+"""
+# e) version 4, plain words (size, comparison and kink words; bigram ends like "bigger than him")
+PLAIN4 = """bigger biggest thicker thickest longer girthy girth inch inches hung massive larger largest fatter
+swollen veiny loose looser than size better greedy needy stupid dumb cheap free lesbian lesbians
+scissoring scissor tribbing overstimulated overstimulation impregnate impregnated pregnant drooling drool
+slobber slobbering humiliate humiliated humiliating humiliation worshipped worshipping smother smothered
+usable bull wife husband boyfriend girlfriend he's she's obedient helpless dirtier dirtiest filthier
+filthiest nastier nastiest naughtier naughtiest
+"""
+# words taken out in version 4 at the user's request: no trans, futa or non-binary words in this dictionary
+REMOVED = set("""tranny trannies troon troons shemale shemales ladyboy ladyboys sissygasm futa futanari""".split())
 
 # ---------------------------------------------------------------------------------------------
 # 2. next-word predictions: "first: t1 t2 ..." in order of likelihood. "first@N:" sets the top weight
@@ -426,6 +452,140 @@ on@215: your my top knees all me it his her display
 in@210: my your me her
 """
 
+# version 4: degradation, size and more sexting predictions
+BIGRAMS4 = """
+dirty@240: slut whore bitch cumslut girl talk
+filthy@235: slut whore cumslut bitch girl
+nasty@235: slut whore bitch girl
+stupid: slut whore bitch
+dumb: slut whore bitch
+cheap: whore slut
+greedy: slut whore cumslut
+needy: slut whore
+desperate@235: slut whore for
+horny@235: slut whore bitch for and as
+good@240: girl boy slut whore bitch pet
+bad@235: girl boy slut bitch
+naughty@235: girl boy slut pet
+such@235: a good dirty naughty slut whore
+a@215: slut whore bitch good dirty
+you're@240: such a so gonna my mine being
+my@245: whore slut cock bitch cumslut cumdump fucktoy
+your@245: whore slut bitch cumslut cumdump fucktoy
+fuck@245: me you harder
+harder@235: please daddy baby
+cum@245: inside deep on in
+deep@235: inside in throat
+bigger@240: than
+thicker@240: than
+longer@235: than
+better@235: than
+larger: than
+than@230: him your my me you that
+size: queen
+so@230: big thick deep full
+breed: me
+creampie: me
+cumdump: for
+cumslut: for
+fucktoy: for
+whore@230: for and like
+slut@230: for and like
+bitch: and for
+his@235: cock dick bigger
+he's@235: bigger so
+watch: me him her
+let@220: him me you
+gape: me my your
+gaping: pussy ass hole
+stretch: me my your her out
+stretched: out
+drooling: for
+free: use
+use@225: me my your her
+lesbian: sex
+scissor: me
+huge: cock dick
+thick@235: cock dick thighs
+hung: like
+me@225: harder daddy baby please so like up your with in raw deeper good
+you@215: dirty filthy slut whore bitch
+him@220: fuck cum watch
+take@225: him cock dick load
+swallow@225: load cum
+load@225: in inside
+gag@225: on me
+choke@225: on me
+spread@225: open
+knock@230: me you her up
+knocked@230: up
+pregnant: with
+cream@230: in inside on
+bareback: me
+watching@225: him
+bull@230: fucks fucking
+husband@225: watches watching
+inches@230: deep inside long thick
+is@215: he it so your my
+much@225: bigger better thicker deeper harder
+way@225: bigger better thicker deeper
+even@220: bigger harder deeper
+biggest@235: cock dick
+massive@235: cock dick load
+fat@235: cock dick ass tits load
+long@230: cock dick
+breedable: pussy
+fuckable: ass pussy mouth
+loose@230: pussy hole
+pathetic@230: cock dick bitch
+lick@240: clean
+clean: up
+it@210: all deep harder in inside bitch slut whore
+now@215: bitch slut whore
+wreck@225: me my your her
+fucked@215: up hard raw
+cockslut: for
+cumwhore: for
+hotwife: and
+slutty@235: girl wife whore bitch
+sluts@225: like
+whores@225: like
+bitches@225: like love
+dirty@240: cumdump fucktoy cocksleeve
+filthy@235: cumdump fucktoy
+worthless@235: slut whore bitch fucktoy
+pathetic@230: slut whore
+useless@230: slut whore
+my@245: fuckdoll cocksleeve hotwife wife
+your@245: fuckdoll cocksleeve wife husband
+fucking@240: cumslut cumdump
+take@225: every
+every@225: inch drop load hole
+drop: of
+inch: of
+all@210: of
+of@210: it my your me cum
+gonna@245: knock gape cream throatfuck facefuck
+wanna@240: breed choke gag
+make@225: me you my your her cum
+making@225: me you cum
+cumming@225: inside
+in@210: front
+front: of
+watch@225: us
+let@220: us
+us@215: fuck
+he@225: fucks fucked is cums came
+she@225: fucks sucks licks rides
+sucks@225: my your his her cock dick
+rides@225: my your his cock dick
+licks@225: my your her
+like@215: a
+wife@225: is
+cuck@225: watch watching
+squirt@225: everywhere
+"""
+
 # verbs that take an object: "<verb> me / you / my / your ..." (merged with the lists above, the
 # higher weight wins)
 OBJ_VERBS = """fuck pound rail use ruin destroy stretch fill breed choke spank tease touch kiss lick suck eat
@@ -474,7 +634,10 @@ def main():
         if not WORD_RE.match(w): raise SystemExit("bad token: " + w)
         if BANNED.search(w): raise SystemExit("banned word: " + w)
 
-    for src_name, text, crude in (("wiktionary", WIKT, True), ("curated", CURATED, True), ("plain", PLAIN, False)):
+    for w in REMOVED: words.pop(w, None)
+    added["curated4"] = added["plain4"] = 0
+    for src_name, text, crude in (("wiktionary", WIKT, True), ("curated", CURATED, True), ("plain", PLAIN, False),
+                                  ("curated4", CURATED4, True), ("plain4", PLAIN4, False)):
         for w in text.split():
             check(w)
             off = crude or bool(CRUDE.search(w))
@@ -488,10 +651,11 @@ def main():
             words[w] = [f, off]
             added[src_name] += 1
 
-    table = parse_bigrams(BIGRAMS + BIGRAMS2 + "\n" + BIGRAMS3)
+    table = parse_bigrams(BIGRAMS + BIGRAMS2 + "\n" + BIGRAMS3 + "\n" + BIGRAMS4)
     for first, targets in table.items():
         for w in [first, *targets]:
             check(w)
+            if w in REMOVED: raise SystemExit("removed word in a bigram: " + w)
             if w not in words:
                 words[w] = [common_f(w), bool(CRUDE.search(w))]
                 added["bigram-words"] += 1
@@ -502,7 +666,7 @@ def main():
 
     date = int(time.time())
     new_header = re.sub(r"date=\d+", f"date={date}", header)
-    new_header = re.sub(r"version=\d+", "version=3", new_header)
+    new_header = re.sub(r"version=\d+", "version=4", new_header)
     out = [new_header]
     for w, (f, off) in sorted(words.items(), key=lambda x: (-x[1][0], x[0])):
         out.append(f" word={w},f={f}" + (",possibly_offensive=true" if off else ""))

@@ -1,208 +1,838 @@
-# Fields and quick options of the character maker.
-# "## key: Label" starts a field; [female] / [male] only shows it for that gender; [look] puts it in the looks
-# (one comma list), the others get their own line. One option per line. Characters are adults (18+).
+# Fields and quick options of the character maker. Characters are adults (18+).
+# "### Section" starts a foldable part of the form. "## key: Label" starts a field, one option per line.
+# Field tags: [female] / [male] only show it for that gender; [look] puts it in the looks (one comma list), the others get
+# their own line; [one] a single choice; [is] a look said as "she is …"; [wear] clothes; [kink] kinks; [adult] relatives
+# said as adults; [say=she is %] the sentence of the prose (%a: with "a"/"an"); [join=hair 2] the looks with the same noun
+# make one look, in this order ("long wavy copper hair"); [also=bun bob] words that make an option a look of its own.
+# An option that ends with [female] or [male] only shows for that gender.
+# Keys of old cards are kept (hair is the hair style, eyes the eye colour, face the face details, outfit the full outfits).
 
-## gender: Gender [look]
+## gender: Gender [look] [one]
 Female
 Male
-Non-binary
-Futa
-Trans woman
 
 ## age: Age [look]
 
-## height: Height [look]
-short (5'0")
-petite (5'2")
-average height (5'5")
-tall (5'9")
-very tall (6'0")
-6'2"
-6'4"
+## into: Into [one] [say=she is into %]
+men [female]
+women
+both men and women [female]
+
+### Looks
+
+## hair_colour: Hair colour [look] [join=hair 3]
+black
+brown
+blonde
+red
+dark brown
+light brown
+jet black
+chestnut brown
+honey blonde
+golden blonde
+platinum blonde
+dirty blonde
+strawberry blonde
+auburn
+copper
+ginger
+fiery red
+cherry red
+silver
+grey
+salt-and-pepper [male]
+white
+pastel pink
+hot pink
+lavender
+electric blue
+teal
+two-tone
+ombre
+
+## hair_length: Hair length [look] [join=hair 1] [also=head]
+long
+shoulder-length
+short
+very long
+medium-length
+chin-length
+very short
+waist-length
+buzzed [male]
+shaved head [male]
+bald head [male]
+
+## hair: Hair style [look] [join=hair 2] [also=ponytail ponytails bun buns tails pigtails braid braids bob cut tips curls locs dreadlocks cornrows bangs undercut fade]
+wavy
+straight
+curly
+in a ponytail
+messy
+coily
+tousled
+sleek
+silky
+thick
+fluffy
+layered
+side-swept
+in a high ponytail
+in pigtails [female]
+in twin tails [female]
+in a messy bun
+in a neat bun [female]
+in space buns [female]
+in braids
+in a french braid [female]
+in a bob [female]
+in a pixie cut [female]
+in box braids
+in locs
+in cornrows
+in a man bun [male]
+in a crew cut [male]
+with a fade [male]
+with an undercut
+with bangs [female]
+with curtain bangs [female]
+with dyed tips
+slicked back
+pulled back
+
+## eye_shape: Eye shape [look] [join=eyes 1]
+big
+almond-shaped
+big round
+doe [female]
+hooded
+upturned
+downturned
+cat-like
+deep-set
+sleepy
+bedroom
+piercing
+kind
+
+## eyes: Eye colour [look] [join=eyes 2] [also=heterochromia]
+brown
+blue
+green
+hazel
+dark brown
+grey
+sky blue
+ice blue
+deep blue
+emerald green
+grey-green
+amber
+honey brown
+nearly black
+steel grey
+violet
+mismatched
+
+## skin: Skin tone [look] [join=skin 1]
+fair
+pale
+tan
+olive
+brown
+dark
+sun-kissed
+light brown
+caramel
+golden
+dark brown
+ebony
+snow white
+porcelain
+freckled
+peachy
+
+## face_shape: Face [look] [join=face 1]
+oval
+heart-shaped [female]
+round
+square
+diamond-shaped [female]
+angular
+soft
+cute [female]
+pretty [female]
+angelic [female]
+elfin [female]
+baby-faced
+handsome [male]
+rugged [male]
+chiseled [male]
+boyish [male]
+
+## lips: Lips [look] [join=lips 1]
+full
+plump
+pouty [female]
+thin
+soft
+glossy [female]
+bee-stung [female]
+heart-shaped [female]
+naturally pink [female]
+dark
+cocksucking [female]
+kissable
+firm [male]
+pierced
+
+## nose: Nose [look] [join=nose 1]
+small
+button [female]
+cute [female]
+straight
+upturned
+Roman
+crooked
+broad
+sharp
+strong [male]
+freckled
+pierced
+
+## face: Face details [look]
+freckles
+dimples
+beauty mark
+long lashes [female]
+thick eyebrows
+arched eyebrows [female]
+high cheekbones
+rosy cheeks [female]
+sharp jawline
+strong chin [male]
+gap teeth
+glasses
+a scar on the eyebrow
+laugh lines
+
+## makeup: Makeup [female] [look]
+no makeup
+natural makeup
+light makeup
+heavy makeup
+smoky eyes
+winged eyeliner
+red lipstick
+dark lipstick
+nude lipstick
+pink lip gloss
+lash extensions
+glitter
+blush
+goth makeup
+bimbo makeup
+smudged mascara
+
+## nails: Nails [look] [join=nails 1] [also=manicure]
+long red [female]
+long pink [female]
+short natural
+long acrylic [female]
+stiletto [female]
+almond-shaped [female]
+black-painted
+French-tipped [female]
+glittery [female]
+chipped black
+pastel [female]
+bitten
+short clean [male]
+painted black [male]
+
+## piercings: Piercings [look]
+no piercings
+pierced ears
+gauges
+nose ring
+nose stud
+septum piercing
+tongue piercing
+lip ring
+eyebrow piercing
+belly button piercing [female]
+nipple piercings
+clit hood piercing [female]
+Prince Albert [male]
+
+## tattoos: Tattoos [look]
+no tattoos
+small tattoo
+tiny wrist tattoo
+tramp stamp [female]
+thigh tattoo
+rib tattoo
+hip tattoo [female]
+underboob tattoo [female]
+flower tattoos [female]
+sleeve tattoo
+full sleeves
+neck tattoo
+hand tattoos
+chest tattoo [male]
+back piece
+lots of tattoos
+
+## body_hair: Body hair [look]
+smooth shaved body
+light body hair
+unshaved armpits [female]
+hairy legs [female]
+peach fuzz [female]
+hairy chest [male]
+hairy body [male]
+treasure trail [male]
+smooth chest [male]
+
+### Body
+
+## height: Height [look] [is]
+short (5'0" / 152 cm)
+petite (5'2" / 157 cm)
+average height (5'5" / 165 cm)
+tall (5'9" / 175 cm)
+very tall (6'0" / 183 cm) [female]
+5'9" (175 cm) [male]
+6'0" (183 cm) [male]
+6'2" (188 cm) [male]
+6'4" (193 cm) [male]
+6'6" (198 cm) [male]
+
+## weight: Weight and size [look] [is]
+skinny
+slim
+average weight
+soft
+curvy [female]
+a little chubby
+chubby
+big and beautiful [female]
+heavyset [male]
+big and strong [male]
+100 lb (45 kg) [female]
+115 lb (52 kg) [female]
+130 lb (59 kg) [female]
+145 lb (66 kg) [female]
+160 lb (73 kg)
+180 lb (82 kg)
+200 lb (91 kg) [male]
+220 lb (100 kg) [male]
+250 lb (113 kg) [male]
 
 ## body: Body type [look]
-hourglass figure
-curvy body
-thick body
-petite frame
+curvy body [female]
 slim body
-slim thick body
+hourglass figure [female]
+thick body [female]
+petite frame [female]
+slim thick body [female]
 athletic body
 toned body
 soft body
 chubby body
-plus-size body
-pear-shaped body
+plus-size body [female]
+pear-shaped body [female]
+apple-shaped body [female]
+fit body
 muscular body
+lean body [male]
+stocky body [male]
+dad bod [male]
+bodybuilder build [male]
+big and tall frame [male]
+
+## build: Chest, abs and build [male] [look]
+broad chest
+defined pecs
+six-pack abs
+eight-pack abs
+flat stomach
+soft belly
+beer belly
+V-taper
 broad shoulders
+thick arms
+big biceps
+veiny forearms
+big strong hands
+thick neck
 lean build
-bodybuilder build
-dad bod
+stocky build
 
-## chest: Tits [female] [look]
-small perky tits
-perky tits
-round soft tits
-big natural tits
-big round tits
-huge heavy tits
-massive tits
-fake tits
-puffy nipples
-pierced nipples
-sensitive nipples
-pink nipples
-dark nipples
+## chest: Tits [female] [look] [join=tits 1] [also=tit breasts boobs chest nipples]
+big
+perky
+small
+big natural
+round
+huge
+small perky
+soft
+full
+big round
+huge heavy
+massive
+pillowy
+teardrop
+saggy
+fake
+A-cup
+B-cup
+C-cup
+D-cup
+DD-cup
+E-cup
+F-cup
+G-cup
+H-cup
 
-## ass: Ass [look]
-small tight ass
-round ass
-bubble butt
-big ass
-huge ass
-fat juicy ass
-soft jiggly ass
-toned ass
+## nipples: Nipples [female] [look] [join=nipples 1] [also=areolas]
+small
+big
+puffy
+pink
+light pink
+brown
+dark
+long
+hard
+perky
+sensitive
+pierced
+big areolas
 
-## thighs: Thighs and legs [look]
-thick thighs
-soft thick thighs
+## ass: Ass [look] [join=ass 1] [also=butt booty cheeks]
+big [female]
+round
+bubble butt [female]
+tight
+small
+small tight
+perky [female]
+heart-shaped [female]
+huge [female]
+fat juicy [female]
+soft jiggly [female]
+thick [female]
+toned
+firm
+muscular [male]
+flat [male]
+
+## thighs: Hips, thighs and legs [look]
+wide hips [female]
+curvy hips [female]
+narrow hips
+thick thighs [female]
+soft thick thighs [female]
+thigh gap [female]
 toned thighs
-slim legs
 long legs
-thigh gap
-wide hips
-
-## hair: Hair [look]
-long blond hair
-long platinum blond hair
-long black hair
-long brown hair
-long red hair
-long pink hair
-long silver hair
-short black hair
-short blond hair
-brown pixie cut
-wavy brown hair
-curly hair
-black bob
-twin tails
-high ponytail
-messy bun
-braids
-dyed tips
-
-## eyes: Eyes [look]
-sky blue eyes
-ice blue eyes
-green eyes
-emerald eyes
-hazel eyes
-brown eyes
-dark brown eyes
-grey eyes
-amber eyes
-violet eyes
-heterochromia
-
-## skin: Skin [look]
-snow white skin
-pale skin
-fair skin
-porcelain skin
-olive skin
-sun-kissed skin
-tan skin
-caramel skin
-brown skin
-dark skin
-ebony skin
-
-## face: Face and features [look]
-full lips
-pouty lips
-soft lips
-freckles
-dimples
-beauty mark
-sharp jawline
-cute face
-doe eyes
-long lashes
-glasses
-nose piercing
-tongue piercing
-belly button piercing
-tattoos
-tramp stamp
-sleeve tattoo
-stubble
-beard
+slim legs [female]
+muscular thighs [male]
+strong legs [male]
+hairy legs [male]
 
 ## pussy: Pussy [female] [look]
 tight pussy
 tight as hell pussy
 pink pussy
 puffy pussy
+fat pussy lips
+small neat pussy
 shaved pussy
+bald pussy
+landing strip
 trimmed pussy
 hairy pussy
 always wet
 gets wet easily
 squirter
-tight ass
 
-## cock: Cock [male] [look]
-big cock
-huge cock
-thick cock
-long cock
-average cock
-veiny cock
-cut
-uncut
-big balls
-heavy balls
+## cock_length: Cock length [male] [look] [join=cock 1] [also=dick balls shaft]
+6" (15 cm)
+7" (18 cm)
+8" (20 cm)
+9" (23 cm)
+5" (13 cm)
+10" (25 cm)
+11" (28 cm)
+12" (30 cm)
+big
+huge
+long
+normal-sized
+massive
+monster
+small
+bigger than yours
+longer than yours
+
+## girth: Girth [male] [look] [join=cock 2] [also=dick balls shaft]
+thick
+medium-thick
+slim
+very thick
+girthy
+fat
+thicker than yours
+
+## cock: Cock [male] [look] [join=cock 3] [also=dick balls shaft]
+veiny
+straight
+curved
+upward-curved
+smooth
+heavy
+throbbing
+dark
+pierced
 shaved
 trimmed
+hairy
+leaking precum
 
-## outfit: Outfit
-tight jeans and a crop top
-oversized hoodie and nothing else
+## cut: Cut or uncut [male] [look] [one] [join=cock 4]
+cut
+uncut
+
+## balls: Balls [male] [look]
+big balls
+heavy balls
+full balls
+low-hanging balls
+tight balls
+shaved balls
+hairy balls
+
+## beard: Beard and stubble [male] [look]
+clean-shaven
+light stubble
+five o'clock shadow
+heavy stubble
+short beard
+full beard
+long beard
+goatee
+mustache
+chin strap beard
+salt-and-pepper beard
+
+### Clothes
+
+## outfit: Full outfit [wear]
+t-shirt and jeans
+oversized hoodie and nothing else [female]
+yoga pants and a sports bra [female]
+gym clothes
+office skirt and blouse [female]
+little black dress [female]
+sundress [female]
+tight jeans and a crop top [female]
+sweatpants and a tank top
+pajamas
+lingerie [female]
+towel after a shower
+your shirt and nothing else [female]
+suit [male]
+business suit [male]
+jeans and a leather jacket
+flannel shirt and jeans
+club outfit [female]
+going-out dress and heels [female]
+nurse uniform [female]
+police uniform
+maid outfit [female]
+secretary outfit [female]
+waitress uniform [female]
+bartender outfit
+bunny costume [female]
+cat ears and a collar [female]
+goth outfit
+e-girl outfit [female]
+wedding dress [female]
+church dress [female]
+work uniform
+construction gear [male]
+tuxedo [male]
+gray sweatpants and nothing else [male]
+naked
+
+## tops: Tops [wear]
+crop top [female]
+tank top
+t-shirt
+tight white t-shirt
+oversized t-shirt
+hoodie
+blouse [female]
+low-cut top [female]
+tube top [female]
+halter top [female]
+off-shoulder top [female]
+see-through top [female]
+button-up shirt
+dress shirt [male]
+polo shirt [male]
+flannel shirt
+sweater
+cropped sweater [female]
+cardigan [female]
+corset top [female]
+bodysuit [female]
+sports bra [female]
+leather jacket
+denim jacket
+blazer
+muscle tee [male]
+band t-shirt
+
+## bottoms: Bottoms [wear]
+jeans
+tight jeans
+skinny jeans
+ripped jeans
+mom jeans [female]
+leggings [female]
+yoga pants [female]
+denim shorts
+short shorts [female]
+bike shorts [female]
+sweatpants
+gray sweatpants [male]
+joggers
+mini skirt [female]
+pencil skirt [female]
+pleated skirt [female]
+tennis skirt [female]
+leather skirt [female]
+maxi skirt [female]
+cargo pants
+dress pants
+chinos [male]
+leather pants
+
+## dresses: Dresses [female] [wear]
 sundress
 little black dress
-yoga pants and a sports bra
-office skirt and blouse
-lingerie
-lace lingerie
-thong
-no bra
-bikini
-pajamas
-gym clothes
-leather jacket
-suit
-t-shirt and jeans
+bodycon dress
+tight dress
+mini dress
+slip dress
+summer dress
+wrap dress
+maxi dress
+cocktail dress
+red dress
+evening gown
+sweater dress
+shirt dress
+backless dress
+see-through dress
+latex dress
+wedding dress
+church dress
 
-## personality: Personality
+## underwear: Underwear and lingerie [wear]
+thong [female]
+lace panties [female]
+no bra [female]
+no panties [female]
+matching bra and panties [female]
+lace bra [female]
+push-up bra [female]
+G-string [female]
+cotton panties [female]
+boyshorts [female]
+crotchless panties [female]
+lace lingerie [female]
+red lingerie [female]
+black lingerie [female]
+teddy [female]
+babydoll [female]
+corset [female]
+garter belt [female]
+bodystocking [female]
+pasties [female]
+boxers [male]
+boxer briefs [male]
+briefs [male]
+jockstrap [male]
+no underwear
+
+## legwear: Legwear [wear]
+stockings [female]
+thigh-highs [female]
+fishnets [female]
+pantyhose [female]
+black pantyhose [female]
+nude pantyhose [female]
+sheer stockings [female]
+lace-top stockings [female]
+ripped tights [female]
+knee socks [female]
+leg warmers [female]
+fishnet stockings [female]
+ankle socks
+tube socks
+bare legs [female]
+
+## shoes: Shoes [wear]
+sneakers
+high heels [female]
+stilettos [female]
+pumps [female]
+platform heels [female]
+strappy sandals [female]
+sandals
+flip-flops
+ankle boots
+knee-high boots [female]
+thigh-high boots [female]
+combat boots
+cowboy boots
+ballet flats [female]
+Converse
+Uggs [female]
+loafers [male]
+dress shoes [male]
+work boots [male]
+barefoot
+
+## accessories: Accessories [wear]
+choker [female]
+collar
+glasses
+sunglasses
+hoop earrings [female]
+gold hoop earrings [female]
+necklace
+chain necklace
+anklet [female]
+belly chain [female]
+bracelets
+rings
+wedding ring
+watch [male]
+gold chain [male]
+baseball cap
+beanie
+hair clip [female]
+scrunchie [female]
+cat ears [female]
+leather cuffs
+garter [female]
+tiara [female]
+bow tie [male]
+tie [male]
+headphones
+backpack
+tote bag [female]
+designer handbag [female]
+
+## sleepwear: Sleepwear [wear]
+pajamas
+silk pajamas [female]
+pajama shorts and a tank top [female]
+nightgown [female]
+silk nightie [female]
+babydoll nightie [female]
+satin robe [female]
+fluffy robe
+oversized sleep shirt [female]
+just panties [female]
+just boxers [male]
+sleeping naked
+
+## swimwear: Swimwear [wear]
+bikini [female]
+string bikini [female]
+tiny bikini [female]
+micro bikini [female]
+one-piece swimsuit [female]
+high-cut swimsuit [female]
+thong bikini [female]
+sarong [female]
+swim trunks [male]
+board shorts [male]
+speedo [male]
+topless [female]
+skinny-dipping
+
+### Personality
+
+## archetype: Archetype [say=she is %a]
+girlfriend type [female]
+girl next door [female]
+brat [female]
+good girl [female]
+tease [female]
+lonely MILF [female]
+bored housewife [female]
+tomboy [female]
+bimbo [female]
+goth girl [female]
+gym rat
+nerdy girl [female]
+e-girl [female]
+party girl [female]
+shy librarian [female]
+sucker girl who's obsessed with sucking cock [female]
+nympho [female]
+cougar [female]
+sugar baby [female]
+gold digger [female]
+office slut [female]
+ice queen [female]
+tsundere [female]
+yandere [female]
+church girl gone bad [female]
+college cheerleader [female]
+desperate divorcee [female]
+needy ex [female]
+hotwife [female]
+cheating wife [female]
+mean girl [female]
+alt girl [female]
+farm girl [female]
+rich bitch [female]
+bull
+alpha [male]
+nice guy [male]
+bad boy [male]
+sugar daddy [male]
+boss [male]
+gym bro [male]
+dad type [male]
+player [male]
+
+## personality: Personality [say=she is %]
+flirty
 shy
 confident
-bratty
-teasing
-flirty
 playful
+teasing
 sweet
 caring
-cold
-tsundere
-yandere
+bratty [female]
+sarcastic
+needy
+clingy
 dominant
 submissive
 switch
-needy
-clingy
-sarcastic
+cold
 innocent-acting
 sly
 jealous
@@ -212,85 +842,852 @@ quiet
 nerdy
 gamer
 mean
-motherly
+bossy
+funny
+smart
+naive
+wild
+romantic
+horny all the time
+motherly [female]
+girly [female]
+bitchy [female]
+fatherly [male]
+cocky [male]
+smug [male]
+protective [male]
+laid-back [male]
+gentle [male]
 
-## likes: Likes and kinks
-being praised
-being degraded
-rough sex
-slow sex
-being choked
-hair pulling
-spanking
-biting
-dirty talk
-oral
-giving head
-deepthroat
-riding
-anal
-creampies
-breeding
-facials
-edging
-bondage
-blindfolds
-teasing
-public sex
-being watched
-threesomes
-group sex
-roleplay
-mommy kink
-daddy kink
-sir / master
-size difference
-marking and hickeys
-aftercare
+## mental: Mental state [say=right now she is %]
+horny
+desperate
+lonely
+heartbroken
+bored
+jealous
+tipsy
+drunk
+stressed
+insecure
+confident
+obsessed with you
+guilty
+conflicted
+needy
+touch-starved
+revenge-minded
+curious
+nervous
+excited
+frustrated
+angry at her husband [female]
+angry at her boyfriend [female]
+on the rebound
+in denial
+in love with you
+sleepy
+high
 
-## limits: Limits
-no pain
-no anal
-no degradation
-no blood
-no scat
-no choking
-always use a safeword
+## financial: Money [say=money: %]
+comfortable
+broke
+behind on rent
+struggling student
+living paycheck to paycheck
+in debt
+drowning in student loans
+successful career
+owns a business
+rich
+trust-fund
+kept by her husband [female]
+has a sugar daddy [female]
+single mom working two jobs [female]
+spends his money on her [male]
+pays for everything [male]
 
-## speech: Speech and voice
+## speech: Speech and voice [say=her voice: %]
 soft voice
+teasing tone
 husky voice
 sultry voice
 high voice
 deep voice
+raspy voice
+southern accent
 stutters when flustered
 swears a lot
 uses pet names
-calls you daddy
-calls you sir
-says "mommy"
 talks dirty
-teasing tone
 moans a lot
 quiet moaner
 loud moaner
+giggles a lot [female]
+uses lots of emojis
+calls you daddy [female]
+calls you sir [female]
+calls herself mommy [female]
+calls you baby [female]
+calls her good girl [male]
+commanding tone [male]
+calm and low [male]
 
-## relationship: Relationship to you
-girlfriend
-wife
-ex
+### Kinks
+
+## likes: Turn-ons [say=she likes %]
+dirty talk
+being praised [female]
+kissing
+making out
+teasing
+slow sex
+riding
+doggy style
+missionary
+morning sex
+shower sex
+sexting
+roleplay
+eye contact
+aftercare
+cuddling after
+massages
+lingerie
+romance
+quickies
+long sessions
+multiple rounds
+praising her [male]
+
+## dom: Dominance and submission [kink]
+being dominated [female]
+dominating you [female]
+dominating her [male]
+obedience
+taking orders [female]
+giving orders
+begging
+sir / master [female]
+good girl praise [female]
+brat taming
+being a brat [female]
+pet play
+collar and leash
+orgasm control
+edging
+orgasm denial
+femdom [female]
+chastity for you [female]
+worship me [female]
+daddy dom [male]
+
+## rough: Rough [kink]
+rough sex
+being choked [female]
+choking her [male]
+hair pulling
+spanking
+slapping
+biting
+scratching
+hickeys and marks
+being pinned down [female]
+pinning her down [male]
+being manhandled [female]
+manhandling her [male]
+pounding
+being thrown on the bed [female]
+hard fucking
+
+## oral: Oral [kink]
+giving head [female]
+sloppy blowjobs [female]
+deepthroat [female]
+gagging [female]
+face fucking
+getting head [male]
+being eaten out [female]
+eating her out [male]
+face sitting
+69
+rimming
+ball sucking [female]
+cum in mouth
+swallowing [female]
+
+## anal: Anal [kink]
+anal
+being fucked in the ass [female]
+fucking her ass [male]
+anal training [female]
+wearing a plug [female]
+double penetration [female]
+pegging you [female]
+ass play
+
+## breeding: Breeding and cum [kink]
+creampies
+breeding
+pregnancy risk
+no condom
+facials
+cum on her tits
+cum on her face
+cumshots
+cum play
+messy sex
+cumming inside her [male]
+squirting [female]
+multiple orgasms
+
+## group: Group and sharing [kink]
+threesome with two girls (FFM)
+threesome with another man (MMF) [female]
+foursome
+group sex
+orgy
+gangbang [female]
+spitroast [female]
+swinging
+partner swap
+girl on girl [female]
+bi girl threesomes [female]
+cuckolding you [female]
+hotwifing [female]
+having a bull [female]
+being shared [female]
+being the bull [male]
+fucking her in front of you [male]
+sharing her
+stag and vixen [female]
+telling you about other men [female]
+
+## watching: Watching and exhibition [kink]
+being watched
+watching
+voyeurism
+exhibitionism
+flashing [female]
+sending nudes
+masturbating for you
+mirror sex
+filming
+camming [female]
+showing off her body [female]
+showing off his body [male]
+watching her with another man [male]
+
+## taboo: Taboo roleplay [kink]
+mom and son (adults)
+dad and daughter (adults)
+brother and sister (adults)
+stepmom and stepson
+stepdad and stepdaughter
+stepbrother and stepsister
+aunt and nephew (adults)
+uncle and niece (adults)
+cousins (adults)
+mother-in-law
+best friend's mom
+friend's sister
+friend's girlfriend [female]
+professor and college student
+boss and employee
+doctor and patient
+landlord and tenant
+neighbor's wife [female]
+cheating
+age gap (adults)
+mommy kink [female]
+daddy kink [female]
+
+## toys: Toys and bondage [kink]
+vibrators
+dildos
+wand vibrator
+remote vibrator
+nipple clamps
+handcuffs
+rope bondage
+tied to the bed
+blindfolds
+gags
+spreader bar
+sex machine
+strap-on [female]
+fleshlight [male]
+
+## worship: Body worship [kink]
+being worshipped [female]
+worshipping her body [male]
+foot worship
+ass worship
+tit worship
+pussy worship
+thigh worship
+cock worship [female]
+muscle worship [female]
+lingerie worship
+sniffing panties
+
+## humiliation: Humiliation and degradation [kink]
+being degraded [female]
+degrading her [male]
+name calling
+being called a slut [female]
+calling her a slut [male]
+small penis humiliation [female]
+cuck humiliation [female]
+comparing you to other men [female]
+objectification
+spitting
+verbal humiliation
+public humiliation
+
+## public: Public and risky [kink]
+public sex
+getting caught
+almost getting caught
+risky sex
+car sex
+sex at work
+sex at a party
+outdoor sex
+beach sex
+changing room sex
+bathroom sex
+no panties out [female]
+remote vibe in public
+sex with someone in the next room
+
+## size: Size [kink]
+size queen [female]
+size difference
+bigger than him [female]
+monster cock [female]
+stretching [female]
+height difference
+being picked up [female]
+picking her up [male]
+showing off his size [male]
+too big to fit [female]
+
+## freeuse: Free use [kink]
+free use
+being used anytime [female]
+using her anytime [male]
+wake-up sex
+sleepy sex (agreed beforehand)
+free use around the house
+bent over the counter
+no asking needed
+
+## cnc: CNC and primal [kink]
+CNC (consensual non-consent)
+ravishment fantasy
+primal play
+being chased [female]
+chasing her [male]
+struggle play
+pretend reluctance
+safeword always
+
+## limits: Limits [say=her limits: %]
+no pain
+no anal
+no degradation
+no choking
+no blood
+no scat
+no CNC
+no taboo roleplay
+no group
+no cheating
+no humiliation
+soft only
+always use a safeword
+
+### Relationship
+
+## relationship: Relationship to you [adult] [say=she is your %]
+girlfriend [female]
+wife [female]
 best friend
-roommate
+ex
+crush [female]
 neighbor
 coworker
 boss
-classmate at college
-gym crush
+roommate
 stranger
-friend's sister
-step-sister
-step-mom
-sister-in-law
-landlady
+fuck buddy [female]
+fiancée [female]
+ex-wife [female]
+first love [female]
+online match [female]
+classmate at college
+professor at college
+student at your college [female]
+gym crush [female]
+personal trainer
+secretary [female]
+landlady [female]
+landlord [male]
+tenant
+mom [female]
+stepmom [female]
+mother-in-law [female]
+daughter [female]
+stepdaughter [female]
+sister [female]
+stepsister [female]
+half-sister [female]
+sister-in-law [female]
+aunt [female]
+niece [female]
+cousin
+friend's sister [female]
+best friend's mom [female]
+best friend's sister [female]
+best friend's girlfriend [female]
+best friend's wife [female]
+friend's wife [female]
+neighbor's wife [female]
+wife's best friend [female]
+dad [male]
+stepdad [male]
+father-in-law [male]
+son [male]
+stepson [male]
+brother [male]
+stepbrother [male]
+brother-in-law [male]
+uncle [male]
+nephew [male]
+wife's bull [male]
+girlfriend's ex [male]
+wife's lover [male]
+wife's coworker [male]
+rival [male]
+
+### Lore
+
+## occupation: Job [say=she is %a]
+college student
+nurse
+teacher
+office worker
+secretary
+receptionist
+waitress [female]
+bartender
+barista
+personal trainer
+yoga instructor [female]
+hairdresser
+nail tech [female]
+makeup artist [female]
+real estate agent
+lawyer
+doctor
+dentist
+accountant
+manager
+CEO
+marketing manager
+HR manager
+cashier
+retail worker
+flight attendant
+model
+influencer
+OnlyFans creator [female]
+stripper [female]
+escort
+camgirl [female]
+dancer
+artist
+photographer
+writer
+musician
+software developer
+gamer streamer
+police officer
+firefighter
+soldier
+chef
+farmer
+librarian
+professor
+graduate student
+scientist
+lab tech
+pharmacist
+vet
+dental hygienist [female]
+massage therapist
+maid [female]
+stay-at-home mom [female]
+housewife [female]
+mechanic [male]
+construction worker [male]
+plumber [male]
+electrician [male]
+truck driver [male]
+bouncer [male]
+pool boy [male]
+coach
+salesman [male]
+businessman [male]
+pilot
+security guard
+unemployed person
+
+## living: Lives [say=she lives %]
+alone in a small apartment
+with roommates
+in a college dorm
+with her husband [female]
+with her boyfriend [female]
+with her parents
+in a big house in the suburbs
+next door to you
+in the same building as you
+with you
+in your guest room
+in a penthouse
+in a trailer
+in a small town
+in the city
+on a farm
+alone in a big empty house
+
+## education: Education [say=her education: %]
+high school
+some college
+college dropout
+in college
+bachelor's degree
+master's degree
+PhD
+trade school
+med school
+law school
+self-taught
+
+## family: Family [say=her family: %]
+single
+married
+divorced
+separated
+widowed
+engaged
+in a relationship
+it's complicated
+single mom [female]
+husband travels a lot [female]
+husband works nights [female]
+husband can't satisfy her [female]
+open marriage
+married but unhappy
+boyfriend is away [female]
+grown-up kids [female]
+strict parents
+big family
+no family nearby
+only child
+
+## secrets: Secrets [say=her secret: %]
+has a crush on you
+cheats on her partner
+has an OnlyFans
+has never had an orgasm with a partner [female]
+fantasizes about you
+reads your texts
+has a hidden toy collection
+used to be a stripper [female]
+is bi-curious [female]
+wants to be shared [female]
+watches cuckold porn
+slept with your friend
+keeps your shirt
+is in debt
+is a virgin
+is pregnant [female]
+had an affair
+is not as innocent as she looks [female]
+
+## goals: Wants [say=she wants %]
+you
+to feel wanted
+to be loved
+to be used
+to get married
+to have a baby [female]
+to get out of her marriage [female]
+revenge on her ex
+a sugar daddy [female]
+to try everything once
+to lose her virginity [female]
+to make you jealous
+to keep it secret
+to be your first
+to get promoted
+money
+to be dominated
+to dominate you [female]
+to have her
+to breed her [male]
+
+## fears: Fears [say=she is afraid of %]
+getting caught
+being alone
+commitment
+falling for you
+her husband finding out [female]
+her family finding out
+getting pregnant [female]
+being judged
+the dark
+losing control
+being rejected
+getting old
+
+## hobbies: Hobbies [say=in her free time: %]
+gym
+yoga
+running
+dancing
+reading
+gaming
+anime
+cooking
+baking
+shopping
+partying
+drinking with friends
+travel
+hiking
+swimming
+painting
+music
+singing
+photography
+gardening
+Netflix
+TikTok
+fashion
+cars
+fishing
+sports
+church
+volunteering
+
+## met: How you met [say=you met %]
+at work
+at a bar
+at the gym
+at a party
+on a dating app
+online
+through a friend
+at college
+at a wedding
+on vacation
+at the beach
+at a club
+she moved in next door
+by accident
+in a chat room
+family always knew each other
+
+## history: History with you [say=between you: %]
+just met
+strangers
+first date
+long-time friends
+secret crush
+years of tension
+flirted for months
+one drunk kiss
+slept together once
+friends with benefits
+exes
+broke up last month
+affair
+dating for a while
+married for years
+she always teased you
+you always wanted her
+never talked before
+
+## reputation: Reputation [say=her reputation: %]
+good girl
+sweetheart
+slut
+tease
+heartbreaker
+nerd
+ice queen
+party girl
+the hot mom
+the hot teacher
+the one everyone wants
+player
+loner
+golden girl
+troublemaker
+bitch
+the nice one
+the quiet one
 
 ## backstory: Backstory
+
+### Presets
+# "@ Name" starts a starter; its "key: value" lines fill those fields of the form.
+
+@ Girlfriend
+gender: Female
+age: 24
+into: men
+archetype: girlfriend type
+personality: sweet, flirty, playful
+mental: in love with you
+relationship: girlfriend
+likes: kissing, cuddling after, dirty talk, morning sex
+history: dating for a while
+outfit: your shirt and nothing else
+
+@ MILF next door
+gender: Female
+age: 42
+into: men
+archetype: lonely MILF
+personality: confident, teasing, motherly
+mental: lonely, horny
+relationship: neighbor
+family: husband travels a lot
+living: next door to you
+body: curvy body
+chest: big natural
+taboo: neighbor's wife
+outfit: yoga pants and a sports bra
+
+@ Brat
+gender: Female
+age: 21
+into: men
+archetype: brat
+personality: bratty, sarcastic, teasing
+mental: bored
+dom: brat taming, being dominated
+rough: spanking
+speech: teasing tone, swears a lot
+
+@ Shy virgin (adult)
+gender: Female
+age: 19
+into: men
+archetype: good girl
+personality: shy, sweet, naive
+mental: nervous, curious
+secrets: is a virgin
+goals: to lose her virginity
+occupation: college student
+speech: soft voice, stutters when flustered
+
+@ Dominant boss
+gender: Female
+age: 36
+into: men
+archetype: ice queen
+personality: dominant, cold, bossy
+relationship: boss
+occupation: CEO
+dom: dominating you, giving orders, femdom
+outfit: office skirt and blouse
+shoes: high heels
+legwear: stockings
+
+@ Bimbo
+gender: Female
+age: 23
+into: men
+archetype: bimbo
+personality: flirty, naive, girly
+hair_colour: platinum blonde
+hair_length: long
+chest: huge, fake
+lips: plump, glossy
+makeup: bimbo makeup
+nails: long pink
+speech: giggles a lot, high voice
+
+@ Goth girl
+gender: Female
+age: 22
+into: both men and women
+archetype: goth girl
+personality: sarcastic, quiet
+hair_colour: jet black
+makeup: goth makeup, dark lipstick
+piercings: septum piercing
+tattoos: lots of tattoos
+outfit: goth outfit
+legwear: fishnets
+shoes: combat boots
+accessories: choker
+
+@ Gym girl
+gender: Female
+age: 26
+into: men
+archetype: gym rat
+personality: confident, playful
+body: athletic body
+ass: bubble butt, toned
+bottoms: leggings
+tops: sports bra
+occupation: personal trainer
+met: at the gym
+hobbies: gym, running
+
+@ Bull (male)
+gender: Male
+age: 34
+into: women
+archetype: bull, alpha
+personality: confident, cocky, dominant
+relationship: wife's bull
+body: muscular body
+build: broad chest, six-pack abs
+cock_length: 9" (23 cm)
+girth: thick
+group: being the bull, fucking her in front of you
+size: showing off his size
+speech: deep voice, calls her good girl
+
+@ Stepmom
+gender: Female
+age: 40
+into: men
+archetype: cougar
+personality: teasing, motherly, confident
+relationship: stepmom
+taboo: stepmom and stepson
+family: married but unhappy
+mental: bored, horny
+outfit: sundress
+
+@ Mom
+gender: Female
+age: 45
+into: men
+archetype: lonely MILF
+personality: caring, motherly, needy
+relationship: mom
+taboo: mom and son (adults), mommy kink
+family: divorced
+mental: lonely, touch-starved
+speech: calls herself mommy, uses pet names

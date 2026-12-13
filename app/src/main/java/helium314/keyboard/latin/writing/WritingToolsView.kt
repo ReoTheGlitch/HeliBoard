@@ -48,7 +48,8 @@ import java.util.Locale
  * that runs on the phone, and an optional local AI model that fixes, rewrites or continues the text.
  */
 class WritingToolsView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
-    enum class Tab(val labelId: Int) { EDIT(R.string.writing_tab_edit), SOUNDS(R.string.writing_tab_sounds), CARDS(R.string.writing_tab_cards), STORY(R.string.writing_tab_story), CHECK(R.string.writing_tab_check), AI(R.string.writing_tab_ai) }
+    enum class Tab(val labelId: Int) { EDIT(R.string.writing_tab_edit), SOUNDS(R.string.writing_tab_sounds), CARDS(R.string.writing_tab_cards), CHECK(R.string.writing_tab_check), AI(R.string.writing_tab_ai),
+        STORY(R.string.writing_tab_story), PARTNERS(R.string.writing_tab_partners) }
 
     private val density = resources.displayMetrics.density
     private val gap = (4 * density).toInt()
@@ -108,6 +109,15 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         contentDescription = context.getString(R.string.writing_undo)
         setOnClickListener { feedback(it); undo() }
     } }
+    /** the panic button, see [panic] */
+    private val panicView by lazy { TextView(context).apply {
+        text = "🙈"
+        gravity = Gravity.CENTER
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+        setPadding(gap * 3, 0, gap * 3, 0)
+        contentDescription = context.getString(R.string.writing_panic)
+        setOnClickListener { feedback(it); panic() }
+    } }
 
     init {
         orientation = VERTICAL
@@ -127,6 +137,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
                 tag = "close"
             }, LayoutParams((44 * density).toInt(), LayoutParams.MATCH_PARENT))
             addView(undoView, 1, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+            addView(panicView, 2, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
             minimumHeight = (44 * density).toInt()
         }
         addView(header, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
@@ -159,6 +170,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     fun stop() {
         closeStoryApp()
+        WritingLock.touch(context.prefs())
         scope.coroutineContext.cancelChildren()
         cancelAi()
         // a check may still run in native code: close when it is done, not under it
@@ -172,6 +184,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     fun showTab(newTab: Tab) {
+        if (showLockIfLocked()) return
         if (content.childCount > 0) scrollPositions[tab] = scroll.scrollY
         if (newTab != tab) context.prefs().edit().putString(PREF_TAB, newTab.name).apply()
         tab = newTab
@@ -179,6 +192,14 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         Tab.entries.forEach { t ->
             tabRow.addView(tabView(context.getString(t.labelId), t == tab) { showTab(t) },
                 LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+        }
+        // there are more tabs than fit: the open one is scrolled into view
+        tabRow.post {
+            val selected = tabRow.getChildAt(Tab.entries.indexOf(tab)) ?: return@post
+            (tabRow.parent as? HorizontalScrollView)?.let { sv ->
+                if (selected.left < sv.scrollX || selected.right > sv.scrollX + sv.width)
+                    sv.smoothScrollTo(maxOf(0, selected.left - (sv.width - selected.width) / 2), 0)
+            }
         }
         (counter.parent as? ViewGroup)?.removeView(counter)
         content.removeAllViews()
@@ -189,10 +210,94 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             Tab.STORY -> showStory()
             Tab.CHECK -> showCheck()
             Tab.AI -> showAi()
+            Tab.PARTNERS -> showPartners()
         }
         val y = scrollPositions[tab] ?: 0
         scroll.scrollTo(0, y)
         scroll.post { scroll.scrollTo(0, y) }
+    }
+
+    // ---------- PIN lock and panic ----------
+    private val pin = StringBuilder()
+    private var pinMessage: String? = null
+
+    /** the PIN pad instead of everything when locked; true if it is shown */
+    private fun showLockIfLocked(): Boolean {
+        val prefs = context.prefs()
+        if (!WritingLock.isLocked(prefs)) {
+            WritingLock.touch(prefs)
+            panicView.visibility = VISIBLE
+            return false
+        }
+        cancelAi()
+        scrollPositions.clear()
+        tabRow.removeAllViews()
+        content.removeAllViews()
+        undoView.visibility = GONE
+        panicView.visibility = GONE
+        // what to do and the dots in one line, so the pad fits in the height of the keyboard
+        val dots = (0 until maxOf(WritingLock.MIN_DIGITS, pin.length)).joinToString(" ") { if (it < pin.length) "●" else "○" }
+        content.addView(TextView(context).apply {
+            text = (pinMessage ?: context.getString(R.string.writing_lock_enter_pin)) + "   " + dots
+            gravity = Gravity.CENTER
+            setTextColor(textColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setPadding(gap * 2, gap * 2, gap * 2, gap)
+        })
+        val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓")
+        keys.chunked(3).forEach { row ->
+            val line = LinearLayout(context).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER }
+            row.forEach { key ->
+                line.addView(chip(key, key == "✓", big = true) { pinKey(key) },
+                    LayoutParams((72 * density).toInt(), LayoutParams.WRAP_CONTENT).apply { setMargins(gap, gap, gap, gap) })
+            }
+            content.addView(line, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        }
+        scroll.scrollTo(0, 0)
+        return true
+    }
+
+    private fun pinKey(key: String) {
+        when (key) {
+            "⌫" -> if (pin.isNotEmpty()) pin.setLength(pin.length - 1)
+            "✓" -> return checkPin()
+            else -> if (pin.length < WritingLock.MAX_DIGITS) pin.append(key)
+        }
+        pinMessage = null
+        showTab(tab)
+    }
+
+    private fun checkPin() {
+        val prefs = context.prefs()
+        val wasPanic = WritingLock.isPanic(prefs)
+        val result = WritingLock.unlock(prefs, pin.toString())
+        pin.setLength(0)
+        pinMessage = when (result) {
+            WritingLock.Result.Ok -> null
+            WritingLock.Result.Wrong -> context.getString(R.string.writing_lock_wrong_pin)
+            is WritingLock.Result.Wait -> context.getString(R.string.writing_lock_wait, result.seconds)
+        }
+        if (result == WritingLock.Result.Ok) {
+            // crude suggestions come back
+            if (wasPanic) onSettingsChanged()
+            showTab(tab)
+            updateUndo()
+        } else showTab(tab)
+    }
+
+    /** closes the panel at once, turns spicy off in all apps and locks (with a PIN); the PIN undoes it */
+    fun panic() {
+        cancelAi()
+        aiRun = null
+        ideasRun = null
+        lastChange = null
+        lineAction = null
+        draftToRemove = null
+        pin.setLength(0)
+        pinMessage = null
+        WritingLock.panic(context.prefs())
+        onSettingsChanged()
+        onClose()
     }
 
     // ---------- undo ----------
@@ -260,6 +365,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             context.getString(R.string.writing_intensity) to { transform { WritingText.intensity(it) } },
             context.getString(R.string.writing_broken) to { transform(paragraph = true) { WritingText.broken(it) } },
         ))
+        section(R.string.writing_style, styleButtons())
         section(R.string.writing_pov, WritingText.Person.entries.map { p ->
             "→ ${p.subject}" to { transform(paragraph = true) { text ->
                 val from = WritingText.detectPerson(text)
@@ -274,6 +380,17 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         synonymFlow.removeAllViews()
         if (Thesaurus.isLoaded) showSynonyms(quiet = true)
     }
+
+    /** her texting style, on the selection or the paragraph */
+    private fun styleButtons(): List<Pair<String, () -> Unit>> = listOf(
+        "lowercase" to { transform(paragraph = true) { TextingStyle.lowercase(it, locale()) } },
+        context.getString(R.string.writing_style_no_punctuation) to { transform(paragraph = true) { TextingStyle.noPunctuation(it) } },
+        "pleaseee" to { transform(paragraph = true) { TextingStyle.stretched(it) } },
+        context.getString(R.string.writing_style_typos) to { transform(paragraph = true) { TextingStyle.typos(it) } },
+        context.getString(R.string.writing_style_emoji) to { transform(paragraph = true) { TextingStyle.emojiHeavy(it) } },
+        context.getString(R.string.writing_style_breathless) to { transform(paragraph = true) { TextingStyle.breathless(it) } },
+        "OHHH CAPS" to { transform(paragraph = true) { TextingStyle.capsMoans(it, locale()) } },
+    )
 
     private val synonymFlow by lazy { FlowLayout(context) }
 
@@ -517,8 +634,17 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val tools = LinearLayout(context).apply { orientation = HORIZONTAL }
         listOf(CardKind.CHARACTER to R.string.writing_card_character, CardKind.BIBLE to R.string.writing_card_bible,
             CardKind.SNIPPET to R.string.writing_card_snippet).forEach { (kind, label) ->
-            tools.addView(chip("+ ${kind.icon} " + context.getString(label), false) { editCard(null, kind) }, rowParams())
+            tools.addView(chip("+ ${kind.icon} " + context.getString(label), false) {
+                // a new card gets the tag that is shown
+                editCard(null, kind, context.prefs().getString(PREF_CARD_TAG, null)?.takeIf { it in Cards.allTags(Cards.load(context)) })
+            }, rowParams())
         }
+        // cards made by an AI: the blank file to give it, and its reply from the clipboard
+        tools.addView(chip(context.getString(R.string.writing_cards_import_clipboard), false) { importFromClipboard() }, rowParams())
+        tools.addView(chip(context.getString(R.string.writing_cards_ai_template), false) {
+            WritingFileProvider.share(context, context.getString(R.string.writing_cards_ai_template_title), "cards-template.txt",
+                CardsText.template(context))
+        }, rowParams())
         val draftsOn = Drafts.enabled(context)
         tools.addView(chip(context.getString(if (draftsOn) R.string.writing_drafts_on else R.string.writing_drafts_off), draftsOn) {
             context.prefs().edit().putBoolean(Drafts.PREF, !draftsOn).apply()
@@ -542,6 +668,56 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         if (who.childCount > 0) content.addView(sideways(who), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         val cards = Cards.load(context)
+        val prefs = context.prefs()
+        val sort = if (prefs.getString(PREF_CARD_SORT, null) == CardSort.RECENT.name) CardSort.RECENT else CardSort.NAME
+        val tags = Cards.allTags(cards)
+        // a tag no card has any more shows all
+        val tag = prefs.getString(PREF_CARD_TAG, null)?.let { t -> tags.firstOrNull { it.equals(t, true) } }
+        if (cards.isNotEmpty()) {
+            // how the cards are sorted, and which tag is shown
+            val organise = LinearLayout(context).apply { orientation = HORIZONTAL }
+            organise.addView(chip(context.getString(if (sort == CardSort.RECENT) R.string.writing_cards_sort_recent else R.string.writing_cards_sort_name), false) {
+                prefs.edit().putString(PREF_CARD_SORT, (if (sort == CardSort.RECENT) CardSort.NAME else CardSort.RECENT).name).apply()
+                showTab(Tab.CARDS)
+            }, rowParams())
+            // the keyboard is not there to type into a search box, so cards are found by their first letter
+            organise.addView(chip("🔍", cardLetters) {
+                cardLetters = !cardLetters
+                cardLetter = null
+                showTab(Tab.CARDS)
+            }.apply { contentDescription = context.getString(R.string.writing_cards_find) }, rowParams())
+            if (tags.isNotEmpty()) {
+                organise.addView(chip(context.getString(R.string.writing_cards_all), tag == null) {
+                    prefs.edit().remove(PREF_CARD_TAG).apply()
+                    showTab(Tab.CARDS)
+                }, rowParams())
+                tags.forEach { t ->
+                    organise.addView(chip("🏷 $t", t == tag) {
+                        if (t == tag) prefs.edit().remove(PREF_CARD_TAG).apply() else prefs.edit().putString(PREF_CARD_TAG, t).apply()
+                        scrollPositions.remove(Tab.CARDS)
+                        showTab(Tab.CARDS)
+                    }, rowParams())
+                }
+            }
+            // the shown cards (of the tag and letter), to give to an AI to change and import again
+            organise.addView(chip(context.getString(R.string.writing_cards_share_shown), false) {
+                shareCards(Cards.arrange(cards, sort, tag, cardLetter), cards)
+            }, rowParams())
+            content.addView(sideways(organise), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        }
+        // the letters of the cards with the tag
+        val letters = Cards.arrange(cards, sort, tag).map { Cards.letter(it) }.distinct().sorted()
+        if (cardLetter !in letters) cardLetter = null
+        if (cardLetters && cards.isNotEmpty()) {
+            val row = FlowLayout(context)
+            letters.forEach { l ->
+                row.addView(chip(l, l == cardLetter) {
+                    cardLetter = if (l == cardLetter) null else l
+                    showTab(Tab.CARDS)
+                }.apply { minWidth = chipHeight }, flowParams())
+            }
+            content.addView(row)
+        }
         if (cards.isEmpty()) content.addView(message(context.getString(R.string.writing_cards_empty)))
         else content.addView(TextView(context).apply {
             setText(R.string.writing_cards_help)
@@ -549,15 +725,31 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setPadding(gap * 2, gap, gap * 2, 0)
         })
+        val shown = Cards.arrange(cards, sort, tag, cardLetter)
+        if (cards.isNotEmpty() && shown.isEmpty()) content.addView(message(context.getString(R.string.writing_cards_none)))
+        // each kind in a group that can be folded, with the number of cards
+        val collapsed = prefs.getStringSet(PREF_CARDS_COLLAPSED, null).orEmpty()
         CardKind.entries.forEach { kind ->
-            val ofKind = cards.filter { it.kind == kind }.sortedBy { it.title.lowercase() }
+            val ofKind = shown.filter { it.kind == kind }
             if (ofKind.isEmpty()) return@forEach
+            val folded = kind.name in collapsed
+            content.addView(cardGroupHeader(kind, ofKind.size, folded) {
+                prefs.edit().putStringSet(PREF_CARDS_COLLAPSED, if (folded) collapsed - kind.name else collapsed + kind.name).apply()
+                showTab(Tab.CARDS)
+            })
+            // a held card: edit, copy, pin, scene or delete it
+            ofKind.firstOrNull { it.id == cardAction }?.let { content.addView(cardActions(it, cards, sceneState)) }
+            if (folded) return@forEach
             val flow = FlowLayout(context)
             ofKind.forEach { card ->
-                val label = "${kind.icon} ${card.title}" + (card.trigger.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "")
-                flow.addView(chip(label, false) {
+                val label = (if (card.pinned) "★ " else "") + (if (BibleMaker.isPart(card)) "↳ " else "${kind.icon} ") + card.title +
+                    (card.trigger.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "")
+                flow.addView(chip(label, card.id == cardAction) {
                     insert(Scenes.fill(Cards.pasteText(card, cards), sceneState.scene, sceneState.focus, Ledger.amounts(context, sceneState.scene)), space = false)
-                }.apply { setOnLongClickListener { editCard(card.id, kind); true } }, flowParams())
+                    Cards.markUsed(context, card.id)
+                }.apply {
+                    setOnLongClickListener { cardAction = card.id; cardDeletePending = false; showTab(Tab.CARDS); true }
+                }, flowParams())
             }
             content.addView(flow)
         }
@@ -598,11 +790,218 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         content.addView(flow)
     }
     private var draftToRemove: Draft? = null
+    /** whether the first letters of the cards are shown, and the one chosen */
+    private var cardLetters = false
+    private var cardLetter: String? = null
 
-    private fun editCard(id: String?, kind: CardKind) {
+    private var cardAction: String? = null
+    private var cardDeletePending = false
+
+    /** the menu of a held card, in a row like the one of a held line (the panel can't show dialogs) */
+    private fun cardActions(card: Card, cards: List<Card>, sceneState: Scenes.State): View {
+        val row = FlowLayout(context)
+        fun done() { cardAction = null; cardDeletePending = false; showTab(Tab.CARDS) }
+        // which card the menu is for, the chip can be further down
+        row.addView(TextView(context).apply {
+            text = "${card.kind.icon} ${card.title}:"
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            gravity = Gravity.CENTER_VERTICAL
+            minHeight = chipHeight
+            typeface = mediumTypeface
+            setTextColor(ColorUtils.setAlphaComponent(textColor, 160))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setPadding(gap, 0, gap, 0)
+        }, flowParams())
+        row.addView(chip("✎ " + context.getString(R.string.writing_card_edit), false) {
+            done()
+            editCard(card.id, card.kind)
+        }, flowParams())
+        row.addView(chip("⧉ " + context.getString(R.string.writing_card_duplicate), false) {
+            // the copy is held next, to change or pin it
+            cardAction = Cards.duplicate(context, card, context.getString(R.string.writing_card_copy_title, card.title)).id
+            cardDeletePending = false
+            showTab(Tab.CARDS)
+        }, flowParams())
+        row.addView(chip(context.getString(if (card.pinned) R.string.writing_card_unpin else R.string.writing_card_pin), card.pinned) {
+            Cards.setPinned(context, card.id, !card.pinned)
+            done()
+        }, flowParams())
+        row.addView(chip(context.getString(R.string.writing_card_share_text), false) {
+            shareCards(listOf(card), cards)
+            done()
+        }, flowParams())
+        if (card.kind == CardKind.CHARACTER) {
+            row.addView(chip(context.getString(R.string.writing_card_add_to_scene), false) {
+                val newState = Scenes.addPartner(sceneState, card.title, context.getString(R.string.writing_scene_default))
+                val scene = sceneState.scene
+                when {
+                    newState != null -> {
+                        Scenes.save(context, newState)
+                        toast(context.getString(R.string.writing_card_added_to_scene, card.title, newState.scene?.name.orEmpty()))
+                    }
+                    scene != null && scene.partners.any { it.equals(card.title, true) } ->
+                        toast(context.getString(R.string.writing_card_in_scene, card.title, scene.name))
+                    else -> toast(context.getString(R.string.writing_card_scene_full, Scene.MAX_PARTNERS))
+                }
+                done()
+            }, flowParams())
+            // you stay yourself in the new scene
+            row.addView(chip(context.getString(R.string.writing_card_new_scene), false) {
+                val scene = Scene(Scenes.uniqueName(sceneState, card.title), sceneState.scene?.me.orEmpty(), listOf(card.title))
+                Scenes.save(context, Scenes.withScene(sceneState, scene))
+                toast(context.getString(R.string.writing_card_scene_made, scene.name))
+                done()
+            }, flowParams())
+        }
+        if (card.kind == CardKind.BIBLE && card.cast.isNotEmpty()) {
+            row.addView(chip(context.getString(R.string.writing_card_bible_scene), false) {
+                val scene = Scenes.fromBible(card, cards, context.getString(R.string.writing_scene_default))
+                Scenes.save(context, Scenes.withScene(sceneState, scene))
+                toast(context.getString(R.string.writing_card_scene_made, scene.name))
+                done()
+            }, flowParams())
+        }
+        row.addView(chip(if (cardDeletePending) context.getString(R.string.writing_card_delete_sure)
+                else "🗑 " + context.getString(R.string.writing_card_delete), cardDeletePending) {
+            if (!cardDeletePending) {
+                cardDeletePending = true
+                showTab(Tab.CARDS)
+            } else {
+                Cards.remove(context, card.id)
+                toast(context.getString(R.string.writing_card_deleted, card.title))
+                done()
+            }
+        }, flowParams())
+        row.addView(chip(context.getString(R.string.writing_cancel), false) { done() }, flowParams())
+        return row
+    }
+
+    private fun shareCards(shown: List<Card>, all: List<Card>) {
+        if (shown.isEmpty()) return
+        val title = if (shown.size == 1) shown[0].title else context.getString(R.string.writing_cards_export_title, shown.size)
+        WritingFileProvider.share(context, title, "cards.txt", CardsText.export(shown, all, CharacterMaker.fields(context), BibleMaker.fields(context)))
+    }
+
+    /** reads cards an AI wrote from the clipboard, as new cards */
+    private fun importFromClipboard() {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        val text = runCatching { clipboard.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString() }.getOrNull().orEmpty()
+        val result = CardsText.parse(text, CharacterMaker.fields(context), Cards.load(context), BibleMaker.fields(context))
+        Cards.addAll(context, result.cards)
+        Names.learn(context, result.cards.filter { it.kind == CardKind.CHARACTER }.map { it.title })
+        toast(if (result.cards.isEmpty() && result.skipped == 0) context.getString(R.string.writing_cards_import_nothing)
+            else context.getString(R.string.writing_cards_imported, result.cards.size, result.skipped))
+        showTab(Tab.CARDS)
+    }
+
+    /** the name of a group of cards with their number, a tap folds or unfolds it */
+    private fun cardGroupHeader(kind: CardKind, count: Int, folded: Boolean, onClick: () -> Unit) = TextView(context).apply {
+        val name = context.getString(when (kind) {
+            CardKind.CHARACTER -> R.string.writing_cards_characters
+            CardKind.BIBLE -> R.string.writing_cards_bibles
+            CardKind.SNIPPET -> R.string.writing_cards_snippets
+        })
+        text = "${kind.icon} $name $count ${if (folded) "▸" else "▾"}"
+        setTextColor(ColorUtils.setAlphaComponent(textColor, 160))
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        typeface = mediumTypeface
+        gravity = Gravity.CENTER_VERTICAL
+        minHeight = chipHeight
+        setPadding(gap * 2, gap, gap * 2, 0)
+        setOnClickListener { feedback(it); onClick() }
+    }
+
+    private fun editCard(id: String?, kind: CardKind, tag: String? = null) {
         context.startActivity(Intent(context, CardEditActivity::class.java)
             .putExtra(CardEditActivity.EXTRA_ID, id)
             .putExtra(CardEditActivity.EXTRA_KIND, kind.name)
+            .putExtra(CardEditActivity.EXTRA_TAG, tag)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    // ---------- partners ----------
+    private var partnerShown: String? = null
+    private var partnersApp: String? = null
+
+    /** the partners, the ones in this app first; a tap shows her notes at a glance, a long press edits her */
+    private fun showPartners() {
+        val app = packageName()
+        // in another app, the first partner of that app is shown
+        if (app != partnersApp) { partnersApp = app; partnerShown = null }
+        val partners = Partners.ordered(Partners.load(context), app)
+        val shown = partners.firstOrNull { it.id == partnerShown } ?: partners.firstOrNull()
+        val tools = LinearLayout(context).apply { orientation = HORIZONTAL }
+        tools.addView(chip(context.getString(R.string.writing_partner_add), false) { editPartner(null) }, rowParams())
+        if (shown != null) tools.addView(chip(context.getString(R.string.writing_partner_edit), false) { editPartner(shown.id) }, rowParams())
+        content.addView(sideways(tools), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        if (shown == null) {
+            content.addView(message(context.getString(R.string.writing_partner_none)))
+            return
+        }
+        content.addView(TextView(context).apply {
+            setText(R.string.writing_partner_panel_help)
+            setTextColor(ColorUtils.setAlphaComponent(textColor, 140))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setPadding(gap * 2, gap, gap * 2, 0)
+        })
+        val names = FlowLayout(context)
+        partners.forEach { p ->
+            names.addView(chip("💬 " + p.name, p == shown) {
+                partnerShown = p.id
+                showTab(Tab.PARTNERS)
+            }.apply { setOnLongClickListener { editPartner(p.id); true } }, flowParams())
+        }
+        content.addView(names)
+        content.addView(partnerNotes(shown))
+    }
+
+    /** her yes, maybe and no, limits and last recap; her pet names are chips to type them */
+    private fun partnerNotes(p: Partner): View {
+        val box = LinearLayout(context).apply {
+            orientation = VERTICAL
+            setPadding(padding, gap, padding, gap)
+        }
+        fun line(label: String?, value: String, strong: Boolean = false) {
+            if (value.isBlank()) return
+            box.addView(TextView(context).apply {
+                text = if (label == null) value else "$label: $value"
+                setTextColor(if (strong) textColor else ColorUtils.setAlphaComponent(textColor, 210))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (strong) 15f else 14f)
+                if (strong) typeface = mediumTypeface
+                setPadding(0, gap, 0, 0)
+            })
+        }
+        line(null, context.getString(R.string.writing_partner_counts,
+            p.count(KinkAnswer.YES), p.count(KinkAnswer.MAYBE), p.count(KinkAnswer.NO)), strong = true)
+        line(context.getString(R.string.writing_partner_yes), p.kinksWith(KinkAnswer.YES).joinToString(", "))
+        line(context.getString(R.string.writing_partner_maybe), p.kinksWith(KinkAnswer.MAYBE).joinToString(", "))
+        line(context.getString(R.string.writing_partner_no), p.kinksWith(KinkAnswer.NO).joinToString(", "))
+        line(context.getString(R.string.writing_partner_limits), p.limits, strong = true)
+        line(context.getString(R.string.writing_partner_likes), p.likes)
+        line(context.getString(R.string.writing_partner_calls_me), p.callsMe)
+        line(context.getString(R.string.writing_partner_scenes), p.scenes.joinToString(", "))
+        line(context.getString(R.string.writing_partner_recap), p.recap)
+        line(context.getString(R.string.writing_partner_notes), p.notes)
+        val petNames = p.petNames.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        if (petNames.isNotEmpty()) {
+            box.addView(TextView(context).apply {
+                text = context.getString(R.string.writing_partner_pet_names)
+                setTextColor(ColorUtils.setAlphaComponent(textColor, 160))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                setPadding(0, gap * 2, 0, 0)
+            })
+            val flow = FlowLayout(context).apply { setPadding(0, 0, 0, 0) }
+            petNames.forEach { name -> flow.addView(chip(name, false) { insert(name) }, flowParams()) }
+            box.addView(flow)
+        }
+        return box
+    }
+
+    private fun editPartner(id: String?) {
+        context.startActivity(Intent(context, PartnerEditActivity::class.java)
+            .putExtra(PartnerEditActivity.EXTRA_ID, id)
+            .putExtra(PartnerEditActivity.EXTRA_APP, if (id == null) packageName() else null)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
@@ -746,7 +1145,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     private fun openStoryApp() {
         storyApp = packageName()
         StoryApps.onOpen(context, storyApp)?.let { scene ->
-            toast("👥 " + scene.name.ifBlank { context.getString(R.string.writing_scene_default) })
+            // locked: no names on the screen
+            if (!WritingLock.isLocked(context.prefs())) toast("👥 " + scene.name.ifBlank { context.getString(R.string.writing_scene_default) })
         }
     }
 
@@ -1002,7 +1402,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         AiAction.entries.filter { !it.spicy || spicyAllowed() }.forEach { action ->
             actions.addView(chip("${action.icon} " + context.getString(action.labelId), aiRun?.action == action) { startAi(action) }, flowParams())
         }
+        addIdeaChips(actions)
         content.addView(actions)
+        showIdeas()
         val run = aiRun ?: return
         val progress = TextView(context).apply {
             setTextColor(ColorUtils.setAlphaComponent(textColor, 170))
@@ -1099,6 +1501,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     private fun cancelAi() {
+        cancelIdeas()
         val run = aiRun ?: return
         if (!run.running) return
         run.cancelled = true
@@ -1119,6 +1522,101 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         aiRun = null
         post { showTab(Tab.AI) }
+    }
+
+    // ---------- AI ideas ----------
+    /** 3 next lines the model is asked for, tapped to put in */
+    private class IdeasRun(val kind: IdeaKind) {
+        @Volatile var cancelled = false
+        var running = true
+        var loading = false
+        var ideas: List<String> = emptyList()
+        var error: Int? = null
+    }
+    private var ideasRun: IdeasRun? = null
+
+    private fun addIdeaChips(flow: FlowLayout) {
+        IdeaKind.entries.filter { !it.spicy || spicyAllowed() }.forEach { kind ->
+            flow.addView(chip("${kind.icon} " + context.getString(kind.labelId), ideasRun?.kind == kind) { startIdeas(kind) }, flowParams())
+        }
+    }
+
+    private fun showIdeas() {
+        val run = ideasRun ?: return
+        content.addView(TextView(context).apply {
+            text = when {
+                run.loading -> context.getString(R.string.writing_ai_loading)
+                run.running -> context.getString(R.string.writing_ai_thinking)
+                run.error != null -> context.getString(run.error!!)
+                else -> context.getString(R.string.writing_ai_ideas_help)
+            }
+            setTextColor(ColorUtils.setAlphaComponent(textColor, 170))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setPadding(gap * 3, gap * 2, gap * 3, gap)
+        })
+        val flow = FlowLayout(context)
+        run.ideas.forEach { idea ->
+            flow.addView(chip(idea, false, wrap = true) {
+                insert(idea)
+                ideasRun = null
+                post { showTab(Tab.AI) }
+            }, flowParams())
+        }
+        if (run.running) flow.addView(chip(context.getString(R.string.writing_cancel), false) { cancelIdeas(); showTab(Tab.AI) }, flowParams())
+        else {
+            flow.addView(chip("↻ " + context.getString(R.string.writing_ai_again), false) { startIdeas(run.kind) }, flowParams())
+            flow.addView(chip(context.getString(R.string.writing_ai_discard), false) { ideasRun = null; showTab(Tab.AI) }, flowParams())
+        }
+        content.addView(flow)
+    }
+
+    /** asks the model for ideas, with the scene, its cards and the text before the cursor */
+    private fun startIdeas(kind: IdeaKind) {
+        val model = LlmModels.selected(context) ?: return
+        val before = inputConnection()?.getTextBeforeCursor(AiIdeas.TEXT_BUDGET * 2, 0)?.toString().orEmpty()
+        val sceneState = Scenes.load(context)
+        val scene = sceneState.scene
+        val cards = AiIdeas.cardsText(scene, Cards.load(context), sceneState.focus)
+        if (LlmPrompts.involvesMinors(before) || LlmPrompts.involvesMinors(cards)) {
+            toast(context.getString(R.string.writing_ai_adults_only))
+            return
+        }
+        cancelAi()
+        val run = IdeasRun(kind)
+        ideasRun = run
+        val path = LlmModels.file(LlmModels.dir(context), model).path
+        val prompt = AiIdeas.build(kind, before, scene, cards)
+        val params = AiIdeas.params(LlmModels.maxTokens(context))
+        showTab(Tab.AI)
+        scope.launch {
+            val output = withContext(WritingAi.dispatcher) {
+                if (run.cancelled) return@withContext null
+                WritingAi.generate(path, prompt, params, onLoading = { post { run.loading = true; if (tab == Tab.AI && run == ideasRun) showTab(Tab.AI) } }) {
+                    if (run.loading) post { run.loading = false; if (tab == Tab.AI && run == ideasRun) showTab(Tab.AI) }
+                    !run.cancelled
+                }
+            }
+            if (run.cancelled) return@launch
+            run.running = false
+            run.loading = false
+            val ideas = output?.let { AiIdeas.parse(it) }.orEmpty()
+            when {
+                output == null -> run.error = R.string.writing_ai_failed
+                ideas.any { LlmPrompts.involvesMinors(it) } -> run.error = R.string.writing_ai_adults_only
+                ideas.isEmpty() && LlmPrompts.isRefusal(output) -> run.error = R.string.writing_ai_refused
+                ideas.isEmpty() -> run.error = R.string.writing_ai_empty
+                else -> run.ideas = ideas
+            }
+            if (tab == Tab.AI && run == ideasRun) showTab(Tab.AI)
+        }
+    }
+
+    private fun cancelIdeas() {
+        val run = ideasRun ?: return
+        if (!run.running) return
+        run.cancelled = true
+        WritingAi.cancel()
+        ideasRun = null
     }
 
     // ---------- views ----------
@@ -1255,6 +1753,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         const val PREF_VOICE = "writing_voice"
         private const val PREF_TAB = "writing_tab"
         private const val PREF_LIST = "writing_list"
+        private const val PREF_CARD_SORT = "writing_card_sort"
+        private const val PREF_CARDS_COLLAPSED = "writing_cards_collapsed"
+        private const val PREF_CARD_TAG = "writing_card_tag"
         private const val MAX_DRAFTS = 30
         private const val MAX_REPEATS = 6
         private const val STORY_EVENTS = 6

@@ -69,6 +69,36 @@ object Scenes {
         return Story.heat(state.scene, Story.of(context, state.scene), state.focus)
     }
 
+    /**
+     * [state] with [name] as a partner of the chosen scene, or a new scene [newScene] with it when there is none;
+     * null when the name is in the scene already or the scene is full.
+     */
+    fun addPartner(state: State, name: String, newScene: String): State? {
+        val scene = state.scene ?: return withScene(state, Scene(newScene, partners = listOf(name)))
+        val partners = scene.partners.filter { it.isNotBlank() }
+        if (partners.any { it.equals(name, true) } || partners.size >= Scene.MAX_PARTNERS) return null
+        return state.copy(scenes = state.scenes.toMutableList().also { it[state.active] = scene.copy(partners = partners + name) })
+    }
+
+    /** [state] with [scene] added (replacing one of the same name) and chosen */
+    fun withScene(state: State, scene: Scene): State {
+        val scenes = state.scenes.filter { it.name != scene.name } + scene
+        return State(scenes, scenes.lastIndex, 0)
+    }
+
+    /** [name], or with a number when a scene has that name already: "Mia 2" */
+    fun uniqueName(state: State, name: String): String {
+        val names = state.scenes.map { it.name }.toSet()
+        return generateSequence(1) { it + 1 }.map { if (it == 1) name else "$name $it" }.first { it !in names }
+    }
+
+    /** a scene for a story bible: its title, your character and the names of its characters */
+    fun fromBible(bible: Card, all: List<Card>, defaultName: String): Scene = Scene(
+        bible.title.trim().ifEmpty { defaultName },
+        bible.fields["me"]?.trim().orEmpty(),
+        bible.cast.mapNotNull { id -> all.firstOrNull { it.id == id }?.title }.take(Scene.MAX_PARTNERS),
+    )
+
     private val PLACEHOLDER = Regex("\\{(me|her|other|them|her[1-5]|paid|total|owed)\\}")
 
     /**

@@ -32,6 +32,7 @@ class StoryEditActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (WritingLockActivity.guard(this)) return
         kind = intent.getStringExtra(EXTRA_KIND)?.let { k -> Kind.entries.firstOrNull { it.name == k } } ?: return finish()
         sceneId = intent.getStringExtra(EXTRA_SCENE) ?: return finish()
         index = intent.getIntExtra(EXTRA_INDEX, -1)
