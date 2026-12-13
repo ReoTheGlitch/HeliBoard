@@ -191,6 +191,14 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             tabRow.addView(tabView(context.getString(t.labelId), t == tab) { showTab(t) },
                 LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
         }
+        // there are more tabs than fit: the open one is scrolled into view
+        tabRow.post {
+            val selected = tabRow.getChildAt(Tab.entries.indexOf(tab)) ?: return@post
+            (tabRow.parent as? HorizontalScrollView)?.let { sv ->
+                if (selected.left < sv.scrollX || selected.right > sv.scrollX + sv.width)
+                    sv.smoothScrollTo(maxOf(0, selected.left - (sv.width - selected.width) / 2), 0)
+            }
+        }
         (counter.parent as? ViewGroup)?.removeView(counter)
         content.removeAllViews()
         when (tab) {
