@@ -771,26 +771,69 @@ speedo [male]
 topless [female]
 skinny-dipping
 
-### More
+### Personality
+
+## archetype: Archetype [say=she is %a]
+girlfriend type [female]
+girl next door [female]
+brat [female]
+good girl [female]
+tease [female]
+lonely MILF [female]
+bored housewife [female]
+tomboy [female]
+bimbo [female]
+goth girl [female]
+gym rat
+nerdy girl [female]
+e-girl [female]
+party girl [female]
+shy librarian [female]
+sucker girl who's obsessed with sucking cock [female]
+nympho [female]
+cougar [female]
+sugar baby [female]
+gold digger [female]
+office slut [female]
+ice queen [female]
+tsundere [female]
+yandere [female]
+church girl gone bad [female]
+college cheerleader [female]
+desperate divorcee [female]
+needy ex [female]
+hotwife [female]
+cheating wife [female]
+mean girl [female]
+alt girl [female]
+farm girl [female]
+rich bitch [female]
+bull
+alpha [male]
+nice guy [male]
+bad boy [male]
+sugar daddy [male]
+boss [male]
+gym bro [male]
+dad type [male]
+player [male]
 
 ## personality: Personality [say=she is %]
+flirty
 shy
 confident
-bratty
-teasing
-flirty
 playful
+teasing
 sweet
 caring
-cold
-tsundere
-yandere
+bratty [female]
+sarcastic
+needy
+clingy
 dominant
 submissive
 switch
-needy
-clingy
-sarcastic
+cold
 innocent-acting
 sly
 jealous
@@ -800,27 +843,96 @@ quiet
 nerdy
 gamer
 mean
+bossy
+funny
+smart
+naive
+wild
+romantic
+horny all the time
 motherly [female]
+girly [female]
+bitchy [female]
+fatherly [male]
+cocky [male]
+smug [male]
+protective [male]
+laid-back [male]
+gentle [male]
+
+## mental: Mental state [say=right now she is %]
+horny
+desperate
+lonely
+heartbroken
+bored
+jealous
+tipsy
+drunk
+stressed
+insecure
+confident
+obsessed with you
+guilty
+conflicted
+needy
+touch-starved
+revenge-minded
+curious
+nervous
+excited
+frustrated
+angry at her husband [female]
+angry at her boyfriend [female]
+on the rebound
+in denial
+in love with you
+sleepy
+high
+
+## financial: Money [say=money: %]
+comfortable
+broke
+behind on rent
+struggling student
+living paycheck to paycheck
+in debt
+drowning in student loans
+successful career
+owns a business
+rich
+trust-fund
+kept by her husband [female]
+has a sugar daddy [female]
+single mom working two jobs [female]
+spends his money on her [male]
+pays for everything [male]
 
 ## speech: Speech and voice [say=her voice: %]
 soft voice
+teasing tone
 husky voice
 sultry voice
 high voice
 deep voice
+raspy voice
+southern accent
 stutters when flustered
 swears a lot
 uses pet names
-calls you daddy [female]
-calls you sir [female]
-says "mommy" [female]
 talks dirty
-teasing tone
 moans a lot
 quiet moaner
 loud moaner
-
-## backstory: Backstory
+giggles a lot [female]
+uses lots of emojis
+calls you daddy [female]
+calls you sir [female]
+calls herself mommy [female]
+calls you baby [female]
+calls her good girl [male]
+commanding tone [male]
+calm and low [male]
 
 ### Kinks
 
@@ -1159,3 +1271,5 @@ girlfriend's ex [male]
 wife's lover [male]
 wife's coworker [male]
 rival [male]
+
+## backstory: Backstory
