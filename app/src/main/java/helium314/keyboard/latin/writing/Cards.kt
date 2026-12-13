@@ -137,6 +137,10 @@ object CharacterMaker {
 
     fun presets(context: Context): List<Preset> = parsePresets(asset(context))
 
+    /** ready-made characters to copy into the cards */
+    fun roster(context: Context): List<Preset> =
+        parsePresets(context.assets.open("writing/character_roster.txt").bufferedReader().readText())
+
     private fun asset(context: Context) = context.assets.open(FILE).bufferedReader().readText()
 
     private fun tags(header: String) = Regex("\\[([^\\]]+)\\]").findAll(header).map { it.groupValues[1].trim() }.toList()

@@ -155,10 +155,10 @@ peachy
 
 ## face_shape: Face [look] [join=face 1]
 oval
-heart-shaped
+heart-shaped [female]
 round
 square
-diamond-shaped
+diamond-shaped [female]
 angular
 soft
 cute [female]
@@ -179,8 +179,8 @@ thin
 soft
 glossy [female]
 bee-stung [female]
-heart-shaped
-naturally pink
+heart-shaped [female]
+naturally pink [female]
 dark
 cocksucking [female]
 kissable
@@ -189,7 +189,7 @@ pierced
 
 ## nose: Nose [look] [join=nose 1]
 small
-button
+button [female]
 cute [female]
 straight
 upturned
@@ -209,11 +209,10 @@ long lashes [female]
 thick eyebrows
 arched eyebrows [female]
 high cheekbones
-rosy cheeks
+rosy cheeks [female]
 sharp jawline
 strong chin [male]
 gap teeth
-braces
 glasses
 a scar on the eyebrow
 laugh lines
@@ -237,17 +236,17 @@ bimbo makeup
 smudged mascara
 
 ## nails: Nails [look] [join=nails 1] [also=manicure]
-long red
-long pink
+long red [female]
+long pink [female]
 short natural
-long acrylic
-stiletto
-almond-shaped
+long acrylic [female]
+stiletto [female]
+almond-shaped [female]
 black-painted
-French-tipped
-glittery
+French-tipped [female]
+glittery [female]
 chipped black
-pastel
+pastel [female]
 bitten
 short clean [male]
 painted black [male]
@@ -1544,3 +1543,151 @@ the nice one
 the quiet one
 
 ## backstory: Backstory
+
+### Presets
+# "@ Name" starts a starter; its "key: value" lines fill those fields of the form.
+
+@ Girlfriend
+gender: Female
+age: 24
+into: men
+archetype: girlfriend type
+personality: sweet, flirty, playful
+mental: in love with you
+relationship: girlfriend
+likes: kissing, cuddling after, dirty talk, morning sex
+history: dating for a while
+outfit: your shirt and nothing else
+
+@ MILF next door
+gender: Female
+age: 42
+into: men
+archetype: lonely MILF
+personality: confident, teasing, motherly
+mental: lonely, horny
+relationship: neighbor
+family: husband travels a lot
+living: next door to you
+body: curvy body
+chest: big natural
+taboo: neighbor's wife
+outfit: yoga pants and a sports bra
+
+@ Brat
+gender: Female
+age: 21
+into: men
+archetype: brat
+personality: bratty, sarcastic, teasing
+mental: bored
+dom: brat taming, being dominated
+rough: spanking
+speech: teasing tone, swears a lot
+
+@ Shy virgin (adult)
+gender: Female
+age: 19
+into: men
+archetype: good girl
+personality: shy, sweet, naive
+mental: nervous, curious
+secrets: is a virgin
+goals: to lose her virginity
+occupation: college student
+speech: soft voice, stutters when flustered
+
+@ Dominant boss
+gender: Female
+age: 36
+into: men
+archetype: ice queen
+personality: dominant, cold, bossy
+relationship: boss
+occupation: CEO
+dom: dominating you, giving orders, femdom
+outfit: office skirt and blouse
+shoes: high heels
+legwear: stockings
+
+@ Bimbo
+gender: Female
+age: 23
+into: men
+archetype: bimbo
+personality: flirty, naive, girly
+hair_colour: platinum blonde
+hair_length: long
+chest: huge, fake
+lips: plump, glossy
+makeup: bimbo makeup
+nails: long pink
+speech: giggles a lot, high voice
+
+@ Goth girl
+gender: Female
+age: 22
+into: both men and women
+archetype: goth girl
+personality: sarcastic, quiet
+hair_colour: jet black
+makeup: goth makeup, dark lipstick
+piercings: septum piercing
+tattoos: lots of tattoos
+outfit: goth outfit
+legwear: fishnets
+shoes: combat boots
+accessories: choker
+
+@ Gym girl
+gender: Female
+age: 26
+into: men
+archetype: gym rat
+personality: confident, playful
+body: athletic body
+ass: bubble butt, toned
+bottoms: leggings
+tops: sports bra
+occupation: personal trainer
+met: at the gym
+hobbies: gym, running
+
+@ Bull (male)
+gender: Male
+age: 34
+into: women
+archetype: bull, alpha
+personality: confident, cocky, dominant
+relationship: wife's bull
+body: muscular body
+build: broad chest, six-pack abs
+cock_length: 9" (23 cm)
+girth: thick
+group: being the bull, fucking her in front of you
+size: showing off his size
+speech: deep voice, calls her good girl
+
+@ Stepmom
+gender: Female
+age: 40
+into: men
+archetype: cougar
+personality: teasing, motherly, confident
+relationship: stepmom
+taboo: stepmom and stepson
+family: married but unhappy
+mental: bored, horny
+outfit: sundress
+
+@ Mom
+gender: Female
+age: 45
+into: men
+archetype: lonely MILF
+personality: caring, motherly, needy
+relationship: mom
+taboo: mom and son (adults), mommy kink
+family: divorced
+mental: lonely, touch-starved
+speech: calls herself mommy, uses pet names
