@@ -6,8 +6,8 @@ SLURS = """nigger niggers nigga niggas niggaz nigguh niggah nig nigs negro negro
 chink chinks gook gooks jap japs kike kikes yid yids raghead ragheads towelhead towelheads sandnigger paki pakis wog wogs
 dago dagos wop wops gyp gyppo pikey pikeys kraut krauts beaner beaners cracker crackers honky honkies gringo gringos
 redskin redskins injun squaw zipperhead slant slants camel-jockey mick micks polack polacks hymie chigga
-faggot faggots fag fags faggy faggotry dyke dykes lesbo lesbos homo homos tranny trannies troon troons shemale shemales
-ladyboy ladyboys poofter poofters poof poofs pansy batty-boy bum-boy queer queers sissy
+faggot faggots fag fags faggy faggotry dyke dykes lesbo lesbos homo homos
+poofter poofters poof poofs pansy batty-boy bum-boy queer queers sissy
 retard retards retarded tard tards fucktard fucktards spaz spazz spastic mong mongs mongoloid cripple cripples gimp gimps midget midgets
 autist window-licker sodomite kys jeet jeets""".split()
 SEXT = """sext sexts sexting sexted sexy sexier sexiest horny hornier horniest hornyy thirsty nudes nude naked nakey

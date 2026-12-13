@@ -512,8 +512,17 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val tools = LinearLayout(context).apply { orientation = HORIZONTAL }
         listOf(CardKind.CHARACTER to R.string.writing_card_character, CardKind.BIBLE to R.string.writing_card_bible,
             CardKind.SNIPPET to R.string.writing_card_snippet).forEach { (kind, label) ->
-            tools.addView(chip("+ ${kind.icon} " + context.getString(label), false) { editCard(null, kind) }, rowParams())
+            tools.addView(chip("+ ${kind.icon} " + context.getString(label), false) {
+                // a new card gets the tag that is shown
+                editCard(null, kind, context.prefs().getString(PREF_CARD_TAG, null)?.takeIf { it in Cards.allTags(Cards.load(context)) })
+            }, rowParams())
         }
+        // cards made by an AI: the blank file to give it, and its reply from the clipboard
+        tools.addView(chip(context.getString(R.string.writing_cards_import_clipboard), false) { importFromClipboard() }, rowParams())
+        tools.addView(chip(context.getString(R.string.writing_cards_ai_template), false) {
+            WritingFileProvider.share(context, context.getString(R.string.writing_cards_ai_template_title), "cards-template.txt",
+                CardsText.template(context))
+        }, rowParams())
         val draftsOn = Drafts.enabled(context)
         tools.addView(chip(context.getString(if (draftsOn) R.string.writing_drafts_on else R.string.writing_drafts_off), draftsOn) {
             context.prefs().edit().putBoolean(Drafts.PREF, !draftsOn).apply()
@@ -537,6 +546,56 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         if (who.childCount > 0) content.addView(sideways(who), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         val cards = Cards.load(context)
+        val prefs = context.prefs()
+        val sort = if (prefs.getString(PREF_CARD_SORT, null) == CardSort.RECENT.name) CardSort.RECENT else CardSort.NAME
+        val tags = Cards.allTags(cards)
+        // a tag no card has any more shows all
+        val tag = prefs.getString(PREF_CARD_TAG, null)?.let { t -> tags.firstOrNull { it.equals(t, true) } }
+        if (cards.isNotEmpty()) {
+            // how the cards are sorted, and which tag is shown
+            val organise = LinearLayout(context).apply { orientation = HORIZONTAL }
+            organise.addView(chip(context.getString(if (sort == CardSort.RECENT) R.string.writing_cards_sort_recent else R.string.writing_cards_sort_name), false) {
+                prefs.edit().putString(PREF_CARD_SORT, (if (sort == CardSort.RECENT) CardSort.NAME else CardSort.RECENT).name).apply()
+                showTab(Tab.CARDS)
+            }, rowParams())
+            // the keyboard is not there to type into a search box, so cards are found by their first letter
+            organise.addView(chip("🔍", cardLetters) {
+                cardLetters = !cardLetters
+                cardLetter = null
+                showTab(Tab.CARDS)
+            }.apply { contentDescription = context.getString(R.string.writing_cards_find) }, rowParams())
+            if (tags.isNotEmpty()) {
+                organise.addView(chip(context.getString(R.string.writing_cards_all), tag == null) {
+                    prefs.edit().remove(PREF_CARD_TAG).apply()
+                    showTab(Tab.CARDS)
+                }, rowParams())
+                tags.forEach { t ->
+                    organise.addView(chip("🏷 $t", t == tag) {
+                        if (t == tag) prefs.edit().remove(PREF_CARD_TAG).apply() else prefs.edit().putString(PREF_CARD_TAG, t).apply()
+                        scrollPositions.remove(Tab.CARDS)
+                        showTab(Tab.CARDS)
+                    }, rowParams())
+                }
+            }
+            // the shown cards (of the tag and letter), to give to an AI to change and import again
+            organise.addView(chip(context.getString(R.string.writing_cards_share_shown), false) {
+                shareCards(Cards.arrange(cards, sort, tag, cardLetter), cards)
+            }, rowParams())
+            content.addView(sideways(organise), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        }
+        // the letters of the cards with the tag
+        val letters = Cards.arrange(cards, sort, tag).map { Cards.letter(it) }.distinct().sorted()
+        if (cardLetter !in letters) cardLetter = null
+        if (cardLetters && cards.isNotEmpty()) {
+            val row = FlowLayout(context)
+            letters.forEach { l ->
+                row.addView(chip(l, l == cardLetter) {
+                    cardLetter = if (l == cardLetter) null else l
+                    showTab(Tab.CARDS)
+                }.apply { minWidth = chipHeight }, flowParams())
+            }
+            content.addView(row)
+        }
         if (cards.isEmpty()) content.addView(message(context.getString(R.string.writing_cards_empty)))
         else content.addView(TextView(context).apply {
             setText(R.string.writing_cards_help)
@@ -544,15 +603,31 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setPadding(gap * 2, gap, gap * 2, 0)
         })
+        val shown = Cards.arrange(cards, sort, tag, cardLetter)
+        if (cards.isNotEmpty() && shown.isEmpty()) content.addView(message(context.getString(R.string.writing_cards_none)))
+        // each kind in a group that can be folded, with the number of cards
+        val collapsed = prefs.getStringSet(PREF_CARDS_COLLAPSED, null).orEmpty()
         CardKind.entries.forEach { kind ->
-            val ofKind = cards.filter { it.kind == kind }.sortedBy { it.title.lowercase() }
+            val ofKind = shown.filter { it.kind == kind }
             if (ofKind.isEmpty()) return@forEach
+            val folded = kind.name in collapsed
+            content.addView(cardGroupHeader(kind, ofKind.size, folded) {
+                prefs.edit().putStringSet(PREF_CARDS_COLLAPSED, if (folded) collapsed - kind.name else collapsed + kind.name).apply()
+                showTab(Tab.CARDS)
+            })
+            // a held card: edit, copy, pin, scene or delete it
+            ofKind.firstOrNull { it.id == cardAction }?.let { content.addView(cardActions(it, cards, sceneState)) }
+            if (folded) return@forEach
             val flow = FlowLayout(context)
             ofKind.forEach { card ->
-                val label = "${kind.icon} ${card.title}" + (card.trigger.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "")
-                flow.addView(chip(label, false) {
+                val label = (if (card.pinned) "★ " else "") + "${kind.icon} ${card.title}" +
+                    (card.trigger.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "")
+                flow.addView(chip(label, card.id == cardAction) {
                     insert(Scenes.fill(Cards.pasteText(card, cards), sceneState.scene, sceneState.focus), space = false)
-                }.apply { setOnLongClickListener { editCard(card.id, kind); true } }, flowParams())
+                    Cards.markUsed(context, card.id)
+                }.apply {
+                    setOnLongClickListener { cardAction = card.id; cardDeletePending = false; showTab(Tab.CARDS); true }
+                }, flowParams())
             }
             content.addView(flow)
         }
@@ -593,11 +668,133 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         content.addView(flow)
     }
     private var draftToRemove: Draft? = null
+    /** whether the first letters of the cards are shown, and the one chosen */
+    private var cardLetters = false
+    private var cardLetter: String? = null
 
-    private fun editCard(id: String?, kind: CardKind) {
+    private var cardAction: String? = null
+    private var cardDeletePending = false
+
+    /** the menu of a held card, in a row like the one of a held line (the panel can't show dialogs) */
+    private fun cardActions(card: Card, cards: List<Card>, sceneState: Scenes.State): View {
+        val row = FlowLayout(context)
+        fun done() { cardAction = null; cardDeletePending = false; showTab(Tab.CARDS) }
+        // which card the menu is for, the chip can be further down
+        row.addView(TextView(context).apply {
+            text = "${card.kind.icon} ${card.title}:"
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            gravity = Gravity.CENTER_VERTICAL
+            minHeight = chipHeight
+            typeface = mediumTypeface
+            setTextColor(ColorUtils.setAlphaComponent(textColor, 160))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setPadding(gap, 0, gap, 0)
+        }, flowParams())
+        row.addView(chip("✎ " + context.getString(R.string.writing_card_edit), false) {
+            done()
+            editCard(card.id, card.kind)
+        }, flowParams())
+        row.addView(chip("⧉ " + context.getString(R.string.writing_card_duplicate), false) {
+            // the copy is held next, to change or pin it
+            cardAction = Cards.duplicate(context, card, context.getString(R.string.writing_card_copy_title, card.title)).id
+            cardDeletePending = false
+            showTab(Tab.CARDS)
+        }, flowParams())
+        row.addView(chip(context.getString(if (card.pinned) R.string.writing_card_unpin else R.string.writing_card_pin), card.pinned) {
+            Cards.setPinned(context, card.id, !card.pinned)
+            done()
+        }, flowParams())
+        row.addView(chip(context.getString(R.string.writing_card_share_text), false) {
+            shareCards(listOf(card), cards)
+            done()
+        }, flowParams())
+        if (card.kind == CardKind.CHARACTER) {
+            row.addView(chip(context.getString(R.string.writing_card_add_to_scene), false) {
+                val newState = Scenes.addPartner(sceneState, card.title, context.getString(R.string.writing_scene_default))
+                val scene = sceneState.scene
+                when {
+                    newState != null -> {
+                        Scenes.save(context, newState)
+                        toast(context.getString(R.string.writing_card_added_to_scene, card.title, newState.scene?.name.orEmpty()))
+                    }
+                    scene != null && scene.partners.any { it.equals(card.title, true) } ->
+                        toast(context.getString(R.string.writing_card_in_scene, card.title, scene.name))
+                    else -> toast(context.getString(R.string.writing_card_scene_full, Scene.MAX_PARTNERS))
+                }
+                done()
+            }, flowParams())
+            // you stay yourself in the new scene
+            row.addView(chip(context.getString(R.string.writing_card_new_scene), false) {
+                val scene = Scene(Scenes.uniqueName(sceneState, card.title), sceneState.scene?.me.orEmpty(), listOf(card.title))
+                Scenes.save(context, Scenes.withScene(sceneState, scene))
+                toast(context.getString(R.string.writing_card_scene_made, scene.name))
+                done()
+            }, flowParams())
+        }
+        if (card.kind == CardKind.BIBLE && card.cast.isNotEmpty()) {
+            row.addView(chip(context.getString(R.string.writing_card_bible_scene), false) {
+                val scene = Scenes.fromBible(card, cards, context.getString(R.string.writing_scene_default))
+                Scenes.save(context, Scenes.withScene(sceneState, scene))
+                toast(context.getString(R.string.writing_card_scene_made, scene.name))
+                done()
+            }, flowParams())
+        }
+        row.addView(chip(if (cardDeletePending) context.getString(R.string.writing_card_delete_sure)
+                else "🗑 " + context.getString(R.string.writing_card_delete), cardDeletePending) {
+            if (!cardDeletePending) {
+                cardDeletePending = true
+                showTab(Tab.CARDS)
+            } else {
+                Cards.remove(context, card.id)
+                toast(context.getString(R.string.writing_card_deleted, card.title))
+                done()
+            }
+        }, flowParams())
+        row.addView(chip(context.getString(R.string.writing_cancel), false) { done() }, flowParams())
+        return row
+    }
+
+    private fun shareCards(shown: List<Card>, all: List<Card>) {
+        if (shown.isEmpty()) return
+        val title = if (shown.size == 1) shown[0].title else context.getString(R.string.writing_cards_export_title, shown.size)
+        WritingFileProvider.share(context, title, "cards.txt", CardsText.export(shown, all, CharacterMaker.fields(context)))
+    }
+
+    /** reads cards an AI wrote from the clipboard, as new cards */
+    private fun importFromClipboard() {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        val text = runCatching { clipboard.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString() }.getOrNull().orEmpty()
+        val result = CardsText.parse(text, CharacterMaker.fields(context), Cards.load(context))
+        Cards.addAll(context, result.cards)
+        Names.learn(context, result.cards.filter { it.kind == CardKind.CHARACTER }.map { it.title })
+        toast(if (result.cards.isEmpty() && result.skipped == 0) context.getString(R.string.writing_cards_import_nothing)
+            else context.getString(R.string.writing_cards_imported, result.cards.size, result.skipped))
+        showTab(Tab.CARDS)
+    }
+
+    /** the name of a group of cards with their number, a tap folds or unfolds it */
+    private fun cardGroupHeader(kind: CardKind, count: Int, folded: Boolean, onClick: () -> Unit) = TextView(context).apply {
+        val name = context.getString(when (kind) {
+            CardKind.CHARACTER -> R.string.writing_cards_characters
+            CardKind.BIBLE -> R.string.writing_cards_bibles
+            CardKind.SNIPPET -> R.string.writing_cards_snippets
+        })
+        text = "${kind.icon} $name $count ${if (folded) "▸" else "▾"}"
+        setTextColor(ColorUtils.setAlphaComponent(textColor, 160))
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        typeface = mediumTypeface
+        gravity = Gravity.CENTER_VERTICAL
+        minHeight = chipHeight
+        setPadding(gap * 2, gap, gap * 2, 0)
+        setOnClickListener { feedback(it); onClick() }
+    }
+
+    private fun editCard(id: String?, kind: CardKind, tag: String? = null) {
         context.startActivity(Intent(context, CardEditActivity::class.java)
             .putExtra(CardEditActivity.EXTRA_ID, id)
             .putExtra(CardEditActivity.EXTRA_KIND, kind.name)
+            .putExtra(CardEditActivity.EXTRA_TAG, tag)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
@@ -1021,6 +1218,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         const val PREF_VOICE = "writing_voice"
         private const val PREF_TAB = "writing_tab"
         private const val PREF_LIST = "writing_list"
+        private const val PREF_CARD_SORT = "writing_card_sort"
+        private const val PREF_CARDS_COLLAPSED = "writing_cards_collapsed"
+        private const val PREF_CARD_TAG = "writing_card_tag"
         private const val MAX_DRAFTS = 30
         private const val MAX_REPEATS = 6
         val WRAPS = listOf("*" to "*", "((" to "))", "\"" to "\"", "_" to "_", "**" to "**", "~~" to "~~", "(" to ")", "[" to "]")

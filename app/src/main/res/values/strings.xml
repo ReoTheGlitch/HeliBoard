@@ -1606,7 +1606,44 @@ New dictionary:
     <string name="writing_card_bible">Story bible</string>
     <string name="writing_card_snippet">Snippet</string>
     <string name="writing_cards_empty">Make character cards, story bibles and snippets here, then paste them with one tap at the start of a roleplay.</string>
-    <string name="writing_cards_help">Tap to paste, hold to edit. Story bibles paste their characters too.</string>
+    <string name="writing_cards_sort_name">⇅ A–Z</string>
+    <string name="writing_cards_sort_recent">⇅ Recent</string>
+    <string name="writing_cards_find">Find by first letter</string>
+    <string name="writing_cards_all">All</string>
+    <string name="writing_cards_none">No cards here</string>
+    <string name="writing_card_tags">Tags (comma between them, e.g. Sara\'s story, group chat)</string>
+    <string name="writing_card_edit">Edit</string>
+    <string name="writing_card_pin">☆ Pin</string>
+    <string name="writing_card_unpin">★ Unpin</string>
+    <string name="writing_card_add_to_scene">+ Add to scene</string>
+    <string name="writing_card_new_scene">👥 New scene</string>
+    <string name="writing_card_bible_scene">👥 Make scene</string>
+    <!-- Writing tools: %1$s is the character, %2$s the scene -->
+    <string name="writing_card_added_to_scene">%1$s added to the scene \"%2$s\"</string>
+    <!-- Writing tools: %1$s is the character, %2$s the scene -->
+    <string name="writing_card_in_scene">%1$s is in the scene \"%2$s\" already</string>
+    <string name="writing_card_scene_full">The scene has %d partners already</string>
+    <string name="writing_card_delete_sure">Tap again to delete</string>
+    <string name="writing_card_deleted">\"%s\" deleted</string>
+    <string name="writing_cards_import_clipboard">📋 Import from clipboard</string>
+    <string name="writing_cards_ai_template">🤖 AI template</string>
+    <string name="writing_cards_ai_template_title">Cards template for an AI</string>
+    <string name="writing_cards_ai_template_info">A blank character and story bible to give to an AI such as ChatGPT, then import its reply</string>
+    <string name="writing_cards_share_shown">📤 Share these</string>
+    <string name="writing_card_share_text">📤 Share</string>
+    <!-- Writing tools: the title of shared cards, %d is how many -->
+    <string name="writing_cards_export_title">%d cards</string>
+    <string name="writing_cards_import_nothing">No cards found. Copy blocks starting with === CHARACTER === (see 🤖 AI template)</string>
+    <!-- Writing tools: %1$d cards were imported, %2$d skipped -->
+    <string name="writing_cards_imported">%1$d cards imported (tag \"imported\"), %2$d skipped (no age of 18 or older)</string>
+    <string name="writing_cards_import">Import cards</string>
+    <string name="writing_cards_import_info">From a text file, e.g. the filled AI template. Imported cards are new, nothing is replaced</string>
+    <string name="writing_cards_export_all">Share all cards</string>
+    <string name="writing_cards_export_info">As text, to give to an AI to change and import again</string>
+    <string name="writing_cards_characters">Characters</string>
+    <string name="writing_cards_bibles">Story bibles</string>
+    <string name="writing_cards_snippets">Snippets</string>
+    <string name="writing_cards_help">Tap to paste, hold to edit, pin, add to a scene or delete. Story bibles paste their characters too.</string>
     <string name="writing_card_name">Name</string>
     <string name="writing_card_age">Age (18 or older)</string>
     <string name="writing_card_adults">Characters are adults: 18 or older</string>

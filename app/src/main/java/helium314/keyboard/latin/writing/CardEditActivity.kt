@@ -49,6 +49,7 @@ class CardEditActivity : Activity() {
     private var format = CharacterMaker.Format.LIST
     private val cast = mutableListOf<String>()
     private lateinit var titleField: EditText
+    private lateinit var tagsField: EditText
     private var textField: EditText? = null
     private var triggerField: EditText? = null
     private var preview: TextView? = null
@@ -86,6 +87,9 @@ class CardEditActivity : Activity() {
             CardKind.BIBLE -> bibleForm(card)
             CardKind.SNIPPET -> snippetForm(card)
         }
+        // tags for every kind, to find the card in the cards tab; the tags of the other cards to tap
+        tagsField = field(getString(R.string.writing_card_tags), card?.tags?.joinToString(", ") ?: intent.getStringExtra(EXTRA_TAG), 0)
+        Cards.allTags(Cards.load(this)).takeIf { it.isNotEmpty() }?.let { form.addView(options(it, tagsField, single = false)) }
         form.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, pad, 0, 0)
@@ -456,6 +460,7 @@ class CardEditActivity : Activity() {
             .values.all { it.isEmpty() } &&
             (kind != CardKind.SNIPPET || text.isBlank())
         if (empty && id == null) return true
+        val old = id?.let { Cards.get(this, it) } // pin, tags and last use are kept
         val card = Card(
             id = id ?: java.util.UUID.randomUUID().toString(),
             kind = kind,
@@ -464,6 +469,9 @@ class CardEditActivity : Activity() {
             fields = if (kind == CardKind.SNIPPET) emptyMap() else values,
             cast = cast.toList(),
             trigger = triggerField?.text?.toString()?.trim().orEmpty(),
+            pinned = old?.pinned ?: false,
+            tags = Cards.parseTags(tagsField.text.toString()),
+            lastUsed = old?.lastUsed ?: 0,
         )
         id = card.id
         Cards.save(this, card)
@@ -475,13 +483,11 @@ class CardEditActivity : Activity() {
         return true
     }
 
-    /** a copy to start a new card from this one (without the short word, it would expand twice) */
+    /** a copy to start a new card from this one */
     private fun duplicate() {
         if (!save(fromButton = true)) return
         val card = id?.let { Cards.get(this, it) } ?: return
-        val copy = card.copy(id = java.util.UUID.randomUUID().toString(), title = getString(R.string.writing_card_copy_title, card.title),
-            trigger = "", updated = System.currentTimeMillis())
-        Cards.save(this, copy)
+        val copy = Cards.duplicate(this, card, getString(R.string.writing_card_copy_title, card.title))
         startActivity(Intent(this, CardEditActivity::class.java).putExtra(EXTRA_ID, copy.id).putExtra(EXTRA_KIND, kind.name))
         finish()
     }
@@ -536,6 +542,8 @@ class CardEditActivity : Activity() {
     companion object {
         const val EXTRA_ID = "card_id"
         const val EXTRA_KIND = "card_kind"
+        /** a tag for a new card */
+        const val EXTRA_TAG = "card_tag"
 
         const val EXTRA_PARENT = "card_parent"
         const val EXTRA_ORDER = "card_order"

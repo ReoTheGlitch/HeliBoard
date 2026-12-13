@@ -13,6 +13,7 @@ enum class CardKind(val icon: String) { CHARACTER("👤"), BIBLE("📖"), SNIPPE
 /**
  * A card to paste: a character, a story bible or any snippet. [fields] keep the character maker's and the story bible's
  * fields for editing again, [cast] the ids of the characters of a story bible, [trigger] a short word for snippets.
+ * [pinned] cards are shown first, [tags] group them in the cards tab, [lastUsed] is when it was last pasted (0: never).
  */
 data class Card(
     val id: String = UUID.randomUUID().toString(),
@@ -23,7 +24,13 @@ data class Card(
     val cast: List<String> = emptyList(),
     val trigger: String = "",
     val updated: Long = System.currentTimeMillis(),
+    val pinned: Boolean = false,
+    val tags: List<String> = emptyList(),
+    val lastUsed: Long = 0,
 )
+
+/** how the cards tab orders the cards */
+enum class CardSort { NAME, RECENT }
 
 /** the cards, saved in files/writing/cards.json; only the user removes them */
 object Cards {
@@ -59,7 +66,54 @@ object Cards {
         write(context, cards)
     }
 
+    /** adds new cards, in one write */
+    fun addAll(context: Context, new: List<Card>) {
+        if (new.isNotEmpty()) write(context, load(context) + new)
+    }
+
     fun remove(context: Context, id: String) = write(context, load(context).filter { it.id != id })
+
+    /** remembers that the card was pasted now, for sorting by recent use */
+    fun markUsed(context: Context, id: String, time: Long = System.currentTimeMillis()) {
+        get(context, id)?.let { save(context, it.copy(lastUsed = time)) }
+    }
+
+    fun setPinned(context: Context, id: String, pinned: Boolean) {
+        get(context, id)?.let { save(context, it.copy(pinned = pinned)) }
+    }
+
+    /** a copy to start a new card from (without the short word, it would expand twice), and saves it */
+    fun duplicate(context: Context, card: Card, title: String): Card {
+        val copy = card.copy(id = UUID.randomUUID().toString(), title = title, trigger = "", pinned = false, lastUsed = 0,
+            updated = System.currentTimeMillis())
+        save(context, copy)
+        return copy
+    }
+
+    /** "Sara's story, group chat , ,sara's story" -> the tags, each once */
+    fun parseTags(text: String): List<String> =
+        text.split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }
+
+    /** the tags of all cards, each once, by name */
+    fun allTags(cards: List<Card>): List<String> =
+        cards.flatMap { it.tags }.distinctBy { it.lowercase() }.sortedBy { it.lowercase() }
+
+    /** the letter a card is found under: the first letter or digit of its title, else "#" */
+    fun letter(card: Card): String = card.title.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "#"
+
+    /**
+     * The cards to show: only those with [tag] and starting with [letter] (null: all), the pinned ones first, then by
+     * name or by the last paste (never pasted ones last, by name).
+     */
+    fun arrange(cards: List<Card>, sort: CardSort, tag: String? = null, letter: String? = null): List<Card> {
+        val byName = compareBy<Card> { it.title.lowercase() }
+        val order = when (sort) {
+            CardSort.NAME -> byName
+            CardSort.RECENT -> compareByDescending<Card> { it.lastUsed }.then(byName)
+        }
+        return cards.filter { card -> (tag == null || card.tags.any { it.equals(tag, true) }) && (letter == null || letter(card) == letter) }
+            .sortedWith(compareByDescending<Card> { it.pinned }.then(order))
+    }
 
     private fun write(context: Context, cards: List<Card>) {
         WritingFiles.write(file(context), JSONArray(cards.map { toJson(it) }).toString(1))
@@ -84,12 +138,17 @@ object Cards {
         .put("cast", JSONArray(card.cast))
         .put("trigger", card.trigger)
         .put("updated", card.updated)
+        .put("pinned", card.pinned)
+        .put("tags", JSONArray(card.tags))
+        .put("lastUsed", card.lastUsed)
 
     private fun fromJson(o: JSONObject): Card? {
         val kind = CardKind.entries.firstOrNull { it.name == o.optString("kind") } ?: return null
         val fields = o.optJSONObject("fields")?.let { f -> f.keys().asSequence().associateWith { f.getString(it) } } ?: emptyMap()
         val cast = o.optJSONArray("cast")?.let { c -> (0 until c.length()).map { c.getString(it) } } ?: emptyList()
-        return Card(o.getString("id"), kind, o.optString("title"), o.optString("text"), fields, cast, o.optString("trigger"), o.optLong("updated"))
+        val tags = o.optJSONArray("tags")?.let { t -> (0 until t.length()).map { t.getString(it) } } ?: emptyList()
+        return Card(o.getString("id"), kind, o.optString("title"), o.optString("text"), fields, cast, o.optString("trigger"), o.optLong("updated"),
+            o.optBoolean("pinned"), tags, o.optLong("lastUsed"))
     }
 }
 

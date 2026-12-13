@@ -75,6 +75,28 @@ bigram as 4 bits between the target's unigram f and 255.
 Adults only: the script stops if any word matches a list of patterns about minors (teen, young, little, school,
 loli, child, kid ...), incest, bestiality or rape.
 
+## Version 4: more forms, size words and degradation predictions
+Built 2026-12-13 by the same `slang_en-predictions.py` (now version 4; input: the version 3 file without the emoji
+shortcuts, then `slang_en-emoji.py`). Header: `version=4`, new `date`.
+
+Result: 2,289 words (was 2,148), 962 marked `possibly_offensive=true` (was 901), 2,093 bigrams on 397 first words
+(was 1,845 on 330), 214 emoji shortcuts (was 172).
+
+- 67 crude forms written for this app (`CURATED4`, all flagged): plurals and forms of the insults
+  (cumwhores, slutwife, bitchier, skankiest, cocksluts ...), pussydrunk, gaping, rawdog, throatpie, sizequeen,
+  freeuse ...
+- 66 plain words (`PLAIN4`): size and comparison words (bigger, thicker, longer, girthy, inches, hung, than ...),
+  kink words (lesbian, scissoring, humiliation, overstimulated, impregnate ...).
+- Next-word predictions (`BIGRAMS4`): "dirty/filthy/nasty/stupid/greedy" -> slut, whore, bitch, cumslut;
+  "my/your" -> whore, slut, bitch, cumslut, cumdump, fucktoy; "fuck" -> me, you, harder; "cum" -> inside, deep, on;
+  "bigger/thicker/better" -> than; "than" -> him, your, my; "so much/way" -> bigger, deeper; "gonna" -> knock, gape,
+  cream; "every" -> inch, drop, load ...
+- Removed at the user's request (no trans, futa or non-binary words): tranny, trannies, troon, troons, shemale,
+  shemales, ladyboy, ladyboys, sissygasm (`REMOVED`; also taken out of `slang_en-addon.py`).
+- Frequencies as before (wordfreq 3.1.1, CC BY-SA 4.0); the same adults-only check stops the script on any word
+  about minors, incest, bestiality or rape.
+- 22 more sexting emoji in `slang_en-emoji.txt` (cumslut 💦, cockslut 🍆, hotwife 💍 ...).
+
 ## Emoji
 
 `slang_en-emoji.txt` lists sexting emoji for crude and sexual words (written for this app). `slang_en-emoji.py`
