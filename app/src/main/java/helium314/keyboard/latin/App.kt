@@ -32,13 +32,13 @@ class App : Application() {
         val scope = CoroutineScope(Dispatchers.Default)
         // other inits can be in parallel, except what depends on SubtypeSettings
         val inits = listOf(
+            { Settings.init(ctx) }, // first, the others may read settings when run in order
             {
                 SubtypeSettings.init(ctx)
                 RichInputMethodManager.init(ctx)
                 checkVersionUpgrade(ctx)
             },
             { FoldableUtils.init(ctx) },
-            { Settings.init(ctx) },
             // upgrade toolbar on every debug apk start because we may work on adding a new toolbar key
             { if (BuildConfig.DEBUG) upgradeToolbarPrefs(prefs()) },
             { transferOldPinnedClips(ctx) }, // todo: remove in a few months, maybe end 2026
