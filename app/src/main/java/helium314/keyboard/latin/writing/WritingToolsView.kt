@@ -537,6 +537,17 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         if (who.childCount > 0) content.addView(sideways(who), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         val cards = Cards.load(context)
+        val prefs = context.prefs()
+        val sort = if (prefs.getString(PREF_CARD_SORT, null) == CardSort.RECENT.name) CardSort.RECENT else CardSort.NAME
+        if (cards.isNotEmpty()) {
+            // how the cards are sorted
+            val organise = LinearLayout(context).apply { orientation = HORIZONTAL }
+            organise.addView(chip(context.getString(if (sort == CardSort.RECENT) R.string.writing_cards_sort_recent else R.string.writing_cards_sort_name), false) {
+                prefs.edit().putString(PREF_CARD_SORT, (if (sort == CardSort.RECENT) CardSort.NAME else CardSort.RECENT).name).apply()
+                showTab(Tab.CARDS)
+            }, rowParams())
+            content.addView(sideways(organise), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        }
         if (cards.isEmpty()) content.addView(message(context.getString(R.string.writing_cards_empty)))
         else content.addView(TextView(context).apply {
             setText(R.string.writing_cards_help)
@@ -544,14 +555,25 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setPadding(gap * 2, gap, gap * 2, 0)
         })
+        val shown = Cards.arrange(cards, sort)
+        // each kind in a group that can be folded, with the number of cards
+        val collapsed = prefs.getStringSet(PREF_CARDS_COLLAPSED, null).orEmpty()
         CardKind.entries.forEach { kind ->
-            val ofKind = cards.filter { it.kind == kind }.sortedBy { it.title.lowercase() }
+            val ofKind = shown.filter { it.kind == kind }
             if (ofKind.isEmpty()) return@forEach
+            val folded = kind.name in collapsed
+            content.addView(cardGroupHeader(kind, ofKind.size, folded) {
+                prefs.edit().putStringSet(PREF_CARDS_COLLAPSED, if (folded) collapsed - kind.name else collapsed + kind.name).apply()
+                showTab(Tab.CARDS)
+            })
+            if (folded) return@forEach
             val flow = FlowLayout(context)
             ofKind.forEach { card ->
-                val label = "${kind.icon} ${card.title}" + (card.trigger.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "")
+                val label = (if (card.pinned) "★ " else "") + "${kind.icon} ${card.title}" +
+                    (card.trigger.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "")
                 flow.addView(chip(label, false) {
                     insert(Scenes.fill(Cards.pasteText(card, cards), sceneState.scene, sceneState.focus), space = false)
+                    Cards.markUsed(context, card.id)
                 }.apply { setOnLongClickListener { editCard(card.id, kind); true } }, flowParams())
             }
             content.addView(flow)
@@ -593,6 +615,23 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         content.addView(flow)
     }
     private var draftToRemove: Draft? = null
+
+    /** the name of a group of cards with their number, a tap folds or unfolds it */
+    private fun cardGroupHeader(kind: CardKind, count: Int, folded: Boolean, onClick: () -> Unit) = TextView(context).apply {
+        val name = context.getString(when (kind) {
+            CardKind.CHARACTER -> R.string.writing_cards_characters
+            CardKind.BIBLE -> R.string.writing_cards_bibles
+            CardKind.SNIPPET -> R.string.writing_cards_snippets
+        })
+        text = "${kind.icon} $name $count ${if (folded) "▸" else "▾"}"
+        setTextColor(ColorUtils.setAlphaComponent(textColor, 160))
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        typeface = mediumTypeface
+        gravity = Gravity.CENTER_VERTICAL
+        minHeight = chipHeight
+        setPadding(gap * 2, gap, gap * 2, 0)
+        setOnClickListener { feedback(it); onClick() }
+    }
 
     private fun editCard(id: String?, kind: CardKind) {
         context.startActivity(Intent(context, CardEditActivity::class.java)
@@ -1021,6 +1060,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         const val PREF_VOICE = "writing_voice"
         private const val PREF_TAB = "writing_tab"
         private const val PREF_LIST = "writing_list"
+        private const val PREF_CARD_SORT = "writing_card_sort"
+        private const val PREF_CARDS_COLLAPSED = "writing_cards_collapsed"
         private const val MAX_DRAFTS = 30
         private const val MAX_REPEATS = 6
         val WRAPS = listOf("*" to "*", "((" to "))", "\"" to "\"", "_" to "_", "**" to "**", "~~" to "~~", "(" to ")", "[" to "]")

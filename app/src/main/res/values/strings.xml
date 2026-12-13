@@ -1606,6 +1606,11 @@ New dictionary:
     <string name="writing_card_bible">Story bible</string>
     <string name="writing_card_snippet">Snippet</string>
     <string name="writing_cards_empty">Make character cards, story bibles and snippets here, then paste them with one tap at the start of a roleplay.</string>
+    <string name="writing_cards_sort_name">⇅ A–Z</string>
+    <string name="writing_cards_sort_recent">⇅ Recent</string>
+    <string name="writing_cards_characters">Characters</string>
+    <string name="writing_cards_bibles">Story bibles</string>
+    <string name="writing_cards_snippets">Snippets</string>
     <string name="writing_cards_help">Tap to paste, hold to edit. Story bibles paste their characters too.</string>
     <string name="writing_card_name">Name</string>
     <string name="writing_card_age">Age (18 or older)</string>
