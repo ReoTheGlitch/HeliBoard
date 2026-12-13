@@ -147,5 +147,12 @@ class PartnersTest {
         assertTrue(again.window.decorView.all().any { it is TextView && it.text.toString() == "? anal" })
     }
 
+    @Test
+    fun inTheBackup() {
+        val patterns = helium314.keyboard.settings.preferences.backupFilePatterns
+        assertTrue(patterns.any { "writing${File.separator}partners.json".matches(it) })
+        assertTrue(patterns.none { "writing${File.separator}partners.json.part".matches(it) })
+    }
+
     private fun View.all(): List<View> = if (this is ViewGroup) listOf(this) + (0 until childCount).flatMap { getChildAt(it).all() } else listOf(this)
 }
