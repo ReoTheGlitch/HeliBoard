@@ -1,191 +1,552 @@
-# Fields and quick options of the character maker.
-# "## key: Label" starts a field; [female] / [male] only shows it for that gender; [look] puts it in the looks
-# (one comma list), the others get their own line. One option per line. Characters are adults (18+).
+# Fields and quick options of the character maker. Characters are adults (18+).
+# "### Section" starts a foldable part of the form. "## key: Label" starts a field, one option per line.
+# Field tags: [female] / [male] only show it for that gender; [look] puts it in the looks (one comma list), the others get
+# their own line; [one] a single choice; [is] a look said as "she is …"; [wear] clothes; [kink] kinks; [adult] relatives
+# said as adults; [say=she is %] the sentence of the prose (%a: with "a"/"an"); [join=hair 2] the looks with the same noun
+# make one look, in this order ("long wavy copper hair"); [also=bun bob] words that make an option a look of its own.
+# An option that ends with [female] or [male] only shows for that gender.
+# Keys of old cards are kept (hair is the hair style, eyes the eye colour, face the face details, outfit the full outfits).
 
-## gender: Gender [look]
+## gender: Gender [look] [one]
 Female
 Male
-Non-binary
-Futa
-Trans woman
 
 ## age: Age [look]
 
-## height: Height [look]
-short (5'0")
-petite (5'2")
-average height (5'5")
-tall (5'9")
-very tall (6'0")
-6'2"
-6'4"
+
+### Looks
+
+## hair_colour: Hair colour [look] [join=hair 3]
+black
+brown
+blonde
+red
+dark brown
+light brown
+jet black
+chestnut brown
+honey blonde
+golden blonde
+platinum blonde
+dirty blonde
+strawberry blonde
+auburn
+copper
+ginger
+fiery red
+cherry red
+silver
+grey
+salt-and-pepper [male]
+white
+pastel pink
+hot pink
+lavender
+electric blue
+teal
+two-tone
+ombre
+
+## hair_length: Hair length [look] [join=hair 1] [also=head]
+long
+shoulder-length
+short
+very long
+medium-length
+chin-length
+very short
+waist-length
+buzzed [male]
+shaved head [male]
+bald head [male]
+
+## hair: Hair style [look] [join=hair 2] [also=ponytail ponytails bun buns tails pigtails braid braids bob cut tips curls locs dreadlocks cornrows bangs undercut fade]
+wavy
+straight
+curly
+in a ponytail
+messy
+coily
+tousled
+sleek
+silky
+thick
+fluffy
+layered
+side-swept
+in a high ponytail
+in pigtails [female]
+in twin tails [female]
+in a messy bun
+in a neat bun [female]
+in space buns [female]
+in braids
+in a french braid [female]
+in a bob [female]
+in a pixie cut [female]
+in box braids
+in locs
+in cornrows
+in a man bun [male]
+in a crew cut [male]
+with a fade [male]
+with an undercut
+with bangs [female]
+with curtain bangs [female]
+with dyed tips
+slicked back
+pulled back
+
+## eye_shape: Eye shape [look] [join=eyes 1]
+big
+almond-shaped
+big round
+doe [female]
+hooded
+upturned
+downturned
+cat-like
+deep-set
+sleepy
+bedroom
+piercing
+kind
+
+## eyes: Eye colour [look] [join=eyes 2] [also=heterochromia]
+brown
+blue
+green
+hazel
+dark brown
+grey
+sky blue
+ice blue
+deep blue
+emerald green
+grey-green
+amber
+honey brown
+nearly black
+steel grey
+violet
+mismatched
+
+## skin: Skin tone [look] [join=skin 1]
+fair
+pale
+tan
+olive
+brown
+dark
+sun-kissed
+light brown
+caramel
+golden
+dark brown
+ebony
+snow white
+porcelain
+freckled
+peachy
+
+## face_shape: Face [look] [join=face 1]
+oval
+heart-shaped
+round
+square
+diamond-shaped
+angular
+soft
+cute [female]
+pretty [female]
+angelic [female]
+elfin [female]
+baby-faced
+handsome [male]
+rugged [male]
+chiseled [male]
+boyish [male]
+
+## lips: Lips [look] [join=lips 1]
+full
+plump
+pouty [female]
+thin
+soft
+glossy [female]
+bee-stung [female]
+heart-shaped
+naturally pink
+dark
+cocksucking [female]
+kissable
+firm [male]
+pierced
+
+## nose: Nose [look] [join=nose 1]
+small
+button
+cute [female]
+straight
+upturned
+Roman
+crooked
+broad
+sharp
+strong [male]
+freckled
+pierced
+
+## face: Face details [look]
+freckles
+dimples
+beauty mark
+long lashes [female]
+thick eyebrows
+arched eyebrows [female]
+high cheekbones
+rosy cheeks
+sharp jawline
+strong chin [male]
+gap teeth
+braces
+glasses
+a scar on the eyebrow
+laugh lines
+
+## makeup: Makeup [female] [look]
+no makeup
+natural makeup
+light makeup
+heavy makeup
+smoky eyes
+winged eyeliner
+red lipstick
+dark lipstick
+nude lipstick
+pink lip gloss
+lash extensions
+glitter
+blush
+goth makeup
+bimbo makeup
+smudged mascara
+
+## nails: Nails [look] [join=nails 1] [also=manicure]
+long red
+long pink
+short natural
+long acrylic
+stiletto
+almond-shaped
+black-painted
+French-tipped
+glittery
+chipped black
+pastel
+bitten
+short clean [male]
+painted black [male]
+
+## piercings: Piercings [look]
+no piercings
+pierced ears
+gauges
+nose ring
+nose stud
+septum piercing
+tongue piercing
+lip ring
+eyebrow piercing
+belly button piercing [female]
+nipple piercings
+clit hood piercing [female]
+Prince Albert [male]
+
+## tattoos: Tattoos [look]
+no tattoos
+small tattoo
+tiny wrist tattoo
+tramp stamp [female]
+thigh tattoo
+rib tattoo
+hip tattoo [female]
+underboob tattoo [female]
+flower tattoos [female]
+sleeve tattoo
+full sleeves
+neck tattoo
+hand tattoos
+chest tattoo [male]
+back piece
+lots of tattoos
+
+## body_hair: Body hair [look]
+smooth shaved body
+light body hair
+unshaved armpits [female]
+hairy legs [female]
+peach fuzz [female]
+hairy chest [male]
+hairy body [male]
+treasure trail [male]
+smooth chest [male]
+
+### Body
+
+## height: Height [look] [is]
+short (5'0" / 152 cm)
+petite (5'2" / 157 cm)
+average height (5'5" / 165 cm)
+tall (5'9" / 175 cm)
+very tall (6'0" / 183 cm) [female]
+5'9" (175 cm) [male]
+6'0" (183 cm) [male]
+6'2" (188 cm) [male]
+6'4" (193 cm) [male]
+6'6" (198 cm) [male]
+
+## weight: Weight and size [look] [is]
+skinny
+slim
+average weight
+soft
+curvy [female]
+a little chubby
+chubby
+big and beautiful [female]
+heavyset [male]
+big and strong [male]
+100 lb (45 kg) [female]
+115 lb (52 kg) [female]
+130 lb (59 kg) [female]
+145 lb (66 kg) [female]
+160 lb (73 kg)
+180 lb (82 kg)
+200 lb (91 kg) [male]
+220 lb (100 kg) [male]
+250 lb (113 kg) [male]
 
 ## body: Body type [look]
-hourglass figure
-curvy body
-thick body
-petite frame
+curvy body [female]
 slim body
-slim thick body
+hourglass figure [female]
+thick body [female]
+petite frame [female]
+slim thick body [female]
 athletic body
 toned body
 soft body
 chubby body
-plus-size body
-pear-shaped body
+plus-size body [female]
+pear-shaped body [female]
+apple-shaped body [female]
+fit body
 muscular body
+lean body [male]
+stocky body [male]
+dad bod [male]
+bodybuilder build [male]
+big and tall frame [male]
+
+## build: Chest, abs and build [male] [look]
+broad chest
+defined pecs
+six-pack abs
+eight-pack abs
+flat stomach
+soft belly
+beer belly
+V-taper
 broad shoulders
+thick arms
+big biceps
+veiny forearms
+big strong hands
+thick neck
 lean build
-bodybuilder build
-dad bod
+stocky build
 
-## chest: Tits [female] [look]
-small perky tits
-perky tits
-round soft tits
-big natural tits
-big round tits
-huge heavy tits
-massive tits
-fake tits
-puffy nipples
-pierced nipples
-sensitive nipples
-pink nipples
-dark nipples
+## chest: Tits [female] [look] [join=tits 1] [also=tit breasts boobs chest nipples]
+big
+perky
+small
+big natural
+round
+huge
+small perky
+soft
+full
+big round
+huge heavy
+massive
+pillowy
+teardrop
+saggy
+fake
+A-cup
+B-cup
+C-cup
+D-cup
+DD-cup
+E-cup
+F-cup
+G-cup
+H-cup
 
-## ass: Ass [look]
-small tight ass
-round ass
-bubble butt
-big ass
-huge ass
-fat juicy ass
-soft jiggly ass
-toned ass
+## nipples: Nipples [female] [look] [join=nipples 1] [also=areolas]
+small
+big
+puffy
+pink
+light pink
+brown
+dark
+long
+hard
+perky
+sensitive
+pierced
+big areolas
 
-## thighs: Thighs and legs [look]
-thick thighs
-soft thick thighs
+## ass: Ass [look] [join=ass 1] [also=butt booty cheeks]
+big [female]
+round
+bubble butt [female]
+tight
+small
+small tight
+perky [female]
+heart-shaped [female]
+huge [female]
+fat juicy [female]
+soft jiggly [female]
+thick [female]
+toned
+firm
+muscular [male]
+flat [male]
+
+## thighs: Hips, thighs and legs [look]
+wide hips [female]
+curvy hips [female]
+narrow hips
+thick thighs [female]
+soft thick thighs [female]
+thigh gap [female]
 toned thighs
-slim legs
 long legs
-thigh gap
-wide hips
-
-## hair: Hair [look]
-long blond hair
-long platinum blond hair
-long black hair
-long brown hair
-long red hair
-long pink hair
-long silver hair
-short black hair
-short blond hair
-brown pixie cut
-wavy brown hair
-curly hair
-black bob
-twin tails
-high ponytail
-messy bun
-braids
-dyed tips
-
-## eyes: Eyes [look]
-sky blue eyes
-ice blue eyes
-green eyes
-emerald eyes
-hazel eyes
-brown eyes
-dark brown eyes
-grey eyes
-amber eyes
-violet eyes
-heterochromia
-
-## skin: Skin [look]
-snow white skin
-pale skin
-fair skin
-porcelain skin
-olive skin
-sun-kissed skin
-tan skin
-caramel skin
-brown skin
-dark skin
-ebony skin
-
-## face: Face and features [look]
-full lips
-pouty lips
-soft lips
-freckles
-dimples
-beauty mark
-sharp jawline
-cute face
-doe eyes
-long lashes
-glasses
-nose piercing
-tongue piercing
-belly button piercing
-tattoos
-tramp stamp
-sleeve tattoo
-stubble
-beard
+slim legs [female]
+muscular thighs [male]
+strong legs [male]
+hairy legs [male]
 
 ## pussy: Pussy [female] [look]
 tight pussy
 tight as hell pussy
 pink pussy
 puffy pussy
+fat pussy lips
+small neat pussy
 shaved pussy
+bald pussy
+landing strip
 trimmed pussy
 hairy pussy
 always wet
 gets wet easily
 squirter
-tight ass
 
-## cock: Cock [male] [look]
-big cock
-huge cock
-thick cock
-long cock
-average cock
-veiny cock
-cut
-uncut
-big balls
-heavy balls
+## cock_length: Cock length [male] [look] [join=cock 1] [also=dick balls shaft]
+6" (15 cm)
+7" (18 cm)
+8" (20 cm)
+9" (23 cm)
+5" (13 cm)
+10" (25 cm)
+11" (28 cm)
+12" (30 cm)
+big
+huge
+long
+normal-sized
+massive
+monster
+small
+bigger than yours
+longer than yours
+
+## girth: Girth [male] [look] [join=cock 2] [also=dick balls shaft]
+thick
+medium-thick
+slim
+very thick
+girthy
+fat
+thicker than yours
+
+## cock: Cock [male] [look] [join=cock 3] [also=dick balls shaft]
+veiny
+straight
+curved
+upward-curved
+smooth
+heavy
+throbbing
+dark
+pierced
 shaved
 trimmed
+hairy
+leaking precum
 
-## outfit: Outfit
+## cut: Cut or uncut [male] [look] [one] [join=cock 4]
+cut
+uncut
+
+## balls: Balls [male] [look]
+big balls
+heavy balls
+full balls
+low-hanging balls
+tight balls
+shaved balls
+hairy balls
+
+## beard: Beard and stubble [male] [look]
+clean-shaven
+light stubble
+five o'clock shadow
+heavy stubble
+short beard
+full beard
+long beard
+goatee
+mustache
+chin strap beard
+salt-and-pepper beard
+
+### More
+
+## outfit: Outfit [wear]
 tight jeans and a crop top
 oversized hoodie and nothing else
-sundress
-little black dress
+sundress [female]
+little black dress [female]
 yoga pants and a sports bra
 office skirt and blouse
-lingerie
-lace lingerie
-thong
-no bra
-bikini
+lingerie [female]
+lace lingerie [female]
+thong [female]
+no bra [female]
+bikini [female]
 pajamas
 gym clothes
 leather jacket
-suit
+suit [male]
 t-shirt and jeans
 
-## personality: Personality
+## personality: Personality [say=she is %]
 shy
 confident
 bratty
@@ -212,9 +573,9 @@ quiet
 nerdy
 gamer
 mean
-motherly
+motherly [female]
 
-## likes: Likes and kinks
+## likes: Likes and kinks [say=she likes %]
 being praised
 being degraded
 rough sex
@@ -248,7 +609,7 @@ size difference
 marking and hickeys
 aftercare
 
-## limits: Limits
+## limits: Limits [say=her limits: %]
 no pain
 no anal
 no degradation
@@ -257,7 +618,7 @@ no scat
 no choking
 always use a safeword
 
-## speech: Speech and voice
+## speech: Speech and voice [say=her voice: %]
 soft voice
 husky voice
 sultry voice
@@ -266,18 +627,18 @@ deep voice
 stutters when flustered
 swears a lot
 uses pet names
-calls you daddy
-calls you sir
-says "mommy"
+calls you daddy [female]
+calls you sir [female]
+says "mommy" [female]
 talks dirty
 teasing tone
 moans a lot
 quiet moaner
 loud moaner
 
-## relationship: Relationship to you
-girlfriend
-wife
+## relationship: Relationship to you [adult] [say=she is your %]
+girlfriend [female]
+wife [female]
 ex
 best friend
 roommate
@@ -287,10 +648,10 @@ boss
 classmate at college
 gym crush
 stranger
-friend's sister
-step-sister
-step-mom
-sister-in-law
-landlady
+friend's sister [female]
+step-sister [female]
+step-mom [female]
+sister-in-law [female]
+landlady [female]
 
 ## backstory: Backstory

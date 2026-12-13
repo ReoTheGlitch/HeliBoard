@@ -38,13 +38,13 @@ class CardsTest {
     fun formats() {
         val fields = CharacterMaker.fields(context)
         assertEquals(
-            "Mia — Female, 23, hourglass figure, round soft tits, big ass, thick thighs, long blond hair, sky blue eyes, " +
-                "snow white skin, tight as hell pussy\nPersonality: bratty, flirty\nLikes and kinks: being praised, riding",
+            "Mia — Female, 23, long blond hair, sky blue eyes, snow white skin, hourglass figure, round soft tits, big ass, thick thighs, " +
+                "tight as hell pussy\nPersonality: bratty, flirty\nLikes and kinks: being praised, riding",
             CharacterMaker.render(mia, fields, CharacterMaker.Format.LIST)
         )
         assertEquals(
-            "Mia is a 23-year-old woman with an hourglass figure, round soft tits, a big ass, thick thighs, long blond hair, " +
-                "sky blue eyes, snow white skin and a tight as hell pussy. She is bratty and flirty. She likes being praised and riding.",
+            "Mia is a 23-year-old woman with long blond hair, sky blue eyes, snow white skin, an hourglass figure, round soft tits, " +
+                "a big ass, thick thighs and a tight as hell pussy. She is bratty and flirty. She likes being praised and riding.",
             CharacterMaker.render(mia, fields, CharacterMaker.Format.PROSE)
         )
         val wpp = CharacterMaker.render(mia, fields, CharacterMaker.Format.WPP)
@@ -52,11 +52,58 @@ class CardsTest {
         assertTrue(wpp.contains("Personality(\"bratty\" + \"flirty\")"), wpp)
         assertTrue(wpp.endsWith("}]"), wpp)
         assertTrue(CharacterMaker.render(mia, fields, CharacterMaker.Format.PLIST)
-            .startsWith("[Mia: female, 23, hourglass figure, round soft tits"))
+            .startsWith("[Mia: female, 23, long blond hair, sky blue eyes"))
         // a man has no tits field, but a cock field
         val jake = mapOf("name" to "Jake", "gender" to "Male", "chest" to "big tits", "cock" to "thick cock", "body" to "muscular body")
         assertEquals("Jake — Male, muscular body, thick cock", CharacterMaker.render(jake, fields, CharacterMaker.Format.LIST))
         assertEquals("Jake is a man with a muscular body and a thick cock.", CharacterMaker.render(jake, fields, CharacterMaker.Format.PROSE))
+    }
+
+    @Test
+    fun splitLooks() {
+        val fields = CharacterMaker.fields(context)
+        val sara = mapOf("name" to "Sara", "gender" to "Female", "age" to "31", "hair_colour" to "copper", "hair_length" to "long",
+            "hair" to "wavy, in a ponytail", "eyes" to "green", "eye_shape" to "almond-shaped", "skin" to "pale, freckled",
+            "height" to "petite (5'2\" / 157 cm)", "weight" to "slim", "chest" to "perky, C-cup", "ass" to "round",
+            "nails" to "long red", "lips" to "full", "face_shape" to "heart-shaped", "makeup" to "winged eyeliner")
+        assertEquals("Sara is a 31-year-old woman with long wavy copper hair in a ponytail, almond-shaped green eyes, pale freckled skin, " +
+            "a heart-shaped face, full lips, winged eyeliner, long red nails, perky C-cup tits and a round ass. " +
+            "She is petite (5'2\" / 157 cm) and slim.", CharacterMaker.render(sara, fields, CharacterMaker.Format.PROSE))
+        assertTrue(CharacterMaker.render(sara, fields, CharacterMaker.Format.LIST)
+            .startsWith("Sara — Female, 31, long wavy copper hair in a ponytail, almond-shaped green eyes, pale freckled skin"))
+        val marc = mapOf("name" to "Marc", "gender" to "Male", "cock_length" to "8\" (20 cm)", "girth" to "thick", "cock" to "veiny",
+            "cut" to "uncut", "beard" to "light stubble")
+        assertEquals("Marc is a man with a thick veiny uncut 8\" (20 cm) cock and light stubble.",
+            CharacterMaker.render(marc, fields, CharacterMaker.Format.PROSE))
+        assertEquals("Marc is a man with an 8\" (20 cm) cock bigger than yours.",
+            CharacterMaker.render(mapOf("name" to "Marc", "gender" to "Male", "cock_length" to "8\" (20 cm), bigger than yours"), fields,
+                CharacterMaker.Format.PROSE))
+    }
+
+    @Test
+    fun genders() {
+        val fields = CharacterMaker.fields(context)
+        assertEquals(listOf("Female", "Male"), CharacterMaker.options(fields.first { it.key == "gender" }, null))
+        fun shownOptions(gender: String?) = fields.filter { CharacterMaker.shows(it, gender) }
+            .flatMap { f -> CharacterMaker.options(f, gender).map { f.key to it } }.toSet()
+        val all = fields.flatMap { f -> f.options.map { f.key to it.text } }.toSet()
+        val female = fields.flatMap { f -> f.options.filter { f.gender == "female" || it.gender == "female" }.map { f.key to it.text } }.toSet()
+        val male = fields.flatMap { f -> f.options.filter { f.gender == "male" || it.gender == "male" }.map { f.key to it.text } }.toSet()
+        assertTrue(female.isNotEmpty() && male.isNotEmpty())
+        // a man sees nothing female-only, a woman nothing male-only, no gender sees all
+        assertEquals(all - female, shownOptions("Male"))
+        assertEquals(all - male, shownOptions("Female"))
+        assertEquals(all, shownOptions(""))
+        assertTrue(fields.none { f -> f.gender == "female" && CharacterMaker.shows(f, "Male") })
+        assertTrue(fields.none { f -> f.gender == "male" && CharacterMaker.shows(f, "Female") })
+        // old cards with other genders still render
+        assertTrue(CharacterMaker.render(mapOf("name" to "Kim", "gender" to "Futa", "cock" to "thick cock", "chest" to "big tits"), fields,
+            CharacterMaker.Format.PROSE).startsWith("Kim is a futa with big tits"))
+        // no option twice in a field, no commas
+        fields.forEach { f ->
+            assertEquals(f.options.map { it.text.lowercase() }.distinct().size, f.options.size, "twice in ${f.key}")
+            assertTrue(f.options.none { ',' in it.text }, f.key)
+        }
     }
 
     @Test
@@ -96,11 +143,6 @@ class CardsTest {
         tap("Female")
         tap("hourglass figure")
         tap("thick thighs")
-        tap("big ass")
-        tap("round soft tits")
-        tap("long blond hair")
-        tap("snow white skin")
-        tap("sky blue eyes")
         tap("tight as hell pussy")
         tap("bratty")
         val age = edits[2]
@@ -113,8 +155,7 @@ class CardsTest {
         tap("Save")
         val card = Cards.load(context).single()
         assertEquals("Mia", card.title)
-        assertEquals("Mia — Female, 23, hourglass figure, round soft tits, big ass, thick thighs, long blond hair, sky blue eyes, " +
-            "snow white skin, tight as hell pussy\nPersonality: bratty", card.text)
+        assertEquals("Mia — Female, 23, hourglass figure, thick thighs, tight as hell pussy\nPersonality: bratty", card.text)
         // fields are kept for editing again
         val again = Robolectric.buildActivity(CardEditActivity::class.java,
             Intent(context, CardEditActivity::class.java).putExtra(CardEditActivity.EXTRA_ID, card.id)).setup().get()

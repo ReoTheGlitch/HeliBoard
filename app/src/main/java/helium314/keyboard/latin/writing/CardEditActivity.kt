@@ -108,7 +108,7 @@ class CardEditActivity : Activity() {
                 multiLine = f.key == "backstory")
             if (f.key == CharacterMaker.AGE) edit.hint = "${CharacterMaker.MIN_AGE}+"
             row.addView(edit)
-            if (f.options.isNotEmpty()) row.addView(options(f.options, edit, single = f.key == CharacterMaker.GENDER))
+            if (f.options.isNotEmpty()) row.addView(options(f.options.map { it.text }, edit, single = f.key == CharacterMaker.GENDER))
             form.addView(row)
             fieldViews[f.key] = edit
             fieldRows[f.key] = row
