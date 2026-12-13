@@ -22,6 +22,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.random.Random
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w360dp-h1600dp-xhdpi")
@@ -186,10 +187,9 @@ class CardsTest {
         val root = activity.window.decorView
         fun tap(text: String) = assertNotNull(root.all().firstOrNull { it is TextView && it !is EditText && it.text.toString() == text },
             "no $text").performClick()
-        val edits = root.all().filterIsInstance<EditText>()
-        edits[0].setText("Night out")
-        edits[1].setText("A club in Miami")
-        edits[5].setText("Jake")
+        root.edit("Title").setText("Night out")
+        root.edit("Setting and world").setText("A club in Miami")
+        root.edit("Your character").setText("Jake")
         tap("smut")
         tap("Mia")
         tap("Sara")
@@ -197,8 +197,89 @@ class CardsTest {
         assertEquals(Scene("Night out", "Jake", listOf("Mia", "Sara")), Scenes.load(context).scene)
         tap("Save")
         val bible = Cards.load(context).single { it.kind == CardKind.BIBLE }
-        assertEquals("Story: Night out\nSetting and world: A club in Miami\nGenre and tone: smut\nYour character: Jake\n\n" +
+        assertEquals("Story: Night out\nYour character: Jake\nSetting and world: A club in Miami\nGenre and tone: smut\n\n" +
             "Characters:\nMia — Female, 23\n\nSara — Female, 26", Cards.pasteText(bible, Cards.load(context)))
+        // a preset fills the fields, an old bible still loads
+        val again = Robolectric.buildActivity(CardEditActivity::class.java,
+            Intent(context, CardEditActivity::class.java).putExtra(CardEditActivity.EXTRA_ID, bible.id)).setup().get().window.decorView
+        assertEquals("A club in Miami", again.edit("Setting and world").text.toString())
+        assertNotNull(again.all().firstOrNull { it is TextView && it.text.toString() == "Broke single mom" }).performClick()
+        assertEquals("mom and adult son", again.edit("Relationships").text.toString())
+        assertTrue(again.edit("Rules and limits").text.contains("all characters are adults"))
+    }
+
+    @Test
+    fun parts() {
+        val fields = BibleMaker.fields(context)
+        val partFields = BibleMaker.partFields(context)
+        assertEquals("part_kind", partFields.first().key)
+        assertTrue(fields.none { it.key == "status" })
+        val bible = Card(kind = CardKind.BIBLE, title = "Rent", text = BibleMaker.render("Rent", mapOf("premise" to "rent is due"), fields))
+        fun part(title: String, order: Int, status: String): Card {
+            val values = mapOf(BibleMaker.PART_KIND to "Chapter", "status" to status, BibleMaker.PARENT to bible.id, BibleMaker.ORDER to "$order")
+            return Card(kind = CardKind.BIBLE, title = title, text = BibleMaker.renderPart(title, values, partFields), fields = values)
+        }
+        listOf(bible, part("Two", 1, "ongoing"), part("One", 0, "ongoing"), part("Old", 2, "done")).forEach { Cards.save(context, it) }
+        val all = Cards.load(context)
+        assertEquals(listOf("One", "Two", "Old"), BibleMaker.parts(bible, all).map { it.title })
+        assertEquals("Story: Rent\nPremise: rent is due\n\nChapters and subplots:\nChapter: One\nStatus: ongoing\n\n" +
+            "Chapter: Two\nStatus: ongoing", Cards.pasteText(bible, all))
+        // a part alone pastes only itself
+        val two = all.first { it.title == "Two" }
+        assertEquals("Chapter: Two\nStatus: ongoing", Cards.pasteText(two, all))
+    }
+
+    @Test
+    fun randomAndStarters() {
+        val fields = CharacterMaker.fields(context)
+        repeat(30) { seed ->
+            val values = CharacterMaker.randomCharacter(fields, emptyMap(), Random(seed))
+            val age = assertNotNull(CharacterMaker.adultAge(values["age"]))
+            assertTrue(age in 18..50)
+            assertEquals("Female", values["gender"])
+            val male = fields.flatMap { f -> f.options.filter { f.gender == "male" || it.gender == "male" }.map { f.key to it.text } }.toSet()
+            values.forEach { (key, value) -> value.split(", ").forEach { assertTrue((key to it) !in male, "$key: $it") } }
+            assertTrue(values.keys.none { it == "limits" })
+        }
+        val man = CharacterMaker.randomCharacter(fields, mapOf("gender" to "Male", "age" to "30"), Random(1))
+        assertEquals("30", man["age"])
+        assertEquals("women", man["into"])
+        // presets and the roster are adults and use the fields of the maker
+        val keys = fields.map { it.key }.toSet() + "name"
+        val presets = CharacterMaker.presets(context)
+        val roster = CharacterMaker.roster(context)
+        assertTrue(presets.size >= 11 && roster.size >= 12)
+        (presets + roster).forEach { p ->
+            assertTrue(p.values.keys.all { it in keys }, "${p.name}: ${p.values.keys - keys}")
+            assertNotNull(CharacterMaker.adultAge(p.values["age"]), p.name)
+            assertTrue(p.values["gender"] in setOf("Female", "Male"), p.name)
+        }
+        roster.forEach { assertTrue(it.values.size >= 10 && !it.values["name"].isNullOrEmpty(), it.name) }
+        val bibleKeys = (BibleMaker.fields(context) + BibleMaker.partFields(context)).map { it.key }.toSet()
+        BibleMaker.presets(context).forEach { p -> assertTrue(p.values.keys.all { it in bibleKeys }, p.name) }
+        assertTrue(BibleMaker.random(BibleMaker.fields(context), emptyMap(), Random(2))["rules"]!!.contains("all characters are adults"))
+    }
+
+    @Test
+    fun rosterAdds() {
+        val activity = Robolectric.buildActivity(CardEditActivity::class.java,
+            Intent(context, CardEditActivity::class.java).putExtra(CardEditActivity.EXTRA_KIND, CardKind.CHARACTER.name)).setup().get()
+        val root = activity.window.decorView
+        // a starter fills the fields, the dice fill only the empty ones
+        assertNotNull(root.all().firstOrNull { it is TextView && it.text.toString() == "Bull (male)" }).performClick()
+        assertEquals("Male", root.edit("Gender").text.toString())
+        assertNotNull(root.all().firstOrNull { it is TextView && it.text.toString().startsWith("🎲 Random") }).performClick()
+        assertEquals("34", root.edit("Age (18 or older)").text.toString())
+        assertEquals("women", root.edit("Into").text.toString())
+        assertTrue(root.all().none { it is TextView && it !is EditText && it.text.toString() == "hourglass figure" }, "no female options for him")
+        shadowOf(Looper.getMainLooper()).idle()
+        screenshot(root, "card-maker-bull")
+    }
+
+    private fun View.edit(label: String): EditText {
+        val labelView = assertNotNull(all().firstOrNull { it is TextView && it !is EditText && it.text.toString() == label }, "no $label")
+        val parent = labelView.parent as ViewGroup
+        return parent.getChildAt(parent.indexOfChild(labelView) + 1) as EditText
     }
 
     private fun View.all(): List<View> = if (this is ViewGroup) listOf(this) + (0 until childCount).flatMap { getChildAt(it).all() } else listOf(this)
