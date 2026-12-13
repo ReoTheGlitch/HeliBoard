@@ -282,6 +282,7 @@ class CardEditActivity : Activity() {
         val empty = title.isEmpty() && values.filterKeys { it != CharacterMaker.FORMAT && it != CharacterMaker.NAME }.values.all { it.isEmpty() } &&
             (kind != CardKind.SNIPPET || text.isBlank())
         if (empty && id == null) return true
+        val old = id?.let { Cards.get(this, it) } // pin, tags and last use are kept
         val card = Card(
             id = id ?: java.util.UUID.randomUUID().toString(),
             kind = kind,
@@ -290,6 +291,9 @@ class CardEditActivity : Activity() {
             fields = if (kind == CardKind.SNIPPET) emptyMap() else values,
             cast = cast.toList(),
             trigger = triggerField?.text?.toString()?.trim().orEmpty(),
+            pinned = old?.pinned ?: false,
+            tags = old?.tags.orEmpty(),
+            lastUsed = old?.lastUsed ?: 0,
         )
         id = card.id
         Cards.save(this, card)
@@ -301,13 +305,11 @@ class CardEditActivity : Activity() {
         return true
     }
 
-    /** a copy to start a new card from this one (without the short word, it would expand twice) */
+    /** a copy to start a new card from this one */
     private fun duplicate() {
         if (!save(fromButton = true)) return
         val card = id?.let { Cards.get(this, it) } ?: return
-        val copy = card.copy(id = java.util.UUID.randomUUID().toString(), title = getString(R.string.writing_card_copy_title, card.title),
-            trigger = "", updated = System.currentTimeMillis())
-        Cards.save(this, copy)
+        val copy = Cards.duplicate(this, card, getString(R.string.writing_card_copy_title, card.title))
         startActivity(Intent(this, CardEditActivity::class.java).putExtra(EXTRA_ID, copy.id).putExtra(EXTRA_KIND, kind.name))
         finish()
     }
