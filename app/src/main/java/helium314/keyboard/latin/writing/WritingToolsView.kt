@@ -257,6 +257,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             context.getString(R.string.writing_intensity) to { transform { WritingText.intensity(it) } },
             context.getString(R.string.writing_broken) to { transform(paragraph = true) { WritingText.broken(it) } },
         ))
+        section(R.string.writing_style, styleButtons())
         section(R.string.writing_pov, WritingText.Person.entries.map { p ->
             "→ ${p.subject}" to { transform(paragraph = true) { text ->
                 val from = WritingText.detectPerson(text)
@@ -271,6 +272,17 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         synonymFlow.removeAllViews()
         if (Thesaurus.isLoaded) showSynonyms(quiet = true)
     }
+
+    /** her texting style, on the selection or the paragraph */
+    private fun styleButtons(): List<Pair<String, () -> Unit>> = listOf(
+        "lowercase" to { transform(paragraph = true) { TextingStyle.lowercase(it, locale()) } },
+        context.getString(R.string.writing_style_no_punctuation) to { transform(paragraph = true) { TextingStyle.noPunctuation(it) } },
+        "pleaseee" to { transform(paragraph = true) { TextingStyle.stretched(it) } },
+        context.getString(R.string.writing_style_typos) to { transform(paragraph = true) { TextingStyle.typos(it) } },
+        context.getString(R.string.writing_style_emoji) to { transform(paragraph = true) { TextingStyle.emojiHeavy(it) } },
+        context.getString(R.string.writing_style_breathless) to { transform(paragraph = true) { TextingStyle.breathless(it) } },
+        "OHHH CAPS" to { transform(paragraph = true) { TextingStyle.capsMoans(it, locale()) } },
+    )
 
     private val synonymFlow by lazy { FlowLayout(context) }
 
