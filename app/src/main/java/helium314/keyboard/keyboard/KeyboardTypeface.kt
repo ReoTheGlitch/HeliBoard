@@ -7,7 +7,9 @@ import android.graphics.Typeface
 import android.widget.TextView
 import androidx.compose.ui.text.font.FontFamily
 import helium314.keyboard.latin.common.isEmoji
+import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.prefs
 
 object KeyboardTypeface {
     private val lock = Any()
@@ -27,11 +29,21 @@ object KeyboardTypeface {
         }.getOrNull()
     }
 
+    // a font the user loaded comes first, then the bundled Noto Color Emoji (if enabled), else the system font
     private fun loadCustomEmojiTypeface(context: Context): Typeface? {
-        return runCatching {
-            Typeface.createFromFile(Settings.getCustomEmojiFontFile(context))
-        }.getOrNull()
+        val file = Settings.getCustomEmojiFontFile(context)
+        if (file.exists())
+            runCatching { Typeface.createFromFile(file) }.getOrNull()?.let { return it }
+        if (!usesBundledEmojiFont(context)) return null
+        return runCatching { Typeface.createFromAsset(context.assets, BUNDLED_EMOJI_FONT) }.getOrNull()
     }
+
+    const val BUNDLED_EMOJI_FONT = "fonts/NotoColorEmoji.ttf"
+
+    /** whether emojis are drawn with the bundled font, which has all current emojis */
+    @JvmStatic
+    fun usesBundledEmojiFont(context: Context) = !Settings.getCustomEmojiFontFile(context).exists()
+            && context.prefs().getBoolean(Settings.PREF_BUNDLED_EMOJI_FONT, Defaults.PREF_BUNDLED_EMOJI_FONT)
 
     @JvmStatic
     fun customTypeface(): Typeface? {

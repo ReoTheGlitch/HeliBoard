@@ -7,9 +7,12 @@ package helium314.keyboard.latin.dictionary
 
 import android.content.Context
 import helium314.keyboard.latin.RichInputMethodManager
+import androidx.core.content.edit
 import helium314.keyboard.latin.common.LocaleUtils
+import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Log
+import helium314.keyboard.latin.utils.prefs
 import java.io.File
 import java.util.LinkedList
 import java.util.Locale
@@ -58,13 +61,22 @@ object DictionaryFactory {
 
     fun getAvailableDictsForLocale(locale: Locale, context: Context, useEmojiDict: Boolean): Pair<Array<out File>, List<String>> {
         var cachedDicts = DictionaryInfoUtils.getCachedDictsForLocale(locale, context)
-        if (!useEmojiDict) cachedDicts = cachedDicts.filter { it.name.substringBefore("_") != Dictionary.TYPE_EMOJI }.toTypedArray()
+        // the extracted built-in emoji dictionary is emoji.dict, others are emoji_<name>.dict
+        if (!useEmojiDict) cachedDicts = cachedDicts.filter { it.name.substringBefore("_").substringBefore(".") != Dictionary.TYPE_EMOJI }.toTypedArray()
+        // extracted built-in add-on dictionaries (<type>.dict) that are turned off; added ones (<type>_user.dict) stay
+        cachedDicts = cachedDicts.filter {
+            !it.name.endsWith(".dict") || it.name.contains("_") || isBuiltInDictionaryEnabled(context, it.name.substringBefore("."), locale)
+        }.toTypedArray()
 
         val nonExtractedDicts = mutableListOf<String>()
         DictionaryInfoUtils.getAssetsDictionaryList(context)
             // file name is <type>_<language tag>.dict
             ?.groupBy { it.substringBefore("_") }
             ?.forEach { (dictType, dicts) ->
+                if (!useEmojiDict && dictType == Dictionary.TYPE_EMOJI)
+                    return@forEach // emoji suggestions are off
+                if (!isBuiltInDictionaryEnabled(context, dictType, locale))
+                    return@forEach // turned off in the dictionary settings of the language
                 if (cachedDicts.any { it.name == "$dictType.dict" })
                     return@forEach // dictionary is already extracted (can't be old because of cleanup on upgrade)
                 val bestMatch = LocaleUtils.getBestMatch(locale, dicts) {
@@ -74,6 +86,31 @@ object DictionaryFactory {
             }
         return cachedDicts to nonExtractedDicts
     }
+
+    /** main and emoji dictionaries have their own settings, the other built-in dictionaries can be turned off per language */
+    private fun isBuiltInAddOnType(type: String) = type != Dictionary.TYPE_MAIN && type != Dictionary.TYPE_EMOJI
+
+    private fun builtInDictionaryPrefKey(type: String, locale: Locale) = Settings.PREF_BUILT_IN_DICT_PREFIX + type + "_" + locale.language
+
+    fun isBuiltInDictionaryEnabled(context: Context, type: String, locale: Locale) = !isBuiltInAddOnType(type)
+            || context.prefs().getBoolean(builtInDictionaryPrefKey(type, locale), Defaults.PREF_BUILT_IN_DICT)
+
+    fun setBuiltInDictionaryEnabled(context: Context, type: String, locale: Locale, enabled: Boolean) {
+        context.prefs().edit {
+            if (enabled == Defaults.PREF_BUILT_IN_DICT) remove(builtInDictionaryPrefKey(type, locale))
+            else putBoolean(builtInDictionaryPrefKey(type, locale), enabled)
+        }
+    }
+
+    /** types of the built-in add-on dictionaries (slang, arabizi…) for [locale], whether turned on or not */
+    fun getBuiltInAddOnTypes(context: Context, locale: Locale): List<String> =
+        DictionaryInfoUtils.getAssetsDictionaryList(context).orEmpty()
+            .groupBy { it.substringBefore("_") }
+            .filter { (type, dicts) ->
+                isBuiltInAddOnType(type) && LocaleUtils.getBestMatch(locale, dicts) {
+                    DictionaryInfoUtils.extractLocaleFromAssetsDictionaryFile(it)
+                } != null
+            }.keys.sorted()
 
     /**
      * add dictionary created from [file] to [dicts]

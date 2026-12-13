@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import helium314.keyboard.keyboard.KeyboardTypeface
+import helium314.keyboard.keyboard.emoji.SupportedEmojis
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.FileUtils
@@ -39,6 +40,7 @@ fun CustomFontPreference(setting: Setting, fontFile: File, title: Int) {
             fontFile.delete()
             tempFile.renameTo(fontFile)
             KeyboardTypeface.clearCache()
+            SupportedEmojis.load(ctx) // the built-in emoji font is only used without a custom one
             KeyboardSwitcher.getInstance().setThemeNeedsReload()
         } catch (_: Exception) {
             showErrorDialog = true
@@ -64,6 +66,7 @@ fun CustomFontPreference(setting: Setting, fontFile: File, title: Int) {
                 showDialog = false
                 fontFile.delete()
                 KeyboardTypeface.clearCache()
+                SupportedEmojis.load(ctx) // the built-in emoji font is only used without a custom one
                 KeyboardSwitcher.getInstance().setThemeNeedsReload()
             },
             neutralButtonText = stringResource(R.string.delete),

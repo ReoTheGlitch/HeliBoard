@@ -13,15 +13,21 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
+import android.os.Build;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
@@ -47,8 +53,10 @@ import helium314.keyboard.latin.RichInputMethodSubtype;
 import helium314.keyboard.latin.SingleDictionaryFacilitator;
 import helium314.keyboard.latin.common.ColorType;
 import helium314.keyboard.latin.common.Colors;
+import helium314.keyboard.latin.settings.Defaults;
 import helium314.keyboard.latin.settings.Settings;
 import helium314.keyboard.latin.settings.SettingsValues;
+import helium314.keyboard.latin.utils.KtxKt;
 import helium314.keyboard.latin.utils.ResourceUtils;
 
 import static helium314.keyboard.latin.common.Constants.NOT_A_COORDINATE;
@@ -141,7 +149,7 @@ public final class EmojiPalettesView extends LinearLayout
 
         @Override
         public int getItemCount() {
-            return mEmojiCategory.getShownCategories().size();
+            return mEmojiCategory.getPagedCategoryCount(); // the panels at the end are not pages
         }
 
         @Override
@@ -197,6 +205,11 @@ public final class EmojiPalettesView extends LinearLayout
     private KeyboardActionListener mKeyboardActionListener = KeyboardActionListener.EMPTY_LISTENER;
     private final EmojiCategory mEmojiCategory;
     private ViewPager2 mPager;
+    private EmojiPageKeyboardView mMostUsedRow;
+    private BigLettersPanel mBigLettersPanel;
+    private GifPanel mGifPanel;
+    // the listener of the bottom row keys; it is also used by the main keyboard, so it must be set back after typing in a converter tab
+    private KeyboardActionListener mBottomRowListener = KeyboardActionListener.EMPTY_LISTENER;
 
     public EmojiPalettesView(final Context context, final AttributeSet attrs) {
         this(context, attrs, R.attr.emojiPalettesViewStyle);
@@ -229,7 +242,16 @@ public final class EmojiPalettesView extends LinearLayout
         final int height = ResourceUtils.getSecondaryKeyboardHeight(res, Settings.getValues())
                 + getPaddingTop() + getPaddingBottom();
         mEmojiCategoryPageIndicatorView.mWidth = width;
-        setMeasuredDimension(width, height);
+        // the letter tab shows the whole keyboard to type the text, the panel can get higher than the keyboard for that
+        int bigLettersHeight = 0;
+        if (isPanelShown()) {
+            bigLettersHeight = getPaddingTop() + getPaddingBottom();
+            for (int i = 0; i < getChildCount(); i++) {
+                final View child = getChildAt(i);
+                if (child.getVisibility() != GONE) bigLettersHeight += child.getMeasuredHeight();
+            }
+        }
+        setMeasuredDimension(width, Math.max(height, bigLettersHeight));
     }
 
     private void addTab(LinearLayout host, EmojiCategory.Category category) {
@@ -241,7 +263,11 @@ public final class EmojiPalettesView extends LinearLayout
         iconView.setContentDescription(mEmojiCategory.getAccessibilityDescription(category));
         iconView.setTag(category);
         host.addView(iconView);
-        iconView.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        // the tabs share the width, but don't get narrower than a comfortable touch target; then the strip scrolls
+        final int count = mEmojiCategory.getShownCategories().size();
+        final int minWidth = (int) (44 * getResources().getDisplayMetrics().density);
+        final int width = Math.max(minWidth, ResourceUtils.getKeyboardWidth(getContext(), Settings.getValues()) / count);
+        iconView.setLayoutParams(new LinearLayout.LayoutParams(width, ViewGroup.LayoutParams.MATCH_PARENT));
         iconView.setOnClickListener(this);
         if (category == EmojiCategory.Category.RECENTS) {
             iconView.setOnLongClickListener(v -> {
@@ -264,10 +290,15 @@ public final class EmojiPalettesView extends LinearLayout
             }
         }
 
+        // views used when a page is selected, they must be there before the pager gets its adapter
+        mMostUsedRow = findViewById(R.id.emoji_most_used_row);
+        mMostUsedRow.setEmojiViewCallback(this);
+        mBigLettersPanel = findViewById(R.id.big_letters_panel);
+        mGifPanel = findViewById(R.id.gif_panel);
+        mEmojiCategoryPageIndicatorView = findViewById(R.id.emoji_category_page_id_view);
         mPager = findViewById(R.id.emoji_pager);
         mPager.setAdapter(new PagerAdapter(mPager));
         mEmojiLayoutParams.setEmojiListProperties(mPager);
-        mEmojiCategoryPageIndicatorView = findViewById(R.id.emoji_category_page_id_view);
         mEmojiLayoutParams.setCategoryPageIdViewProperties(mEmojiCategoryPageIndicatorView);
         setCurrentCategory(mEmojiCategory.getCurrentCategory(), true);
         mEmojiCategoryPageIndicatorView.setColors(mColors.get(ColorType.EMOJI_CATEGORY_SELECTED), mColors.get(ColorType.STRIP_BACKGROUND));
@@ -308,7 +339,11 @@ public final class EmojiPalettesView extends LinearLayout
      */
     @Override
     public void onReleaseKey(final Key key) {
-        addRecentKey(key);
+        // kaomoji are not emojis, they would fill the recents
+        if (isInMostUsedRow(key) || mEmojiCategory.getCurrentCategory() != EmojiCategory.Category.KAOMOJI) {
+            addRecentKey(key);
+            countEmojiUsage(key);
+        }
         final int code = key.getCode();
         if (code == KeyCode.MULTIPLE_CODE_POINTS) {
             // todo: when we enter some emoticons, e.g. :-D, inline emoji search is triggered and emoji view is closed
@@ -328,9 +363,62 @@ public final class EmojiPalettesView extends LinearLayout
         getRecentsKeyboard().removeRecentsKey(key);
     }
 
+    @Override
+    public void onRemoveMostUsedKey(Key key) {
+        mEmojiCategory.getMostUsedKeyboard().removeMostUsedKey(key);
+        updateMostUsedRow();
+    }
+
+    private boolean isInMostUsedRow(Key key) {
+        for (Key rowKey : mEmojiCategory.getMostUsedKeyboard().getSortedKeys()) {
+            if (rowKey == key) return true;
+        }
+        return false;
+    }
+
+    private void countEmojiUsage(Key key) {
+        if (Settings.getValues().mIncognitoModeEnabled) return;
+        final String outputText = key.getOutputText();
+        if (outputText != null) EmojiUsage.add(outputText);
+        else EmojiUsage.addCodepoint(key.getCode());
+    }
+
+    /** fills the row of most used emojis; it is only refreshed when the emoji view is opened, so keys don't move while typing */
+    private void updateMostUsedRow() {
+        final boolean show = KtxKt.prefs(getContext()).getBoolean(Settings.PREF_SHOW_MOST_USED_EMOJIS, Defaults.PREF_SHOW_MOST_USED_EMOJIS);
+        final DynamicGridKeyboard keyboard = show ? mEmojiCategory.reloadMostUsed() : null;
+        if (keyboard == null || keyboard.getSortedKeys().isEmpty()) {
+            mMostUsedRow.setVisibility(GONE);
+            new EmojiLayoutParams(getResources()).setEmojiListProperties(mPager);
+            return;
+        }
+        mMostUsedRow.setKeyboard(keyboard);
+        mMostUsedRow.setVisibility(VISIBLE);
+        new EmojiLayoutParams(getResources()).setEmojiListProperties(mPager, keyboard.getOccupiedHeight());
+    }
+
+    @Override
+    public void onAddFavoriteKey(Key key) {
+        final boolean added = getFavoritesKeyboard().addFavoriteKey(key);
+        mPager.getAdapter().notifyItemChanged(mEmojiCategory.getFavoritesTabId());
+        Toast.makeText(getContext(), added ? R.string.emoji_favorite_added : R.string.emoji_favorites_full, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onRemoveFavoriteKey(Key key) {
+        getFavoritesKeyboard().removeFavoriteKey(key);
+        mPager.getAdapter().notifyItemChanged(mEmojiCategory.getFavoritesTabId());
+    }
+
+    private DynamicGridKeyboard getFavoritesKeyboard() {
+        return mEmojiCategory.getKeyboard(EmojiCategory.Category.FAVORITES, 0);
+    }
+
     private void clearRecentKeys() {
-        if (RecentEmojis.get().isEmpty()) return;
+        if (RecentEmojis.get().isEmpty() && EmojiUsage.getCounts().isEmpty()) return;
         RecentEmojis.clear();
+        EmojiUsage.clear(); // the user wants the history gone, the most used row is history too
+        updateMostUsedRow();
         getRecentsKeyboard().removeAllKeys();
         mPager.getAdapter().notifyItemChanged(mEmojiCategory.getRecentTabId());
         KeyboardSwitcher.getInstance().showToast(getResources().getString(R.string.recent_emojis_cleared), true);
@@ -365,6 +453,7 @@ public final class EmojiPalettesView extends LinearLayout
         params.updateParams(mEmojiLayoutParams.getBottomRowKeyboardHeight(), keyVisualAttr);
         new EmojiLayoutParams(getResources()).setEmojiListProperties(mPager); // necessary when floating
         mEmojiCategory.reloadRecents(); // in case recents changed from outside emoji keyboards
+        updateBigLettersPanel(true); // also fills the most used row, it is hidden in the text styles tab
         setupSidePadding();
         initDictionaryFacilitator();
     }
@@ -384,6 +473,7 @@ public final class EmojiPalettesView extends LinearLayout
 
     private void setupBottomRowKeyboard(EditorInfo editorInfo, KeyboardActionListener keyboardActionListener) {
         MainKeyboardView keyboardView = findViewById(R.id.bottom_row_keyboard);
+        mBottomRowListener = keyboardActionListener;
         keyboardView.setKeyboardActionListener(keyboardActionListener);
         PointerTracker.switchTo(keyboardView);
         KeyboardLayoutSet kls = KeyboardLayoutSet.Builder.Companion.buildEmojiClipBottomRow(getContext(), editorInfo);
@@ -419,6 +509,12 @@ public final class EmojiPalettesView extends LinearLayout
     public void stopEmojiPalettes() {
         if (!initialized) return;
         getRecentsKeyboard().flushPendingRecentKeys();
+        // key handling was given to the keyboard of a converter tab, the main keyboard needs it back
+        if (isPanelShown()) {
+            mBigLettersPanel.stop(); // shown again by startEmojiPalettes if the tab is still selected
+            mGifPanel.stop();
+            PointerTracker.setKeyboardActionListener(mBottomRowListener);
+        }
     }
 
     private DynamicGridKeyboard getRecentsKeyboard() {
@@ -443,21 +539,95 @@ public final class EmojiPalettesView extends LinearLayout
         if (initial || oldCategory != category) {
             mEmojiCategory.setCurrentCategory(category);
 
-            if (mPager.getScrollState() != ViewPager2.SCROLL_STATE_DRAGGING) {
-                // Not swiping
-                mPager.setCurrentItem(mEmojiCategory.getTabIdFromCategoryId(
-                                mEmojiCategory.getCurrentCategory()), ! initial && ! isAnimationsDisabled());
+            if (mPager.getScrollState() != ViewPager2.SCROLL_STATE_DRAGGING && !mEmojiCategory.isPanel(category)) {
+                // Not swiping; coming from a panel the pager is hidden, sliding over all pages would look odd
+                mPager.setCurrentItem(mEmojiCategory.getTabIdFromCategoryId(category),
+                        !initial && !isAnimationsDisabled() && !mEmojiCategory.isPanel(oldCategory));
             }
 
             if (Settings.getValues().isSecondaryStripVisible()) {
                 View old = mTabStrip.findViewWithTag(oldCategory);
                 View current = mTabStrip.findViewWithTag(category);
 
-                if (old instanceof ImageView)
+                if (old instanceof ImageView) {
                     Settings.getValues().mColors.setColor((ImageView) old, ColorType.EMOJI_CATEGORY);
-                if (current instanceof ImageView)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) old.setForeground(null);
+                }
+                if (current instanceof ImageView) {
                     Settings.getValues().mColors.setColor((ImageView) current, ColorType.EMOJI_CATEGORY_SELECTED);
+                    showSelectedTab(current, !initial);
+                }
             }
+            if (!initial) updateBigLettersPanel(false);
+        }
+    }
+
+    /** a soft pill behind the selected tab, and the tab scrolled into view */
+    private void showSelectedTab(final View tab, final boolean animate) {
+        final float density = getResources().getDisplayMetrics().density;
+        final GradientDrawable pill = new GradientDrawable();
+        pill.setCornerRadius(100 * density);
+        pill.setColor(ColorUtils.setAlphaComponent(mColors.get(ColorType.EMOJI_CATEGORY_SELECTED), 40));
+        final int inset = (int) (5 * density);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) // older versions only have the color of the icon
+            tab.setForeground(new InsetDrawable(pill, (int) (2 * density), inset, (int) (2 * density), inset));
+        if (tab.getParent() instanceof View && ((View) tab.getParent()).getParent() instanceof HorizontalScrollView) {
+            final HorizontalScrollView scroll = (HorizontalScrollView) ((View) tab.getParent()).getParent();
+            scroll.post(() -> {
+                final int x = tab.getLeft() - (scroll.getWidth() - tab.getWidth()) / 2;
+                if (animate && !isAnimationsDisabled()) scroll.smoothScrollTo(x, 0);
+                else scroll.scrollTo(x, 0);
+            });
+        }
+    }
+
+    /** switching between emoji pages and panels is softer with a short fade */
+    private void fadeIn(final View view) {
+        if (isAnimationsDisabled()) return;
+        view.animate().cancel();
+        view.setAlpha(0f);
+        view.animate().alpha(1f).setDuration(160).start();
+    }
+
+    private boolean isPanelShown() {
+        return (mBigLettersPanel != null && mBigLettersPanel.getVisibility() == VISIBLE)
+                || (mGifPanel != null && mGifPanel.getVisibility() == VISIBLE);
+    }
+
+    /**
+     * The text styles tab is a text field with the normal keyboard instead of emoji pages,
+     * the GIF tab has a search field with the normal keyboard and a grid of GIFs.
+     */
+    private void updateBigLettersPanel(final boolean force) {
+        final EmojiCategory.Category category = mEmojiCategory.getCurrentCategory();
+        final boolean showLetters = category == EmojiCategory.Category.LETTERS;
+        final boolean showGifs = category == EmojiCategory.Category.GIFS;
+        final boolean show = showLetters || showGifs;
+        if (!force && showLetters == (mBigLettersPanel.getVisibility() == VISIBLE)
+                && showGifs == (mGifPanel.getVisibility() == VISIBLE)) return;
+        final MainKeyboardView bottomRow = findViewById(R.id.bottom_row_keyboard);
+        mPager.setVisibility(show ? GONE : VISIBLE);
+        mEmojiCategoryPageIndicatorView.setVisibility(show ? GONE : VISIBLE);
+        bottomRow.setVisibility(show ? GONE : VISIBLE);
+        if (show) {
+            mMostUsedRow.setVisibility(GONE);
+            // only one of them can have the keyboard
+            if (showLetters) {
+                mGifPanel.stop();
+                mBigLettersPanel.start(mKeyboardActionListener);
+            } else {
+                mBigLettersPanel.stop();
+                mGifPanel.start(mKeyboardActionListener);
+            }
+            if (!force) fadeIn(showLetters ? mBigLettersPanel : mGifPanel);
+            requestLayout();
+        } else {
+            if (!force) fadeIn(mPager);
+            mBigLettersPanel.stop();
+            mGifPanel.stop();
+            bottomRow.setKeyboardActionListener(mBottomRowListener);
+            PointerTracker.switchTo(bottomRow);
+            updateMostUsedRow();
         }
     }
 

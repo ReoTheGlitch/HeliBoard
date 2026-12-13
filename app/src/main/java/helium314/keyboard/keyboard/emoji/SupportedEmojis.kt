@@ -14,7 +14,9 @@ object SupportedEmojis {
 
     fun load(context: Context) {
         determineMaxSdk(context)
-        val maxSdk = context.prefs().getInt(Settings.PREF_EMOJI_MAX_SDK, 0)
+        // the bundled font has every emoji in the list, even those the system font lacks
+        val maxSdk = if (KeyboardTypeface.usesBundledEmojiFont(context)) Int.MAX_VALUE
+            else context.prefs().getInt(Settings.PREF_EMOJI_MAX_SDK, 0)
         unsupportedEmojis.clear()
         context.assets.open("emoji/minApi.txt").reader().readLines().forEach {
             val s = it.split(" ")
@@ -28,7 +30,9 @@ object SupportedEmojis {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
         if (context.prefs().contains(Settings.PREF_EMOJI_MAX_SDK)) return
         val paint = Paint()
-        (KeyboardTypeface.emojiTypeface() ?: KeyboardTypeface.customTypeface())
+        // measured without the bundled font: the result is stored and used when the bundled font is turned off
+        (if (KeyboardTypeface.usesBundledEmojiFont(context)) KeyboardTypeface.customTypeface()
+            else KeyboardTypeface.emojiTypeface() ?: KeyboardTypeface.customTypeface())
             ?.let { paint.setTypeface(it) }
         val maxApi = context.assets.open("emoji/minApi.txt").reader().readLines().maxOf {
             val s = it.split(" ")

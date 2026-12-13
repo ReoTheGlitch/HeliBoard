@@ -14,6 +14,7 @@ import helium314.keyboard.settings.screens.createGestureTypingSettings
 import helium314.keyboard.settings.screens.createLayoutSettings
 import helium314.keyboard.settings.screens.createPreferencesSettings
 import helium314.keyboard.settings.screens.createToolbarSettings
+import helium314.keyboard.settings.screens.createVoiceSettings
 
 class SettingsContainer(context: Context) {
     private val list = createSettings(context)
@@ -64,10 +65,15 @@ class Setting(
 // intentionally not putting individual debug settings in here so user knows the context
 private fun createSettings(context: Context) = createAboutSettings(context) + createAppearanceSettings(context) +
         createCorrectionSettings(context) + createPreferencesSettings(context) + createToolbarSettings(context) +
-        createLayoutSettings(context) + createAdvancedSettings(context) +
+        createVoiceSettings(context) + createLayoutSettings(context) + createAdvancedSettings(context) +
         if (JniUtils.sHaveGestureLib) createGestureTypingSettings(context) else emptyList()
 
 object SettingsWithoutKey {
+    const val STICKERS = "stickers"
+    const val GIF_LIBRARY = "gif_library"
+    const val VOICE_TYPING = "voice_typing"
+    const val GIF_API_CALLS = "gif_api_calls"
+    const val DATA_LICENSES = "data_licenses"
     const val EDIT_PERSONAL_DICTIONARY = "edit_personal_dictionary"
     const val APP = "app"
     const val VERSION = "version"
@@ -78,6 +84,8 @@ object SettingsWithoutKey {
     const val COMMUNITY_LINKS = "community_links"
     const val SAVE_LOG = "save_log"
     const val BACKUP_RESTORE = "backup_restore"
+    const val CLIPBOARD_EXPORT_IMPORT = "clipboard_export_import"
+    const val CLIPBOARD_AUTO_BACKUP = "clipboard_auto_backup"
     const val DEBUG_SETTINGS = "screen_debug"
     const val LOAD_GESTURE_LIB = "load_gesture_library"
     const val BACKGROUND_IMAGE = "background_image"

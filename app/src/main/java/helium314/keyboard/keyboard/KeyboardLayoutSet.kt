@@ -177,6 +177,16 @@ class KeyboardLayoutSet internal constructor(private val mContext: Context, priv
                 return builder.build()
             }
 
+            /** the normal text keyboard with the user's settings, for typing in the clipboard panel */
+            fun buildClipboardInput(context: Context, ei: EditorInfo): KeyboardLayoutSet {
+                val sv = Settings.getValues()
+                val builder = Builder(context, ei, sv)
+                builder.params.mode = KeyboardMode.TEXT // not the mode of the text field in the app
+                builder.setKeyboardGeometry(ResourceUtils.getKeyboardWidth(context, sv), ResourceUtils.getKeyboardHeight(context.resources, sv))
+                builder.setSubtype(getInstance().currentSubtype)
+                return builder.build()
+            }
+
             private fun getKeyboardMode(inputType: Int): KeyboardMode {
                 val variation = inputType and InputType.TYPE_MASK_VARIATION
 
