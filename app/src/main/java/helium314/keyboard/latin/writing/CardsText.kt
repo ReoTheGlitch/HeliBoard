@@ -24,18 +24,20 @@ object CardsText {
     private fun characterKeys(fields: List<CharacterMaker.Field>) = listOf(Key(CharacterMaker.NAME, "Name")) +
         fields.map { Key(it.key, it.label, it.key == "backstory") } + Key(CharacterMaker.NOTES, "More", true) + Key(TAGS, "Tags")
 
-    // the story bible's fields; when there is a BibleMaker, its fields go here
-    private fun bibleKeys() = listOf(Key(TITLE, "Title")) + CardEditActivity.BIBLE_FIELDS.map { (key, label) -> Key(key, label, key != "me") } +
+    // the story bible's fields: the ones of the bible maker, or the old ones without it
+    private fun bibleKeys(bible: List<CharacterMaker.Field>) = listOf(Key(TITLE, "Title")) +
+        (if (bible.isEmpty()) CardEditActivity.BIBLE_FIELDS.map { (key, label) -> Key(key, label, key != "me") }
+            else bible.map { Key(it.key, it.label, it.options.isEmpty() && it.key != BibleMaker.ME) }) +
         Key(CAST, "Characters") + Key(TAGS, "Tags")
 
     private val snippetKeys = listOf(Key(TITLE, "Title"), Key(TRIGGER, "Short word"), Key(TAGS, "Tags"), Key(TEXT, "Text", true))
 
     private fun header(kind: CardKind) = "=== ${kind.name} ==="
 
-    fun template(context: Context) = template(CharacterMaker.fields(context))
+    fun template(context: Context) = template(CharacterMaker.fields(context), BibleMaker.fields(context))
 
     /** instructions for the AI, a blank character and a blank story bible */
-    fun template(fields: List<CharacterMaker.Field>): String = buildString {
+    fun template(fields: List<CharacterMaker.Field>, bible: List<CharacterMaker.Field> = emptyList()): String = buildString {
         append("# Instructions for the AI: fill in one block per character (copy the CHARACTER block for more), and a BIBLE block\n")
         append("# for the story if wanted. Keep the keys before the colons and the === lines. All characters are adults: 18 or\n")
         append("# older, write the age as a number. Use the options listed or write your own; leave a key empty if not needed.\n")
@@ -57,16 +59,18 @@ object CardsText {
             append(k.key).append(": \n")
         }
         append('\n').append(header(CardKind.BIBLE)).append('\n')
-        bibleKeys().forEach { k ->
+        val bibleByKey = bible.associateBy { it.key }
+        bibleKeys(bible).forEach { k ->
             append("# ").append(k.label)
             if (k.key == CAST) append(": the names of the characters above, comma between them")
-            CardEditActivity.BIBLE_OPTIONS[k.key]?.let { append(": ").append(it.joinToString(", ")) }
+            val options = bibleByKey[k.key]?.options?.map { it.text.replace(TAG, "").trim() } ?: CardEditActivity.BIBLE_OPTIONS[k.key]
+            options?.takeIf { it.isNotEmpty() }?.let { append(": ").append(it.take(MAX_HINTS).joinToString(", ")).append(if (it.size > MAX_HINTS) ", …" else "") }
             append('\n').append(k.key).append(": \n")
         }
     }
 
     /** the cards in the same blocks, to give to an AI to change and read back */
-    fun export(cards: List<Card>, all: List<Card>, fields: List<CharacterMaker.Field>): String = cards.joinToString("\n") { card ->
+    fun export(cards: List<Card>, all: List<Card>, fields: List<CharacterMaker.Field>, bible: List<CharacterMaker.Field> = emptyList()): String = cards.joinToString("\n") { card ->
         val values: List<Pair<String, String>> = when (card.kind) {
             CardKind.CHARACTER -> characterKeys(fields).map { k ->
                 k.key to when (k.key) {
@@ -75,7 +79,7 @@ object CardsText {
                     else -> card.fields[k.key].orEmpty()
                 }
             } + card.fields.filterKeys { key -> key != CharacterMaker.FORMAT && characterKeys(fields).none { it.key == key } }.toList()
-            CardKind.BIBLE -> bibleKeys().map { k ->
+            CardKind.BIBLE -> bibleKeys(bible).map { k ->
                 k.key to when (k.key) {
                     TITLE -> card.title
                     CAST -> card.cast.mapNotNull { id -> all.firstOrNull { it.id == id }?.title }.joinToString(", ")
@@ -97,7 +101,8 @@ object CardsText {
      * are new (new ids) and get the tag [IMPORTED_TAG]; story bibles find their characters by name in [existing] and
      * in the read cards.
      */
-    fun parse(text: String, fields: List<CharacterMaker.Field>, existing: List<Card> = emptyList()): Result {
+    fun parse(text: String, fields: List<CharacterMaker.Field>, existing: List<Card> = emptyList(),
+              bible: List<CharacterMaker.Field> = emptyList()): Result {
         val blocks = mutableListOf<Pair<CardKind, MutableList<Pair<String, String>>>>()
         var current: MutableList<Pair<String, String>>? = null
         var keys = emptyList<Key>()
@@ -108,7 +113,7 @@ object CardsText {
             val kind = blockKind(raw)
             if (kind != null) {
                 current = mutableListOf<Pair<String, String>>().also { blocks.add(kind to it) }
-                keys = when (kind) { CardKind.CHARACTER -> characterKeys(fields); CardKind.BIBLE -> bibleKeys(); CardKind.SNIPPET -> snippetKeys }
+                keys = when (kind) { CardKind.CHARACTER -> characterKeys(fields); CardKind.BIBLE -> bibleKeys(bible); CardKind.SNIPPET -> snippetKeys }
                 lastMultiLine = false
                 continue
             }
@@ -140,7 +145,7 @@ object CardsText {
         blocks.forEach { (kind, values) ->
             val card = when (kind) {
                 CardKind.CHARACTER -> character(values, fields)
-                CardKind.BIBLE -> bible(values)?.let { (card, names) -> card.also { bibles.add(it to names) } }
+                CardKind.BIBLE -> bible(values, bible)?.let { (card, names) -> card.also { bibles.add(it to names) } }
                 CardKind.SNIPPET -> snippet(values)
             }
             if (card == null) skipped++ else cards.add(card)
@@ -171,8 +176,8 @@ object CardsText {
             text = CharacterMaker.render(maker, fields, CharacterMaker.Format.LIST), fields = maker, tags = tags(values))
     }
 
-    private fun bible(list: List<Pair<String, String>>): Pair<Card, List<String>>? {
-        val known = bibleKeys().map { it.key }.toSet()
+    private fun bible(list: List<Pair<String, String>>, bible: List<CharacterMaker.Field>): Pair<Card, List<String>>? {
+        val known = bibleKeys(bible).map { it.key }.toSet()
         val values = list.filter { it.first in known && it.second.isNotBlank() }.toMap()
         val unknown = list.filter { it.first !in known && it.second.isNotBlank() }.map { "${it.first}: ${it.second}" }
         val notes = (listOfNotNull(values["notes"]) + unknown).joinToString("\n")
@@ -180,7 +185,8 @@ object CardsText {
         val title = values[TITLE].orEmpty()
         if (title.isEmpty() && fields.isEmpty()) return null
         val card = Card(id = UUID.randomUUID().toString(), kind = CardKind.BIBLE, title = title.ifEmpty { "Story" },
-            text = bibleText(title, fields), fields = fields, tags = tags(values))
+            text = if (bible.isEmpty()) bibleText(title, fields) else BibleMaker.render(title.ifEmpty { "Story" }, fields, bible),
+            fields = fields, tags = tags(values))
         return card to values[CAST].orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
     }
 

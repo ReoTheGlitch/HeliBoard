@@ -620,7 +620,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             if (folded) return@forEach
             val flow = FlowLayout(context)
             ofKind.forEach { card ->
-                val label = (if (card.pinned) "★ " else "") + "${kind.icon} ${card.title}" +
+                val label = (if (card.pinned) "★ " else "") + (if (BibleMaker.isPart(card)) "↳ " else "${kind.icon} ") + card.title +
                     (card.trigger.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "")
                 flow.addView(chip(label, card.id == cardAction) {
                     insert(Scenes.fill(Cards.pasteText(card, cards), sceneState.scene, sceneState.focus), space = false)
@@ -758,14 +758,14 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     private fun shareCards(shown: List<Card>, all: List<Card>) {
         if (shown.isEmpty()) return
         val title = if (shown.size == 1) shown[0].title else context.getString(R.string.writing_cards_export_title, shown.size)
-        WritingFileProvider.share(context, title, "cards.txt", CardsText.export(shown, all, CharacterMaker.fields(context)))
+        WritingFileProvider.share(context, title, "cards.txt", CardsText.export(shown, all, CharacterMaker.fields(context), BibleMaker.fields(context)))
     }
 
     /** reads cards an AI wrote from the clipboard, as new cards */
     private fun importFromClipboard() {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
         val text = runCatching { clipboard.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString() }.getOrNull().orEmpty()
-        val result = CardsText.parse(text, CharacterMaker.fields(context), Cards.load(context))
+        val result = CardsText.parse(text, CharacterMaker.fields(context), Cards.load(context), BibleMaker.fields(context))
         Cards.addAll(context, result.cards)
         Names.learn(context, result.cards.filter { it.kind == CardKind.CHARACTER }.map { it.title })
         toast(if (result.cards.isEmpty() && result.skipped == 0) context.getString(R.string.writing_cards_import_nothing)

@@ -111,8 +111,14 @@ object Cards {
             CardSort.NAME -> byName
             CardSort.RECENT -> compareByDescending<Card> { it.lastUsed }.then(byName)
         }
-        return cards.filter { card -> (tag == null || card.tags.any { it.equals(tag, true) }) && (letter == null || letter(card) == letter) }
+        val sorted = cards.filter { card -> (tag == null || card.tags.any { it.equals(tag, true) }) && (letter == null || letter(card) == letter) }
             .sortedWith(compareByDescending<Card> { it.pinned }.then(order))
+        // chapters and subplots come right after their story, in their order
+        val parts = sorted.filter { BibleMaker.isPart(it) }.groupBy { it.fields[BibleMaker.PARENT] }
+        val shownIds = sorted.mapTo(HashSet()) { it.id }
+        return sorted.filter { !BibleMaker.isPart(it) }.flatMap { card ->
+            listOf(card) + parts[card.id].orEmpty().sortedBy { it.fields[BibleMaker.ORDER]?.toIntOrNull() ?: 0 }
+        } + sorted.filter { BibleMaker.isPart(it) && it.fields[BibleMaker.PARENT] !in shownIds }
     }
 
     private fun write(context: Context, cards: List<Card>) {

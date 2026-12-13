@@ -37,6 +37,7 @@ import helium314.keyboard.latin.utils.NextScreenIcon
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.previewDark
+import helium314.keyboard.latin.writing.BibleMaker
 import helium314.keyboard.latin.writing.CardEditActivity
 import helium314.keyboard.latin.writing.CardKind
 import helium314.keyboard.latin.writing.Cards
@@ -89,7 +90,7 @@ fun WritingScreen(
     // cards from a text file, e.g. the AI template filled by an AI; always new cards
     val importCards = filePicker { uri ->
         val text = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.reader().readText() } }.getOrNull().orEmpty()
-        val result = CardsText.parse(text, CharacterMaker.fields(ctx), Cards.load(ctx))
+        val result = CardsText.parse(text, CharacterMaker.fields(ctx), Cards.load(ctx), BibleMaker.fields(ctx))
         Cards.addAll(ctx, result.cards)
         Names.learn(ctx, result.cards.filter { it.kind == CardKind.CHARACTER }.map { it.title })
         Toast.makeText(ctx, if (result.cards.isEmpty() && result.skipped == 0) ctx.getString(R.string.writing_cards_import_nothing)
@@ -138,7 +139,7 @@ fun WritingScreen(
                     name = stringResource(R.string.writing_cards_export_all),
                     description = stringResource(R.string.writing_cards_export_info),
                     onClick = { WritingFileProvider.share(ctx, ctx.getString(R.string.writing_cards_export_title, cards.size), "cards.txt",
-                        CardsText.export(cards, cards, CharacterMaker.fields(ctx))) },
+                        CardsText.export(cards, cards, CharacterMaker.fields(ctx), BibleMaker.fields(ctx))) },
                 )
                 cards.forEach { card ->
                     Preference(
