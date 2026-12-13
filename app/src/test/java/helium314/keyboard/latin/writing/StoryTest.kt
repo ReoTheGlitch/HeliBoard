@@ -131,6 +131,34 @@ class StoryTest {
     }
 
     @Test
+    fun scenePerApp() {
+        Scenes.save(context, Scenes.State(listOf(Scene("Mom"), Scene("Club"), Scene("Cuck")), 0, 0))
+        assertEquals(null, StoryApps.onOpen(context, "chat.a"))
+        StoryApps.onClose(context, "chat.a") // a uses Mom
+        assertEquals(null, StoryApps.onOpen(context, "chat.b"))
+        Scenes.save(context, Scenes.load(context).copy(active = 1, focus = 1))
+        StoryApps.onClose(context, "chat.b") // b uses Club
+        // back in a: Mom again
+        assertEquals("Mom", StoryApps.onOpen(context, "chat.a")?.name)
+        assertEquals(Scenes.State(Scenes.load(context).scenes, 0, 0), Scenes.load(context))
+        // a scene picked while away (the scene editor) stays when coming back to the same app
+        Scenes.save(context, Scenes.load(context).copy(active = 2))
+        assertEquals(null, StoryApps.onOpen(context, "chat.a"))
+        assertEquals("Cuck", Scenes.load(context).scene!!.name)
+        StoryApps.onClose(context, "chat.a")
+        assertEquals("Club", StoryApps.onOpen(context, "chat.b")?.name)
+        assertEquals("Cuck", StoryApps.onOpen(context, "chat.a")?.name)
+        // off: nothing changes
+        context.prefs().edit().putBoolean(StoryApps.PREF, false).apply()
+        assertEquals(null, StoryApps.onOpen(context, "chat.b"))
+        assertEquals("Cuck", Scenes.load(context).scene!!.name)
+        // a removed scene is not chosen, its story stays
+        context.prefs().edit().putBoolean(StoryApps.PREF, true).apply()
+        Scenes.save(context, Scenes.load(context).let { s -> s.copy(scenes = s.scenes.filter { it.name != "Club" }, active = 1) })
+        assertEquals(null, StoryApps.onOpen(context, "chat.b"))
+    }
+
+    @Test
     fun lists() {
         with(StoryEditActivity) {
             assertEquals(listOf("a", "x"), listOf("a", "b").with(1, "x"))

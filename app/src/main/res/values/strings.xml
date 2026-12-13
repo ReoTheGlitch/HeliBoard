@@ -1518,6 +1518,8 @@ New dictionary:
     <string name="writing_story_debt_what">What is owed (rent, a debt)</string>
     <string name="writing_story_due">Due (e.g. Friday)</string>
     <string name="writing_story_debt_paid">Paid off</string>
+    <string name="writing_settings_story_per_app">Scene per app</string>
+    <string name="writing_settings_story_per_app_info">Each app remembers the scene last used in it, and the writing tools switch to it when they open there</string>
     <string name="writing_settings_currency">Currency symbol</string>
     <string name="writing_settings_currency_info">For the money in the story tab and {paid}, {total}, {owed}</string>
     <string name="writing_case">Case (selection or last word)</string>

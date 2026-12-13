@@ -49,6 +49,7 @@ import helium314.keyboard.latin.writing.LlmModels
 import helium314.keyboard.latin.writing.SceneEditActivity
 import helium314.keyboard.latin.writing.Scenes
 import helium314.keyboard.latin.writing.SpicyApps
+import helium314.keyboard.latin.writing.StoryApps
 import helium314.keyboard.latin.writing.WritingAi
 import helium314.keyboard.latin.writing.WritingListEditActivity
 import helium314.keyboard.settings.SearchSettingsScreen
@@ -136,6 +137,12 @@ fun WritingScreen(
                     name = stringResource(R.string.writing_settings_currency),
                     description = remember(version) { Ledger.currency(ctx) } + " · " + stringResource(R.string.writing_settings_currency_info),
                     onClick = { editCurrency = true },
+                )
+                SwitchPreference(
+                    name = stringResource(R.string.writing_settings_story_per_app),
+                    description = stringResource(R.string.writing_settings_story_per_app_info),
+                    key = StoryApps.PREF,
+                    default = true,
                 )
 
                 PreferenceCategory(stringResource(R.string.writing_settings_spicy))

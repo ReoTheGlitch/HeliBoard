@@ -141,6 +141,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     fun start() {
         if (lastChange?.app != packageName()) lastChange = null
+        openStoryApp()
         updateUndo()
         val colors = Settings.getValues().mColors
         textColor = colors.get(ColorType.KEY_TEXT)
@@ -157,6 +158,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     fun stop() {
+        closeStoryApp()
         scope.coroutineContext.cancelChildren()
         cancelAi()
         // a check may still run in native code: close when it is done, not under it
@@ -735,6 +737,22 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         flow.addView(chip("+ " + context.getString(R.string.writing_story_secret_add), false) { editStory(StoryEditActivity.Kind.SECRET) }, flowParams())
         content.addView(flow)
+    }
+
+    /** the app the panel was opened in, its scene is remembered when the panel closes */
+    private var storyApp: String? = null
+
+    /** goes back to the scene last used in this app, see [StoryApps] */
+    private fun openStoryApp() {
+        storyApp = packageName()
+        StoryApps.onOpen(context, storyApp)?.let { scene ->
+            toast("👥 " + scene.name.ifBlank { context.getString(R.string.writing_scene_default) })
+        }
+    }
+
+    private fun closeStoryApp() {
+        StoryApps.onClose(context, storyApp ?: return)
+        storyApp = null
     }
 
     /** the price list, payments and debts; a price taps in a payment at once */
