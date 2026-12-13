@@ -3,6 +3,7 @@ package helium314.keyboard.settings.screens
 
 import android.content.Context
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -39,6 +40,10 @@ import helium314.keyboard.latin.utils.previewDark
 import helium314.keyboard.latin.writing.CardEditActivity
 import helium314.keyboard.latin.writing.CardKind
 import helium314.keyboard.latin.writing.Cards
+import helium314.keyboard.latin.writing.CardsText
+import helium314.keyboard.latin.writing.CharacterMaker
+import helium314.keyboard.latin.writing.Names
+import helium314.keyboard.latin.writing.WritingFileProvider
 import helium314.keyboard.latin.writing.BeatSuggestions
 import helium314.keyboard.latin.writing.Drafts
 import helium314.keyboard.latin.writing.LlmDownloader
@@ -53,6 +58,8 @@ import helium314.keyboard.latin.writing.WritingListEditActivity
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.dialogs.ConfirmationDialog
+import helium314.keyboard.settings.filePicker
+import helium314.keyboard.settings.layoutIntent
 import helium314.keyboard.settings.initPreview
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.PreferenceCategory
@@ -79,6 +86,16 @@ fun WritingScreen(
     var confirmDrafts by remember { mutableStateOf(false) }
     var modelToDelete by remember { mutableStateOf<LlmModel?>(null) }
     val downloads by LlmDownloads.states.collectAsState()
+    // cards from a text file, e.g. the AI template filled by an AI; always new cards
+    val importCards = filePicker { uri ->
+        val text = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.reader().readText() } }.getOrNull().orEmpty()
+        val result = CardsText.parse(text, CharacterMaker.fields(ctx), Cards.load(ctx))
+        Cards.addAll(ctx, result.cards)
+        Names.learn(ctx, result.cards.filter { it.kind == CardKind.CHARACTER }.map { it.title })
+        Toast.makeText(ctx, if (result.cards.isEmpty() && result.skipped == 0) ctx.getString(R.string.writing_cards_import_nothing)
+            else ctx.getString(R.string.writing_cards_imported, result.cards.size, result.skipped), Toast.LENGTH_LONG).show()
+        version++
+    }
 
     SearchSettingsScreen(
         onClickBack = onClickBack,
@@ -106,6 +123,23 @@ fun WritingScreen(
                         onClick = { ctx.startActivity(Intent(ctx, CardEditActivity::class.java).putExtra(CardEditActivity.EXTRA_KIND, kind.name)) },
                     )
                 }
+                Preference(
+                    name = stringResource(R.string.writing_cards_ai_template),
+                    description = stringResource(R.string.writing_cards_ai_template_info),
+                    onClick = { WritingFileProvider.share(ctx, ctx.getString(R.string.writing_cards_ai_template_title), "cards-template.txt",
+                        CardsText.template(ctx)) },
+                )
+                Preference(
+                    name = stringResource(R.string.writing_cards_import),
+                    description = stringResource(R.string.writing_cards_import_info),
+                    onClick = { importCards.launch(layoutIntent) },
+                )
+                if (cards.isNotEmpty()) Preference(
+                    name = stringResource(R.string.writing_cards_export_all),
+                    description = stringResource(R.string.writing_cards_export_info),
+                    onClick = { WritingFileProvider.share(ctx, ctx.getString(R.string.writing_cards_export_title, cards.size), "cards.txt",
+                        CardsText.export(cards, cards, CharacterMaker.fields(ctx))) },
+                )
                 cards.forEach { card ->
                     Preference(
                         name = (if (card.pinned) "★ " else "") + "${card.kind.icon} ${card.title}",

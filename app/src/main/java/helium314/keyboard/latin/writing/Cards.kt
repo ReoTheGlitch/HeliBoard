@@ -65,6 +65,11 @@ object Cards {
         write(context, cards)
     }
 
+    /** adds new cards, in one write */
+    fun addAll(context: Context, new: List<Card>) {
+        if (new.isNotEmpty()) write(context, load(context) + new)
+    }
+
     fun remove(context: Context, id: String) = write(context, load(context).filter { it.id != id })
 
     /** remembers that the card was pasted now, for sorting by recent use */

@@ -517,6 +517,12 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
                 editCard(null, kind, context.prefs().getString(PREF_CARD_TAG, null)?.takeIf { it in Cards.allTags(Cards.load(context)) })
             }, rowParams())
         }
+        // cards made by an AI: the blank file to give it, and its reply from the clipboard
+        tools.addView(chip(context.getString(R.string.writing_cards_import_clipboard), false) { importFromClipboard() }, rowParams())
+        tools.addView(chip(context.getString(R.string.writing_cards_ai_template), false) {
+            WritingFileProvider.share(context, context.getString(R.string.writing_cards_ai_template_title), "cards-template.txt",
+                CardsText.template(context))
+        }, rowParams())
         val draftsOn = Drafts.enabled(context)
         tools.addView(chip(context.getString(if (draftsOn) R.string.writing_drafts_on else R.string.writing_drafts_off), draftsOn) {
             context.prefs().edit().putBoolean(Drafts.PREF, !draftsOn).apply()
@@ -571,6 +577,10 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
                     }, rowParams())
                 }
             }
+            // the shown cards (of the tag and letter), to give to an AI to change and import again
+            organise.addView(chip(context.getString(R.string.writing_cards_share_shown), false) {
+                shareCards(Cards.arrange(cards, sort, tag, cardLetter), cards)
+            }, rowParams())
             content.addView(sideways(organise), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
         // the letters of the cards with the tag
@@ -695,6 +705,10 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             Cards.setPinned(context, card.id, !card.pinned)
             done()
         }, flowParams())
+        row.addView(chip(context.getString(R.string.writing_card_share_text), false) {
+            shareCards(listOf(card), cards)
+            done()
+        }, flowParams())
         if (card.kind == CardKind.CHARACTER) {
             row.addView(chip(context.getString(R.string.writing_card_add_to_scene), false) {
                 val newState = Scenes.addPartner(sceneState, card.title, context.getString(R.string.writing_scene_default))
@@ -739,6 +753,24 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }, flowParams())
         row.addView(chip(context.getString(R.string.writing_cancel), false) { done() }, flowParams())
         return row
+    }
+
+    private fun shareCards(shown: List<Card>, all: List<Card>) {
+        if (shown.isEmpty()) return
+        val title = if (shown.size == 1) shown[0].title else context.getString(R.string.writing_cards_export_title, shown.size)
+        WritingFileProvider.share(context, title, "cards.txt", CardsText.export(shown, all, CharacterMaker.fields(context)))
+    }
+
+    /** reads cards an AI wrote from the clipboard, as new cards */
+    private fun importFromClipboard() {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        val text = runCatching { clipboard.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString() }.getOrNull().orEmpty()
+        val result = CardsText.parse(text, CharacterMaker.fields(context), Cards.load(context))
+        Cards.addAll(context, result.cards)
+        Names.learn(context, result.cards.filter { it.kind == CardKind.CHARACTER }.map { it.title })
+        toast(if (result.cards.isEmpty() && result.skipped == 0) context.getString(R.string.writing_cards_import_nothing)
+            else context.getString(R.string.writing_cards_imported, result.cards.size, result.skipped))
+        showTab(Tab.CARDS)
     }
 
     /** the name of a group of cards with their number, a tap folds or unfolds it */

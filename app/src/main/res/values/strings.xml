@@ -1625,6 +1625,21 @@ New dictionary:
     <string name="writing_card_scene_full">The scene has %d partners already</string>
     <string name="writing_card_delete_sure">Tap again to delete</string>
     <string name="writing_card_deleted">\"%s\" deleted</string>
+    <string name="writing_cards_import_clipboard">📋 Import from clipboard</string>
+    <string name="writing_cards_ai_template">🤖 AI template</string>
+    <string name="writing_cards_ai_template_title">Cards template for an AI</string>
+    <string name="writing_cards_ai_template_info">A blank character and story bible to give to an AI such as ChatGPT, then import its reply</string>
+    <string name="writing_cards_share_shown">📤 Share these</string>
+    <string name="writing_card_share_text">📤 Share</string>
+    <!-- Writing tools: the title of shared cards, %d is how many -->
+    <string name="writing_cards_export_title">%d cards</string>
+    <string name="writing_cards_import_nothing">No cards found. Copy blocks starting with === CHARACTER === (see 🤖 AI template)</string>
+    <!-- Writing tools: %1$d cards were imported, %2$d skipped -->
+    <string name="writing_cards_imported">%1$d cards imported (tag \"imported\"), %2$d skipped (no age of 18 or older)</string>
+    <string name="writing_cards_import">Import cards</string>
+    <string name="writing_cards_import_info">From a text file, e.g. the filled AI template. Imported cards are new, nothing is replaced</string>
+    <string name="writing_cards_export_all">Share all cards</string>
+    <string name="writing_cards_export_info">As text, to give to an AI to change and import again</string>
     <string name="writing_cards_characters">Characters</string>
     <string name="writing_cards_bibles">Story bibles</string>
     <string name="writing_cards_snippets">Snippets</string>

@@ -169,6 +169,17 @@ class WritingCardsTabTest {
         assertNull(panel.findText("+ Add to scene"), "only characters are added to a scene")
         tap("Cancel")
         assertNull(panel.findText("☆ Pin"))
+
+        // cards an AI wrote, from the clipboard: new cards with the tag "imported", a younger one left out
+        val clipboard = latinIME.getSystemService(android.content.ClipboardManager::class.java)
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("ai", "Here you go!\n\n**Character 1**\n- **Name:** Lexi\n" +
+            "- **Age:** 25\n- **Hair:** pink bob\n\n**Character 2**\nName: Kim\nAge: 17\n"))
+        tap("📋 Import from clipboard")
+        val lexi = Cards.load(latinIME).single { it.title == "Lexi" }
+        assertEquals(listOf("imported"), lexi.tags)
+        assertTrue(Cards.load(latinIME).none { it.title == "Kim" })
+        assertNotNull(panel.findText("🏷 imported"))
+        assertNotNull(panel.findText("👤 Lexi"))
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
