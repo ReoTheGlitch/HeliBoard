@@ -98,6 +98,20 @@ class WritingCardsTabTest {
         assertNull(panel.findText("👤 Mia"))
         tap("All")
         assertNotNull(panel.findText("👤 Zoe"))
+        // find by the first letter
+        tap("🔍")
+        tap("Z")
+        assertNotNull(panel.findText("👤 Zoe"))
+        assertNull(panel.findText("👤 Mia"))
+        assertNull(panel.findText("✂ Intro"))
+        tap("Z")
+        assertNotNull(panel.findText("👤 Mia"))
+        tap("I")
+        assertNotNull(panel.findText("✂ Intro"))
+        assertNull(panel.findText("👤 Characters 3 ▾"))
+        tap("🔍")
+        assertNull(panel.findText("I"))
+        assertNotNull(panel.findText("👤 Mia"))
         screenshot(inputView, "writing-cards-organised")
     }
 

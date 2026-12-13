@@ -549,6 +549,12 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
                 prefs.edit().putString(PREF_CARD_SORT, (if (sort == CardSort.RECENT) CardSort.NAME else CardSort.RECENT).name).apply()
                 showTab(Tab.CARDS)
             }, rowParams())
+            // the keyboard is not there to type into a search box, so cards are found by their first letter
+            organise.addView(chip("🔍", cardLetters) {
+                cardLetters = !cardLetters
+                cardLetter = null
+                showTab(Tab.CARDS)
+            }.apply { contentDescription = context.getString(R.string.writing_cards_find) }, rowParams())
             if (tags.isNotEmpty()) {
                 organise.addView(chip(context.getString(R.string.writing_cards_all), tag == null) {
                     prefs.edit().remove(PREF_CARD_TAG).apply()
@@ -564,6 +570,19 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             }
             content.addView(sideways(organise), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
+        // the letters of the cards with the tag
+        val letters = Cards.arrange(cards, sort, tag).map { Cards.letter(it) }.distinct().sorted()
+        if (cardLetter !in letters) cardLetter = null
+        if (cardLetters && cards.isNotEmpty()) {
+            val row = FlowLayout(context)
+            letters.forEach { l ->
+                row.addView(chip(l, l == cardLetter) {
+                    cardLetter = if (l == cardLetter) null else l
+                    showTab(Tab.CARDS)
+                }.apply { minWidth = chipHeight }, flowParams())
+            }
+            content.addView(row)
+        }
         if (cards.isEmpty()) content.addView(message(context.getString(R.string.writing_cards_empty)))
         else content.addView(TextView(context).apply {
             setText(R.string.writing_cards_help)
@@ -571,7 +590,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setPadding(gap * 2, gap, gap * 2, 0)
         })
-        val shown = Cards.arrange(cards, sort, tag)
+        val shown = Cards.arrange(cards, sort, tag, cardLetter)
         if (cards.isNotEmpty() && shown.isEmpty()) content.addView(message(context.getString(R.string.writing_cards_none)))
         // each kind in a group that can be folded, with the number of cards
         val collapsed = prefs.getStringSet(PREF_CARDS_COLLAPSED, null).orEmpty()
@@ -632,6 +651,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         content.addView(flow)
     }
     private var draftToRemove: Draft? = null
+    /** whether the first letters of the cards are shown, and the one chosen */
+    private var cardLetters = false
+    private var cardLetter: String? = null
 
     /** the name of a group of cards with their number, a tap folds or unfolds it */
     private fun cardGroupHeader(kind: CardKind, count: Int, folded: Boolean, onClick: () -> Unit) = TextView(context).apply {
