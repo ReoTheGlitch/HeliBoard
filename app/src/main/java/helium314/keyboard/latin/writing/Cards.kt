@@ -65,8 +65,10 @@ object Cards {
         WritingFiles.write(file(context), JSONArray(cards.map { toJson(it) }).toString(1))
     }
 
-    /** the text to paste; a story bible brings the text of its characters */
-    fun pasteText(card: Card, all: List<Card>): String {
+    /** the text to paste; a story bible brings the text of its characters and its open chapters and subplots */
+    fun pasteText(card: Card, all: List<Card>): String = BibleMaker.withParts(castText(card, all), card, all)
+
+    private fun castText(card: Card, all: List<Card>): String {
         if (card.kind != CardKind.BIBLE || card.cast.isEmpty()) return card.text
         val characters = card.cast.mapNotNull { id -> all.firstOrNull { it.id == id } }
         if (characters.isEmpty()) return card.text

@@ -1,0 +1,333 @@
+# Fields and quick options of the story bible maker, the same format as character_options.txt. All characters are adults (18+).
+# "### Section" starts a foldable part, "## key: Label" a field, one option per line; "@ Name" starts a preset.
+# [both]: also in the chapters and subplots, [part]: only there. [one]: a single choice.
+# Keys of old story bibles are kept (setting, place, tone, pov, me, relationships, rules, plot, opening, notes).
+
+## me: Your character
+## premise: Premise
+mom and adult son alone at home
+broke single mom
+rent is due
+she gets paid for sex
+cuckold night
+her bull comes over
+threesome with her best friend
+girls' night gets out of hand
+aunt moves in
+sister's dare
+stepmom's lonely summer
+office affair
+neighbors with benefits
+stuck together in a storm
+vacation together
+road trip with one bed
+college reunion
+ex comes back
+secret affair
+the husband travels
+
+### Setting
+
+## setting: Setting and world
+modern day
+small town
+big city
+suburbs
+college town
+beach town
+rural farm
+modern fantasy
+sci-fi
+historical
+
+## place: Time and place
+her house
+your house
+her bedroom
+the living room
+the kitchen
+the shower
+a small apartment
+a hotel room
+a motel
+a cabin in the woods
+a beach house
+an office after hours
+her car
+a club
+a party
+a gym
+a college dorm
+a road trip
+late at night
+early morning
+a rainy weekend
+summer holidays
+Christmas at home
+
+## world: Rules of the world
+nobody else knows
+everyone is open about sex
+the husband knows
+the husband doesn't know
+money changes everything
+free use house
+no condoms
+everyone is single
+it stays a secret
+a strict family
+
+### Story
+
+## relationships: Relationships
+mom and adult son
+stepmom and stepson
+aunt and adult nephew
+sister and brother (adults)
+stepsister and stepbrother
+mother-in-law and son-in-law
+wife and husband with her bull
+hotwife and her cuck
+two best friends
+girlfriend and her best friend
+neighbors
+boss and employee
+strangers
+exes
+roommates
+
+## into: Themes and kinks
+mom and son
+incest (adults)
+step-family
+slow corruption
+paid sex
+money for sex
+cuckold
+hotwife
+bull
+being watched
+lesbian
+threesome (FFM)
+sharing
+cheating
+breeding
+first time (adults)
+dominant mom
+submissive mom
+free use
+humiliation
+romance
+forbidden love
+jealousy
+blackmail fantasy
+
+## money: Money situation
+broke
+behind on rent
+about to be evicted
+single mom working two jobs
+paid by men for sex
+in debt
+comfortable
+rich
+he pays her
+she pays him
+can't afford the bills
+
+## scene: Current scene [both]
+she just came home
+late at night on the couch
+in the shower
+in bed together
+after a fight
+after a party
+she's getting ready to go out
+a client just left
+the landlord is at the door
+the bull just arrived
+he caught her
+she caught him
+they're alone for the first time
+morning after
+
+## plot: Plot so far [both]
+## opening: Opening scenario
+
+## goals: Goals [both]
+pay the rent
+keep it a secret
+seduce him
+get caught
+make him jealous
+share her
+get out of debt
+get closer
+admit the feelings
+try something new
+
+## hooks: Story hooks [both]
+he finds out what she does for money
+she asks him for help with the rent
+he watches through the door
+she invites him to join
+the client wants him to watch
+she walks in on him
+a dare goes too far
+they get drunk together
+one bed for one night
+a power outage
+her husband calls during it
+the bull brings a friend
+she tells him everything
+
+## secrets: Secrets [both]
+she has a secret job
+she sees clients
+she's in debt
+she has a crush on him
+she cheated
+he's been watching her
+nobody knows they slept together
+she wants to be shared
+
+### Style
+
+## tone: Genre and tone
+smut
+slow burn
+filthy
+romantic
+dark
+fast burn
+fluff
+drama
+comedy
+romance
+fantasy
+sci-fi
+modern
+slice of life
+horror
+mystery
+college
+office
+
+## pov: POV and tense
+first person
+second person
+third person
+past tense
+present tense
+one paragraph replies
+long replies
+short replies
+
+## rules: Rules and limits
+all characters are adults
+no godmodding
+don't speak for my character
+OOC in (( ))
+actions in *asterisks*
+consent is checked
+no limits
+fade to black
+no man-on-man
+
+## notes: Notes
+
+### Chapter or subplot
+
+## part_kind: Part [one] [part]
+Chapter
+Arc
+Subplot
+
+## status: Status [one] [part]
+ongoing
+planned
+done
+
+## involved: Who's involved [part]
+you
+her
+her husband
+her bull
+her client
+her best friend
+the neighbor
+everyone
+
+### Presets
+
+@ Broke single mom
+premise: broke single mom
+relationships: mom and adult son
+money: single mom working two jobs, behind on rent
+into: mom and son, incest (adults), slow corruption
+tone: slow burn, filthy
+place: a small apartment
+rules: all characters are adults, no man-on-man
+
+@ Mom's secret clients
+premise: she gets paid for sex
+relationships: mom and adult son
+money: paid by men for sex
+secrets: she sees clients
+hooks: he finds out what she does for money, the client wants him to watch, she invites him to join
+into: paid sex, mom and son, being watched
+tone: filthy, dark
+rules: all characters are adults, no man-on-man
+
+@ Rent is due
+premise: rent is due
+money: about to be evicted, can't afford the bills
+relationships: mom and adult son
+hooks: she asks him for help with the rent
+scene: the landlord is at the door
+into: money for sex, mom and son
+tone: slow burn
+rules: all characters are adults
+
+@ Aunt moves in
+premise: aunt moves in
+relationships: aunt and adult nephew
+place: your house
+into: incest (adults), forbidden love
+hooks: one bed for one night
+tone: slow burn, romantic
+rules: all characters are adults
+
+@ Sister's dare
+premise: sister's dare
+relationships: sister and brother (adults)
+hooks: a dare goes too far, they get drunk together
+into: incest (adults), first time (adults)
+tone: fast burn, filthy
+rules: all characters are adults
+
+@ Cuckold night
+premise: cuckold night
+relationships: wife and husband with her bull
+world: the husband knows
+into: cuckold, hotwife, bull, being watched
+scene: the bull just arrived
+tone: filthy
+rules: all characters are adults, no man-on-man
+
+@ Girls' night
+premise: girls' night gets out of hand
+relationships: two best friends
+into: lesbian, threesome (FFM)
+place: a party
+tone: fast burn, filthy
+rules: all characters are adults
+
+@ Stepmom's summer
+premise: stepmom's lonely summer
+relationships: stepmom and stepson
+world: the husband doesn't know
+place: summer holidays
+into: step-family, cheating
+tone: slow burn
+rules: all characters are adults
