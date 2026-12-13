@@ -48,7 +48,8 @@ import java.util.Locale
  * that runs on the phone, and an optional local AI model that fixes, rewrites or continues the text.
  */
 class WritingToolsView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
-    enum class Tab(val labelId: Int) { EDIT(R.string.writing_tab_edit), SOUNDS(R.string.writing_tab_sounds), CARDS(R.string.writing_tab_cards), CHECK(R.string.writing_tab_check), AI(R.string.writing_tab_ai) }
+    enum class Tab(val labelId: Int) { EDIT(R.string.writing_tab_edit), SOUNDS(R.string.writing_tab_sounds), CARDS(R.string.writing_tab_cards), CHECK(R.string.writing_tab_check), AI(R.string.writing_tab_ai),
+        PARTNERS(R.string.writing_tab_partners) }
 
     private val density = resources.displayMetrics.density
     private val gap = (4 * density).toInt()
@@ -186,6 +187,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             Tab.CARDS -> showCards()
             Tab.CHECK -> showCheck()
             Tab.AI -> showAi()
+            Tab.PARTNERS -> showPartners()
         }
         val y = scrollPositions[tab] ?: 0
         scroll.scrollTo(0, y)
@@ -598,6 +600,91 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         context.startActivity(Intent(context, CardEditActivity::class.java)
             .putExtra(CardEditActivity.EXTRA_ID, id)
             .putExtra(CardEditActivity.EXTRA_KIND, kind.name)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    // ---------- partners ----------
+    private var partnerShown: String? = null
+    private var partnersApp: String? = null
+
+    /** the partners, the ones in this app first; a tap shows her notes at a glance, a long press edits her */
+    private fun showPartners() {
+        val app = packageName()
+        // in another app, the first partner of that app is shown
+        if (app != partnersApp) { partnersApp = app; partnerShown = null }
+        val partners = Partners.ordered(Partners.load(context), app)
+        val shown = partners.firstOrNull { it.id == partnerShown } ?: partners.firstOrNull()
+        val tools = LinearLayout(context).apply { orientation = HORIZONTAL }
+        tools.addView(chip(context.getString(R.string.writing_partner_add), false) { editPartner(null) }, rowParams())
+        if (shown != null) tools.addView(chip(context.getString(R.string.writing_partner_edit), false) { editPartner(shown.id) }, rowParams())
+        content.addView(sideways(tools), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        if (shown == null) {
+            content.addView(message(context.getString(R.string.writing_partner_none)))
+            return
+        }
+        content.addView(TextView(context).apply {
+            setText(R.string.writing_partner_panel_help)
+            setTextColor(ColorUtils.setAlphaComponent(textColor, 140))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setPadding(gap * 2, gap, gap * 2, 0)
+        })
+        val names = FlowLayout(context)
+        partners.forEach { p ->
+            names.addView(chip("💬 " + p.name, p == shown) {
+                partnerShown = p.id
+                showTab(Tab.PARTNERS)
+            }.apply { setOnLongClickListener { editPartner(p.id); true } }, flowParams())
+        }
+        content.addView(names)
+        content.addView(partnerNotes(shown))
+    }
+
+    /** her yes, maybe and no, limits and last recap; her pet names are chips to type them */
+    private fun partnerNotes(p: Partner): View {
+        val box = LinearLayout(context).apply {
+            orientation = VERTICAL
+            setPadding(padding, gap, padding, gap)
+        }
+        fun line(label: String?, value: String, strong: Boolean = false) {
+            if (value.isBlank()) return
+            box.addView(TextView(context).apply {
+                text = if (label == null) value else "$label: $value"
+                setTextColor(if (strong) textColor else ColorUtils.setAlphaComponent(textColor, 210))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (strong) 15f else 14f)
+                if (strong) typeface = mediumTypeface
+                setPadding(0, gap, 0, 0)
+            })
+        }
+        line(null, context.getString(R.string.writing_partner_counts,
+            p.count(KinkAnswer.YES), p.count(KinkAnswer.MAYBE), p.count(KinkAnswer.NO)), strong = true)
+        line(context.getString(R.string.writing_partner_yes), p.kinksWith(KinkAnswer.YES).joinToString(", "))
+        line(context.getString(R.string.writing_partner_maybe), p.kinksWith(KinkAnswer.MAYBE).joinToString(", "))
+        line(context.getString(R.string.writing_partner_no), p.kinksWith(KinkAnswer.NO).joinToString(", "))
+        line(context.getString(R.string.writing_partner_limits), p.limits, strong = true)
+        line(context.getString(R.string.writing_partner_likes), p.likes)
+        line(context.getString(R.string.writing_partner_calls_me), p.callsMe)
+        line(context.getString(R.string.writing_partner_scenes), p.scenes.joinToString(", "))
+        line(context.getString(R.string.writing_partner_recap), p.recap)
+        line(context.getString(R.string.writing_partner_notes), p.notes)
+        val petNames = p.petNames.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        if (petNames.isNotEmpty()) {
+            box.addView(TextView(context).apply {
+                text = context.getString(R.string.writing_partner_pet_names)
+                setTextColor(ColorUtils.setAlphaComponent(textColor, 160))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                setPadding(0, gap * 2, 0, 0)
+            })
+            val flow = FlowLayout(context).apply { setPadding(0, 0, 0, 0) }
+            petNames.forEach { name -> flow.addView(chip(name, false) { insert(name) }, flowParams()) }
+            box.addView(flow)
+        }
+        return box
+    }
+
+    private fun editPartner(id: String?) {
+        context.startActivity(Intent(context, PartnerEditActivity::class.java)
+            .putExtra(PartnerEditActivity.EXTRA_ID, id)
+            .putExtra(PartnerEditActivity.EXTRA_APP, if (id == null) packageName() else null)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
