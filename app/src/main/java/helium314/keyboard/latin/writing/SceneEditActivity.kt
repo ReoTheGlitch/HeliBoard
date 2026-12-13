@@ -109,10 +109,11 @@ class SceneEditActivity : Activity() {
 
     /** takes the fields into the scene */
     private fun keep() {
-        scenes[active] = Scene(
-            nameField.text.toString().trim(),
-            meField.text.toString().trim(),
-            partnerFields.map { it.text.toString().trim() }.filter { it.isNotEmpty() }
+        // copy, so the id that links the story stays
+        scenes[active] = scenes[active].copy(
+            name = nameField.text.toString().trim(),
+            me = meField.text.toString().trim(),
+            partners = partnerFields.map { it.text.toString().trim() }.filter { it.isNotEmpty() }
         )
     }
 

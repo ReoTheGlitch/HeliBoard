@@ -6,8 +6,11 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-/** the names in a roleplay: [me] is the user's character, [partners] the others (up to [MAX_PARTNERS]) */
-data class Scene(val name: String, val me: String = "", val partners: List<String> = emptyList()) {
+/**
+ * the names in a roleplay: [me] is the user's character, [partners] the others (up to [MAX_PARTNERS]); [id] links the
+ * scene to its story (see [Story]), it is given when the story is first used
+ */
+data class Scene(val name: String, val me: String = "", val partners: List<String> = emptyList(), val id: String = "") {
     companion object {
         const val MAX_PARTNERS = 5
     }
@@ -40,7 +43,7 @@ object Scenes {
             val scenes = (0 until array.length()).map { i ->
                 val o = array.getJSONObject(i)
                 val partners = o.optJSONArray("partners") ?: JSONArray()
-                Scene(o.optString("name"), o.optString("me"), (0 until partners.length()).map { partners.getString(it) })
+                Scene(o.optString("name"), o.optString("me"), (0 until partners.length()).map { partners.getString(it) }, o.optString("id"))
             }
             State(scenes, json.optInt("active"), json.optInt("focus"))
         } catch (e: Exception) {
@@ -55,6 +58,7 @@ object Scenes {
             .put("focus", state.focus)
             .put("scenes", JSONArray(state.scenes.map { scene ->
                 JSONObject().put("name", scene.name).put("me", scene.me).put("partners", JSONArray(scene.partners))
+                    .apply { if (scene.id.isNotEmpty()) put("id", scene.id) }
             }))
         WritingFiles.write(file(context), json.toString(2))
     }

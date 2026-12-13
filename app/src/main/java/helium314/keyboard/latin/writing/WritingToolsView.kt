@@ -48,7 +48,7 @@ import java.util.Locale
  * that runs on the phone, and an optional local AI model that fixes, rewrites or continues the text.
  */
 class WritingToolsView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
-    enum class Tab(val labelId: Int) { EDIT(R.string.writing_tab_edit), SOUNDS(R.string.writing_tab_sounds), CARDS(R.string.writing_tab_cards), CHECK(R.string.writing_tab_check), AI(R.string.writing_tab_ai) }
+    enum class Tab(val labelId: Int) { EDIT(R.string.writing_tab_edit), SOUNDS(R.string.writing_tab_sounds), CARDS(R.string.writing_tab_cards), STORY(R.string.writing_tab_story), CHECK(R.string.writing_tab_check), AI(R.string.writing_tab_ai) }
 
     private val density = resources.displayMetrics.density
     private val gap = (4 * density).toInt()
@@ -184,6 +184,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             Tab.EDIT -> showEdit()
             Tab.SOUNDS -> showSounds()
             Tab.CARDS -> showCards()
+            Tab.STORY -> showStory()
             Tab.CHECK -> showCheck()
             Tab.AI -> showAi()
         }
@@ -599,6 +600,126 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             .putExtra(CardEditActivity.EXTRA_ID, id)
             .putExtra(CardEditActivity.EXTRA_KIND, kind.name)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    // ---------- story ----------
+    /** whether all events of the recap are shown, not only the last ones */
+    private var storyAllEvents = false
+
+    /** how the scene stands: what happened, who is where wearing what, secrets */
+    private fun showStory() {
+        val state = Scenes.load(context)
+        val scene = state.scene
+        val story = Story.of(context, scene)
+        // the scenes and who {her} is, like in the sounds
+        val who = LinearLayout(context).apply { orientation = HORIZONTAL }
+        if (state.scenes.size > 1) state.scenes.forEachIndexed { i, s ->
+            who.addView(chip("👥 " + s.name.ifBlank { (i + 1).toString() }, i == state.active) {
+                Scenes.save(context, state.copy(active = i, focus = 0))
+                showTab(Tab.STORY)
+            }, rowParams())
+        }
+        scene?.partners.orEmpty().takeIf { it.size > 1 }?.forEachIndexed { i, name ->
+            who.addView(chip(name, i == state.focus) {
+                Scenes.save(context, state.copy(focus = i))
+                showTab(Tab.STORY)
+            }, rowParams())
+        }
+        who.addView(chip(context.getString(R.string.writing_scene_names), false) {
+            context.startActivity(Intent(context, SceneEditActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }, rowParams())
+        content.addView(sideways(who), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        showStoryRecap(scene, story)
+        showStoryPeople(scene, story)
+        showStorySecrets(story)
+    }
+
+    private fun showStoryRecap(scene: Scene?, story: SceneStory) {
+        heading(R.string.writing_story_recap)
+        val flow = FlowLayout(context)
+        val shown = if (storyAllEvents) story.recap.size else STORY_EVENTS
+        if (story.recap.size > shown) flow.addView(chip(context.getString(R.string.writing_story_earlier, story.recap.size - shown), false) {
+            storyAllEvents = true
+            showTab(Tab.STORY)
+        }, flowParams())
+        story.recap.withIndex().toList().takeLast(shown).forEach { (i, event) ->
+            flow.addView(chip(event, false, wrap = true) { editStory(StoryEditActivity.Kind.EVENT, i) }, flowParams())
+        }
+        flow.addView(chip("+ " + context.getString(R.string.writing_story_event_add), false) { editStory(StoryEditActivity.Kind.EVENT) }, flowParams())
+        val recap = Story.recapText(scene, story)
+        flow.addView(chip(context.getString(R.string.writing_story_paste_recap), false) {
+            if (recap.isEmpty()) toast(context.getString(R.string.writing_story_nothing_yet))
+            else insert(recap)
+        }.apply { setEnabledLook(recap.isNotEmpty()) }, flowParams())
+        content.addView(flow)
+    }
+
+    /** for each person: where, and the clothes; a tap takes a piece off or puts it on, holding changes it */
+    private fun showStoryPeople(scene: Scene?, story: SceneStory) {
+        heading(R.string.writing_story_people)
+        val people = Story.people(scene, story)
+        if (people.isEmpty()) {
+            content.addView(message(context.getString(R.string.writing_story_no_names)))
+            return
+        }
+        people.forEach { name ->
+            val flow = FlowLayout(context)
+            flow.addView(chip("📍 $name: " + (story.places[name]?.takeIf { it.isNotBlank() } ?: "?"), false) {
+                editStory(StoryEditActivity.Kind.PLACE, person = name)
+            }, flowParams())
+            story.wearing[name].orEmpty().forEachIndexed { i, piece ->
+                flow.addView(chip(if (piece.on) piece.item else "✕ " + piece.item, piece.on) {
+                    Story.change(context) { s ->
+                        s.copy(wearing = s.wearing + (name to s.wearing[name].orEmpty().mapIndexed { j, c -> if (j == i) c.copy(on = !c.on) else c }))
+                    }
+                    showTab(Tab.STORY)
+                }.apply { setOnLongClickListener { editStory(StoryEditActivity.Kind.CLOTHING, i, name); true } }, flowParams())
+            }
+            flow.addView(chip("+ 👗", false) { editStory(StoryEditActivity.Kind.CLOTHING, person = name) }, flowParams())
+            content.addView(flow)
+        }
+        content.addView(hint(R.string.writing_story_people_help))
+    }
+
+    private fun showStorySecrets(story: SceneStory) {
+        heading(R.string.writing_story_secrets)
+        val flow = FlowLayout(context)
+        story.secrets.forEachIndexed { i, secret ->
+            val known = secret.knownBy.takeIf { it.isNotEmpty() }?.joinToString(", ")
+                ?: context.getString(R.string.writing_story_nobody)
+            flow.addView(chip("🤫 ${secret.text} · $known", false, wrap = true) { editStory(StoryEditActivity.Kind.SECRET, i) }, flowParams())
+        }
+        flow.addView(chip("+ " + context.getString(R.string.writing_story_secret_add), false) { editStory(StoryEditActivity.Kind.SECRET) }, flowParams())
+        content.addView(flow)
+    }
+
+    private fun editStory(kind: StoryEditActivity.Kind, index: Int = -1, person: String? = null) {
+        context.startActivity(Intent(context, StoryEditActivity::class.java)
+            .putExtra(StoryEditActivity.EXTRA_SCENE, Story.sceneId(context, Scenes.load(context).active))
+            .putExtra(StoryEditActivity.EXTRA_KIND, kind.name)
+            .putExtra(StoryEditActivity.EXTRA_INDEX, index)
+            .putExtra(StoryEditActivity.EXTRA_PERSON, person)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    /** a small title over a part of a tab */
+    private fun heading(titleId: Int) {
+        content.addView(TextView(context).apply {
+            text = context.getString(titleId)
+            setTextColor(ColorUtils.setAlphaComponent(textColor, 160))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            typeface = mediumTypeface
+            letterSpacing = 0.06f
+            isAllCaps = true
+            setPadding(gap * 2, gap * 3, 0, gap)
+        })
+    }
+
+    private fun hint(textId: Int) = TextView(context).apply {
+        setText(textId)
+        setTextColor(ColorUtils.setAlphaComponent(textColor, 140))
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+        setPadding(gap * 2, gap, gap * 2, gap)
     }
 
     // ---------- grammar check ----------
@@ -1023,6 +1144,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         private const val PREF_LIST = "writing_list"
         private const val MAX_DRAFTS = 30
         private const val MAX_REPEATS = 6
+        private const val STORY_EVENTS = 6
         val WRAPS = listOf("*" to "*", "((" to "))", "\"" to "\"", "_" to "_", "**" to "**", "~~" to "~~", "(" to ")", "[" to "]")
         val PUNCTUATION = listOf("—", "–", "…", "“", "”", "‘", "’", "~", "♡", "❤")
     }
