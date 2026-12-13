@@ -37,6 +37,7 @@ class CardEditActivity : Activity() {
     private var format = CharacterMaker.Format.LIST
     private val cast = mutableListOf<String>()
     private lateinit var titleField: EditText
+    private lateinit var tagsField: EditText
     private var textField: EditText? = null
     private var triggerField: EditText? = null
     private var preview: TextView? = null
@@ -68,6 +69,9 @@ class CardEditActivity : Activity() {
             CardKind.BIBLE -> bibleForm(card)
             CardKind.SNIPPET -> snippetForm(card)
         }
+        // tags for every kind, to find the card in the cards tab; the tags of the other cards to tap
+        tagsField = field(getString(R.string.writing_card_tags), card?.tags?.joinToString(", "), 0)
+        Cards.allTags(Cards.load(this)).takeIf { it.isNotEmpty() }?.let { form.addView(options(it, tagsField, single = false)) }
         form.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, pad, 0, 0)
@@ -292,7 +296,7 @@ class CardEditActivity : Activity() {
             cast = cast.toList(),
             trigger = triggerField?.text?.toString()?.trim().orEmpty(),
             pinned = old?.pinned ?: false,
-            tags = old?.tags.orEmpty(),
+            tags = Cards.parseTags(tagsField.text.toString()),
             lastUsed = old?.lastUsed ?: 0,
         )
         id = card.id

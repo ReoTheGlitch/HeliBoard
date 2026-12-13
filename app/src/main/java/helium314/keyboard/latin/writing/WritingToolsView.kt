@@ -539,13 +539,29 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val cards = Cards.load(context)
         val prefs = context.prefs()
         val sort = if (prefs.getString(PREF_CARD_SORT, null) == CardSort.RECENT.name) CardSort.RECENT else CardSort.NAME
+        val tags = Cards.allTags(cards)
+        // a tag no card has any more shows all
+        val tag = prefs.getString(PREF_CARD_TAG, null)?.let { t -> tags.firstOrNull { it.equals(t, true) } }
         if (cards.isNotEmpty()) {
-            // how the cards are sorted
+            // how the cards are sorted, and which tag is shown
             val organise = LinearLayout(context).apply { orientation = HORIZONTAL }
             organise.addView(chip(context.getString(if (sort == CardSort.RECENT) R.string.writing_cards_sort_recent else R.string.writing_cards_sort_name), false) {
                 prefs.edit().putString(PREF_CARD_SORT, (if (sort == CardSort.RECENT) CardSort.NAME else CardSort.RECENT).name).apply()
                 showTab(Tab.CARDS)
             }, rowParams())
+            if (tags.isNotEmpty()) {
+                organise.addView(chip(context.getString(R.string.writing_cards_all), tag == null) {
+                    prefs.edit().remove(PREF_CARD_TAG).apply()
+                    showTab(Tab.CARDS)
+                }, rowParams())
+                tags.forEach { t ->
+                    organise.addView(chip("🏷 $t", t == tag) {
+                        if (t == tag) prefs.edit().remove(PREF_CARD_TAG).apply() else prefs.edit().putString(PREF_CARD_TAG, t).apply()
+                        scrollPositions.remove(Tab.CARDS)
+                        showTab(Tab.CARDS)
+                    }, rowParams())
+                }
+            }
             content.addView(sideways(organise), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
         if (cards.isEmpty()) content.addView(message(context.getString(R.string.writing_cards_empty)))
@@ -555,7 +571,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setPadding(gap * 2, gap, gap * 2, 0)
         })
-        val shown = Cards.arrange(cards, sort)
+        val shown = Cards.arrange(cards, sort, tag)
+        if (cards.isNotEmpty() && shown.isEmpty()) content.addView(message(context.getString(R.string.writing_cards_none)))
         // each kind in a group that can be folded, with the number of cards
         val collapsed = prefs.getStringSet(PREF_CARDS_COLLAPSED, null).orEmpty()
         CardKind.entries.forEach { kind ->
@@ -1062,6 +1079,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         private const val PREF_LIST = "writing_list"
         private const val PREF_CARD_SORT = "writing_card_sort"
         private const val PREF_CARDS_COLLAPSED = "writing_cards_collapsed"
+        private const val PREF_CARD_TAG = "writing_card_tag"
         private const val MAX_DRAFTS = 30
         private const val MAX_REPEATS = 6
         val WRAPS = listOf("*" to "*", "((" to "))", "\"" to "\"", "_" to "_", "**" to "**", "~~" to "~~", "(" to ")", "[" to "]")

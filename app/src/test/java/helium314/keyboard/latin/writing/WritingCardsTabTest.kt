@@ -85,6 +85,19 @@ class WritingCardsTabTest {
         assertNull(panel.findText("👤 Mia"))
         tap("👤 Characters 3 ▸")
         assertNotNull(panel.findText("👤 Mia"))
+        // a tag shows only its cards, any case; the tag is remembered
+        tap("🏷 Beach")
+        assertNotNull(panel.findText("👤 Mia"))
+        assertNotNull(panel.findText("✂ Intro"))
+        assertNull(panel.findText("👤 Zoe"))
+        assertNotNull(panel.findText("👤 Characters 1 ▾"))
+        panel.showTab(WritingToolsView.Tab.CARDS)
+        idle()
+        assertNull(panel.findText("👤 Zoe"))
+        tap("🏷 Group chat")
+        assertNull(panel.findText("👤 Mia"))
+        tap("All")
+        assertNotNull(panel.findText("👤 Zoe"))
         screenshot(inputView, "writing-cards-organised")
     }
 

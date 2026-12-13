@@ -1608,6 +1608,9 @@ New dictionary:
     <string name="writing_cards_empty">Make character cards, story bibles and snippets here, then paste them with one tap at the start of a roleplay.</string>
     <string name="writing_cards_sort_name">⇅ A–Z</string>
     <string name="writing_cards_sort_recent">⇅ Recent</string>
+    <string name="writing_cards_all">All</string>
+    <string name="writing_cards_none">No cards here</string>
+    <string name="writing_card_tags">Tags (comma between them, e.g. Sara\'s story, group chat)</string>
     <string name="writing_cards_characters">Characters</string>
     <string name="writing_cards_bibles">Story bibles</string>
     <string name="writing_cards_snippets">Snippets</string>

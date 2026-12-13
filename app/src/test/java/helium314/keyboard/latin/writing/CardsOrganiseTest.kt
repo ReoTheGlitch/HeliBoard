@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.writing
 
+import android.content.Intent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import java.io.File
 import kotlin.test.assertEquals
@@ -69,6 +75,34 @@ class CardsOrganiseTest {
         )
         assertEquals(listOf("Beach", "group chat"), Cards.allTags(cards))
     }
+
+    @Test
+    fun editTags() {
+        Cards.save(context, Card(kind = CardKind.CHARACTER, title = "Mia", tags = listOf("Beach")))
+        val intent = Intent(context, CardEditActivity::class.java).putExtra(CardEditActivity.EXTRA_KIND, CardKind.SNIPPET.name)
+        val root = Robolectric.buildActivity(CardEditActivity::class.java, intent).setup().get().window.decorView
+        val edits = root.all().filterIsInstance<EditText>()
+        edits[0].setText("Intro")
+        // the tags of the other cards are there to tap
+        root.all().first { it is TextView && it !is EditText && it.text.toString() == "Beach" }.performClick()
+        assertEquals("Beach", edits.last().text.toString())
+        edits.last().setText(edits.last().text.toString() + ", group chat,")
+        root.all().first { it is TextView && it.text.toString() == "Save" }.performClick()
+        val intro = Cards.load(context).single { it.title == "Intro" }
+        assertEquals(listOf("Beach", "group chat"), intro.tags)
+        // saving again keeps the pin and the last use
+        Cards.save(context, intro.copy(pinned = true, lastUsed = 99))
+        val again = Robolectric.buildActivity(CardEditActivity::class.java,
+            Intent(context, CardEditActivity::class.java).putExtra(CardEditActivity.EXTRA_ID, intro.id)).setup().get()
+        val againEdits = again.window.decorView.all().filterIsInstance<EditText>()
+        assertEquals("Beach, group chat", againEdits.last().text.toString())
+        againEdits[1].setText("(( Hi! ))")
+        again.window.decorView.all().first { it is TextView && it.text.toString() == "Save" }.performClick()
+        assertEquals(intro.copy(text = "(( Hi! ))", pinned = true, lastUsed = 99, updated = Cards.get(context, intro.id)!!.updated),
+            Cards.get(context, intro.id))
+    }
+
+    private fun View.all(): List<View> = if (this is ViewGroup) listOf(this) + (0 until childCount).flatMap { getChildAt(it).all() } else listOf(this)
 
     @Test
     fun arrange() {
