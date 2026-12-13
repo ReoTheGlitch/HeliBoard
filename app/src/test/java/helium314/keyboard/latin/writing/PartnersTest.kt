@@ -105,9 +105,9 @@ class PartnersTest {
         assertTrue(groups.size > 1)
         // several kink fields: one group each
         val fields = listOf(
-            CharacterMaker.Field("likes", "Likes", listOf("oral", "kissing"), null, false),
-            CharacterMaker.Field("kinks_rough", "Rough", listOf("spanking", "oral"), null, false),
-            CharacterMaker.Field("limits", "Limits", listOf("no pain"), null, false),
+            CharacterMaker.Field("likes", "Likes", listOf("oral", "kissing").map { CharacterMaker.Option(it) }, null, false),
+            CharacterMaker.Field("kinks_rough", "Rough", listOf("spanking", "oral").map { CharacterMaker.Option(it) }, null, false),
+            CharacterMaker.Field("limits", "Limits", listOf("no pain").map { CharacterMaker.Option(it) }, null, false),
         )
         assertEquals(listOf(Kinks.Group("Likes", listOf("oral", "kissing")), Kinks.Group("Rough", listOf("spanking"))), Kinks.groups(fields))
         // no kinks in the options: the built-in list
