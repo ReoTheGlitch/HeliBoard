@@ -19,6 +19,7 @@ class WritingLineEditActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (WritingLockActivity.guard(this)) return
         val list = intent.getStringExtra(EXTRA_LIST) ?: return finish()
         val old = intent.getStringExtra(EXTRA_LINE)
         val padding = (16 * resources.displayMetrics.density).toInt()

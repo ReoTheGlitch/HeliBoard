@@ -108,6 +108,15 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         contentDescription = context.getString(R.string.writing_undo)
         setOnClickListener { feedback(it); undo() }
     } }
+    /** the panic button, see [panic] */
+    private val panicView by lazy { TextView(context).apply {
+        text = "🙈"
+        gravity = Gravity.CENTER
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+        setPadding(gap * 3, 0, gap * 3, 0)
+        contentDescription = context.getString(R.string.writing_panic)
+        setOnClickListener { feedback(it); panic() }
+    } }
 
     init {
         orientation = VERTICAL
@@ -127,6 +136,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
                 tag = "close"
             }, LayoutParams((44 * density).toInt(), LayoutParams.MATCH_PARENT))
             addView(undoView, 1, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+            addView(panicView, 2, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
             minimumHeight = (44 * density).toInt()
         }
         addView(header, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
@@ -157,6 +167,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     fun stop() {
+        WritingLock.touch(context.prefs())
         scope.coroutineContext.cancelChildren()
         cancelAi()
         // a check may still run in native code: close when it is done, not under it
@@ -170,6 +181,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     fun showTab(newTab: Tab) {
+        if (showLockIfLocked()) return
         if (content.childCount > 0) scrollPositions[tab] = scroll.scrollY
         if (newTab != tab) context.prefs().edit().putString(PREF_TAB, newTab.name).apply()
         tab = newTab
@@ -190,6 +202,89 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val y = scrollPositions[tab] ?: 0
         scroll.scrollTo(0, y)
         scroll.post { scroll.scrollTo(0, y) }
+    }
+
+    // ---------- PIN lock and panic ----------
+    private val pin = StringBuilder()
+    private var pinMessage: String? = null
+
+    /** the PIN pad instead of everything when locked; true if it is shown */
+    private fun showLockIfLocked(): Boolean {
+        val prefs = context.prefs()
+        if (!WritingLock.isLocked(prefs)) {
+            WritingLock.touch(prefs)
+            panicView.visibility = VISIBLE
+            return false
+        }
+        cancelAi()
+        scrollPositions.clear()
+        tabRow.removeAllViews()
+        content.removeAllViews()
+        undoView.visibility = GONE
+        panicView.visibility = GONE
+        // what to do and the dots in one line, so the pad fits in the height of the keyboard
+        val dots = (0 until maxOf(WritingLock.MIN_DIGITS, pin.length)).joinToString(" ") { if (it < pin.length) "●" else "○" }
+        content.addView(TextView(context).apply {
+            text = (pinMessage ?: context.getString(R.string.writing_lock_enter_pin)) + "   " + dots
+            gravity = Gravity.CENTER
+            setTextColor(textColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setPadding(gap * 2, gap * 2, gap * 2, gap)
+        })
+        val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓")
+        keys.chunked(3).forEach { row ->
+            val line = LinearLayout(context).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER }
+            row.forEach { key ->
+                line.addView(chip(key, key == "✓", big = true) { pinKey(key) },
+                    LayoutParams((72 * density).toInt(), LayoutParams.WRAP_CONTENT).apply { setMargins(gap, gap, gap, gap) })
+            }
+            content.addView(line, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        }
+        scroll.scrollTo(0, 0)
+        return true
+    }
+
+    private fun pinKey(key: String) {
+        when (key) {
+            "⌫" -> if (pin.isNotEmpty()) pin.setLength(pin.length - 1)
+            "✓" -> return checkPin()
+            else -> if (pin.length < WritingLock.MAX_DIGITS) pin.append(key)
+        }
+        pinMessage = null
+        showTab(tab)
+    }
+
+    private fun checkPin() {
+        val prefs = context.prefs()
+        val wasPanic = WritingLock.isPanic(prefs)
+        val result = WritingLock.unlock(prefs, pin.toString())
+        pin.setLength(0)
+        pinMessage = when (result) {
+            WritingLock.Result.Ok -> null
+            WritingLock.Result.Wrong -> context.getString(R.string.writing_lock_wrong_pin)
+            is WritingLock.Result.Wait -> context.getString(R.string.writing_lock_wait, result.seconds)
+        }
+        if (result == WritingLock.Result.Ok) {
+            // crude suggestions come back
+            if (wasPanic) onSettingsChanged()
+            showTab(tab)
+            updateUndo()
+        } else showTab(tab)
+    }
+
+    /** closes the panel at once, turns spicy off in all apps and locks (with a PIN); the PIN undoes it */
+    fun panic() {
+        cancelAi()
+        aiRun = null
+        ideasRun = null
+        lastChange = null
+        lineAction = null
+        draftToRemove = null
+        pin.setLength(0)
+        pinMessage = null
+        WritingLock.panic(context.prefs())
+        onSettingsChanged()
+        onClose()
     }
 
     // ---------- undo ----------
@@ -257,6 +352,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             context.getString(R.string.writing_intensity) to { transform { WritingText.intensity(it) } },
             context.getString(R.string.writing_broken) to { transform(paragraph = true) { WritingText.broken(it) } },
         ))
+        section(R.string.writing_style, styleButtons())
         section(R.string.writing_pov, WritingText.Person.entries.map { p ->
             "→ ${p.subject}" to { transform(paragraph = true) { text ->
                 val from = WritingText.detectPerson(text)
@@ -271,6 +367,17 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         synonymFlow.removeAllViews()
         if (Thesaurus.isLoaded) showSynonyms(quiet = true)
     }
+
+    /** her texting style, on the selection or the paragraph */
+    private fun styleButtons(): List<Pair<String, () -> Unit>> = listOf(
+        "lowercase" to { transform(paragraph = true) { TextingStyle.lowercase(it, locale()) } },
+        context.getString(R.string.writing_style_no_punctuation) to { transform(paragraph = true) { TextingStyle.noPunctuation(it) } },
+        "pleaseee" to { transform(paragraph = true) { TextingStyle.stretched(it) } },
+        context.getString(R.string.writing_style_typos) to { transform(paragraph = true) { TextingStyle.typos(it) } },
+        context.getString(R.string.writing_style_emoji) to { transform(paragraph = true) { TextingStyle.emojiHeavy(it) } },
+        context.getString(R.string.writing_style_breathless) to { transform(paragraph = true) { TextingStyle.breathless(it) } },
+        "OHHH CAPS" to { transform(paragraph = true) { TextingStyle.capsMoans(it, locale()) } },
+    )
 
     private val synonymFlow by lazy { FlowLayout(context) }
 
@@ -965,7 +1072,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         AiAction.entries.filter { !it.spicy || spicyAllowed() }.forEach { action ->
             actions.addView(chip("${action.icon} " + context.getString(action.labelId), aiRun?.action == action) { startAi(action) }, flowParams())
         }
+        addIdeaChips(actions)
         content.addView(actions)
+        showIdeas()
         val run = aiRun ?: return
         val progress = TextView(context).apply {
             setTextColor(ColorUtils.setAlphaComponent(textColor, 170))
@@ -1062,6 +1171,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     private fun cancelAi() {
+        cancelIdeas()
         val run = aiRun ?: return
         if (!run.running) return
         run.cancelled = true
@@ -1082,6 +1192,101 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         aiRun = null
         post { showTab(Tab.AI) }
+    }
+
+    // ---------- AI ideas ----------
+    /** 3 next lines the model is asked for, tapped to put in */
+    private class IdeasRun(val kind: IdeaKind) {
+        @Volatile var cancelled = false
+        var running = true
+        var loading = false
+        var ideas: List<String> = emptyList()
+        var error: Int? = null
+    }
+    private var ideasRun: IdeasRun? = null
+
+    private fun addIdeaChips(flow: FlowLayout) {
+        IdeaKind.entries.filter { !it.spicy || spicyAllowed() }.forEach { kind ->
+            flow.addView(chip("${kind.icon} " + context.getString(kind.labelId), ideasRun?.kind == kind) { startIdeas(kind) }, flowParams())
+        }
+    }
+
+    private fun showIdeas() {
+        val run = ideasRun ?: return
+        content.addView(TextView(context).apply {
+            text = when {
+                run.loading -> context.getString(R.string.writing_ai_loading)
+                run.running -> context.getString(R.string.writing_ai_thinking)
+                run.error != null -> context.getString(run.error!!)
+                else -> context.getString(R.string.writing_ai_ideas_help)
+            }
+            setTextColor(ColorUtils.setAlphaComponent(textColor, 170))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setPadding(gap * 3, gap * 2, gap * 3, gap)
+        })
+        val flow = FlowLayout(context)
+        run.ideas.forEach { idea ->
+            flow.addView(chip(idea, false, wrap = true) {
+                insert(idea)
+                ideasRun = null
+                post { showTab(Tab.AI) }
+            }, flowParams())
+        }
+        if (run.running) flow.addView(chip(context.getString(R.string.writing_cancel), false) { cancelIdeas(); showTab(Tab.AI) }, flowParams())
+        else {
+            flow.addView(chip("↻ " + context.getString(R.string.writing_ai_again), false) { startIdeas(run.kind) }, flowParams())
+            flow.addView(chip(context.getString(R.string.writing_ai_discard), false) { ideasRun = null; showTab(Tab.AI) }, flowParams())
+        }
+        content.addView(flow)
+    }
+
+    /** asks the model for ideas, with the scene, its cards and the text before the cursor */
+    private fun startIdeas(kind: IdeaKind) {
+        val model = LlmModels.selected(context) ?: return
+        val before = inputConnection()?.getTextBeforeCursor(AiIdeas.TEXT_BUDGET * 2, 0)?.toString().orEmpty()
+        val sceneState = Scenes.load(context)
+        val scene = sceneState.scene
+        val cards = AiIdeas.cardsText(scene, Cards.load(context), sceneState.focus)
+        if (LlmPrompts.involvesMinors(before) || LlmPrompts.involvesMinors(cards)) {
+            toast(context.getString(R.string.writing_ai_adults_only))
+            return
+        }
+        cancelAi()
+        val run = IdeasRun(kind)
+        ideasRun = run
+        val path = LlmModels.file(LlmModels.dir(context), model).path
+        val prompt = AiIdeas.build(kind, before, scene, cards)
+        val params = AiIdeas.params(LlmModels.maxTokens(context))
+        showTab(Tab.AI)
+        scope.launch {
+            val output = withContext(WritingAi.dispatcher) {
+                if (run.cancelled) return@withContext null
+                WritingAi.generate(path, prompt, params, onLoading = { post { run.loading = true; if (tab == Tab.AI && run == ideasRun) showTab(Tab.AI) } }) {
+                    if (run.loading) post { run.loading = false; if (tab == Tab.AI && run == ideasRun) showTab(Tab.AI) }
+                    !run.cancelled
+                }
+            }
+            if (run.cancelled) return@launch
+            run.running = false
+            run.loading = false
+            val ideas = output?.let { AiIdeas.parse(it) }.orEmpty()
+            when {
+                output == null -> run.error = R.string.writing_ai_failed
+                ideas.any { LlmPrompts.involvesMinors(it) } -> run.error = R.string.writing_ai_adults_only
+                ideas.isEmpty() && LlmPrompts.isRefusal(output) -> run.error = R.string.writing_ai_refused
+                ideas.isEmpty() -> run.error = R.string.writing_ai_empty
+                else -> run.ideas = ideas
+            }
+            if (tab == Tab.AI && run == ideasRun) showTab(Tab.AI)
+        }
+    }
+
+    private fun cancelIdeas() {
+        val run = ideasRun ?: return
+        if (!run.running) return
+        run.cancelled = true
+        WritingAi.cancel()
+        ideasRun = null
     }
 
     // ---------- views ----------

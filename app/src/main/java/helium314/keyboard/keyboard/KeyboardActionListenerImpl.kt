@@ -111,6 +111,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         when (primaryCode) {
             KeyCode.TOGGLE_AUTOCORRECT -> return settings.toggleAutoCorrect()
             KeyCode.WRITING_TOOLS -> return keyboardSwitcher.toggleWritingTools()
+            KeyCode.WRITING_PANIC -> return keyboardSwitcher.panicWritingTools()
             KeyCode.VOICE_INPUT -> if (VoiceSettings.isBuiltIn(latinIME.prefs())) return keyboardSwitcher.toggleVoiceInput()
             Constants.CODE_SPACE -> if (latinIME.expandSnippet()) return
             KeyCode.TOGGLE_INCOGNITO_MODE -> {

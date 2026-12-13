@@ -188,6 +188,7 @@ object KeyCode {
     const val SHIFT_META =                -10055
     const val EMOJI_FAVORITE =            -10056 // star in the long-press menu of a recent emoji
     const val WRITING_TOOLS =             -10057 // case, moan tools, sounds and grammar check over the keyboard
+    const val WRITING_PANIC =             -10058 // closes the writing tools, spicy off everywhere and locked (long press of ✎)
 
     // Valid in popups and for toolbar key long press only
     const val KEY_REPEAT =                -11000
@@ -215,7 +216,7 @@ object KeyCode {
         MEDIA_PREVIOUS, VOL_UP, VOL_DOWN, MUTE, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, BACK,
         TIMESTAMP, CTRL_LEFT, CTRL_RIGHT, ALT_LEFT, ALT_RIGHT, META_LEFT, META_RIGHT, SEND_INTENT_ONE, SEND_INTENT_TWO,
         SEND_INTENT_THREE, EMOJI_SEARCH, INLINE_EMOJI_SEARCH_DONE, META_LOCK,
-        BACKGROUND_GATHERING, BACKGROUND_GATHERING_TEMP_OFF, DPAD, SHIFT_META, EMOJI_FAVORITE, WRITING_TOOLS,
+        BACKGROUND_GATHERING, BACKGROUND_GATHERING_TEMP_OFF, DPAD, SHIFT_META, EMOJI_FAVORITE, WRITING_TOOLS, WRITING_PANIC,
         -> this
 
         KEY_REPEAT if (longPress) -> this

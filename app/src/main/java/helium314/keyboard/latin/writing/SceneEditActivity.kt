@@ -27,6 +27,7 @@ class SceneEditActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (WritingLockActivity.guard(this)) return
         val state = Scenes.load(this)
         scenes = state.scenes.toMutableList()
         if (scenes.isEmpty()) scenes.add(Scene(getString(R.string.writing_scene_default)))
