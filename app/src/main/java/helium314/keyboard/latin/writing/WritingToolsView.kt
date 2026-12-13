@@ -108,6 +108,15 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         contentDescription = context.getString(R.string.writing_undo)
         setOnClickListener { feedback(it); undo() }
     } }
+    /** the panic button, see [panic] */
+    private val panicView by lazy { TextView(context).apply {
+        text = "🙈"
+        gravity = Gravity.CENTER
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+        setPadding(gap * 3, 0, gap * 3, 0)
+        contentDescription = context.getString(R.string.writing_panic)
+        setOnClickListener { feedback(it); panic() }
+    } }
 
     init {
         orientation = VERTICAL
@@ -127,6 +136,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
                 tag = "close"
             }, LayoutParams((44 * density).toInt(), LayoutParams.MATCH_PARENT))
             addView(undoView, 1, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+            addView(panicView, 2, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
             minimumHeight = (44 * density).toInt()
         }
         addView(header, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
@@ -157,6 +167,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     fun stop() {
+        WritingLock.touch(context.prefs())
         scope.coroutineContext.cancelChildren()
         cancelAi()
         // a check may still run in native code: close when it is done, not under it
@@ -170,6 +181,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     fun showTab(newTab: Tab) {
+        if (showLockIfLocked()) return
         if (content.childCount > 0) scrollPositions[tab] = scroll.scrollY
         if (newTab != tab) context.prefs().edit().putString(PREF_TAB, newTab.name).apply()
         tab = newTab
@@ -190,6 +202,89 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val y = scrollPositions[tab] ?: 0
         scroll.scrollTo(0, y)
         scroll.post { scroll.scrollTo(0, y) }
+    }
+
+    // ---------- PIN lock and panic ----------
+    private val pin = StringBuilder()
+    private var pinMessage: String? = null
+
+    /** the PIN pad instead of everything when locked; true if it is shown */
+    private fun showLockIfLocked(): Boolean {
+        val prefs = context.prefs()
+        if (!WritingLock.isLocked(prefs)) {
+            WritingLock.touch(prefs)
+            panicView.visibility = VISIBLE
+            return false
+        }
+        cancelAi()
+        scrollPositions.clear()
+        tabRow.removeAllViews()
+        content.removeAllViews()
+        undoView.visibility = GONE
+        panicView.visibility = GONE
+        // what to do and the dots in one line, so the pad fits in the height of the keyboard
+        val dots = (0 until maxOf(WritingLock.MIN_DIGITS, pin.length)).joinToString(" ") { if (it < pin.length) "●" else "○" }
+        content.addView(TextView(context).apply {
+            text = (pinMessage ?: context.getString(R.string.writing_lock_enter_pin)) + "   " + dots
+            gravity = Gravity.CENTER
+            setTextColor(textColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setPadding(gap * 2, gap * 2, gap * 2, gap)
+        })
+        val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓")
+        keys.chunked(3).forEach { row ->
+            val line = LinearLayout(context).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER }
+            row.forEach { key ->
+                line.addView(chip(key, key == "✓", big = true) { pinKey(key) },
+                    LayoutParams((72 * density).toInt(), LayoutParams.WRAP_CONTENT).apply { setMargins(gap, gap, gap, gap) })
+            }
+            content.addView(line, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        }
+        scroll.scrollTo(0, 0)
+        return true
+    }
+
+    private fun pinKey(key: String) {
+        when (key) {
+            "⌫" -> if (pin.isNotEmpty()) pin.setLength(pin.length - 1)
+            "✓" -> return checkPin()
+            else -> if (pin.length < WritingLock.MAX_DIGITS) pin.append(key)
+        }
+        pinMessage = null
+        showTab(tab)
+    }
+
+    private fun checkPin() {
+        val prefs = context.prefs()
+        val wasPanic = WritingLock.isPanic(prefs)
+        val result = WritingLock.unlock(prefs, pin.toString())
+        pin.setLength(0)
+        pinMessage = when (result) {
+            WritingLock.Result.Ok -> null
+            WritingLock.Result.Wrong -> context.getString(R.string.writing_lock_wrong_pin)
+            is WritingLock.Result.Wait -> context.getString(R.string.writing_lock_wait, result.seconds)
+        }
+        if (result == WritingLock.Result.Ok) {
+            // crude suggestions come back
+            if (wasPanic) onSettingsChanged()
+            showTab(tab)
+            updateUndo()
+        } else showTab(tab)
+    }
+
+    /** closes the panel at once, turns spicy off in all apps and locks (with a PIN); the PIN undoes it */
+    fun panic() {
+        cancelAi()
+        aiRun = null
+        ideasRun = null
+        lastChange = null
+        lineAction = null
+        draftToRemove = null
+        pin.setLength(0)
+        pinMessage = null
+        WritingLock.panic(context.prefs())
+        onSettingsChanged()
+        onClose()
     }
 
     // ---------- undo ----------

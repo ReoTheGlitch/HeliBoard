@@ -48,6 +48,7 @@ class CardEditActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (WritingLockActivity.guard(this)) return
         // after a restart, the card saved when leaving
         val card = (savedInstanceState?.getString(EXTRA_ID) ?: intent.getStringExtra(EXTRA_ID))?.let { Cards.get(this, it) }
         id = card?.id

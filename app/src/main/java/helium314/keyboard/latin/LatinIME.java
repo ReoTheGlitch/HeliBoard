@@ -83,6 +83,7 @@ import helium314.keyboard.latin.writing.Drafts;
 import helium314.keyboard.latin.writing.SnippetTriggers;
 import helium314.keyboard.latin.voice.VoiceSettings;
 import helium314.keyboard.latin.writing.WritingAi;
+import helium314.keyboard.latin.writing.WritingLock;
 import helium314.keyboard.settings.SettingsActivity2;
 import kotlin.Unit;
 
@@ -970,6 +971,8 @@ public class LatinIME extends InputMethodService implements
         if (!SnippetTriggers.hasAny(this)) return false;
         final kotlin.Pair<String, String> found = SnippetTriggers.find(this, ic.getTextBeforeCursor(40, 0));
         if (found == null) return false;
+        // the cards are hidden while the writing tools are locked or after panic
+        if (WritingLock.INSTANCE.isLocked(KtxKt.prefs(this), System.currentTimeMillis()) || WritingLock.INSTANCE.isPanic(KtxKt.prefs(this))) return false;
         final CharSequence selected = ic.getSelectedText(0);
         if (selected != null && selected.length() > 0) return false;
         mInputLogic.finishInput();

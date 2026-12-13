@@ -50,6 +50,7 @@ import helium314.keyboard.latin.writing.Scenes
 import helium314.keyboard.latin.writing.SpicyApps
 import helium314.keyboard.latin.writing.WritingAi
 import helium314.keyboard.latin.writing.WritingListEditActivity
+import helium314.keyboard.latin.writing.WritingLock
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.dialogs.ConfirmationDialog
@@ -66,6 +67,9 @@ fun WritingScreen(
 ) {
     val ctx = LocalContext.current
     val prefs = ctx.prefs()
+    // locked writing tools: only the PIN is asked, see WritingLock
+    var unlocked by remember { mutableStateOf(!WritingLock.isLocked(prefs)) }
+    if (!unlocked) return WritingPinScreen(onClickBack) { unlocked = true }
     // the editors are activities, so reload when coming back
     var version by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {
@@ -222,6 +226,8 @@ fun WritingScreen(
                     range = 32f..512f,
                     stepSize = 16,
                 )
+
+                WritingPrivacySection(onLock = { unlocked = false })
             }
         }
     }

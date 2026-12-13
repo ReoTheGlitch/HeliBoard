@@ -28,6 +28,7 @@ import helium314.keyboard.keyboard.KeyboardLayoutSet.Companion.KeyboardLayoutSet
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.getKeyboardTheme
 import helium314.keyboard.keyboard.clipboard.ClipboardHistoryView
 import helium314.keyboard.latin.writing.SpicyApps
+import helium314.keyboard.latin.writing.WritingLock
 import helium314.keyboard.latin.writing.WritingToolsView
 import helium314.keyboard.latin.voice.VoiceInputView
 import helium314.keyboard.latin.voice.VoiceSettings
@@ -115,6 +116,13 @@ class KeyboardSwitcher private constructor() {
         val view = inputView.writingToolsView
         view.start()
         view.isGone = false
+    }
+
+    /** the panic button, also when the panel is not open: spicy off everywhere and locked */
+    fun panicWritingTools() {
+        writingTools?.let { return it.panic() }
+        WritingLock.panic(latinIME.prefs())
+        latinIME.reloadSettings()
     }
 
     fun hideWritingTools() {
