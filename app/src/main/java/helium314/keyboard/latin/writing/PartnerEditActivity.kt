@@ -122,7 +122,7 @@ class PartnerEditActivity : Activity() {
 
     /** a tap adds the option to the comma list of the field, or takes it out again */
     private fun toggleOptions(options: List<Pair<String, String>>, edit: EditText) {
-        val flow = WrapLayout(this, (4 * density).toInt())
+        val flow = PartnerWrapLayout(this, (4 * density).toInt())
         fun chosen() = edit.text.split(',').map { it.trim() }.filter { it.isNotEmpty() }
         options.forEach { (value, text) ->
             flow.addView(chip(text, chosen().any { it.equals(value, true) }) { chip ->
@@ -144,7 +144,7 @@ class PartnerEditActivity : Activity() {
 
     private fun limitOptions() {
         val options = runCatching { CharacterMaker.fields(this) }.getOrDefault(emptyList()).firstOrNull { it.key == "limits" }?.options
-        if (!options.isNullOrEmpty()) toggleOptions(options.map { it to it }, limitsField)
+        if (!options.isNullOrEmpty()) toggleOptions(options.map { it.text to it.text }, limitsField)
     }
 
     /** the scenes of the sounds tab, tapped to say they run with her */
@@ -152,7 +152,7 @@ class PartnerEditActivity : Activity() {
         val names = (Scenes.load(this).scenes.map { it.name } + scenes).filter { it.isNotBlank() }.distinct()
         if (names.isEmpty()) return
         form.addView(label(getString(R.string.writing_partner_scenes)))
-        val flow = WrapLayout(this, (4 * density).toInt())
+        val flow = PartnerWrapLayout(this, (4 * density).toInt())
         names.forEach { name ->
             flow.addView(chip("👥 $name", name in scenes) { chip ->
                 val on = !scenes.remove(name)
@@ -171,7 +171,7 @@ class PartnerEditActivity : Activity() {
         updateCounts()
         Kinks.withOthers(Kinks.groups(this), partner, getString(R.string.writing_partner_kinks_other)).forEach { group ->
             form.addView(label(group.label).apply { isAllCaps = true; letterSpacing = 0.06f })
-            val flow = WrapLayout(this, (4 * density).toInt())
+            val flow = PartnerWrapLayout(this, (4 * density).toInt())
             group.kinks.forEach { kink ->
                 flow.addView(chip(kinkLabel(kink, partner.answer(kink)), partner.answer(kink) != KinkAnswer.UNKNOWN) { chip ->
                     partner = partner.cycle(kink)
@@ -257,7 +257,7 @@ class PartnerEditActivity : Activity() {
 }
 
 /** puts the children in rows, a new row when one is full */
-internal class WrapLayout(context: Context, private val gap: Int) : ViewGroup(context) {
+private class PartnerWrapLayout(context: Context, private val gap: Int) : ViewGroup(context) {
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
         var x = 0

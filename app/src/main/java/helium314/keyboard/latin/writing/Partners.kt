@@ -138,12 +138,12 @@ object Kinks {
     fun groups(context: Context): List<Group> = groups(runCatching { CharacterMaker.fields(context) }.getOrDefault(emptyList()))
 
     /**
-     * The fields whose key starts with "kink" or is "likes", one group each. A single field is sorted into the
+     * The kink fields of the character maker (tagged [kink], or a key starting with "kink") and "likes", one group each. A single field is sorted into the
      * built-in groups (what is in none stays under its own label). A kink is only in the first group that has it.
      */
     fun groups(fields: List<CharacterMaker.Field>): List<Group> {
-        val source = fields.filter { it.key.startsWith("kink") || it.key == "likes" }
-            .map { Group(it.label, it.options) }.filter { it.kinks.isNotEmpty() }
+        val source = fields.filter { "kink" in it.tags || it.key.startsWith("kink") || it.key == "likes" }
+            .map { f -> Group(f.label, f.options.map { it.text }) }.filter { it.kinks.isNotEmpty() }
         val groups = when {
             source.isEmpty() -> BUILT_IN
             source.size == 1 -> {
