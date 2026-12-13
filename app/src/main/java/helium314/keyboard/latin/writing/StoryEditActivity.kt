@@ -20,7 +20,7 @@ import java.util.Locale
 
 /** adds or changes one thing of the story of a scene: an event, a piece of clothing, a place, a secret or money */
 class StoryEditActivity : Activity() {
-    enum class Kind { EVENT, CLOTHING, PLACE, SECRET, PRICE, PAYMENT, DEBT }
+    enum class Kind { EVENT, CLOTHING, PLACE, SECRET, PRICE, PAYMENT, DEBT, PLAN }
 
     private lateinit var kind: Kind
     private lateinit var sceneId: String
@@ -99,6 +99,14 @@ class StoryEditActivity : Activity() {
                 field(getString(R.string.writing_story_amount), old?.amount?.let { amountText(it) }.takeIf { restore }, number = true)
                 field(getString(R.string.writing_story_due), old?.due.takeIf { restore })
                 check(getString(R.string.writing_story_debt_paid), old?.paid ?: false)
+            }
+            Kind.PLAN -> {
+                val old = story.timeline.getOrNull(index)
+                exists = old != null
+                title(R.string.writing_story_plan_title)
+                field(getString(R.string.writing_story_plan_time), old?.time.takeIf { restore })
+                field(getString(R.string.writing_story_plan_text), old?.text.takeIf { restore })
+                check(getString(R.string.writing_story_plan_done), old?.done ?: false)
             }
         }
         form.addView(Button(this).apply {
@@ -196,6 +204,11 @@ class StoryEditActivity : Activity() {
                 val debt = Debt(first.ifEmpty { getString(R.string.writing_story_rent) }, amount, text(2), checks[0].isChecked)
                 Story.update(this, sceneId) { it.copy(debts = it.debts.with(index, debt)) }
             }
+            Kind.PLAN -> {
+                if (first.isEmpty() && text(1).isEmpty()) return false
+                val plan = Plan(first, text(1), checks[0].isChecked)
+                Story.update(this, sceneId) { it.copy(timeline = it.timeline.with(index, plan)) }
+            }
         }
         return true
     }
@@ -214,6 +227,7 @@ class StoryEditActivity : Activity() {
                         Kind.PRICE -> s.copy(prices = s.prices.without(index))
                         Kind.PAYMENT -> s.copy(payments = s.payments.without(index))
                         Kind.DEBT -> s.copy(debts = s.debts.without(index))
+                        Kind.PLAN -> s.copy(timeline = s.timeline.without(index))
                     }
                 }
                 finish()

@@ -26,6 +26,7 @@ class StoryTest {
         debts = listOf(Debt("rent", 800.0, "Friday"), Debt("phone", 40.0, paid = true)),
         heat = 2,
         partnerHeat = mapOf("Sara" to 4),
+        timeline = listOf(Plan("Friday", "rent due", done = true), Plan("Sunday", "dad back"), Plan("at 9", "client")),
     )
 
     @Test
@@ -121,6 +122,12 @@ class StoryTest {
         assertEquals(0, Scenes.heat(context))
         Story.change(context) { full }
         assertEquals(4, Scenes.heat(context))
+    }
+
+    @Test
+    fun timeline() {
+        assertEquals(listOf(1, 2, 0), Story.upcoming(full).map { it.index })
+        assertEquals(listOf("dad back", "client", "rent due"), Story.upcoming(full).map { it.value.text })
     }
 
     @Test

@@ -23,6 +23,9 @@ data class Payment(val who: String, val amount: Double, val what: String, val ti
 /** money owed, like the rent, [due] as the user wrote it */
 data class Debt(val what: String, val amount: Double, val due: String = "", val paid: Boolean = false)
 
+/** something that will happen, [time] as the user wrote it ("Friday", "at 9") */
+data class Plan(val time: String, val text: String, val done: Boolean = false)
+
 /** how a scene stands: what happened so far and how things are now */
 data class SceneStory(
     /** what happened, newest last */
@@ -40,6 +43,8 @@ data class SceneStory(
     val heat: Int = 0,
     /** the heat of each partner, by name; a partner without one has the scene's */
     val partnerHeat: Map<String, Int> = emptyMap(),
+    /** what will happen, in the order it was added */
+    val timeline: List<Plan> = emptyList(),
 )
 
 /**
@@ -94,6 +99,10 @@ object Story {
         val old = story.partnerHeat[partner] ?: story.heat
         return story.copy(partnerHeat = story.partnerHeat + (partner to (old + by).coerceIn(0, MAX_HEAT)))
     }
+
+    /** the timeline with its index, what is still to come first, then what is done */
+    fun upcoming(story: SceneStory): List<IndexedValue<Plan>> =
+        story.timeline.withIndex().sortedBy { it.value.done }
 
     /** the people of the scene, and others the story still has something of (e.g. after a name was changed) */
     fun people(scene: Scene?, story: SceneStory): List<String> =
@@ -158,6 +167,7 @@ object Story {
         }))
         .put("heat", story.heat)
         .put("partnerHeat", JSONObject(story.partnerHeat as Map<*, *>))
+        .put("timeline", JSONArray(story.timeline.map { JSONObject().put("time", it.time).put("text", it.text).put("done", it.done) }))
 
     // every field may be missing: older files, or one changed by hand
     private fun story(o: JSONObject) = SceneStory(
@@ -178,6 +188,7 @@ object Story {
         },
         heat = o.optInt("heat"),
         partnerHeat = o.optJSONObject("partnerHeat")?.let { h -> h.keys().asSequence().associateWith { h.optInt(it) } }.orEmpty(),
+        timeline = objects(o.optJSONArray("timeline")).map { Plan(it.optString("time"), it.optString("text"), it.optBoolean("done")) },
     )
 
     private fun strings(array: JSONArray?) = array?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()

@@ -1492,6 +1492,12 @@ New dictionary:
         <item>hooked</item>
         <item>insatiable</item>
     </string-array>
+    <string name="writing_story_timeline">Coming up (tap when done)</string>
+    <string name="writing_story_plan_add">Coming up</string>
+    <string name="writing_story_plan_title">Coming up</string>
+    <string name="writing_story_plan_time">When (e.g. Friday, at 9, Sunday night)</string>
+    <string name="writing_story_plan_text">What (e.g. rent due, dad back, client)</string>
+    <string name="writing_story_plan_done">Done</string>
     <string name="writing_story_money">Money</string>
     <string name="writing_story_money_sum">Paid %1$s · owed %2$s · balance %3$s</string>
     <string name="writing_story_money_help">Tap a 💵 price when it is paid, tap a ⏰ debt when it is paid off, hold to change. In lines: {paid} the last payment, {total} all paid, {owed} still owed.</string>

@@ -633,6 +633,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         content.addView(sideways(who), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         showStoryHeat(scene, story)
         showStoryRecap(scene, story)
+        showStoryTimeline(story)
         showStoryPeople(scene, story)
         showStorySecrets(story)
         showStoryMoney(story)
@@ -676,6 +677,24 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             if (recap.isEmpty()) toast(context.getString(R.string.writing_story_nothing_yet))
             else insert(recap)
         }.apply { setEnabledLook(recap.isNotEmpty()) }, flowParams())
+        content.addView(flow)
+    }
+
+    /** what will happen, the upcoming first; a tap marks it done (or not), holding changes it */
+    private fun showStoryTimeline(story: SceneStory) {
+        heading(R.string.writing_story_timeline)
+        val flow = FlowLayout(context)
+        Story.upcoming(story).forEach { (i, plan) ->
+            val label = (if (plan.done) "✓ " else "🕘 ") + listOf(plan.time, plan.text).filter { it.isNotBlank() }.joinToString(" · ")
+            flow.addView(chip(label, false, wrap = true) {
+                Story.change(context) { s -> s.copy(timeline = s.timeline.mapIndexed { j, p -> if (j == i) p.copy(done = !p.done) else p }) }
+                showTab(Tab.STORY)
+            }.apply {
+                if (plan.done) alpha = 0.5f
+                setOnLongClickListener { editStory(StoryEditActivity.Kind.PLAN, i); true }
+            }, flowParams())
+        }
+        flow.addView(chip("+ " + context.getString(R.string.writing_story_plan_add), false) { editStory(StoryEditActivity.Kind.PLAN) }, flowParams())
         content.addView(flow)
     }
 
