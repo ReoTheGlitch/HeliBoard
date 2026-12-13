@@ -113,6 +113,53 @@ class WritingCardsTabTest {
         assertNull(panel.findText("I"))
         assertNotNull(panel.findText("👤 Mia"))
         screenshot(inputView, "writing-cards-organised")
+
+        // hold a card for its menu: pin
+        panel.findText("👤 Mia")!!.performLongClick()
+        idle()
+        screenshot(inputView, "writing-cards-menu")
+        tap("☆ Pin")
+        assertTrue(Cards.get(latinIME, mia.id)!!.pinned)
+        assertOrder("★ 👤 Anna", "★ 👤 Mia", "👤 Zoe")
+        panel.findText("★ 👤 Mia")!!.performLongClick()
+        idle()
+        tap("★ Unpin")
+        assertTrue(!Cards.get(latinIME, mia.id)!!.pinned)
+        // add to the scene, a new one when there is none
+        panel.findText("👤 Mia")!!.performLongClick()
+        idle()
+        tap("+ Add to scene")
+        assertEquals(Scene("Scene", partners = listOf("Mia")), Scenes.load(latinIME).scene)
+        panel.findText("👤 Zoe")!!.performLongClick()
+        idle()
+        tap("+ Add to scene")
+        assertEquals(listOf("Mia", "Zoe"), Scenes.load(latinIME).scene!!.partners)
+        // the partners show to pick {her}
+        assertNotNull(panel.findText("Zoe"))
+        panel.findText("👤 Zoe")!!.performLongClick()
+        idle()
+        tap("👥 New scene")
+        assertEquals(Scene("Zoe", partners = listOf("Zoe")), Scenes.load(latinIME).scene)
+        // a copy is held next
+        panel.findText("👤 Zoe")!!.performLongClick()
+        idle()
+        tap("⧉ Duplicate")
+        assertEquals(5, Cards.load(latinIME).size)
+        assertNotNull(panel.findText("👤 Zoe (copy)"))
+        assertNotNull(panel.findText("☆ Pin"))
+        // delete asks twice
+        tap("🗑 Delete")
+        assertEquals(5, Cards.load(latinIME).size)
+        tap("Tap again to delete")
+        assertEquals(4, Cards.load(latinIME).size)
+        assertNull(panel.findText("👤 Zoe (copy)"))
+        assertNull(panel.findText("☆ Pin"))
+        // cancel closes the menu
+        panel.findText("✂ Intro")!!.performLongClick()
+        idle()
+        assertNull(panel.findText("+ Add to scene"), "only characters are added to a scene")
+        tap("Cancel")
+        assertNull(panel.findText("☆ Pin"))
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()

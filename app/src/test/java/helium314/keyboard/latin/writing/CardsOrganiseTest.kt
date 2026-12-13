@@ -13,6 +13,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import java.io.File
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** pin, tags and last use of the cards, and how the cards tab sorts and filters them */
@@ -100,6 +101,31 @@ class CardsOrganiseTest {
         again.window.decorView.all().first { it is TextView && it.text.toString() == "Save" }.performClick()
         assertEquals(intro.copy(text = "(( Hi! ))", pinned = true, lastUsed = 99, updated = Cards.get(context, intro.id)!!.updated),
             Cards.get(context, intro.id))
+    }
+
+    @Test
+    fun scenes() {
+        val empty = Scenes.State(emptyList(), 0, 0)
+        // without a scene, a new one
+        val one = Scenes.addPartner(empty, "Mia", "Scene")!!
+        assertEquals(Scenes.State(listOf(Scene("Scene", partners = listOf("Mia"))), 0, 0), one)
+        val night = Scenes.State(listOf(Scene("Beach"), Scene("Night out", "Jake", listOf("Sara", ""))), 1, 1)
+        assertEquals(Scene("Night out", "Jake", listOf("Sara", "Mia")), Scenes.addPartner(night, "Mia", "Scene")!!.scene)
+        assertEquals(Scene("Beach"), Scenes.addPartner(night, "Mia", "Scene")!!.scenes[0])
+        // not twice, and not more than five
+        assertNull(Scenes.addPartner(night, "sara", "Scene"))
+        val full = Scenes.State(listOf(Scene("Group", partners = listOf("a", "b", "c", "d", "e"))), 0, 0)
+        assertNull(Scenes.addPartner(full, "Mia", "Scene"))
+        // a scene of the same name is replaced, the new one is chosen
+        val replaced = Scenes.withScene(night, Scene("Beach", "Jake", listOf("Mia")))
+        assertEquals(listOf("Night out", "Beach"), replaced.scenes.map { it.name })
+        assertEquals(Scene("Beach", "Jake", listOf("Mia")), replaced.scene)
+        assertEquals("Mia", Scenes.uniqueName(night, "Mia"))
+        assertEquals("Beach 2", Scenes.uniqueName(night, "Beach"))
+        // a story bible's scene
+        val mia = Card(kind = CardKind.CHARACTER, title = "Mia")
+        val bible = Card(kind = CardKind.BIBLE, title = "Night out", fields = mapOf("me" to "Jake "), cast = listOf(mia.id, "gone"))
+        assertEquals(Scene("Night out", "Jake", listOf("Mia")), Scenes.fromBible(bible, listOf(mia, bible), "Scene"))
     }
 
     private fun View.all(): List<View> = if (this is ViewGroup) listOf(this) + (0 until childCount).flatMap { getChildAt(it).all() } else listOf(this)
