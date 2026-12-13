@@ -2,6 +2,7 @@
 package helium314.keyboard.latin.writing
 
 import androidx.test.core.app.ApplicationProvider
+import helium314.keyboard.latin.utils.prefs
 import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,6 +21,9 @@ class StoryTest {
         wearing = mapOf("Mia" to listOf(Clothing("robe"), Clothing("bra", on = false))),
         places = mapOf("Mia" to "in the kitchen", "Jake" to "on the couch"),
         secrets = listOf(Secret("dad is away all week", listOf("Mia"))),
+        prices = listOf(Price("an hour", 200.0)),
+        payments = listOf(Payment("Mike", 200.0, "an hour", "Fri 21:00"), Payment("Tom", 50.5, "a dance")),
+        debts = listOf(Debt("rent", 800.0, "Friday"), Debt("phone", 40.0, paid = true)),
     )
 
     @Test
@@ -66,6 +70,40 @@ class StoryTest {
         assertEquals("", Story.recapText(scene, SceneStory()))
         val long = SceneStory(recap = (1..9).map { "e$it." })
         assertEquals("So far: e5 → e6 → e7 → e8 → e9.", Story.recapText(null, long))
+    }
+
+    @Test
+    fun ledger() {
+        assertEquals(250.5, Ledger.total(full))
+        assertEquals(800.0, Ledger.owed(full))
+        assertEquals(-549.5, Ledger.balance(full))
+        assertEquals(Ledger.Amounts("$50.50", "$250.50", "$800"), Ledger.amounts(full, "$"))
+        assertEquals(Ledger.Amounts(null, "€0", "€0"), Ledger.amounts(SceneStory(), "€"))
+        assertEquals("-$549.50", Ledger.format(-549.5, "$"))
+        assertEquals("$0.30", Ledger.format(0.1 + 0.2, "$"))
+        assertEquals("EUR 12", Ledger.format(12.0, "EUR"))
+        assertEquals(1200.0, Ledger.parse("$1,200"))
+        assertEquals(12.5, Ledger.parse("12,50"))
+        assertEquals(1234.5, Ledger.parse("1,234.50"))
+        assertEquals(50.0, Ledger.parse(" 50 "))
+        assertEquals(null, Ledger.parse("fifty"))
+        // the currency setting
+        assertEquals("$", Ledger.currency(context))
+        context.prefs().edit().putString(Ledger.PREF_CURRENCY, "£").apply()
+        assertEquals("£", Ledger.currency(context))
+    }
+
+    @Test
+    fun fillMoney() {
+        val scene = Scene("s", "Jake", listOf("Mia"))
+        val money = Ledger.amounts(full, "$")
+        assertEquals("he gave me $50.50, $250.50 so far, still $800 for the rent",
+            Scenes.fill("he gave me {paid}, {total} so far, still {owed} for the rent", scene, 0, money))
+        assertEquals("Mia took the money", Scenes.fill("{her} took {paid}", scene, 0))
+        // in the app: the ledger of the active scene
+        Scenes.save(context, Scenes.State(listOf(scene), 0, 0))
+        Story.change(context) { full }
+        assertEquals("$800", Scenes.fill("{owed}", Scenes.load(context).scene, 0, Ledger.amounts(context, Scenes.load(context).scene)))
     }
 
     @Test

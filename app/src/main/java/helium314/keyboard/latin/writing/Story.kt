@@ -14,6 +14,15 @@ data class Clothing(val item: String, val on: Boolean = true)
 /** a secret and who knows it */
 data class Secret(val text: String, val knownBy: List<String> = emptyList())
 
+/** what a service costs, in the price list */
+data class Price(val service: String, val amount: Double)
+
+/** money that was paid: [who] paid [amount] for [what], [time] as the user wrote it */
+data class Payment(val who: String, val amount: Double, val what: String, val time: String = "")
+
+/** money owed, like the rent, [due] as the user wrote it */
+data class Debt(val what: String, val amount: Double, val due: String = "", val paid: Boolean = false)
+
 /** how a scene stands: what happened so far and how things are now */
 data class SceneStory(
     /** what happened, newest last */
@@ -23,6 +32,10 @@ data class SceneStory(
     /** where each person is, by name */
     val places: Map<String, String> = emptyMap(),
     val secrets: List<Secret> = emptyList(),
+    val prices: List<Price> = emptyList(),
+    /** newest last */
+    val payments: List<Payment> = emptyList(),
+    val debts: List<Debt> = emptyList(),
 )
 
 /**
@@ -118,6 +131,13 @@ object Story {
         })
         .put("places", JSONObject(story.places as Map<*, *>))
         .put("secrets", JSONArray(story.secrets.map { JSONObject().put("text", it.text).put("knownBy", JSONArray(it.knownBy)) }))
+        .put("prices", JSONArray(story.prices.map { JSONObject().put("service", it.service).put("amount", it.amount) }))
+        .put("payments", JSONArray(story.payments.map {
+            JSONObject().put("who", it.who).put("amount", it.amount).put("what", it.what).put("time", it.time)
+        }))
+        .put("debts", JSONArray(story.debts.map {
+            JSONObject().put("what", it.what).put("amount", it.amount).put("due", it.due).put("paid", it.paid)
+        }))
 
     // every field may be missing: older files, or one changed by hand
     private fun story(o: JSONObject) = SceneStory(
@@ -129,6 +149,13 @@ object Story {
         }.orEmpty(),
         places = o.optJSONObject("places")?.let { p -> p.keys().asSequence().associateWith { p.optString(it) } }.orEmpty(),
         secrets = objects(o.optJSONArray("secrets")).map { Secret(it.optString("text"), strings(it.optJSONArray("knownBy"))) },
+        prices = objects(o.optJSONArray("prices")).map { Price(it.optString("service"), it.optDouble("amount", 0.0)) },
+        payments = objects(o.optJSONArray("payments")).map {
+            Payment(it.optString("who"), it.optDouble("amount", 0.0), it.optString("what"), it.optString("time"))
+        },
+        debts = objects(o.optJSONArray("debts")).map {
+            Debt(it.optString("what"), it.optDouble("amount", 0.0), it.optString("due"), it.optBoolean("paid"))
+        },
     )
 
     private fun strings(array: JSONArray?) = array?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()

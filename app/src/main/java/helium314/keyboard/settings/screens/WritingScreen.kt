@@ -41,6 +41,7 @@ import helium314.keyboard.latin.writing.CardKind
 import helium314.keyboard.latin.writing.Cards
 import helium314.keyboard.latin.writing.BeatSuggestions
 import helium314.keyboard.latin.writing.Drafts
+import helium314.keyboard.latin.writing.Ledger
 import helium314.keyboard.latin.writing.LlmDownloader
 import helium314.keyboard.latin.writing.LlmDownloads
 import helium314.keyboard.latin.writing.LlmModel
@@ -53,6 +54,7 @@ import helium314.keyboard.latin.writing.WritingListEditActivity
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.dialogs.ConfirmationDialog
+import helium314.keyboard.settings.dialogs.TextInputDialog
 import helium314.keyboard.settings.initPreview
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.PreferenceCategory
@@ -77,6 +79,7 @@ fun WritingScreen(
     val spicyOff = remember(version) { prefs.getStringSet(SpicyApps.PREF, emptySet()).orEmpty().sortedBy { appLabel(ctx, it).lowercase() } }
     val draftCount = remember(version) { Drafts.load(ctx).size }
     var confirmDrafts by remember { mutableStateOf(false) }
+    var editCurrency by remember { mutableStateOf(false) }
     var modelToDelete by remember { mutableStateOf<LlmModel?>(null) }
     val downloads by LlmDownloads.states.collectAsState()
 
@@ -127,6 +130,13 @@ fun WritingScreen(
                         ?: stringResource(R.string.writing_settings_scenes),
                     onClick = { ctx.startActivity(Intent(ctx, SceneEditActivity::class.java)) },
                 ) { NextScreenIcon() }
+
+                PreferenceCategory(stringResource(R.string.writing_tab_story))
+                Preference(
+                    name = stringResource(R.string.writing_settings_currency),
+                    description = remember(version) { Ledger.currency(ctx) } + " · " + stringResource(R.string.writing_settings_currency_info),
+                    onClick = { editCurrency = true },
+                )
 
                 PreferenceCategory(stringResource(R.string.writing_settings_spicy))
                 Text(
@@ -231,6 +241,14 @@ fun WritingScreen(
             onConfirmed = { Drafts.clear(ctx); version++ },
             content = { Text(stringResource(R.string.writing_settings_delete_drafts_confirm, draftCount)) },
             confirmButtonText = stringResource(R.string.writing_card_delete),
+        )
+    if (editCurrency)
+        TextInputDialog(
+            onDismissRequest = { editCurrency = false },
+            onConfirmed = { prefs.edit().putString(Ledger.PREF_CURRENCY, it.trim()).apply(); version++ },
+            title = { Text(stringResource(R.string.writing_settings_currency)) },
+            initialText = Ledger.currency(ctx),
+            checkTextValid = { it.isNotBlank() && it.trim().length <= 4 },
         )
     modelToDelete?.let { model ->
         ConfirmationDialog(

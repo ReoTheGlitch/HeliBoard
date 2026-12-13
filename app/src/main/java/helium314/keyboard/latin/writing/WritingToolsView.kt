@@ -355,7 +355,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val list = shown.firstOrNull { it.name == soundListName } ?: lists.firstOrNull() ?: shown.firstOrNull()
         val sceneState = Scenes.load(context)
         val scene = sceneState.scene
-        val fill = { text: String -> Scenes.fill(text, scene, sceneState.focus) }
+        val money = Ledger.amounts(context, scene)
+        val fill = { text: String -> Scenes.fill(text, scene, sceneState.focus, money) }
 
         // tools: filter, random, combo, who {her} is, names, lists
         val tools = LinearLayout(context).apply { orientation = HORIZONTAL }
@@ -552,7 +553,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             ofKind.forEach { card ->
                 val label = "${kind.icon} ${card.title}" + (card.trigger.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "")
                 flow.addView(chip(label, false) {
-                    insert(Scenes.fill(Cards.pasteText(card, cards), sceneState.scene, sceneState.focus), space = false)
+                    insert(Scenes.fill(Cards.pasteText(card, cards), sceneState.scene, sceneState.focus, Ledger.amounts(context, sceneState.scene)), space = false)
                 }.apply { setOnLongClickListener { editCard(card.id, kind); true } }, flowParams())
             }
             content.addView(flow)
@@ -632,6 +633,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         showStoryRecap(scene, story)
         showStoryPeople(scene, story)
         showStorySecrets(story)
+        showStoryMoney(story)
     }
 
     private fun showStoryRecap(scene: Scene?, story: SceneStory) {
@@ -693,12 +695,63 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         content.addView(flow)
     }
 
-    private fun editStory(kind: StoryEditActivity.Kind, index: Int = -1, person: String? = null) {
+    /** the price list, payments and debts; a price taps in a payment at once */
+    private fun showStoryMoney(story: SceneStory) {
+        heading(R.string.writing_story_money)
+        val currency = Ledger.currency(context)
+        fun money(amount: Double) = Ledger.format(amount, currency)
+        content.addView(message(context.getString(R.string.writing_story_money_sum, money(Ledger.total(story)),
+            money(Ledger.owed(story)), money(Ledger.balance(story)))).apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); setPadding(gap * 2, gap, gap * 2, gap) })
+        val quick = FlowLayout(context)
+        quick.addView(chip(context.getString(R.string.writing_story_client_paid), false) { editStory(StoryEditActivity.Kind.PAYMENT) }, flowParams())
+        quick.addView(chip(context.getString(R.string.writing_story_rent_due), false) {
+            editStory(StoryEditActivity.Kind.DEBT, text = context.getString(R.string.writing_story_rent))
+        }, flowParams())
+        quick.addView(chip(context.getString(R.string.writing_story_price_add), false) { editStory(StoryEditActivity.Kind.PRICE) }, flowParams())
+        content.addView(quick)
+        if (story.prices.isNotEmpty()) {
+            val prices = FlowLayout(context)
+            story.prices.forEachIndexed { i, price ->
+                prices.addView(chip("💵 ${price.service} · ${money(price.amount)}", false) {
+                    Story.change(context) { it.copy(payments = it.payments + Payment("", price.amount, price.service, timeNow())) }
+                    toast(context.getString(R.string.writing_story_paid_added, money(price.amount), price.service))
+                    showTab(Tab.STORY)
+                }.apply { setOnLongClickListener { editStory(StoryEditActivity.Kind.PRICE, i); true } }, flowParams())
+            }
+            content.addView(prices)
+        }
+        // what is owed, a tap marks it paid (or not)
+        if (story.debts.isNotEmpty()) {
+            val debts = FlowLayout(context)
+            story.debts.forEachIndexed { i, debt ->
+                val due = debt.due.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+                debts.addView(chip((if (debt.paid) "✓ " else "⏰ ") + "${debt.what} ${money(debt.amount)}$due", !debt.paid) {
+                    Story.change(context) { s -> s.copy(debts = s.debts.mapIndexed { j, d -> if (j == i) d.copy(paid = !d.paid) else d }) }
+                    showTab(Tab.STORY)
+                }.apply { setOnLongClickListener { editStory(StoryEditActivity.Kind.DEBT, i); true } }, flowParams())
+            }
+            content.addView(debts)
+        }
+        if (story.payments.isNotEmpty()) {
+            val payments = FlowLayout(context)
+            story.payments.withIndex().toList().takeLast(STORY_EVENTS).reversed().forEach { (i, p) ->
+                val label = listOf("+" + money(p.amount), p.who, p.what, p.time).filter { it.isNotBlank() }.joinToString(" · ")
+                payments.addView(chip(label, false) { editStory(StoryEditActivity.Kind.PAYMENT, i) }, flowParams())
+            }
+            content.addView(payments)
+        }
+        content.addView(hint(R.string.writing_story_money_help))
+    }
+
+    private fun timeNow() = java.text.SimpleDateFormat("EEE HH:mm", Locale.getDefault()).format(java.util.Date())
+
+    private fun editStory(kind: StoryEditActivity.Kind, index: Int = -1, person: String? = null, text: String? = null) {
         context.startActivity(Intent(context, StoryEditActivity::class.java)
             .putExtra(StoryEditActivity.EXTRA_SCENE, Story.sceneId(context, Scenes.load(context).active))
             .putExtra(StoryEditActivity.EXTRA_KIND, kind.name)
             .putExtra(StoryEditActivity.EXTRA_INDEX, index)
             .putExtra(StoryEditActivity.EXTRA_PERSON, person)
+            .putExtra(StoryEditActivity.EXTRA_TEXT, text)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 

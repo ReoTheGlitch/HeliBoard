@@ -45,7 +45,7 @@ object SnippetTriggers {
         // "Brb" at the start of a sentence is brb
         val card = triggers[word.lowercase()] ?: return null
         val scene = Scenes.load(context)
-        return word to Scenes.fill(Cards.pasteText(card, Cards.load(context)), scene.scene, scene.focus)
+        return word to Scenes.fill(Cards.pasteText(card, Cards.load(context)), scene.scene, scene.focus, Ledger.amounts(context, scene.scene))
     }
 
     private val SEPARATORS = charArrayOf(' ', '\n', '\t')

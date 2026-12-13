@@ -55,9 +55,10 @@ object BeatSuggestions {
             lists.forEach { it.entries.getOrNull(i)?.let { e -> ordered.add(e) } }
         }
         val scenes = Scenes.load(context)
+        val money = Ledger.amounts(context, scenes.scene)
         lines.clear()
         return ordered.take(MAX).map { line ->
-            Scenes.fill(line, scenes.scene, scenes.focus).also { lines[it] = line }
+            Scenes.fill(line, scenes.scene, scenes.focus, money).also { lines[it] = line }
         }
     }
 

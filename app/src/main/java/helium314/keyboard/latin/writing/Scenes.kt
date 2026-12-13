@@ -63,16 +63,22 @@ object Scenes {
         WritingFiles.write(file(context), json.toString(2))
     }
 
-    private val PLACEHOLDER = Regex("\\{(me|her|other|them|her[1-5])\\}")
+    private val PLACEHOLDER = Regex("\\{(me|her|other|them|her[1-5]|paid|total|owed)\\}")
 
-    /** puts the names of the scene into [text]; without a name, a word that fits in its place */
-    fun fill(text: String, scene: Scene?, focus: Int): String {
+    /**
+     * puts the names of the scene into [text]; without a name, a word that fits in its place. [money] fills {paid}
+     * (the last payment), {total} (all paid) and {owed} (debts not paid), see [Ledger]
+     */
+    fun fill(text: String, scene: Scene?, focus: Int, money: Ledger.Amounts? = null): String {
         if (!text.contains('{')) return text
         val partners = scene?.partners.orEmpty().filter { it.isNotBlank() }
         val her = partners.getOrNull(focus.coerceIn(0, maxOf(0, partners.lastIndex)))
         val other = if (partners.size > 1) partners[(partners.indexOf(her) + 1) % partners.size] else null
         return PLACEHOLDER.replace(text) { match ->
             when (val key = match.groupValues[1]) {
+                "paid" -> money?.paid ?: "the money"
+                "total" -> money?.total ?: "all the money"
+                "owed" -> money?.owed ?: "the rent"
                 "me" -> scene?.me?.takeIf { it.isNotBlank() } ?: "baby"
                 "her" -> her ?: "baby"
                 "other" -> other ?: "her"

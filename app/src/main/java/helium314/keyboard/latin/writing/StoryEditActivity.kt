@@ -14,10 +14,13 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import helium314.keyboard.latin.R
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
-/** adds or changes one thing of the story of a scene: an event, a piece of clothing, a place or a secret */
+/** adds or changes one thing of the story of a scene: an event, a piece of clothing, a place, a secret or money */
 class StoryEditActivity : Activity() {
-    enum class Kind { EVENT, CLOTHING, PLACE, SECRET }
+    enum class Kind { EVENT, CLOTHING, PLACE, SECRET, PRICE, PAYMENT, DEBT }
 
     private lateinit var kind: Kind
     private lateinit var sceneId: String
@@ -33,6 +36,7 @@ class StoryEditActivity : Activity() {
         sceneId = intent.getStringExtra(EXTRA_SCENE) ?: return finish()
         index = intent.getIntExtra(EXTRA_INDEX, -1)
         person = intent.getStringExtra(EXTRA_PERSON).orEmpty()
+        val prefill = intent.getStringExtra(EXTRA_TEXT)
         val story = Story.loadAll(this)[sceneId] ?: SceneStory()
         val scene = Scenes.load(this).scenes.firstOrNull { it.id == sceneId }
         val restore = savedInstanceState == null
@@ -70,6 +74,31 @@ class StoryEditActivity : Activity() {
                 Story.people(scene, story).plus(old?.knownBy.orEmpty()).distinct().forEach { name ->
                     check(name, old?.knownBy?.contains(name) == true)
                 }
+            }
+            Kind.PRICE -> {
+                val old = story.prices.getOrNull(index)
+                exists = old != null
+                title(R.string.writing_story_price_title)
+                field(getString(R.string.writing_story_service), old?.service.takeIf { restore })
+                field(getString(R.string.writing_story_amount), old?.amount?.let { amountText(it) }.takeIf { restore }, number = true)
+            }
+            Kind.PAYMENT -> {
+                val old = story.payments.getOrNull(index)
+                exists = old != null
+                title(R.string.writing_story_payment_title)
+                field(getString(R.string.writing_story_who_paid), old?.who.takeIf { restore })
+                field(getString(R.string.writing_story_amount), old?.amount?.let { amountText(it) }.takeIf { restore }, number = true)
+                field(getString(R.string.writing_story_for_what), (old?.what ?: prefill).takeIf { restore })
+                field(getString(R.string.writing_story_when), (old?.time ?: now()).takeIf { restore })
+            }
+            Kind.DEBT -> {
+                val old = story.debts.getOrNull(index)
+                exists = old != null
+                title(R.string.writing_story_debt_title)
+                field(getString(R.string.writing_story_debt_what), (old?.what ?: prefill).takeIf { restore })
+                field(getString(R.string.writing_story_amount), old?.amount?.let { amountText(it) }.takeIf { restore }, number = true)
+                field(getString(R.string.writing_story_due), old?.due.takeIf { restore })
+                check(getString(R.string.writing_story_debt_paid), old?.paid ?: false)
             }
         }
         form.addView(Button(this).apply {
@@ -122,6 +151,15 @@ class StoryEditActivity : Activity() {
 
     private fun text(i: Int) = fields[i].text.toString().replace('\n', ' ').trim()
 
+    /** the amount in field [i]; null with a message when it is not one */
+    private fun amount(i: Int): Double? = Ledger.parse(text(i)).also {
+        if (it == null) Toast.makeText(this, R.string.writing_story_no_amount, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun amountText(amount: Double) = Ledger.format(amount, "")
+
+    private fun now() = SimpleDateFormat("EEE HH:mm", Locale.getDefault()).format(Date())
+
     /** puts the form into the story; false when something needed is empty */
     private fun save(): Boolean {
         val first = text(0)
@@ -143,6 +181,21 @@ class StoryEditActivity : Activity() {
                 val secret = Secret(first, checks.filter { it.isChecked }.map { it.text.toString() })
                 Story.update(this, sceneId) { it.copy(secrets = it.secrets.with(index, secret)) }
             }
+            Kind.PRICE -> {
+                val amount = amount(1) ?: return false
+                if (first.isEmpty()) return false
+                Story.update(this, sceneId) { it.copy(prices = it.prices.with(index, Price(first, amount))) }
+            }
+            Kind.PAYMENT -> {
+                val amount = amount(1) ?: return false
+                val payment = Payment(first, amount, text(2), text(3))
+                Story.update(this, sceneId) { it.copy(payments = it.payments.with(index, payment)) }
+            }
+            Kind.DEBT -> {
+                val amount = amount(1) ?: return false
+                val debt = Debt(first.ifEmpty { getString(R.string.writing_story_rent) }, amount, text(2), checks[0].isChecked)
+                Story.update(this, sceneId) { it.copy(debts = it.debts.with(index, debt)) }
+            }
         }
         return true
     }
@@ -158,6 +211,9 @@ class StoryEditActivity : Activity() {
                         Kind.CLOTHING -> s.copy(wearing = s.wearing + (person to s.wearing[person].orEmpty().without(index)))
                         Kind.PLACE -> s
                         Kind.SECRET -> s.copy(secrets = s.secrets.without(index))
+                        Kind.PRICE -> s.copy(prices = s.prices.without(index))
+                        Kind.PAYMENT -> s.copy(payments = s.payments.without(index))
+                        Kind.DEBT -> s.copy(debts = s.debts.without(index))
                     }
                 }
                 finish()
@@ -170,6 +226,8 @@ class StoryEditActivity : Activity() {
         const val EXTRA_KIND = "kind"
         const val EXTRA_INDEX = "index"
         const val EXTRA_PERSON = "person"
+        /** what a new one starts with, e.g. "rent" */
+        const val EXTRA_TEXT = "text"
         private const val FIELD_ID = 0x5100
         private const val CHECK_ID = 0x5200
 
