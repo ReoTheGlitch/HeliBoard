@@ -1272,4 +1272,275 @@ wife's lover [male]
 wife's coworker [male]
 rival [male]
 
+### Lore
+
+## occupation: Job [say=she is %a]
+college student
+nurse
+teacher
+office worker
+secretary
+receptionist
+waitress [female]
+bartender
+barista
+personal trainer
+yoga instructor [female]
+hairdresser
+nail tech [female]
+makeup artist [female]
+real estate agent
+lawyer
+doctor
+dentist
+accountant
+manager
+CEO
+marketing manager
+HR manager
+cashier
+retail worker
+flight attendant
+model
+influencer
+OnlyFans creator [female]
+stripper [female]
+escort
+camgirl [female]
+dancer
+artist
+photographer
+writer
+musician
+software developer
+gamer streamer
+police officer
+firefighter
+soldier
+chef
+farmer
+librarian
+professor
+graduate student
+scientist
+lab tech
+pharmacist
+vet
+dental hygienist [female]
+massage therapist
+maid [female]
+stay-at-home mom [female]
+housewife [female]
+mechanic [male]
+construction worker [male]
+plumber [male]
+electrician [male]
+truck driver [male]
+bouncer [male]
+pool boy [male]
+coach
+salesman [male]
+businessman [male]
+pilot
+security guard
+unemployed person
+
+## living: Lives [say=she lives %]
+alone in a small apartment
+with roommates
+in a college dorm
+with her husband [female]
+with her boyfriend [female]
+with her parents
+in a big house in the suburbs
+next door to you
+in the same building as you
+with you
+in your guest room
+in a penthouse
+in a trailer
+in a small town
+in the city
+on a farm
+alone in a big empty house
+
+## education: Education [say=her education: %]
+high school
+some college
+college dropout
+in college
+bachelor's degree
+master's degree
+PhD
+trade school
+med school
+law school
+self-taught
+
+## family: Family [say=her family: %]
+single
+married
+divorced
+separated
+widowed
+engaged
+in a relationship
+it's complicated
+single mom [female]
+husband travels a lot [female]
+husband works nights [female]
+husband can't satisfy her [female]
+open marriage
+married but unhappy
+boyfriend is away [female]
+grown-up kids [female]
+strict parents
+big family
+no family nearby
+only child
+
+## secrets: Secrets [say=her secret: %]
+has a crush on you
+cheats on her partner
+has an OnlyFans
+has never had an orgasm with a partner [female]
+fantasizes about you
+reads your texts
+has a hidden toy collection
+used to be a stripper [female]
+is bi-curious [female]
+wants to be shared [female]
+watches cuckold porn
+slept with your friend
+keeps your shirt
+is in debt
+is a virgin
+is pregnant [female]
+had an affair
+is not as innocent as she looks [female]
+
+## goals: Wants [say=she wants %]
+you
+to feel wanted
+to be loved
+to be used
+to get married
+to have a baby [female]
+to get out of her marriage [female]
+revenge on her ex
+a sugar daddy [female]
+to try everything once
+to lose her virginity [female]
+to make you jealous
+to keep it secret
+to be your first
+to get promoted
+money
+to be dominated
+to dominate you [female]
+to have her
+to breed her [male]
+
+## fears: Fears [say=she is afraid of %]
+getting caught
+being alone
+commitment
+falling for you
+her husband finding out [female]
+her family finding out
+getting pregnant [female]
+being judged
+the dark
+losing control
+being rejected
+getting old
+
+## hobbies: Hobbies [say=in her free time: %]
+gym
+yoga
+running
+dancing
+reading
+gaming
+anime
+cooking
+baking
+shopping
+partying
+drinking with friends
+travel
+hiking
+swimming
+painting
+music
+singing
+photography
+gardening
+Netflix
+TikTok
+fashion
+cars
+fishing
+sports
+church
+volunteering
+
+## met: How you met [say=you met %]
+at work
+at a bar
+at the gym
+at a party
+on a dating app
+online
+through a friend
+at college
+at a wedding
+on vacation
+at the beach
+at a club
+she moved in next door
+by accident
+in a chat room
+family always knew each other
+
+## history: History with you [say=between you: %]
+just met
+strangers
+first date
+long-time friends
+secret crush
+years of tension
+flirted for months
+one drunk kiss
+slept together once
+friends with benefits
+exes
+broke up last month
+affair
+dating for a while
+married for years
+she always teased you
+you always wanted her
+never talked before
+
+## reputation: Reputation [say=her reputation: %]
+good girl
+sweetheart
+slut
+tease
+heartbreaker
+nerd
+ice queen
+party girl
+the hot mom
+the hot teacher
+the one everyone wants
+player
+loner
+golden girl
+troublemaker
+bitch
+the nice one
+the quiet one
+
 ## backstory: Backstory
