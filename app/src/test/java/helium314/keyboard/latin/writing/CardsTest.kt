@@ -99,6 +99,13 @@ class CardsTest {
         // old cards with other genders still render
         assertTrue(CharacterMaker.render(mapOf("name" to "Kim", "gender" to "Futa", "cock" to "thick cock", "chest" to "big tits"), fields,
             CharacterMaker.Format.PROSE).startsWith("Kim is a futa with big tits"))
+        // a man is into women only, a woman can be into men, women or both
+        assertEquals(listOf("women"), CharacterMaker.options(fields.first { it.key == "into" }, "Male"))
+        assertEquals(listOf("men", "women", "both men and women"), CharacterMaker.options(fields.first { it.key == "into" }, "Female"))
+        // relatives are said as adults
+        assertEquals("Ana is a 19-year-old woman. She is into men. She is your adult daughter and neighbor.", CharacterMaker.render(
+            mapOf("name" to "Ana", "gender" to "Female", "age" to "19", "into" to "men", "relationship" to "daughter, neighbor"), fields,
+            CharacterMaker.Format.PROSE))
         // kinks: no option in two groups, nothing man with man
         val kinks = fields.filter { "kink" in it.tags }.flatMap { f -> f.options.map { it.text.lowercase() } }
         assertTrue(kinks.size > 150, "${kinks.size}")

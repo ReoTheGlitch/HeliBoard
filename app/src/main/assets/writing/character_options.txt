@@ -13,6 +13,10 @@ Male
 
 ## age: Age [look]
 
+## into: Into [one] [say=she is into %]
+men [female]
+women
+both men and women [female]
 
 ### Looks
 
@@ -816,24 +820,6 @@ moans a lot
 quiet moaner
 loud moaner
 
-## relationship: Relationship to you [adult] [say=she is your %]
-girlfriend [female]
-wife [female]
-ex
-best friend
-roommate
-neighbor
-coworker
-boss
-classmate at college
-gym crush
-stranger
-friend's sister [female]
-step-sister [female]
-step-mom [female]
-sister-in-law [female]
-landlady [female]
-
 ## backstory: Backstory
 
 ### Kinks
@@ -1110,3 +1096,66 @@ no cheating
 no humiliation
 soft only
 always use a safeword
+
+### Relationship
+
+## relationship: Relationship to you [adult] [say=she is your %]
+girlfriend [female]
+wife [female]
+best friend
+ex
+crush [female]
+neighbor
+coworker
+boss
+roommate
+stranger
+fuck buddy [female]
+fiancée [female]
+ex-wife [female]
+first love [female]
+online match [female]
+classmate at college
+professor at college
+student at your college [female]
+gym crush [female]
+personal trainer
+secretary [female]
+landlady [female]
+landlord [male]
+tenant
+mom [female]
+stepmom [female]
+mother-in-law [female]
+daughter [female]
+stepdaughter [female]
+sister [female]
+stepsister [female]
+half-sister [female]
+sister-in-law [female]
+aunt [female]
+niece [female]
+cousin
+friend's sister [female]
+best friend's mom [female]
+best friend's sister [female]
+best friend's girlfriend [female]
+best friend's wife [female]
+friend's wife [female]
+neighbor's wife [female]
+wife's best friend [female]
+dad [male]
+stepdad [male]
+father-in-law [male]
+son [male]
+stepson [male]
+brother [male]
+stepbrother [male]
+brother-in-law [male]
+uncle [male]
+nephew [male]
+wife's bull [male]
+girlfriend's ex [male]
+wife's lover [male]
+wife's coworker [male]
+rival [male]
