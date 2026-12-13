@@ -526,25 +526,248 @@ mustache
 chin strap beard
 salt-and-pepper beard
 
-### More
+### Clothes
 
-## outfit: Outfit [wear]
-tight jeans and a crop top
-oversized hoodie and nothing else
-sundress [female]
-little black dress [female]
-yoga pants and a sports bra
-office skirt and blouse
-lingerie [female]
-lace lingerie [female]
-thong [female]
-no bra [female]
-bikini [female]
-pajamas
-gym clothes
-leather jacket
-suit [male]
+## outfit: Full outfit [wear]
 t-shirt and jeans
+oversized hoodie and nothing else [female]
+yoga pants and a sports bra [female]
+gym clothes
+office skirt and blouse [female]
+little black dress [female]
+sundress [female]
+tight jeans and a crop top [female]
+sweatpants and a tank top
+pajamas
+lingerie [female]
+towel after a shower
+your shirt and nothing else [female]
+suit [male]
+business suit [male]
+jeans and a leather jacket
+flannel shirt and jeans
+club outfit [female]
+going-out dress and heels [female]
+nurse uniform [female]
+police uniform
+maid outfit [female]
+secretary outfit [female]
+waitress uniform [female]
+bartender outfit
+bunny costume [female]
+cat ears and a collar [female]
+goth outfit
+e-girl outfit [female]
+wedding dress [female]
+church dress [female]
+work uniform
+construction gear [male]
+tuxedo [male]
+gray sweatpants and nothing else [male]
+naked
+
+## tops: Tops [wear]
+crop top [female]
+tank top
+t-shirt
+tight white t-shirt
+oversized t-shirt
+hoodie
+blouse [female]
+low-cut top [female]
+tube top [female]
+halter top [female]
+off-shoulder top [female]
+see-through top [female]
+button-up shirt
+dress shirt [male]
+polo shirt [male]
+flannel shirt
+sweater
+cropped sweater [female]
+cardigan [female]
+corset top [female]
+bodysuit [female]
+sports bra [female]
+leather jacket
+denim jacket
+blazer
+muscle tee [male]
+band t-shirt
+
+## bottoms: Bottoms [wear]
+jeans
+tight jeans
+skinny jeans
+ripped jeans
+mom jeans [female]
+leggings [female]
+yoga pants [female]
+denim shorts
+short shorts [female]
+bike shorts [female]
+sweatpants
+gray sweatpants [male]
+joggers
+mini skirt [female]
+pencil skirt [female]
+pleated skirt [female]
+tennis skirt [female]
+leather skirt [female]
+maxi skirt [female]
+cargo pants
+dress pants
+chinos [male]
+leather pants
+
+## dresses: Dresses [female] [wear]
+sundress
+little black dress
+bodycon dress
+tight dress
+mini dress
+slip dress
+summer dress
+wrap dress
+maxi dress
+cocktail dress
+red dress
+evening gown
+sweater dress
+shirt dress
+backless dress
+see-through dress
+latex dress
+wedding dress
+church dress
+
+## underwear: Underwear and lingerie [wear]
+thong [female]
+lace panties [female]
+no bra [female]
+no panties [female]
+matching bra and panties [female]
+lace bra [female]
+push-up bra [female]
+G-string [female]
+cotton panties [female]
+boyshorts [female]
+crotchless panties [female]
+lace lingerie [female]
+red lingerie [female]
+black lingerie [female]
+teddy [female]
+babydoll [female]
+corset [female]
+garter belt [female]
+bodystocking [female]
+pasties [female]
+boxers [male]
+boxer briefs [male]
+briefs [male]
+jockstrap [male]
+no underwear
+
+## legwear: Legwear [wear]
+stockings [female]
+thigh-highs [female]
+fishnets [female]
+pantyhose [female]
+black pantyhose [female]
+nude pantyhose [female]
+sheer stockings [female]
+lace-top stockings [female]
+ripped tights [female]
+knee socks [female]
+leg warmers [female]
+fishnet stockings [female]
+ankle socks
+tube socks
+bare legs [female]
+
+## shoes: Shoes [wear]
+sneakers
+high heels [female]
+stilettos [female]
+pumps [female]
+platform heels [female]
+strappy sandals [female]
+sandals
+flip-flops
+ankle boots
+knee-high boots [female]
+thigh-high boots [female]
+combat boots
+cowboy boots
+ballet flats [female]
+Converse
+Uggs [female]
+loafers [male]
+dress shoes [male]
+work boots [male]
+barefoot
+
+## accessories: Accessories [wear]
+choker [female]
+collar
+glasses
+sunglasses
+hoop earrings [female]
+gold hoop earrings [female]
+necklace
+chain necklace
+anklet [female]
+belly chain [female]
+bracelets
+rings
+wedding ring
+watch [male]
+gold chain [male]
+baseball cap
+beanie
+hair clip [female]
+scrunchie [female]
+cat ears [female]
+leather cuffs
+garter [female]
+tiara [female]
+bow tie [male]
+tie [male]
+headphones
+backpack
+tote bag [female]
+designer handbag [female]
+
+## sleepwear: Sleepwear [wear]
+pajamas
+silk pajamas [female]
+pajama shorts and a tank top [female]
+nightgown [female]
+silk nightie [female]
+babydoll nightie [female]
+satin robe [female]
+fluffy robe
+oversized sleep shirt [female]
+just panties [female]
+just boxers [male]
+sleeping naked
+
+## swimwear: Swimwear [wear]
+bikini [female]
+string bikini [female]
+tiny bikini [female]
+micro bikini [female]
+one-piece swimsuit [female]
+high-cut swimsuit [female]
+thong bikini [female]
+sarong [female]
+swim trunks [male]
+board shorts [male]
+speedo [male]
+topless [female]
+skinny-dipping
+
+### More
 
 ## personality: Personality [say=she is %]
 shy
