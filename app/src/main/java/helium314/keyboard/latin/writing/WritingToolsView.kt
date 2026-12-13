@@ -780,7 +780,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         AiAction.entries.filter { !it.spicy || spicyAllowed() }.forEach { action ->
             actions.addView(chip("${action.icon} " + context.getString(action.labelId), aiRun?.action == action) { startAi(action) }, flowParams())
         }
+        addIdeaChips(actions)
         content.addView(actions)
+        showIdeas()
         val run = aiRun ?: return
         val progress = TextView(context).apply {
             setTextColor(ColorUtils.setAlphaComponent(textColor, 170))
@@ -877,6 +879,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     private fun cancelAi() {
+        cancelIdeas()
         val run = aiRun ?: return
         if (!run.running) return
         run.cancelled = true
@@ -897,6 +900,101 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         aiRun = null
         post { showTab(Tab.AI) }
+    }
+
+    // ---------- AI ideas ----------
+    /** 3 next lines the model is asked for, tapped to put in */
+    private class IdeasRun(val kind: IdeaKind) {
+        @Volatile var cancelled = false
+        var running = true
+        var loading = false
+        var ideas: List<String> = emptyList()
+        var error: Int? = null
+    }
+    private var ideasRun: IdeasRun? = null
+
+    private fun addIdeaChips(flow: FlowLayout) {
+        IdeaKind.entries.filter { !it.spicy || spicyAllowed() }.forEach { kind ->
+            flow.addView(chip("${kind.icon} " + context.getString(kind.labelId), ideasRun?.kind == kind) { startIdeas(kind) }, flowParams())
+        }
+    }
+
+    private fun showIdeas() {
+        val run = ideasRun ?: return
+        content.addView(TextView(context).apply {
+            text = when {
+                run.loading -> context.getString(R.string.writing_ai_loading)
+                run.running -> context.getString(R.string.writing_ai_thinking)
+                run.error != null -> context.getString(run.error!!)
+                else -> context.getString(R.string.writing_ai_ideas_help)
+            }
+            setTextColor(ColorUtils.setAlphaComponent(textColor, 170))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setPadding(gap * 3, gap * 2, gap * 3, gap)
+        })
+        val flow = FlowLayout(context)
+        run.ideas.forEach { idea ->
+            flow.addView(chip(idea, false, wrap = true) {
+                insert(idea)
+                ideasRun = null
+                post { showTab(Tab.AI) }
+            }, flowParams())
+        }
+        if (run.running) flow.addView(chip(context.getString(R.string.writing_cancel), false) { cancelIdeas(); showTab(Tab.AI) }, flowParams())
+        else {
+            flow.addView(chip("↻ " + context.getString(R.string.writing_ai_again), false) { startIdeas(run.kind) }, flowParams())
+            flow.addView(chip(context.getString(R.string.writing_ai_discard), false) { ideasRun = null; showTab(Tab.AI) }, flowParams())
+        }
+        content.addView(flow)
+    }
+
+    /** asks the model for ideas, with the scene, its cards and the text before the cursor */
+    private fun startIdeas(kind: IdeaKind) {
+        val model = LlmModels.selected(context) ?: return
+        val before = inputConnection()?.getTextBeforeCursor(AiIdeas.TEXT_BUDGET * 2, 0)?.toString().orEmpty()
+        val sceneState = Scenes.load(context)
+        val scene = sceneState.scene
+        val cards = AiIdeas.cardsText(scene, Cards.load(context), sceneState.focus)
+        if (LlmPrompts.involvesMinors(before) || LlmPrompts.involvesMinors(cards)) {
+            toast(context.getString(R.string.writing_ai_adults_only))
+            return
+        }
+        cancelAi()
+        val run = IdeasRun(kind)
+        ideasRun = run
+        val path = LlmModels.file(LlmModels.dir(context), model).path
+        val prompt = AiIdeas.build(kind, before, scene, cards)
+        val params = AiIdeas.params(LlmModels.maxTokens(context))
+        showTab(Tab.AI)
+        scope.launch {
+            val output = withContext(WritingAi.dispatcher) {
+                if (run.cancelled) return@withContext null
+                WritingAi.generate(path, prompt, params, onLoading = { post { run.loading = true; if (tab == Tab.AI && run == ideasRun) showTab(Tab.AI) } }) {
+                    if (run.loading) post { run.loading = false; if (tab == Tab.AI && run == ideasRun) showTab(Tab.AI) }
+                    !run.cancelled
+                }
+            }
+            if (run.cancelled) return@launch
+            run.running = false
+            run.loading = false
+            val ideas = output?.let { AiIdeas.parse(it) }.orEmpty()
+            when {
+                output == null -> run.error = R.string.writing_ai_failed
+                ideas.any { LlmPrompts.involvesMinors(it) } -> run.error = R.string.writing_ai_adults_only
+                ideas.isEmpty() && LlmPrompts.isRefusal(output) -> run.error = R.string.writing_ai_refused
+                ideas.isEmpty() -> run.error = R.string.writing_ai_empty
+                else -> run.ideas = ideas
+            }
+            if (tab == Tab.AI && run == ideasRun) showTab(Tab.AI)
+        }
+    }
+
+    private fun cancelIdeas() {
+        val run = ideasRun ?: return
+        if (!run.running) return
+        run.cancelled = true
+        WritingAi.cancel()
+        ideasRun = null
     }
 
     // ---------- views ----------

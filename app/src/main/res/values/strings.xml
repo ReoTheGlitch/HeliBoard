@@ -1597,6 +1597,10 @@ New dictionary:
     <string name="writing_ai_adults_only">The AI only writes about adults (18+)</string>
     <string name="writing_ai_refused">The model refused. Try again, or use an uncensored model.</string>
     <string name="writing_ai_empty">The model wrote nothing. Try again.</string>
+    <string name="writing_ai_ideas">Ideas</string>
+    <string name="writing_ai_escalate">Escalate</string>
+    <string name="writing_ai_thinking">Thinking of ideas…</string>
+    <string name="writing_ai_ideas_help">Tap an idea to put it in</string>
     <string name="writing_ai_put_in">Put in</string>
     <string name="writing_ai_again">Again</string>
     <string name="writing_ai_discard">Discard</string>
