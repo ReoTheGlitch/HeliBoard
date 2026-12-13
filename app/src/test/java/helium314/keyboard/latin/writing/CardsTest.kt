@@ -39,7 +39,7 @@ class CardsTest {
         val fields = CharacterMaker.fields(context)
         assertEquals(
             "Mia — Female, 23, long blond hair, sky blue eyes, snow white skin, hourglass figure, round soft tits, big ass, thick thighs, " +
-                "tight as hell pussy\nPersonality: bratty, flirty\nLikes and kinks: being praised, riding",
+                "tight as hell pussy\nPersonality: bratty, flirty\nTurn-ons: being praised, riding",
             CharacterMaker.render(mia, fields, CharacterMaker.Format.LIST)
         )
         assertEquals(
@@ -99,6 +99,12 @@ class CardsTest {
         // old cards with other genders still render
         assertTrue(CharacterMaker.render(mapOf("name" to "Kim", "gender" to "Futa", "cock" to "thick cock", "chest" to "big tits"), fields,
             CharacterMaker.Format.PROSE).startsWith("Kim is a futa with big tits"))
+        // kinks: no option in two groups, nothing man with man
+        val kinks = fields.filter { "kink" in it.tags }.flatMap { f -> f.options.map { it.text.lowercase() } }
+        assertTrue(kinks.size > 150, "${kinks.size}")
+        assertEquals(kinks.distinct(), kinks)
+        val manToMan = Regex("gay|\\bm/m\\b|with men|other guys|sucking him|his cock in your")
+        assertTrue(fields.flatMap { f -> f.options.map { it.text } }.none { manToMan.containsMatchIn(it.lowercase()) })
         // no option twice in a field, no commas
         fields.forEach { f ->
             assertEquals(f.options.map { it.text.lowercase() }.distinct().size, f.options.size, "twice in ${f.key}")
