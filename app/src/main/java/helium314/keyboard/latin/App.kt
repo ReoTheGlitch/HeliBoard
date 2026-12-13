@@ -31,20 +31,22 @@ class App : Application() {
 
         val scope = CoroutineScope(Dispatchers.Default)
         // other inits can be in parallel, except what depends on SubtypeSettings
-        val jobs = listOf(
-            scope.launch {
+        val inits = listOf(
+            {
                 SubtypeSettings.init(ctx)
                 RichInputMethodManager.init(ctx)
                 checkVersionUpgrade(ctx)
             },
-            scope.launch { FoldableUtils.init(ctx) },
-            scope.launch { Settings.init(ctx) },
+            { FoldableUtils.init(ctx) },
+            { Settings.init(ctx) },
             // upgrade toolbar on every debug apk start because we may work on adding a new toolbar key
-            scope.launch { if (BuildConfig.DEBUG) upgradeToolbarPrefs(prefs()) },
-            scope.launch { transferOldPinnedClips(ctx) }, // todo: remove in a few months, maybe end 2026
-            scope.launch { Defaults.initDynamicDefaults(ctx) }
+            { if (BuildConfig.DEBUG) upgradeToolbarPrefs(prefs()) },
+            { transferOldPinnedClips(ctx) }, // todo: remove in a few months, maybe end 2026
+            { Defaults.initDynamicDefaults(ctx) }
         )
-        runBlocking { jobs.joinAll() } // word should be finished before anything else is started
+        // Robolectric tests sometimes never resume runBlocking after the jobs finish, so run them in order there
+        if (Build.FINGERPRINT == "robolectric") inits.forEach { it() }
+        else runBlocking { inits.map { scope.launch { it() } }.joinAll() } // word should be finished before anything else is started
 
         scope.launch { // do some uncritical work in background for faster startup
             SupportedEmojis.load(this@App)
