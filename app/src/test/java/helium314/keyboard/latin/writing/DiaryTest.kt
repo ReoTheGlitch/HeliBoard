@@ -229,6 +229,32 @@ class DiaryTest {
         assertEquals(story, Story.of(context, scene))
     }
 
+    @Test fun editorTakesBackWhatWasSavedInBetween() {
+        useScene()
+        val id = Diary.create(context, scene, story)!!
+        val editor = editor(id)
+        val before = editor.get().fields[2].text.toString()
+        editor.get().fields[2].setText("wrong")
+        editor.pause().stop() // home
+        settle()
+        assertEquals("wrong", Diary.load(context, id)!!.text)
+        editor.restart().start().resume()
+        editor.get().fields[2].setText(before)
+        editor.get().back()
+        assertEquals(before, Diary.load(context, id)!!.text)
+    }
+
+    /** the panel in the editor can open the same chapter again */
+    @Test fun twoEditorsOfOneChapter() {
+        useScene()
+        val id = Diary.create(context, scene, story)!!
+        val first = editor(id)
+        editor(id).get().apply { fields[2].setText("the whole chat"); back() }
+        first.get().fields[0].setText("First night")
+        first.get().back()
+        assertEquals("First night" to "the whole chat", Diary.load(context, id)!!.let { it.info.title to it.text })
+    }
+
     @Test fun page() {
         useScene()
         Diary.create(context, scene, story, 1000)!!
