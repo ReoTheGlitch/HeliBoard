@@ -2,6 +2,8 @@
 package helium314.keyboard.latin.writing
 
 import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
@@ -19,12 +21,15 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
 /** the story tab in the panel: it shows the story of the scene and changes it with taps */
 @RunWith(RobolectricTestRunner::class)
 @Config(shadows = [ShadowInputMethodService::class], qualifiers = "w360dp-h760dp-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class StoryPanelTest {
     private val latinIME = Robolectric.setupService(LatinIME::class.java)
     private val keyboardSwitcher = KeyboardSwitcher.getInstance()
@@ -109,7 +114,12 @@ class StoryPanelTest {
         latinIME.mKeyboardActionListener.onCodeInput(KeyCode.WRITING_TOOLS, -1, -1, false)
         idle()
         return inputView.findViewById<WritingToolsView>(helium314.keyboard.latin.R.id.writing_tools_view)
-            .apply { showTab(WritingToolsView.Tab.STORY) }
+            .apply { showTab(WritingToolsView.Tab.STORY); idle() }
+    }
+    private fun View.scrollTo(label: String) {
+        val view = findText(label)!!
+        view.requestRectangleOnScreen(android.graphics.Rect(0, 0, view.width, view.height * 4), true)
+        idle()
     }
     private val story get() = Story.of(latinIME, Scenes.load(latinIME).scene)
     private fun View.tap(label: String) { assertNotNull(findText(label), "no $label in ${allText()}").performClick(); idle() }
@@ -119,6 +129,8 @@ class StoryPanelTest {
         val panel = openStory(SceneStory(clients = listOf(Client("Mike", service = "all night", amount = 500.0)),
             payments = listOf(Payment("Tom", 40.0, "pics", "Fri 21:00"))))
         panel.tap("👤 Mike · $500")
+        panel.scrollTo("↩ Undo +$500")
+        screenshot(panel, "clients")
         assertEquals(listOf("Tom" to 40.0, "Mike" to 500.0), story.payments.map { it.who to it.amount })
         assertNotNull(panel.findText("👤 Mike · $500 · ${story.payments[1].time}"))
         panel.tap("↩ Undo +$500")
@@ -129,6 +141,41 @@ class StoryPanelTest {
         assertEquals(Client("Tom", service = "pics", amount = 40.0), story.clients[1])
         assertNotNull(panel.findText("👤 Tom · $40 · Fri 21:00"))
         assertEquals(null, panel.findText("+ Tom as client"))
+    }
+
+    @Test
+    fun consequences() {
+        val panel = openStory(SceneStory(timeline = listOf(Plan("Friday", "dad comes home", dueWhen = DueWhen(1000)), Plan("", "client rings", dueWhen = DueWhen(events = 1))),
+            debts = listOf(Debt("rent", 800.0, "Friday", dueWhen = DueWhen(1000)), Debt("phone", 40.0, dueWhen = DueWhen(events = 2)))))
+        assertNotNull(panel.findText("⏰ Story"))
+        assertNotNull(panel.findText("⏰ now: dad comes home"))
+        assertNotNull(panel.findText("⏰ now: rent $800"))
+        assertNotNull(panel.findText("🕘 client rings · ⏳ after 1 more event"))
+        screenshot(panel, "consequences")
+        panel.tap("✓ It happened")
+        assertEquals(listOf("dad comes home"), story.recap)
+        assertEquals(true, story.timeline[0].done)
+        // that was an event, the next one comes
+        assertNotNull(panel.findText("⏰ now: client rings"))
+        panel.tap("Later: after 3 events")
+        assertEquals(null, panel.findText("⏰ now: client rings"))
+        panel.tap("✗ Not paid")
+        assertEquals("rent $800 was not paid", story.recap.last())
+        assertEquals(840.0, Ledger.owed(story))
+        assertNotNull(panel.findText("⏰ now: phone $40"))
+        panel.tap("✓ Paid off")
+        assertEquals(true, story.debts[1].paid)
+        assertNotNull(panel.findText("Story"))
+        // paid ones that come again don't come at once
+        panel.tap("↻ phone again")
+        assertEquals(null, panel.findText("⏰ now: phone $40"))
+    }
+
+    private fun screenshot(view: View, name: String) {
+        val bitmap = Bitmap.createBitmap(view.width.coerceAtLeast(1), view.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val dir = File("build/reports/clipboard-ui").apply { mkdirs() }
+        File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()

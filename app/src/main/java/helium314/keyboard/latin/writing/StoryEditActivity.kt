@@ -3,8 +3,11 @@ package helium314.keyboard.latin.writing
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import android.os.Bundle
 import android.text.InputType
+import android.text.format.DateFormat
 import android.util.TypedValue
 import android.widget.CheckBox
 import android.widget.EditText
@@ -13,6 +16,7 @@ import android.widget.ScrollView
 import android.widget.Toast
 import helium314.keyboard.latin.R
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -27,6 +31,9 @@ class StoryEditActivity : Activity() {
     private lateinit var form: LinearLayout
     private val fields = mutableListOf<EditText>()
     private val checks = mutableListOf<CheckBox>()
+    /** when it comes due by itself, only saved when it was [dueChanged] here */
+    private var dueWhen: DueWhen? = null
+    private var dueChanged = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,6 +55,7 @@ class StoryEditActivity : Activity() {
             opened = item(story)
         }
         form = editorForm()
+        dueChanged = state?.containsKey(STATE_DUE) == true
         val exists: Boolean
         when (kind) {
             Kind.EVENT -> {
@@ -102,6 +110,7 @@ class StoryEditActivity : Activity() {
                 field(getString(if (goal) R.string.writing_story_goal_what else R.string.writing_story_debt_what), (old?.what ?: prefill).takeIf { restore })
                 field(getString(R.string.writing_story_amount), old?.amount?.let { amountText(it) }.takeIf { restore }, number = true)
                 field(getString(R.string.writing_story_due), old?.due.takeIf { restore })
+                if (!goal) dueChooser(old?.dueWhen, state)
                 check(getString(if (goal) R.string.writing_story_goal_done else R.string.writing_story_debt_paid), old?.paid ?: false)
             }
             Kind.PLAN -> {
@@ -110,6 +119,7 @@ class StoryEditActivity : Activity() {
                 title(R.string.writing_story_plan_title)
                 field(getString(R.string.writing_story_plan_time), old?.time.takeIf { restore })
                 field(getString(R.string.writing_story_plan_text), old?.text.takeIf { restore })
+                dueChooser(old?.dueWhen, state)
                 check(getString(R.string.writing_story_plan_done), old?.done ?: false)
             }
             Kind.CLIENT -> {
@@ -173,6 +183,42 @@ class StoryEditActivity : Activity() {
         })
     }
 
+    /** when it comes due by itself: a line that says it, and chips to choose */
+    private fun dueChooser(old: DueWhen?, state: Bundle?) {
+        dueWhen = if (dueChanged) state?.getLongArray(STATE_DUE)?.let { DueWhen(it[0], it[1] == 1L, it[2], it.getOrNull(3)?.toInt()) } else old
+        val title = label("")
+        val flow = WrapLayout(this)
+        val never = editorChip(getString(R.string.writing_due_never), false) {}
+        fun show() {
+            title.text = getString(R.string.writing_due_title) + dueWhen?.let { ": " + Consequences.label(this, it) }.orEmpty()
+            markChip(never, dueWhen == null)
+        }
+        fun choose(due: DueWhen?) { dueWhen = due; dueChanged = true; show() }
+        fun chip(id: Int, onClick: () -> Unit) = flow.addView(editorChip(getString(id), false) { onClick() })
+        flow.addView(never.apply { setOnClickListener { choose(null) } })
+        chip(R.string.writing_due_hour) { choose(Consequences.inOneHour(System.currentTimeMillis())) }
+        chip(R.string.writing_due_tonight) { choose(Consequences.tonight(System.currentTimeMillis())) }
+        chip(R.string.writing_due_tomorrow) { choose(Consequences.tomorrow(System.currentTimeMillis())) }
+        chip(R.string.writing_due_pick) { pickTime { choose(it) } }
+        chip(R.string.writing_due_after_events) {
+            val counts = intArrayOf(1, 2, 3, 4, 5, 6, 8, 10, 15, 20)
+            AlertDialog.Builder(this).setTitle(R.string.writing_due_after_events)
+                .setItems(counts.map { it.toString() }.toTypedArray()) { _, i -> choose(Consequences.afterEvents(counts[i], System.currentTimeMillis())) }
+                .show()
+        }
+        show()
+        form.addView(title)
+        form.addView(flow)
+    }
+
+    private fun pickTime(choose: (DueWhen) -> Unit) {
+        val c = Calendar.getInstance()
+        DatePickerDialog(this, { _, year, month, day ->
+            TimePickerDialog(this, { _, hour, minute -> choose(Consequences.at(year, month, day, hour, minute, System.currentTimeMillis())) },
+                c[Calendar.HOUR_OF_DAY], c[Calendar.MINUTE], DateFormat.is24HourFormat(this)).show()
+        }, c[Calendar.YEAR], c[Calendar.MONTH], c[Calendar.DAY_OF_MONTH]).show()
+    }
+
     private fun text(i: Int) = fields[i].text.toString().replace('\n', ' ').trim()
 
     /** the amount in field [i]; null with a message when it is not one */
@@ -229,13 +275,15 @@ class StoryEditActivity : Activity() {
                 if (goal && first.isEmpty()) return missing(0)
                 val what = first.ifEmpty { getString(R.string.writing_story_rent) }
                 Story.update(this, sceneId) { s ->
-                    Ledger.edited(s, index, Debt(what, amount, text(2), goal = goal), checks[0].isChecked)
+                    val due = if (dueChanged) dueWhen else s.debts.getOrNull(index)?.dueWhen
+                    Ledger.edited(s, index, Debt(what, amount, text(2), goal = goal, dueWhen = due), checks[0].isChecked)
                 }
             }
             Kind.PLAN -> {
                 if (first.isEmpty() && text(1).isEmpty()) return missing(1)
                 val plan = Plan(first, text(1), checks[0].isChecked)
-                Story.update(this, sceneId) { it.copy(timeline = it.timeline.with(index, plan)) }
+                Story.update(this, sceneId) { it.copy(timeline = it.timeline.with(index,
+                    plan.copy(dueWhen = if (dueChanged) dueWhen else it.timeline.getOrNull(index)?.dueWhen))) }
             }
             Kind.CLIENT -> {
                 if (first.isEmpty()) return missing(0)
@@ -257,6 +305,7 @@ class StoryEditActivity : Activity() {
         return true
     }
 
+    /** without when it comes due, that changes with each event */
     private fun item(story: SceneStory): Any? = when (kind) {
         Kind.EVENT -> story.recap
         Kind.CLOTHING -> story.wearing[person].orEmpty()
@@ -264,8 +313,8 @@ class StoryEditActivity : Activity() {
         Kind.SECRET -> story.secrets
         Kind.PRICE -> story.prices
         Kind.PAYMENT -> story.payments
-        Kind.DEBT, Kind.GOAL -> story.debts
-        Kind.PLAN -> story.timeline
+        Kind.DEBT, Kind.GOAL -> story.debts.map { it.copy(dueWhen = null) }
+        Kind.PLAN -> story.timeline.map { it.copy(dueWhen = null) }
         Kind.CLIENT -> story.clients
     }.also { items = it }.getOrNull(index)
     private var items = emptyList<Any>()
@@ -283,7 +332,7 @@ class StoryEditActivity : Activity() {
     private var cancelled = false
 
     /** whether there is something to save; an empty place is one too */
-    private fun hasChanges() = !cancelled && fields.isNotEmpty() && content() != clean && (kind == Kind.PLACE || fields.any { it.text.isNotBlank() })
+    private fun hasChanges() = !cancelled && fields.isNotEmpty() && (dueChanged || content() != clean) && (kind == Kind.PLACE || fields.any { it.text.isNotBlank() })
 
     /** going back keeps the changes, like in the other editors; asks when they can't be saved */
     private fun leave() {
@@ -305,6 +354,10 @@ class StoryEditActivity : Activity() {
         if (fields.isEmpty()) return // locked
         outState.putBundle(EDITOR_STATE, Bundle().apply {
             putString(STATE_OPENED, opened?.toString())
+            // null when it does not come by itself any more
+            if (dueChanged) putLongArray(STATE_DUE, dueWhen?.let { due ->
+                (listOf(due.at, if (due.wall) 1L else 0L, due.set) + listOfNotNull(due.events?.toLong())).toLongArray()
+            })
             putStringArrayList(STATE_CLEAN, ArrayList(clean))
             putStringArrayList(STATE_CONTENT, ArrayList(fields.map { it.text.toString() }))
             putStringArrayList(STATE_CHECKED, ArrayList(checks.filter { it.isChecked }.map { it.text.toString() }))
@@ -344,6 +397,7 @@ class StoryEditActivity : Activity() {
         /** what a new one starts with, e.g. "rent" */
         const val EXTRA_TEXT = "text"
         private const val STATE_OPENED = "opened"
+        private const val STATE_DUE = "due"
         private const val STATE_CLEAN = "clean"
         private const val STATE_CONTENT = "content"
         private const val STATE_CHECKED = "checked"

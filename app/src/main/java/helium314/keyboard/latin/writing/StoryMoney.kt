@@ -34,7 +34,7 @@ internal fun WritingToolsView.showStoryMoney(story: SceneStory) {
 
     story.debts.withIndex().filter { !it.value.paid }.forEach { (i, debt) ->
         val kind = if (debt.goal) StoryEditActivity.Kind.GOAL else StoryEditActivity.Kind.DEBT
-        val due = debt.due.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+        val due = debt.due.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty() + Consequences.suffix(context, debt.dueWhen)
         val flow = FlowLayout(context)
         flow.addView(chip((if (debt.goal) "🎯 " else "⏰ ") + "${debt.what} ${money(debt.amount)}$due", true) {
             change { Ledger.withPaid(it, i, true) }
@@ -91,7 +91,7 @@ internal fun WritingToolsView.showStoryMoney(story: SceneStory) {
         paidOff.map { it.value }.filter { !it.goal }.associateBy { it.what.lowercase() }
             .filterKeys { what -> story.debts.none { !it.paid && it.what.lowercase() == what } }.values.forEach { debt ->
                 flow.addView(chip(context.getString(R.string.writing_story_again, debt.what), false) {
-                    change { it.copy(debts = it.debts + debt.copy(paid = false, part = 0.0)) }
+                    change { it.copy(debts = it.debts + debt.copy(paid = false, part = 0.0, dueWhen = null)) }
                 }, flowParams())
             }
         content.addView(flow)

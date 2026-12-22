@@ -223,4 +223,36 @@ class EditorStateTest {
         // a payment starts with who pays
         assertEquals("Bob", edit(StoryEditActivity.Kind.PAYMENT, person = "Bob").get().texts[0].text.toString())
     }
+
+    @Test fun whenItComesDue() {
+        Story.update(context, "s") { SceneStory(timeline = listOf(Plan("Friday", "dad back"))) }
+        // only when it comes was changed
+        var editor = edit(StoryEditActivity.Kind.PLAN, 0)
+        editor.get().tap("in 1 hour")
+        editor = again(editor)
+        editor.get().back()
+        val due = assertNotNull(story.timeline[0].dueWhen)
+        assertTrue(due.at - System.currentTimeMillis() in 1..3_600_000L)
+        assertEquals(Plan("Friday", "dad back", dueWhen = due), story.timeline[0])
+        // an event while the editor is open brings it closer: still the same plan
+        Story.update(context, "s") { it.copy(timeline = listOf(it.timeline[0].copy(dueWhen = DueWhen(events = 3)))) }
+        editor = edit(StoryEditActivity.Kind.PLAN, 0)
+        editor.get().texts[1].setText("dad comes home")
+        Story.update(context, "s") { it.copy(recap = it.recap + "x") }
+        editor = again(editor)
+        editor.get().tap("Save")
+        assertEquals(listOf(Plan("Friday", "dad comes home", dueWhen = DueWhen(events = 2))), story.timeline)
+        // and not by itself any more
+        editor = edit(StoryEditActivity.Kind.PLAN, 0)
+        editor.get().tap("no")
+        editor = again(editor)
+        editor.get().tap("Save")
+        assertNull(story.timeline[0].dueWhen)
+        editor = edit(StoryEditActivity.Kind.DEBT)
+        editor.get().texts[1].setText("800")
+        editor.get().tap("after events…")
+        shadowOf(ShadowAlertDialog.getLatestAlertDialog()).clickOnItem(2)
+        editor.get().tap("Save")
+        assertEquals(3, story.debts[0].dueWhen!!.events)
+    }
 }
