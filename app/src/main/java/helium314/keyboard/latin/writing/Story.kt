@@ -51,6 +51,8 @@ data class SceneStory(
     val timeline: List<Plan> = emptyList(),
     /** the partners who had the attention, newest last, see [Turns] */
     val turns: List<String> = emptyList(),
+    /** what was paid for debts that were removed, it is not in hand any more */
+    val spent: Double = 0.0,
 )
 
 /**
@@ -110,10 +112,13 @@ object Story {
     fun withNames(story: SceneStory, names: Map<String, String>): SceneStory {
         if (names.isEmpty()) return story
         fun name(old: String) = names[old] ?: old
+        // the story can still have something of a former person with the new name: the renamed one comes first
+        fun <T> moved(map: Map<String, T>, join: (T, T) -> T) = map.entries.groupBy { name(it.key) }
+            .mapValues { (_, same) -> same.sortedBy { it.key !in names }.map { it.value }.reduce(join) }
         return story.copy(
-            wearing = story.wearing.mapKeys { name(it.key) },
-            places = story.places.mapKeys { name(it.key) },
-            partnerHeat = story.partnerHeat.mapKeys { name(it.key) },
+            wearing = moved(story.wearing) { hers, other -> hers + other.filter { it !in hers } },
+            places = moved(story.places) { hers, other -> hers.ifBlank { other } },
+            partnerHeat = moved(story.partnerHeat) { hers, _ -> hers },
             secrets = story.secrets.map { s -> s.copy(knownBy = s.knownBy.map { name(it) }.distinct()) },
             payments = story.payments.map { it.copy(who = name(it.who)) },
             turns = story.turns.map { name(it) },
@@ -151,7 +156,7 @@ object Story {
     private fun read(f: File): Map<String, SceneStory> {
         if (!f.isFile) return emptyMap()
         return try {
-            fromJson(JSONObject(f.readText()))
+            fromJson(JSONObject(f.readText())) { WritingFiles.keepBroken(f) }
         } catch (e: Exception) {
             WritingFiles.keepBroken(f) // a copy stays, the next save would replace the file
             emptyMap()
@@ -164,9 +169,10 @@ object Story {
         return JSONObject().put("scenes", scenes)
     }
 
-    fun fromJson(json: JSONObject): Map<String, SceneStory> {
-        val scenes = json.optJSONObject("scenes") ?: return emptyMap()
-        return scenes.keys().asSequence().associateWith { id -> story(scenes.getJSONObject(id)) }
+    /** what can't be read is left out, then [broken] is called (once or more) */
+    fun fromJson(json: JSONObject, broken: () -> Unit = {}): Map<String, SceneStory> {
+        val reader = Reader(broken)
+        return reader.map(json, "scenes") { scenes, id -> scenes.optJSONObject(id)?.let { reader.story(it) } }
     }
 
     private fun storyJson(story: SceneStory) = JSONObject()
@@ -190,31 +196,47 @@ object Story {
         .put("partnerHeat", JSONObject(story.partnerHeat as Map<*, *>))
         .put("timeline", JSONArray(story.timeline.map { JSONObject().put("time", it.time).put("text", it.text).put("done", it.done) }))
         .put("turns", JSONArray(story.turns))
+        .put("spent", story.spent)
 
-    // every field may be missing: older files, or one changed by hand
-    private fun story(o: JSONObject) = SceneStory(
-        recap = strings(o.optJSONArray("recap")),
-        wearing = o.optJSONObject("wearing")?.let { w ->
-            w.keys().asSequence().associateWith { name ->
-                objects(w.optJSONArray(name)).map { Clothing(it.optString("item"), it.optBoolean("on", true)) }
-            }
-        }.orEmpty(),
-        places = o.optJSONObject("places")?.let { p -> p.keys().asSequence().associateWith { p.optString(it) } }.orEmpty(),
-        secrets = objects(o.optJSONArray("secrets")).map { Secret(it.optString("text"), strings(it.optJSONArray("knownBy"))) },
-        prices = objects(o.optJSONArray("prices")).map { Price(it.optString("service"), it.optDouble("amount", 0.0)) },
-        payments = objects(o.optJSONArray("payments")).map {
-            Payment(it.optString("who"), it.optDouble("amount", 0.0), it.optString("what"), it.optString("time"))
-        },
-        debts = objects(o.optJSONArray("debts")).map {
-            Debt(it.optString("what"), it.optDouble("amount", 0.0), it.optString("due"), it.optBoolean("paid"),
-                it.optDouble("part", 0.0), it.optBoolean("goal"))
-        },
-        heat = o.optInt("heat"),
-        partnerHeat = o.optJSONObject("partnerHeat")?.let { h -> h.keys().asSequence().associateWith { h.optInt(it) } }.orEmpty(),
-        timeline = objects(o.optJSONArray("timeline")).map { Plan(it.optString("time"), it.optString("text"), it.optBoolean("done")) },
-        turns = strings(o.optJSONArray("turns")),
-    )
+    /** every field may be missing or odd: older files, or one changed by hand */
+    private class Reader(private val broken: () -> Unit) {
+        fun story(o: JSONObject) = SceneStory(
+            recap = strings(o, "recap"),
+            wearing = map(o, "wearing") { w, name ->
+                w.optJSONArray(name)?.let { objects(w, name) { Clothing(text(it, "item"), it.optBoolean("on", true)) } }
+            },
+            places = map(o, "places") { p, name -> text(p, name) },
+            secrets = objects(o, "secrets") { Secret(text(it, "text"), strings(it, "knownBy")) },
+            prices = objects(o, "prices") { Price(text(it, "service"), number(it, "amount")) },
+            payments = objects(o, "payments") { Payment(text(it, "who"), number(it, "amount"), text(it, "what"), text(it, "time")) },
+            debts = objects(o, "debts") {
+                Debt(text(it, "what"), number(it, "amount"), text(it, "due"), it.optBoolean("paid"),
+                    number(it, "part").coerceAtLeast(0.0), it.optBoolean("goal"))
+            },
+            heat = o.optInt("heat").coerceIn(0, MAX_HEAT),
+            partnerHeat = map(o, "partnerHeat") { h, name -> h.optInt(name).coerceIn(0, MAX_HEAT) },
+            timeline = objects(o, "timeline") { Plan(text(it, "time"), text(it, "text"), it.optBoolean("done")) },
+            turns = strings(o, "turns"),
+            spent = number(o, "spent").coerceAtLeast(0.0),
+        )
 
-    private fun strings(array: JSONArray?) = array?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
-    private fun objects(array: JSONArray?) = array?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } }.orEmpty()
+        /** the object [key] as a map, without what [read] gives null for */
+        fun <T : Any> map(o: JSONObject, key: String, read: (JSONObject, String) -> T?): Map<String, T> {
+            val map = o.optJSONObject(key) ?: return emptyMap<String, T>().also { if (!o.isNull(key)) broken() }
+            return map.keys().asSequence().toList().mapNotNull { name ->
+                read(map, name)?.let { name to it } ?: null.also { broken() }
+            }.toMap()
+        }
+
+        private fun <T : Any> list(o: JSONObject, key: String, read: (JSONArray, Int) -> T?): List<T> {
+            val array = o.optJSONArray(key) ?: return emptyList<T>().also { if (!o.isNull(key)) broken() }
+            return (0 until array.length()).mapNotNull { i -> read(array, i) ?: null.also { broken() } }
+        }
+
+        private fun <T : Any> objects(o: JSONObject, key: String, read: (JSONObject) -> T) = list(o, key) { a, i -> a.optJSONObject(i)?.let(read) }
+        private fun strings(o: JSONObject, key: String) = list(o, key) { a, i -> if (a.isNull(i)) null else a.optString(i) }
+        private fun text(o: JSONObject, key: String) = if (o.isNull(key)) "" else o.optString(key)
+        private fun number(o: JSONObject, key: String) = if (o.isNull(key)) 0.0
+            else o.optDouble(key, Double.NaN).takeIf { it.isFinite() } ?: 0.0.also { broken() }
+    }
 }
