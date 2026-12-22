@@ -8,9 +8,11 @@ import java.io.File
 
 /**
  * the names in a roleplay: [me] is the user's character, [partners] the others (up to [MAX_PARTNERS]); [id] links the
- * scene to its story (see [Story]), it is given when the story is first used
+ * scene to its story (see [Story]), it is given when the story is first used. A copy (see [SceneCopy]) has the id of the
+ * scene it was made [from], and the name of the first one ([fromName]), which its story bible can go by.
  */
-data class Scene(val name: String, val me: String = "", val partners: List<String> = emptyList(), val id: String = "") {
+data class Scene(val name: String, val me: String = "", val partners: List<String> = emptyList(), val id: String = "",
+                 val from: String = "", val fromName: String = "") {
     companion object {
         const val MAX_PARTNERS = 5
     }
@@ -43,7 +45,8 @@ object Scenes {
             val scenes = (0 until array.length()).mapNotNull { i ->
                 val o = array.optJSONObject(i) ?: return@mapNotNull null
                 val partners = o.optJSONArray("partners") ?: JSONArray()
-                Scene(o.optString("name"), o.optString("me"), (0 until partners.length()).map { partners.optString(it) }, o.optString("id"))
+                Scene(o.optString("name"), o.optString("me"), (0 until partners.length()).map { partners.optString(it) }, o.optString("id"),
+                    o.optString("from"), o.optString("fromName"))
             }
             cleaned(State(scenes, json.optInt("active"), json.optInt("focus")))
         } catch (e: Exception) {
@@ -73,7 +76,11 @@ object Scenes {
             .put("focus", state.focus)
             .put("scenes", JSONArray(state.scenes.map { scene ->
                 JSONObject().put("name", scene.name).put("me", scene.me).put("partners", JSONArray(scene.partners))
-                    .apply { if (scene.id.isNotEmpty()) put("id", scene.id) }
+                    .apply {
+                        if (scene.id.isNotEmpty()) put("id", scene.id)
+                        if (scene.from.isNotEmpty()) put("from", scene.from)
+                        if (scene.fromName.isNotEmpty()) put("fromName", scene.fromName)
+                    }
             }))
         WritingFiles.write(file(context), json.toString(2))
     }

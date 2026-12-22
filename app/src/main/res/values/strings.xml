@@ -2057,5 +2057,50 @@ New dictionary:
     <string name="writing_scene_build_copy">📋 Copy the opening</string>
     <string name="writing_scene_build_saved">Scene saved: %s</string>
     <string name="writing_scene_build_saved_copied">Scene saved and opening copied: %s</string>
+    <!-- writing tools: copies of a scene -->
+    <string name="writing_what_if">🔀 What if?</string>
+    <string name="writing_what_if_name">%s (what if)</string>
+    <string name="writing_what_if_made">Now in \"%1$s\". \"%2$s\" stays as it was.</string>
+    <string name="writing_continued_name">%s (continued)</string>
+    <!-- writing tools: the diary, scenes saved as chapters -->
+    <string name="writing_diary">📚 Diary</string>
+    <string name="writing_diary_save">📖 Save chapter</string>
+    <string name="writing_diary_chapter">Chapter %d</string>
+    <string name="writing_diary_back">← Back</string>
+    <string name="writing_diary_all">🔍 All chapters</string>
+    <string name="writing_diary_more">⋯ %d more</string>
+    <string name="writing_diary_search">Search title, people and text</string>
+    <string name="writing_diary_none">No chapters yet. Save one with 📖 in the story tab.</string>
+    <string name="writing_diary_none_here">No chapters of this scene yet</string>
+    <string name="writing_diary_not_found">Nothing found</string>
+    <string name="writing_diary_no_text">No text yet</string>
+    <string name="writing_diary_unreadable">This chapter is gone or can\'t be read</string>
+    <string name="writing_diary_not_saved">The chapter could not be saved</string>
+    <string name="writing_diary_read">📖 Read</string>
+    <string name="writing_diary_insert">Insert</string>
+    <string name="writing_diary_copy">Copy</string>
+    <string name="writing_diary_edit">Edit</string>
+    <string name="writing_diary_copied">Copied</string>
+    <string name="writing_diary_too_long">Too long for one step. Copy parts of it from Edit.</string>
+    <string name="writing_diary_title">Title</string>
+    <string name="writing_diary_people">Who was in it (separated by commas)</string>
+    <string name="writing_diary_text">What happened, or the chat</string>
+    <string name="writing_diary_paste">📋 Paste at the end</string>
+    <string name="writing_diary_paste_empty">Nothing copied</string>
+    <string name="writing_diary_continue">▶ Continue from here in a new scene</string>
+    <string name="writing_diary_continued">New scene: %s</string>
+    <string name="writing_diary_next">Start the next chapter…</string>
+    <string name="writing_diary_next_title">Start the next chapter?</string>
+    <string name="writing_diary_next_help">\"What happened\" in the scene starts empty again, it is in the saved chapter now.</string>
+    <string name="writing_diary_keep">What stays as it is</string>
+    <string name="writing_diary_keep_money">Money earned and owed</string>
+    <string name="writing_diary_keep_secrets">Secrets</string>
+    <string name="writing_diary_keep_clothes">Clothes</string>
+    <string name="writing_diary_keep_places">Places</string>
+    <string name="writing_diary_keep_heat">Heat</string>
+    <string name="writing_diary_keep_plans">Coming up</string>
+    <string name="writing_diary_not_now">Not now</string>
+    <string name="writing_diary_next_start">Next chapter</string>
+    <string name="writing_diary_next_started">Next chapter started</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>
