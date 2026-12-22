@@ -55,7 +55,8 @@ class SceneBuildActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val state = editorState(savedInstanceState)
+        // an idea is filled in like a kept state
+        val state = editorState(savedInstanceState) ?: intent.getBundleExtra(EXTRA_IDEA)
         if (WritingLockActivity.guard(this, state)) return
         cards = Cards.load(this)
         templates = SceneBuilder.templates(this)
@@ -106,6 +107,7 @@ class SceneBuildActivity : Activity() {
         listOf(placeField, kinkField).forEach { f -> f.doAfterTextChanged { makePreview() } }
         peopleChanged()
         filling = false
+        idea = state?.getStringArrayList(STATE_IDEA)
         onEditorBack { leave() }
         setEditorContent(ScrollView(this).apply { addView(form) },
             EditorAction(getString(android.R.string.cancel)) { leave() },
@@ -228,6 +230,7 @@ class SceneBuildActivity : Activity() {
             putBoolean(STATE_CHANGED, changed)
             putBoolean(STATE_NAME_CHANGED, nameChanged)
             putBoolean(STATE_CHOSEN, chosen)
+            putStringArrayList(STATE_IDEA, idea)
         })
     }
 
@@ -245,9 +248,12 @@ class SceneBuildActivity : Activity() {
     /** the user's character when this was opened */
     private var startMe = ""
 
+    /** the texts of the idea this was opened with, going back asks only when they were changed */
+    private var idea: ArrayList<String>? = null
+
     /** nothing is saved without the button, so going back asks when something was chosen or typed */
     private fun leave() {
-        val used = changed || nameChanged || chosen || mood != null || meField.text.toString() != startMe
+        val used = if (idea != null) chosen || texts().map { it.text.toString() } != idea else changed || nameChanged || chosen || mood != null || meField.text.toString() != startMe
             || listOf(partnersField, placeField, kinkField).any { it.text.isNotBlank() }
         if (used) confirmDiscard { done = true; finish() } else finish()
     }
@@ -293,16 +299,33 @@ class SceneBuildActivity : Activity() {
         if (text.isNotEmpty() && !CharacterMaker.saysUnderage(text) && !AdultsOnly.involvesMinors(text)) Drafts.keep(this, packageName, text)
     }
 
-    private companion object {
-        const val STATE_TEXTS = "texts"
-        const val STATE_MEN = "men"
-        const val STATE_WOMEN = "women"
-        const val STATE_SITUATION = "situation"
-        const val STATE_MOOD = "mood"
-        const val STATE_ME = "me"
-        const val STATE_COPY = "copy"
-        const val STATE_CHANGED = "changed"
-        const val STATE_NAME_CHANGED = "name_changed"
-        const val STATE_CHOSEN = "chosen"
+    companion object {
+        const val EXTRA_IDEA = "idea"
+
+        /** what opens the builder with [idea] filled in */
+        fun state(idea: SceneOfDay.Idea) = Bundle().apply {
+            // in the order of texts()
+            val texts = arrayListOf(idea.me, idea.partners.joinToString(", "), idea.place, idea.kinks.joinToString(", "), idea.name,
+                idea.draft.opening, idea.draft.beats.joinToString("\n"), SceneBuilder.plansText(idea.draft.plans))
+            putStringArrayList(STATE_TEXTS, texts)
+            putStringArrayList(STATE_IDEA, texts)
+            putStringArrayList(STATE_MEN, ArrayList(idea.men.map { it.lowercase() }))
+            putStringArrayList(STATE_WOMEN, ArrayList((idea.partners + idea.me).filter { it !in idea.men }.map { it.lowercase() }))
+            putString(STATE_SITUATION, idea.name)
+            putString(STATE_MOOD, idea.mood.label)
+            putString(STATE_ME, idea.me)
+        }
+
+        private const val STATE_IDEA = "idea"
+        private const val STATE_TEXTS = "texts"
+        private const val STATE_MEN = "men"
+        private const val STATE_WOMEN = "women"
+        private const val STATE_SITUATION = "situation"
+        private const val STATE_MOOD = "mood"
+        private const val STATE_ME = "me"
+        private const val STATE_COPY = "copy"
+        private const val STATE_CHANGED = "changed"
+        private const val STATE_NAME_CHANGED = "name_changed"
+        private const val STATE_CHOSEN = "chosen"
     }
 }

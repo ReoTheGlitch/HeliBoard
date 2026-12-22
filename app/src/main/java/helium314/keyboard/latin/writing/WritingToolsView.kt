@@ -1112,6 +1112,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         showStorySecrets(story)
         showStoryMoney(story)
         if (story != SceneStory()) addSceneBuilder()
+        addSceneOfDay()
     }
 
     /** the heat of the scene and of each partner, − and + change it */

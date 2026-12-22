@@ -68,6 +68,7 @@ import helium314.keyboard.latin.writing.Scenes
 import helium314.keyboard.latin.writing.SpicyApps
 import helium314.keyboard.latin.writing.StoryApps
 import helium314.keyboard.latin.writing.WhereWereWe
+import helium314.keyboard.latin.writing.SceneOfDay
 import helium314.keyboard.latin.writing.WritingAi
 import helium314.keyboard.latin.writing.WritingListEditActivity
 import helium314.keyboard.latin.writing.WritingLock
@@ -235,6 +236,12 @@ fun WritingScreen(
                     name = stringResource(R.string.writing_where),
                     description = stringResource(R.string.writing_where_info),
                     key = WhereWereWe.PREF,
+                    default = true,
+                )
+                SwitchPreference(
+                    name = stringResource(R.string.writing_day_scene),
+                    description = stringResource(R.string.writing_day_scene_info),
+                    key = SceneOfDay.PREF,
                     default = true,
                 )
 

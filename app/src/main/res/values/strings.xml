@@ -2034,6 +2034,9 @@ New dictionary:
     <string name="writing_settings_limit_warning">Limit warning</string>
     <string name="writing_settings_limit_warning_info">Shows a small ⚠ in the suggestion bar when you type something the partner of this app said no to (✗ or her limits in Partners)</string>
     <!-- writing tools: scene builder -->
+    <string name="writing_day_scene">Scene of the day</string>
+    <string name="writing_day_scene_info">An idea from your own characters and kinks in the Story tab, a new one every day</string>
+    <string name="writing_day_scene_another">Another idea</string>
     <string name="writing_scene_build">🎬 Build a scene</string>
     <string name="writing_scene_build_help">Pick who, where and what. The opening, beats and plans below can be changed before you save them as a new scene. Everyone is an adult.</string>
     <string name="writing_scene_build_me">You are</string>
