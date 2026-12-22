@@ -359,6 +359,7 @@ Import adds the clips you don\'t have yet and moves clips into the folders given
     <!-- restore button -->
     <string name="button_restore">Restore</string>
     <!-- Message while a backup is restored -->
+    <string name="backup_in_progress">Making the backup…</string>
     <string name="restore_in_progress">Restoring the backup…</string>
     <!-- Message when backup is restored successfully -->
     <string name="backup_restored">Backup restored</string>

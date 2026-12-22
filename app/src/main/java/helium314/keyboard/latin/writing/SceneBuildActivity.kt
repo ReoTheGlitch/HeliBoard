@@ -50,6 +50,8 @@ class SceneBuildActivity : Activity() {
     private var nameChanged = false
     /** a chip was tapped that no field shows */
     private var chosen = false
+    /** saved as a scene, or dropped by the user */
+    private var done = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -247,7 +249,7 @@ class SceneBuildActivity : Activity() {
     private fun leave() {
         val used = changed || nameChanged || chosen || mood != null || meField.text.toString() != startMe
             || listOf(partnersField, placeField, kinkField).any { it.text.isNotBlank() }
-        if (used) confirmDiscard { finish() } else finish()
+        if (used) confirmDiscard { done = true; finish() } else finish()
     }
 
     @Deprecated("Deprecated in Java")
@@ -279,7 +281,16 @@ class SceneBuildActivity : Activity() {
             (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(null, opening))
         Toast.makeText(this, getString(if (copyOpening && opening.isNotEmpty()) R.string.writing_scene_build_saved_copied
             else R.string.writing_scene_build_saved, name), Toast.LENGTH_SHORT).show()
+        done = true
         finish()
+    }
+
+    // panic closes it too: what the user wrote in the preview is in the drafts then
+    override fun onPause() {
+        super.onPause()
+        if (!isFinishing || done || !changed || !Drafts.enabled(this)) return
+        val text = listOf(openingField, beatsField, plansField).map { it.text.toString().trim() }.filter { it.isNotEmpty() }.joinToString("\n\n")
+        if (text.isNotEmpty() && !CharacterMaker.saysUnderage(text) && !AdultsOnly.involvesMinors(text)) Drafts.keep(this, packageName, text)
     }
 
     private companion object {

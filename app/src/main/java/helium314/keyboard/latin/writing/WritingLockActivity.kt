@@ -45,6 +45,7 @@ class WritingLockActivity : Activity() {
     }
 
     private fun check() {
+        if (!WritingLock.validPin(field.text.toString())) return // not finished, no try
         val result = WritingLock.unlock(prefs(), field.text.toString())
         field.setText("")
         when (result) {

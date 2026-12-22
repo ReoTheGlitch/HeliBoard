@@ -2,8 +2,10 @@
 package helium314.keyboard.latin.writing
 
 import android.content.Context
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
+import helium314.keyboard.latin.InputAttributes
 import helium314.keyboard.latin.settings.SettingsValues
 import helium314.keyboard.latin.utils.prefs
 import org.json.JSONArray
@@ -23,7 +25,7 @@ object Drafts {
     const val MIN_LENGTH = 30
     private const val MAX_LENGTH = 20000
     private const val FILE = "drafts.json"
-    private val lock = Any()
+    internal val lock = Any()
     private val cache = FileCache<List<Draft>>()
     // one thread for all saves, not a new one each time the keyboard closes
     private val saver = Executors.newSingleThreadExecutor { Thread(it, "drafts").apply { isDaemon = true } }
@@ -55,9 +57,9 @@ object Drafts {
     fun with(drafts: List<Draft>, app: String, text: String, time: Long): List<Draft> {
         val same = drafts.indexOfFirst { it.text == text }
         if (same >= 0) return listOf(drafts[same].copy(time = time)) + drafts.filterIndexed { i, _ -> i != same }
-        // only a text that goes on replaces a draft: another one that starts the same must not remove it
+        // only a text that has all of the draft replaces it: another one that starts the same must not remove it
         val growing = drafts.indexOfFirst { it.app == app }
-            .takeIf { it >= 0 && text.startsWith(drafts[it].text) }
+            .takeIf { it >= 0 && drafts[it].text in text }
         val rest = if (growing != null) drafts.filterIndexed { i, _ -> i != growing } else drafts
         return listOf(Draft(app, text, time)) + rest
     }
@@ -75,8 +77,12 @@ object Drafts {
 
     /** called when the keyboard closes */
     @JvmStatic
-    fun capture(context: Context, ic: InputConnection?, packageName: String?, settings: SettingsValues) {
-        if (ic == null || packageName == null || settings.mIncognitoModeEnabled || settings.mInputAttributes.mIsPasswordField) return
+    fun capture(context: Context, ic: InputConnection?, editorInfo: EditorInfo?, settings: SettingsValues) {
+        val packageName = editorInfo?.packageName
+        if (ic == null || packageName == null || settings.mIncognitoModeEnabled) return
+        // the settings may still be those of the field before, e.g. when the screen turned
+        val field = InputAttributes(editorInfo, false, context.packageName)
+        if (field.mIsPasswordField || field.mNoLearning || settings.mInputAttributes.mIsPasswordField) return
         if (!enabled(context)) return
         val text = runCatching { ic.getExtractedText(ExtractedTextRequest().apply { hintMaxChars = MAX_LENGTH }, 0)?.text?.toString() }
             .getOrNull()?.trim() ?: return

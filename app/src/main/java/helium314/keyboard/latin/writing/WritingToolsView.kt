@@ -301,6 +301,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     private fun checkPin() {
+        if (!WritingLock.validPin(pin.toString())) return // not finished, no try
         val prefs = context.prefs()
         val wasPanic = WritingLock.isPanic(prefs)
         val result = WritingLock.unlock(prefs, pin.toString())
@@ -313,6 +314,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         if (result == WritingLock.Result.Ok) {
             // crude suggestions come back
             if (wasPanic) onSettingsChanged()
+            openStoryApp()
             showTab(tab)
             updateUndo()
         } else showTab(tab)
@@ -1220,10 +1222,11 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     /** goes back to the scene last used in this app, see [StoryApps] */
     private fun openStoryApp() {
+        // locked or hidden by panic: no names on the screen, and the scene stays until the PIN was entered
+        if (WritingLock.isLocked(context.prefs()) || WritingLock.isPanic(context.prefs())) return
         storyApp = packageName()
         StoryApps.onOpen(context, storyApp)?.let { scene ->
-            // locked: no names on the screen
-            if (!WritingLock.isLocked(context.prefs())) toast("👥 " + scene.name.ifBlank { context.getString(R.string.writing_scene_default) })
+            toast("👥 " + scene.name.ifBlank { context.getString(R.string.writing_scene_default) })
         }
     }
 

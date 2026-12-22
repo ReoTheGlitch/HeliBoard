@@ -3,6 +3,7 @@ package helium314.keyboard.latin.writing
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.SystemClock
 import helium314.keyboard.latin.utils.prefs
 import java.io.File
 import java.security.MessageDigest
@@ -24,6 +25,7 @@ object WritingLock {
     private const val PREF_LOCKED = "writing_locked"
     private const val PREF_LAST_USED = "writing_lock_last_used"
     private const val PREF_FAILS = "writing_pin_fails"
+    /** in the time since the phone started ([SystemClock.elapsedRealtime]), changing the date does not end the wait */
     private const val PREF_WAIT_UNTIL = "writing_pin_wait_until"
 
     const val MIN_DIGITS = 4
@@ -101,13 +103,13 @@ object WritingLock {
     }
 
     /** seconds until the next try after too many wrong PINs, 0 if there is no wait */
-    fun waitSeconds(prefs: SharedPreferences, now: Long = System.currentTimeMillis()): Int {
-        val left = prefs.getLong(PREF_WAIT_UNTIL, 0) - now
+    fun waitSeconds(prefs: SharedPreferences, uptime: Long = SystemClock.elapsedRealtime()): Int {
+        val left = prefs.getLong(PREF_WAIT_UNTIL, 0) - uptime
         if (left <= 0) return 0
-        // more than it can be: the date of the phone was wrong when the wait started, so it starts again
+        // more than it can be: the phone was started again meanwhile, so the wait starts again too
         val most = waitFor(prefs.getInt(PREF_FAILS, 0))
         if (left > most * 1000) {
-            prefs.edit().putLong(PREF_WAIT_UNTIL, now + most * 1000).apply()
+            prefs.edit().putLong(PREF_WAIT_UNTIL, uptime + most * 1000).apply()
             return most.toInt()
         }
         return ((left + 999) / 1000).toInt()
@@ -116,11 +118,15 @@ object WritingLock {
     /** 30 s, 1 min, 2 min … up to an hour */
     private fun waitFor(fails: Int) = minOf(3600L, 30L shl (fails - FREE_TRIES).coerceIn(0, 7))
 
-    /** opens with the right [pin], which also ends panic; after [FREE_TRIES] wrong ones each try waits longer */
-    fun unlock(prefs: SharedPreferences, pin: String, now: Long = System.currentTimeMillis()): Result {
+    /**
+     * Opens with the right [pin], which also ends panic; after [FREE_TRIES] wrong ones each try waits longer. What can't
+     * be a PIN (empty, too short) does not count as a try.
+     */
+    fun unlock(prefs: SharedPreferences, pin: String, now: Long = System.currentTimeMillis(), uptime: Long = SystemClock.elapsedRealtime()): Result {
         val stored = prefs.getString(PREF_PIN, null) ?: return Result.Ok
-        val wait = waitSeconds(prefs, now)
+        val wait = waitSeconds(prefs, uptime)
         if (wait > 0) return Result.Wait(wait)
+        if (!validPin(pin)) return Result.Wrong
         if (matches(stored, pin)) {
             prefs.edit().putBoolean(PREF_LOCKED, false).putBoolean(PREF_PANIC, false).putLong(PREF_LAST_USED, now)
                 .putInt(PREF_FAILS, 0).putLong(PREF_WAIT_UNTIL, 0).apply()
@@ -130,7 +136,7 @@ object WritingLock {
         val edit = prefs.edit().putInt(PREF_FAILS, fails)
         if (fails >= FREE_TRIES) {
             val seconds = waitFor(fails)
-            edit.putLong(PREF_WAIT_UNTIL, now + seconds * 1000)
+            edit.putLong(PREF_WAIT_UNTIL, uptime + seconds * 1000)
             edit.apply()
             return Result.Wait(seconds.toInt())
         }
@@ -140,9 +146,10 @@ object WritingLock {
 
     fun isPanic(prefs: SharedPreferences) = prefs.getBoolean(PREF_PANIC, false)
 
-    /** spicy off everywhere and locked (with a PIN) */
-    fun panic(prefs: SharedPreferences) {
+    /** spicy off everywhere and locked (with a PIN), and with [hide] nothing private stays on the screen */
+    fun panic(prefs: SharedPreferences, hide: Boolean = true) {
         prefs.edit().putBoolean(PREF_PANIC, true).putBoolean(PREF_LOCKED, hasPin(prefs)).apply()
+        if (hide) WritingPrivacy.onPanic()
     }
 
     /**

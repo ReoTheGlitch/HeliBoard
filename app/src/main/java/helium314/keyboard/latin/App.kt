@@ -17,6 +17,7 @@ import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.upgradeToolbarPrefs
 import helium314.keyboard.latin.writing.WritingPrivacy
+import helium314.keyboard.settings.preferences.recoverInterruptedRestore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.joinAll
@@ -28,6 +29,7 @@ class App : Application() {
         super.onCreate()
         app = this
         val ctx: Context = this
+        recoverInterruptedRestore(this) // before anything reads the files
         DebugFlags.init(this) // needed by several other inits, so do it first
 
         // also before the others: the first use of the subtypes reads the settings, on another thread they could be missing

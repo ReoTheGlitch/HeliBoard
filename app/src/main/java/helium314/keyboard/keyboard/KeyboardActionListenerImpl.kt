@@ -109,6 +109,8 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         // backspace right after a snippet brings its short word back, any other key keeps the snippet
         if (primaryCode == KeyCode.DELETE && !isKeyRepeat && latinIME.revertSnippet()) return
         latinIME.forgetSnippet()
+        if (Settings.getValues().mIsLocked && KeyCode.isIsBlockedWhenLocked(primaryCode))
+            return
         when (primaryCode) {
             KeyCode.TOGGLE_AUTOCORRECT -> return settings.toggleAutoCorrect()
             KeyCode.WRITING_TOOLS -> return keyboardSwitcher.toggleWritingTools()
@@ -141,8 +143,6 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
                 return
             }
         }
-        if (Settings.getValues().mIsLocked && KeyCode.isIsBlockedWhenLocked(primaryCode))
-            return
         val mkv = keyboardSwitcher.mainKeyboardView
 
         // checking if the character is a combining accent

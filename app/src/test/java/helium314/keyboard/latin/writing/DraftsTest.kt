@@ -32,6 +32,37 @@ class DraftsTest {
     }
 
     @Test
+    fun draftInsideTheNewText() {
+        val old = "She leans in and whispers something"
+        assertEquals(listOf("Later, $old."), Drafts.with(Drafts.with(emptyList(), "chat", old, 1), "chat", "Later, $old.", 2).map { it.text })
+        // a word of it is gone: both stay
+        assertEquals(2, Drafts.with(Drafts.with(emptyList(), "chat", old, 1), "chat", "She leans in and whispers", 2).size)
+    }
+
+    @Test
+    fun captureLooksAtTheFieldOfNow() {
+        val settings = helium314.keyboard.latin.settings.Settings.getInstance()
+        // the settings are those of a normal field
+        settings.loadSettings(context, java.util.Locale.ENGLISH, helium314.keyboard.latin.InputAttributes(null, false, context.packageName))
+        fun capture(text: String, inputType: Int, options: Int = 0) {
+            val field = android.widget.EditText(context).apply { setText(text) }
+            val info = android.view.inputmethod.EditorInfo().apply { packageName = "app"; this.inputType = inputType; imeOptions = options }
+            val ic = object : android.view.inputmethod.BaseInputConnection(field, true) {
+                override fun getExtractedText(request: android.view.inputmethod.ExtractedTextRequest?, flags: Int) =
+                    android.view.inputmethod.ExtractedText().apply { this.text = text }
+            }
+            Drafts.capture(context, ic, info, settings.current)
+            Thread.sleep(300) // saved on another thread
+        }
+        val normal = android.text.InputType.TYPE_CLASS_TEXT
+        capture("a password that is long enough to be a draft", normal or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        capture("a private text that is long enough to be a draft", normal, android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)
+        assertEquals(emptyList(), Drafts.load(context))
+        capture("a normal text that is long enough to be a draft", normal)
+        assertEquals(1, Drafts.load(context).size)
+    }
+
+    @Test
     fun names() {
         assertEquals(setOf("Mia", "Rose", "Sara", "O'Neil"), Names.words(listOf("Mia Rose", "Sara & O'Neil", "the club", "X", "R2D2")))
     }

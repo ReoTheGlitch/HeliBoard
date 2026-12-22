@@ -35,11 +35,14 @@ object BeatSuggestions {
         return line.count { it == '"' } % 2 == 0 && line.length > 2 && line[line.length - 2] != '"'
     }
 
+    @JvmStatic
+    fun enabled(context: Context) = context.prefs().getBoolean(PREF, true)
+
     /** the beats to show, filled with the names of the scene */
     @JvmStatic
     fun beats(context: Context, packageName: String?): List<String> {
         val prefs = context.prefs()
-        if (!prefs.getBoolean(PREF, true)) return emptyList()
+        if (!enabled(context)) return emptyList()
         // the lists and the names of the scene are private, like in the panel
         if (WritingLock.isLocked(prefs) || WritingLock.isPanic(prefs)) return emptyList()
         val voice = prefs.getString(WritingToolsView.PREF_VOICE, null)?.let { v -> Voice.entries.firstOrNull { it.name == v } }

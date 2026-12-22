@@ -47,6 +47,48 @@ class WritingPrivacyTest {
     }
 
     @Test
+    fun panicClosesEditorsAndSaves() {
+        // with a PIN and without
+        listOf(true, false).forEach { pin ->
+            if (pin) WritingLock.setPin(prefs, "2580")
+            val name = "New list $pin"
+            val back = Robolectric.buildActivity(WritingLineEditActivity::class.java,
+                android.content.Intent().putExtra(WritingLineEditActivity.EXTRA_LIST, "Lines")).setup()
+            back.get().findViewById<android.widget.EditText>(android.R.id.edit).setText("line $pin")
+            back.pause().stop()
+            val front = Robolectric.buildActivity(WritingListEditActivity::class.java).setup()
+            val field = front.get().findViewById<android.widget.EditText>(android.R.id.edit)
+            field.setText(field.text.toString() + "\n\n## $name\nsomething\n")
+            WritingLock.panic(prefs)
+            assertTrue(front.get().isFinishing)
+            front.pause().stop().destroy()
+            assertTrue(name in WritingLists.text(context))
+            // the one in the background closes when it comes back, and saves then
+            assertFalse(back.get().isFinishing)
+            back.start().resume()
+            assertTrue(back.get().isFinishing)
+            back.pause().stop().destroy()
+            assertTrue("line $pin" in WritingLists.text(context))
+            WritingLock.removePin(prefs)
+            WritingLock.endPanic(prefs)
+        }
+        // later they open as before
+        assertFalse(Robolectric.buildActivity(WritingListEditActivity::class.java).setup().get().isFinishing)
+    }
+
+    @Test
+    fun panicKeepsTheSceneBuilderText() {
+        val controller = Robolectric.buildActivity(SceneBuildActivity::class.java).setup()
+        fun fields(view: android.view.View): List<android.widget.EditText> = if (view is android.widget.EditText) listOf(view)
+            else if (view is android.view.ViewGroup) (0 until view.childCount).flatMap { fields(view.getChildAt(it)) } else emptyList()
+        fields(controller.get().window.decorView).last().setText("my own plan")
+        WritingLock.panic(prefs)
+        controller.pause().stop().destroy()
+        assertTrue("my own plan" in Drafts.load(context).first().text)
+        WritingLock.endPanic(prefs)
+    }
+
+    @Test
     fun forgottenPinDeletesWhatItProtects() {
         Cards.save(context, Card(kind = CardKind.SNIPPET, title = "Secret", text = "t"))
         WritingLock.setPin(prefs, "2580")

@@ -3,11 +3,14 @@ package helium314.keyboard.latin.writing
 
 import android.content.SharedPreferences
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
+@RunWith(RobolectricTestRunner::class)
 class WritingLockTest {
     private val prefs = MemoryPrefs()
     private val minute = 60_000L
@@ -50,26 +53,44 @@ class WritingLockTest {
     @Test
     fun wrongPinsWait() {
         WritingLock.setPin(prefs, "1111", now = 0)
-        repeat(WritingLock.FREE_TRIES - 1) { assertEquals(WritingLock.Result.Wrong, WritingLock.unlock(prefs, "2222", 0)) }
-        assertEquals(WritingLock.Result.Wait(30), WritingLock.unlock(prefs, "2222", 0))
+        fun unlock(pin: String, uptime: Long) = WritingLock.unlock(prefs, pin, 0, uptime)
+        repeat(WritingLock.FREE_TRIES - 1) { assertEquals(WritingLock.Result.Wrong, unlock("2222", 0)) }
+        assertEquals(WritingLock.Result.Wait(30), unlock("2222", 0))
         // even the right PIN waits
-        assertEquals(WritingLock.Result.Wait(20), WritingLock.unlock(prefs, "1111", 10_000))
-        assertEquals(WritingLock.Result.Wait(60), WritingLock.unlock(prefs, "2222", 30_000))
-        assertEquals(WritingLock.Result.Ok, WritingLock.unlock(prefs, "1111", 90_000))
-        assertEquals(WritingLock.Result.Wrong, WritingLock.unlock(prefs, "2222", 90_000))
+        assertEquals(WritingLock.Result.Wait(20), unlock("1111", 10_000))
+        assertEquals(WritingLock.Result.Wait(60), unlock("2222", 30_000))
+        assertEquals(WritingLock.Result.Ok, unlock("1111", 90_000))
+        assertEquals(WritingLock.Result.Wrong, unlock("2222", 90_000))
     }
 
     @Test
-    fun waitAfterTheDateWasWrong() {
-        val wrongDate = 100L * 365 * 24 * 60 * minute
-        WritingLock.setPin(prefs, "1111", now = wrongDate)
-        repeat(WritingLock.FREE_TRIES) { WritingLock.unlock(prefs, "2222", wrongDate) }
-        assertEquals(30, WritingLock.waitSeconds(prefs, wrongDate))
-        // the right date again: the wait starts again, it does not last for a hundred years
+    fun otherDateDoesNotEndTheWait() {
+        val year = 365L * 24 * 60 * minute
+        WritingLock.setPin(prefs, "1111", now = year)
+        repeat(WritingLock.FREE_TRIES) { WritingLock.unlock(prefs, "2222", year, 1000) }
+        assertEquals(WritingLock.Result.Wait(30), WritingLock.unlock(prefs, "1111", 2 * year, 1000))
+        assertEquals(WritingLock.Result.Wait(30), WritingLock.unlock(prefs, "1111", 0, 1000))
+        assertEquals(WritingLock.Result.Ok, WritingLock.unlock(prefs, "1111", 0, 31_000))
+    }
+
+    @Test
+    fun waitAfterAReboot() {
+        val uptime = 90L * 24 * 60 * minute
+        WritingLock.setPin(prefs, "1111", now = 0)
+        repeat(WritingLock.FREE_TRIES) { WritingLock.unlock(prefs, "2222", 0, uptime) }
+        // the wait starts again, it does not last for months
         assertEquals(30, WritingLock.waitSeconds(prefs, 0))
-        assertEquals(WritingLock.Result.Wait(10), WritingLock.unlock(prefs, "1111", 20_000))
-        assertEquals(WritingLock.Result.Ok, WritingLock.unlock(prefs, "1111", 30_000))
+        assertEquals(WritingLock.Result.Wait(10), WritingLock.unlock(prefs, "1111", 0, 20_000))
+        assertEquals(WritingLock.Result.Ok, WritingLock.unlock(prefs, "1111", 0, 30_000))
         assertEquals(0, WritingLock.waitSeconds(prefs, 30_000))
+    }
+
+    @Test
+    fun unfinishedPinIsNoTry() {
+        WritingLock.setPin(prefs, "1111", now = 0)
+        repeat(3 * WritingLock.FREE_TRIES) { assertEquals(WritingLock.Result.Wrong, WritingLock.unlock(prefs, "11".take(it % 3), 0, 0)) }
+        assertEquals(WritingLock.Result.Wrong, WritingLock.unlock(prefs, "2222", 0, 0))
+        assertEquals(WritingLock.Result.Ok, WritingLock.unlock(prefs, "1111", 0, 0))
     }
 
     @Test
