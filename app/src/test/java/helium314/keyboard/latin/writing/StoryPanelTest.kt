@@ -32,7 +32,7 @@ import kotlin.test.assertNotNull
 @Config(shadows = [ShadowInputMethodService::class], qualifiers = "w360dp-h760dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class StoryPanelTest {
-    private val latinIME = Robolectric.setupService(LatinIME::class.java)
+    private val latinIME = Robolectric.setupService(LatinIME::class.java).also { StorySections.reset(it) } // the settings are kept between tests
     private val keyboardSwitcher = KeyboardSwitcher.getInstance()
 
     @Test
@@ -71,6 +71,7 @@ class StoryPanelTest {
         assertNotNull(panel.findText("🐢 slow burn: more from 🔥🔥 · show all"))
         tap("Story")
         // a tap takes the robe off
+        tap("▸ PEOPLE AND CLOTHES   2 people")
         tap("robe")
         assertEquals(false, Story.of(latinIME, Scenes.load(latinIME).scene).wearing["Mia"]!![0].on)
         assertNotNull(panel.findText("✕ robe"))
@@ -80,8 +81,10 @@ class StoryPanelTest {
         tap("💭 wants him badly")
         assertEquals("THOUGHT", shadowOf(latinIME.application).nextStartedActivity.getStringExtra(StoryEditActivity.EXTRA_KIND))
         // the rent is paid, dad is back
+        tap("▸ MONEY   owed $800 · Friday")
         tap("⏰ rent $800 · Friday")
         assertEquals(true, Story.of(latinIME, Scenes.load(latinIME).scene).debts[0].paid)
+        tap("▸ COMING UP   Sunday · dad back")
         tap("🕘 Sunday · dad back")
         assertEquals(true, Story.of(latinIME, Scenes.load(latinIME).scene).timeline[0].done)
         assertNotNull(panel.findText("Earned $0 · in hand $0 · owed $0"))
@@ -180,6 +183,7 @@ class StoryPanelTest {
     private fun openStory(story: SceneStory): WritingToolsView {
         Scenes.save(latinIME, Scenes.State(listOf(Scene("Rent", "Jake", listOf("Mia"))), 0, 0))
         Story.change(latinIME) { story }
+        listOf("timeline", "people", "secrets", "money").forEach { StorySections.setFolded(latinIME, it, false) }
         return openPanel()
             .apply { showTab(WritingToolsView.Tab.STORY); idle() }
     }

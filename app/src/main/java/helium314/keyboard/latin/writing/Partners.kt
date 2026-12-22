@@ -34,6 +34,8 @@ data class Partner(
     val updated: Long = System.currentTimeMillis(),
     /** how the user writes to her, see [PartnerStyle] */
     val style: Set<WriteStyle> = emptySet(),
+    /** phrases that don't show the limit warning for her, see [Limits.warnings]; her limits stay as they are */
+    val fine: List<String> = emptyList(),
 ) {
     fun answer(kink: String) = kinks[kink.trim().lowercase()] ?: KinkAnswer.UNKNOWN
 
@@ -110,6 +112,7 @@ object Partners {
         .put("kinks", JSONObject(p.kinks.mapValues { it.value.name }))
         .put("updated", p.updated)
         .put("style", JSONArray(p.style.map { it.name }))
+        .put("fine", JSONArray(p.fine))
 
     private fun fromJson(o: JSONObject): Partner {
         fun list(key: String) = o.optJSONArray(key)?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
@@ -120,7 +123,8 @@ object Partners {
         } ?: emptyMap()
         return Partner(o.getString("id"), o.optString("name"), list("apps"), o.optString("likes"), o.optString("limits"),
             list("scenes"), o.optString("recap"), o.optString("notes"), o.optString("petNames"), o.optString("callsMe"),
-            kinks, o.optLong("updated"), list("style").mapNotNullTo(LinkedHashSet()) { s -> WriteStyle.entries.firstOrNull { it.name == s } })
+            kinks, o.optLong("updated"), list("style").mapNotNullTo(LinkedHashSet()) { s -> WriteStyle.entries.firstOrNull { it.name == s } },
+            list("fine"))
     }
 }
 

@@ -12,6 +12,9 @@ object Limits {
 
     data class Hit(val partnerId: String, val name: String, val label: String)
 
+    /** a [hit] to warn about, and the [phrase] it was found in with the words next to it, to say that it is fine */
+    data class Warning(val hit: Hit, val phrase: String)
+
     /** [names]: how the kink is called in lists and limits, [words]: what is written when it happens */
     private class Concept(val label: String, names: String, words: String) {
         val names = names.split('|').toSet()
@@ -168,7 +171,9 @@ object Limits {
     private val OFF_LIMITS = Regex("^,? (?:is|are|isn'?t|aren'?t) (?:off|a no|not|a limit|a hard|on the table)", RegexOption.IGNORE_CASE)
 
     /** the first place where [ban] is written in [text] and it isn't said that it won't happen */
-    fun isIn(text: String, ban: Ban): Boolean = ban.pattern.findAll(text).any { match ->
+    fun isIn(text: String, ban: Ban): Boolean = places(text, ban).any()
+
+    private fun places(text: String, ban: Ban): Sequence<MatchResult> = ban.pattern.findAll(text).filter { match ->
         !NEGATED.containsMatchIn(text.substring(maxOf(0, match.range.first - 60), match.range.first))
             && !OFF_LIMITS.containsMatchIn(text.substring(match.range.last + 1))
     }
@@ -193,10 +198,40 @@ object Limits {
         if (partners.isEmpty()) kinks
         else kinks.filter { kink -> partners.none { it.answer(kink) == KinkAnswer.NO } && find(kink, partners).isEmpty() }
 
+    private fun plain(text: String) = text.replace('’', '\'').replace(Regex("[ \\t]+"), " ")
+
+    /** what [partners] said no to in [text] and is not one of their fine phrases; only for the warning, all else asks [find] */
+    fun warnings(text: String, partners: List<Partner>): List<Warning> {
+        if (text.isBlank()) return emptyList()
+        val plain = plain(text)
+        return partners.flatMap { p ->
+            val fine = p.fine.filter { it.isNotBlank() }.flatMap { phrase ->
+                words(Regex.escape(plain(phrase.trim()))).findAll(plain).map { it.range }
+                    // a word without others next to it is fine when it is alone, not in every text
+                    .filter { ' ' in phrase.trim() || phrase(plain, it).trim().equals(phrase.trim(), true) }
+            }
+            parsedBans(p).mapNotNull { ban ->
+                places(plain, ban).firstOrNull { m -> fine.none { m.range.first >= it.first && m.range.last <= it.last } }
+                    ?.let { Warning(Hit(p.id, p.name, ban.label), phrase(plain, it.range).lowercase()) }
+            }
+        }
+    }
+
+    private val WORD_AFTER = Regex("^ [\\p{L}\\p{N}'-]+")
+    private val WORDS_BEFORE = Regex("(?:[\\p{L}\\p{N}'-]+ ){1,2}$")
+
+    /** what is at [range] of [text]; one word alone says too little ("choke"), so with the next word or the two before it */
+    private fun phrase(text: String, range: IntRange): String {
+        val found = text.substring(range)
+        if (' ' in found) return found
+        WORD_AFTER.find(text.substring(range.last + 1))?.let { return found + it.value }
+        return WORDS_BEFORE.find(text.substring(0, range.first))?.value.orEmpty() + found
+    }
+
     /** what [partners] said no to in [text] */
     fun find(text: String, partners: List<Partner>): List<Hit> {
         if (text.isBlank()) return emptyList()
-        val plain = text.replace('’', '\'').replace(Regex("[ \\t]+"), " ")
+        val plain = plain(text)
         return partners.flatMap { p -> parsedBans(p).filter { isIn(plain, it) }.map { Hit(p.id, p.name, it.label) } }
     }
 }

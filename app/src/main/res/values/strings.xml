@@ -1587,6 +1587,29 @@ New dictionary:
     <string name="writing_turns_next">🎲 Next</string>
     <string name="writing_turns_reset">Start over</string>
     <string name="writing_story_money_help">Tap a 💵 price when it is paid, tap a ⏰ debt or 🎯 goal when it is paid off, a 👤 client when he paid the usual, hold to change. In lines: {paid} the last payment, {total} all earned, {cash} in hand, {owed} still owed.</string>
+    <!-- writing tools: sections of the story tab, titles of folded ones -->
+    <string name="writing_section_turns">Whose turn</string>
+    <string name="writing_section_diary">Chapters, diary, what if</string>
+    <string name="writing_section_people">People and clothes</string>
+    <string name="writing_section_secrets">Secrets</string>
+    <plurals name="writing_section_people_count">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
+    <!-- %s is an amount, like $800 -->
+    <string name="writing_section_owed">owed %s</string>
+    <string name="writing_section_cash">in hand %s</string>
+    <!-- read aloud: %1$s is a section like Money, %2$s what is in it -->
+    <string name="writing_section_unfold">%1$s, folded: %2$s</string>
+    <string name="writing_section_fold">%s, tap to fold</string>
+    <string name="writing_sections">☰ Sections</string>
+    <string name="writing_sections_hidden">%d hidden</string>
+    <string name="writing_sections_help">Tap to hide or show a section. Hidden ones keep all that is in them, and what is due now still shows on top.</string>
+    <string name="writing_sections_reset">↺ As at first</string>
+    <string name="writing_sections_hide">Hide %s</string>
+    <string name="writing_sections_show">Show %s</string>
+    <string name="writing_sections_up">Move %s up</string>
+    <string name="writing_sections_down">Move %s down</string>
     <!-- plans and debts that come due by themselves, see showConsequences; %s is e.g. "rent $800" -->
     <string name="writing_due_now">⏰ now: %s</string>
     <string name="writing_due_now_short">now</string>
@@ -2092,7 +2115,14 @@ New dictionary:
     <!-- writing tools: limit warning -->
     <!-- %1$s is the name of a partner, %2$s what she does not want, like "no anal" -->
     <string name="writing_limit_warning">⚠ %1$s: %2$s</string>
-    <string name="writing_limit_warning_spoken">Limit of %1$s: %2$s. Tap to hide.</string>
+    <string name="writing_limit_warning_spoken">Limit of %1$s: %2$s. Tap to hide or allow.</string>
+    <!-- after a tap on the warning; %s is what was typed, like "choke on" -->
+    <string name="writing_limit_fine">✓ Fine: “%s”</string>
+    <string name="writing_limit_fine_spoken">Don\'t warn about “%1$s” for %2$s any more</string>
+    <string name="writing_limit_fine_done">“%1$s” is fine with %2$s now. Her limit stays. Edit her in Partners to undo it.</string>
+    <string name="writing_limit_hide">Hide the warning</string>
+    <!-- when editing a partner, over the phrases -->
+    <string name="writing_partner_fine">No limit warning for (tap to warn again)</string>
     <string name="writing_settings_limit_warning">Limit warning</string>
     <string name="writing_settings_limit_warning_info">Shows a small ⚠ in the suggestion bar when you type something the partner of this app said no to (✗ or her limits in Partners)</string>
     <!-- writing tools: scene builder -->

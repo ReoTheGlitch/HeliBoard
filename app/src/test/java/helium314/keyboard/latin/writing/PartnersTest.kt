@@ -31,7 +31,7 @@ class PartnersTest {
     fun roundTrip() {
         val anna = Partner(name = "Anna", apps = listOf("org.telegram.messenger"), likes = "slow teasing", limits = "no pain",
             scenes = listOf("Office"), recap = "she was on the desk", notes = "works nights", petNames = "kitten, princess",
-            callsMe = "sir", updated = 42)
+            callsMe = "sir", updated = 42, fine = listOf("choke him"))
             .withAnswer("Spanking", KinkAnswer.YES).withAnswer("anal", KinkAnswer.NO).withAnswer("edging", KinkAnswer.MAYBE)
         Partners.save(context, anna)
         Partners.save(context, Partner(name = "Bea"))
@@ -47,6 +47,35 @@ class PartnersTest {
     }
 
     @Test
+    fun finePhrasesCanBeRemoved() {
+        val anna = Partner(name = "Anna", limits = "no choking", fine = listOf("choke him", "choke it"), updated = 42)
+        Partners.save(context, anna)
+        val controller = Robolectric.buildActivity(PartnerEditActivity::class.java,
+            Intent(context, PartnerEditActivity::class.java).putExtra(PartnerEditActivity.EXTRA_ID, anna.id)).setup()
+        fun views(view: View): List<View> = listOf(view) + ((view as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { views(g.getChildAt(it)) } }.orEmpty())
+        fun tap(label: String) = views(controller.get().window.decorView).filterIsInstance<TextView>().first { it.text.toString() == label }.performClick()
+        fun fine() = Partners.get(context, anna.id)!!.fine
+        controller.pause()
+        assertEquals(anna, Partners.get(context, anna.id))
+        controller.resume()
+        tap("“choke him”")
+        // said to be fine while she is open here
+        Partners.save(context, anna.copy(fine = anna.fine + "choke up"))
+        controller.pause()
+        assertEquals(listOf("choke it", "choke up"), fine())
+        // unchanged since: nothing is saved
+        Partners.save(context, anna.copy(fine = listOf("choke it"), recap = "new"))
+        controller.resume().pause()
+        assertEquals("new", Partners.get(context, anna.id)!!.recap)
+        Partners.save(context, anna.copy(fine = listOf("choke it", "choke up")))
+        controller.resume()
+        tap("“choke him”")
+        controller.pause()
+        assertEquals(setOf("choke him", "choke it", "choke up"), fine().toSet())
+        assertEquals("no choking", Partners.get(context, anna.id)!!.limits)
+    }
+
+    @Test
     fun missingAndOldFiles() {
         assertEquals(emptyList(), Partners.load(context))
         // a file of an older version: fields missing, an unknown answer
@@ -54,6 +83,7 @@ class PartnersTest {
         val cleo = Partners.load(context).single()
         assertEquals("Cleo", cleo.name)
         assertEquals(emptyList(), cleo.apps)
+        assertEquals(emptyList(), cleo.fine)
         assertEquals(mapOf("oral" to KinkAnswer.YES), cleo.kinks)
     }
 
