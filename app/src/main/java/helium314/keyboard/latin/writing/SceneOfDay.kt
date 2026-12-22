@@ -111,6 +111,9 @@ object SceneOfDay {
     }
 }
 
+/** the name of the idea, null when there is none */
+internal fun WritingToolsView.sceneOfDaySummary(): String? = if (spicyAllowed()) SceneOfDay.of(context)?.let { "🎬 " + it.name } else null
+
 /** the idea of the day in the story tab: a tap opens it in the scene builder, 🎲 gives another one */
 internal fun WritingToolsView.addSceneOfDay() {
     if (!spicyAllowed()) return

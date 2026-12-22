@@ -43,7 +43,8 @@ class DiaryTest {
     private val story = SceneStory(recap = listOf("she let him in", "they kissed"), wearing = mapOf("Mia" to listOf(Clothing("robe", false))),
         places = mapOf("Mia" to "in bed"), secrets = listOf(Secret("x", listOf("Mia"))), prices = listOf(Price("anal", 200.0)),
         payments = listOf(Payment("Tom", 12.5, "x")), debts = listOf(Debt("rent", 800.0, part = 5.0)), heat = 3, partnerHeat = mapOf("Mia" to 4),
-        timeline = listOf(Plan("9", "dad"), Plan("", "client rings", dueWhen = DueWhen(events = 1))), turns = listOf("Mia"), spent = 1.0)
+        timeline = listOf(Plan("9", "dad"), Plan("", "client rings", dueWhen = DueWhen(events = 1))), turns = listOf("Mia"), spent = 1.0,
+        feelings = Feelings(mapOf("Mia" to Meter(4, 1, 2, mapOf(MeterKind.GUILT to 7L))), listOf(MeterStep("Mia", MeterKind.TRUST, 3, 4, MeterReason.EVENT, "x", 9)), 2))
 
     @After fun noPin() = WritingLock.removePin(context.prefs())
 
@@ -142,7 +143,7 @@ class DiaryTest {
         assertEquals(now.copy(recap = listOf("they kissed", "new")), Diary.next(now, story, Diary.Keep.entries))
         assertEquals(Diary.Keep.entries, Diary.choices(story))
         assertEquals(listOf(Diary.Keep.HEAT), Diary.choices(SceneStory(heat = 1, prices = story.prices)))
-        assertEquals(SceneStory(prices = story.prices, turns = story.turns), Diary.next(story, story, emptyList()))
+        assertEquals(SceneStory(prices = story.prices, turns = story.turns, feelings = Feelings(turnRun = 2)), Diary.next(story, story, emptyList()))
         assertFalse(Diary.canStartNext(story, SceneStory()))
     }
 
@@ -191,7 +192,7 @@ class DiaryTest {
         assertFalse(editor.get().isFinishing)
         assertEquals(story, Story.of(context, scene))
         val boxes = { editor.get().views.filterIsInstance<CheckBox>() }
-        assertEquals(6, boxes().count { it.isChecked })
+        assertEquals(7, boxes().count { it.isChecked })
         boxes().first { it.text.toString() == "Clothes" }.isChecked = false
         editor = again(editor)
         assertEquals(listOf("Clothes"), boxes().filter { !it.isChecked }.map { it.text.toString() })

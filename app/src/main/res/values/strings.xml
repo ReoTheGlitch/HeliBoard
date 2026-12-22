@@ -1532,6 +1532,56 @@ New dictionary:
     <string name="writing_slow_burn_more">slow burn: more from %s · show all</string>
     <string name="writing_slow_burn_ai">slow burn: the AI only teases until %s · lift</string>
     <string name="writing_slow_burn_lifted">slow burn off for now · back on</string>
+    <!-- writing tools: the meters, how much a partner trusts the user's character, is jealous or feels guilty -->
+    <string name="writing_meter">Trust, jealousy, guilt</string>
+    <string name="writing_meter_trust">Trust</string>
+    <string name="writing_meter_jealousy">Jealousy</string>
+    <string name="writing_meter_guilt">Guilt</string>
+    <!-- after the name of a partner, from 0 to 5: "Mia trusts you · a bit jealous" -->
+    <string-array name="writing_meter_trust_levels">
+        <item>doesn\'t trust you</item>
+        <item>barely trusts you</item>
+        <item>isn\'t sure about you</item>
+        <item>trusts you</item>
+        <item>trusts you a lot</item>
+        <item>trusts you blindly</item>
+    </string-array>
+    <string-array name="writing_meter_jealousy_levels">
+        <item>not jealous</item>
+        <item>a bit jealous</item>
+        <item>keeps an eye on you</item>
+        <item>jealous</item>
+        <item>very jealous</item>
+        <item>mad with jealousy</item>
+    </string-array>
+    <string-array name="writing_meter_guilt_levels">
+        <item>no guilt</item>
+        <item>a little guilty</item>
+        <item>feels bad</item>
+        <item>guilty</item>
+        <item>very guilty</item>
+        <item>eaten up by guilt</item>
+    </string-array>
+    <!-- for screen readers, %1$s is a partner, %2$s a meter -->
+    <string name="writing_meter_less">%1$s, %2$s: less</string>
+    <string name="writing_meter_more">%1$s, %2$s: more</string>
+    <string name="writing_meter_value">%1$s, %2$s %3$d of 5: what she could say</string>
+    <string name="writing_meter_help">Tap a number for lines she could say then.</string>
+    <string name="writing_meter_no_lines">No lines that fit now (heat, spicy or her limits)</string>
+    <string name="writing_meter_auto_on">Moves by itself: on</string>
+    <string name="writing_meter_auto_off">Moves by itself: off</string>
+    <string name="writing_meter_undo">↩ %s</string>
+    <!-- why a meter moved by itself, %s is a secret, a name or an event -->
+    <string name="writing_meter_told">was told a secret (%s)</string>
+    <string name="writing_meter_kept">a secret is kept (%s)</string>
+    <string name="writing_meter_own_secret">keeps a secret (%s)</string>
+    <string name="writing_meter_told_him">shared the secret (%s)</string>
+    <string name="writing_meter_again">%s has the turn again and again</string>
+    <string name="writing_meter_waiting">was left out</string>
+    <string name="writing_meter_her_turn">has the turn again</string>
+    <string name="writing_meter_client">%s paid</string>
+    <string name="writing_meter_debt">you paid it off (%s)</string>
+    <string name="writing_meter_event">%s</string>
     <string name="writing_story_secret_title">Secret</string>
     <string name="writing_story_secret">The secret</string>
     <string name="writing_story_secret_known">Who knows it</string>
@@ -1597,6 +1647,29 @@ New dictionary:
     <string name="writing_turns_next">🎲 Next</string>
     <string name="writing_turns_reset">Start over</string>
     <string name="writing_story_money_help">Tap a 💵 price when it is paid, tap a ⏰ debt or 🎯 goal when it is paid off, a 👤 client when he paid the usual, hold to change. In lines: {paid} the last payment, {total} all earned, {cash} in hand, {owed} still owed.</string>
+    <!-- writing tools: sections of the story tab, titles of folded ones -->
+    <string name="writing_section_turns">Whose turn</string>
+    <string name="writing_section_diary">Chapters, diary, what if</string>
+    <string name="writing_section_people">People and clothes</string>
+    <string name="writing_section_secrets">Secrets</string>
+    <plurals name="writing_section_people_count">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
+    <!-- %s is an amount, like $800 -->
+    <string name="writing_section_owed">owed %s</string>
+    <string name="writing_section_cash">in hand %s</string>
+    <!-- read aloud: %1$s is a section like Money, %2$s what is in it -->
+    <string name="writing_section_unfold">%1$s, folded: %2$s</string>
+    <string name="writing_section_fold">%s, tap to fold</string>
+    <string name="writing_sections">☰ Sections</string>
+    <string name="writing_sections_hidden">%d hidden</string>
+    <string name="writing_sections_help">Tap to hide or show a section. Hidden ones keep all that is in them, and what is due now still shows on top.</string>
+    <string name="writing_sections_reset">↺ As at first</string>
+    <string name="writing_sections_hide">Hide %s</string>
+    <string name="writing_sections_show">Show %s</string>
+    <string name="writing_sections_up">Move %s up</string>
+    <string name="writing_sections_down">Move %s down</string>
     <!-- plans and debts that come due by themselves, see showConsequences; %s is e.g. "rent $800" -->
     <string name="writing_due_now">⏰ now: %s</string>
     <string name="writing_due_now_short">now</string>
@@ -1632,6 +1705,39 @@ New dictionary:
     <string name="writing_client_amount">What he usually pays (empty: from the price list)</string>
     <string name="writing_client_notes">Notes</string>
     <string name="writing_client_exists">There is a client with this name</string>
+    <!-- a client asks for something, see showClientRequest -->
+    <string name="writing_request_new">📩 Request</string>
+    <!-- %s is e.g. "Friday · $150" -->
+    <string name="writing_request_yes">✓ Yes · %s</string>
+    <string name="writing_request_no">✗ No</string>
+    <string name="writing_request_haggle">💰 Haggle</string>
+    <!-- "↩ Undo +$150", "↩ Undo 🕘 Friday" or "↩ Undo ✗ No" -->
+    <string name="writing_request_undo">↩ Undo %s</string>
+    <!-- he walked away: his name, what he said -->
+    <string name="writing_request_gone">🚶 %1$s: “%2$s”</string>
+    <!-- put into the chat: who, the price, what he says -->
+    <string name="writing_request_insert">*%1$s, offers %2$s:* %3$s</string>
+    <!-- truth or dare and what happens next, see showDice -->
+    <string name="writing_dice">Dice</string>
+    <string name="writing_dice_summary">truth or dare, what next</string>
+    <string name="writing_dice_truth">🎲 Truth</string>
+    <string name="writing_dice_dare">🎲 Dare</string>
+    <string name="writing_dice_twist">🎲 What next</string>
+    <!-- who asks whom, a tap changes it -->
+    <string name="writing_dice_who">%1$s → %2$s ⇄</string>
+    <!-- people without a name -->
+    <string name="writing_dice_him">the man</string>
+    <string name="writing_dice_her">the woman</string>
+    <!-- put into the chat: for whom, the question or what to do -->
+    <string name="writing_dice_truth_text">Truth for %1$s: %2$s</string>
+    <string name="writing_dice_dare_text">Dare for %1$s: %2$s</string>
+    <string name="writing_dice_event">+ It happens</string>
+    <string name="writing_dice_plan">+ Plan</string>
+    <string name="writing_dice_undo_event">↩ Undo event</string>
+    <string name="writing_dice_undo_plan">↩ Undo plan</string>
+    <!-- requests and dice -->
+    <string name="writing_play_another">Another one</string>
+    <string name="writing_play_nothing">Nothing fits the limits and the heat now</string>
     <string name="writing_story_client_paid">+ client paid</string>
     <string name="writing_story_rent_due">+ rent due</string>
     <string name="writing_story_price_add">+ price</string>
@@ -2102,7 +2208,14 @@ New dictionary:
     <!-- writing tools: limit warning -->
     <!-- %1$s is the name of a partner, %2$s what she does not want, like "no anal" -->
     <string name="writing_limit_warning">⚠ %1$s: %2$s</string>
-    <string name="writing_limit_warning_spoken">Limit of %1$s: %2$s. Tap to hide.</string>
+    <string name="writing_limit_warning_spoken">Limit of %1$s: %2$s. Tap to hide or allow.</string>
+    <!-- after a tap on the warning; %s is what was typed, like "choke on" -->
+    <string name="writing_limit_fine">✓ Fine: “%s”</string>
+    <string name="writing_limit_fine_spoken">Don\'t warn about “%1$s” for %2$s any more</string>
+    <string name="writing_limit_fine_done">“%1$s” is fine with %2$s now. Her limit stays. Edit her in Partners to undo it.</string>
+    <string name="writing_limit_hide">Hide the warning</string>
+    <!-- when editing a partner, over the phrases -->
+    <string name="writing_partner_fine">No limit warning for (tap to warn again)</string>
     <string name="writing_settings_limit_warning">Limit warning</string>
     <string name="writing_settings_limit_warning_info">Shows a small ⚠ in the suggestion bar when you type something the partner of this app said no to (✗ or her limits in Partners)</string>
     <!-- writing tools: scene builder -->
@@ -2171,6 +2284,17 @@ New dictionary:
     <string name="writing_diary_keep_places">Places</string>
     <string name="writing_diary_keep_heat">Heat</string>
     <string name="writing_diary_keep_plans">Coming up</string>
+    <string name="writing_diary_keep_feelings">Trust, jealousy and guilt</string>
+    <!-- the chapters, "What if?" copies and scenes that go on from a chapter, as a tree -->
+    <string name="writing_paths">🌳 Story paths</string>
+    <string name="writing_paths_help">Tap a scene to go on in it, a chapter to read it.</string>
+    <string name="writing_paths_none">Nothing yet. Save a chapter or use \"What if?\" in the story tab.</string>
+    <string name="writing_paths_now">Now in \"%s\"</string>
+    <string name="writing_paths_here">you are here</string>
+    <string name="writing_paths_gone">deleted</string>
+    <string name="writing_paths_gone_scene">Deleted scene</string>
+    <!-- %s is a chapter or scene -->
+    <string name="writing_paths_from">from %s</string>
     <string name="writing_diary_not_now">Not now</string>
     <string name="writing_diary_next_start">Next chapter</string>
     <string name="writing_diary_next_started">Next chapter started</string>

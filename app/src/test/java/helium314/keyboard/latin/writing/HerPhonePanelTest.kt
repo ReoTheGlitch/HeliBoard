@@ -58,6 +58,7 @@ class HerPhonePanelTest {
     fun reset() {
         WritingAi.opener = { LlmEngine.open(it) }
         WritingAi.free()
+        latinIME.prefs().edit(commit = true) { remove("writing_group_name_format").remove("writing_group_next") }
     }
 
     private fun openPanel(scene: Scene, story: SceneStory = SceneStory()): WritingToolsView {
@@ -93,7 +94,7 @@ class HerPhonePanelTest {
     @Test
     fun herPhone() {
         val panel = openPanel(Scene("Rent", "Jake", listOf("Mia")))
-        assertNotNull(panel.findText("Her phone"))
+        assertNotNull(panel.find { "Her phone" in it.text })
         val message = panel.message()
         panel.showTab(WritingToolsView.Tab.SOUNDS)
         panel.showTab(WritingToolsView.Tab.STORY)
@@ -216,4 +217,27 @@ class HerPhonePanelTest {
     }
     private fun View.allText(): String = if (this is TextView) "[$text]"
         else if (this is ViewGroup) (0 until childCount).joinToString("") { getChildAt(it).allText() } else ""
+
+    /** what the meters and a client's answer offer is said by the one it is for */
+    @Test fun otherLinesInAGroup() {
+        val request = ClientRequest(Client("Mike"), "Dana", "have dinner with me", "dinner date", 80.0, 100.0)
+        val panel = openPanel(Scene("Rent", "Jake", listOf("Mia", "Dana"), "s"), SceneStory(groupChat = true, request = request))
+        panel.insertSaidBy("Dana", "okay, Mike")
+        idle()
+        assertEquals("Dana: okay, Mike", field.text.toString().trim())
+        assertEquals(1, Scenes.load(latinIME).focus)
+        assertEquals("Dana", Story.of(latinIME, Scenes.load(latinIME).scene).turns.last())
+        // nobody of the group: just the text
+        panel.insertSaidBy("Eve", "hello")
+        assertEquals("Dana: okay, Mike hello", field.text.toString().trim())
+    }
+
+    /** the meters and a request don't bring another message */
+    @Test fun messageStays() {
+        openPanel(Scene("Rent", "Jake", listOf("Mia", "Dana"), "s"), SceneStory(recap = listOf("Mia moved in")))
+        fun text() = Scenes.load(latinIME).let { HerPhone.message(latinIME, it, Story.of(latinIME, it.scene), null, true)!!.second.text }
+        val first = text()
+        Story.change(latinIME) { Meters.changed(Turns.take(Turns.take(it, "Mia"), "Mia"), "Mia", MeterKind.TRUST, 1, 1000L) }
+        assertEquals(first, text())
+    }
 }

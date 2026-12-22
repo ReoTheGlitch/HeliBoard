@@ -1,0 +1,183 @@
+# What happens in a story ("What happened" in the story tab) and moves her trust, jealousy or guilt by one step.
+# "## trust +" starts the words that bring it up, "## trust -" those that bring it down.
+# A line is found as whole words, * is any ending ("apolog*"). {me} your character (also he, him, I, me, you), up to
+# two words may follow a name; {her} the partner it is about (also she, her); {other} another partner of the scene: who is jealous is the one not meant.
+# It is about the partners who are named, or the one who is chosen when none is. "didn't", "never" and so on before it: no hit.
+
+## trust +
+{me} apologi*
+{me} said sorry
+{me} told the truth
+told {her} the truth
+told {her} everything
+kept his promise
+kept his word
+kept the promise
+keeps his promise
+{her} opened up
+trusts {me}
+stood up for {her}
+defended {her}
+protected {her}
+saved {her}
+helped {her}
+took care of {her}
+came back for {her}
+was there for {her}
+gave {her} the key
+gave {her} a key
+brought {her} flowers
+bought {her} flowers
+picked {her} up from work
+said i love you
+said he loves {her}
+{me} paid the rent
+{me} paid her rent
+{me} covered the rent
+forgave {me}
+forgives {me}
+
+## trust -
+{me} lied
+lies to {her}
+{me} got caught lying
+broke his promise
+broke the promise
+broke his word
+stood {her} up
+forgot her birthday
+forgot the date
+{me} came home late
+{me} didn't come home
+{me} didn't call
+{me} didn't show up
+went through her phone
+read her texts
+read her diary
+found his messages
+found the messages
+found the texts
+{her} found out about it
+found out about the affair
+{me} snuck out
+{me} sneaked out
+betrayed {her}
+told her secret
+hid it from {her}
+yelled at {her}
+walked out on {her}
+stole from {her}
+cheated on {her}
+
+## jealousy +
+{me} kissed {other}
+{me} kisses {other}
+{me} fucked {other}
+{me} fucks {other}
+{me} slept with {other}
+{me} sleeps with {other}
+{me} went home with {other}
+{me} flirted with {other}
+{me} flirts with {other}
+{me} danced with {other}
+{me} dances with {other}
+{me} went out with {other}
+{me} made out with {other}
+{me} cuddled with {other}
+{me} chose {other}
+{me} picked {other}
+{me} texted {other}
+{me} bought {other}
+{me} praised {other}
+{me} is with {other}
+{me} was with {other}
+night with {other}
+with another woman
+kissed another woman
+fucked another woman
+flirted with another woman
+flirted with the waitress
+flirted with someone else
+his ex called
+his ex texted
+met his ex
+saw his ex
+ignored {her}
+ignores {her}
+found her lipstick
+found lipstick
+smelled perfume
+smells of perfume
+got jealous
+is jealous
+was jealous
+gets jealous
+said the wrong name
+moaned the wrong name
+
+## jealousy -
+chose {her}
+picked {her} over
+only wants {her}
+only wants you
+only loves {her}
+said she's the only one
+blocked his ex
+deleted her number
+sent {other} home
+sent {other} away
+asked {her} out
+took {her} out
+date night
+asked {her} to move in
+asked {her} to marry
+proposed to {her}
+gave {her} a ring
+
+## guilt +
+{her} cheated
+{her} lied
+{her} kept it from {me}
+hid it from {me}
+hides it from {me}
+{her} lied to {me}
+lied to her husband
+{her} cheated on {me}
+cheated on her husband
+went behind his back
+{her} slept with a client
+{her} fucked a client
+{her} met a client
+{her} saw a client
+{her} took the money
+took his money
+stole from {me}
+feels guilty
+felt guilty
+regrets it
+regretted it
+regrets everything
+{her} almost got caught
+{her} nearly got caught
+{her} got caught
+made him cry
+broke his heart
+missed the dinner
+forgot his birthday
+shouldn't have done it
+
+## guilt -
+{her} confessed
+{her} came clean
+{her} told {me} everything
+{her} told {me} the truth
+{her} apologi*
+forgave {her}
+forgives {her}
+said it's okay
+said it was okay
+doesn't regret it
+don't regret it
+quit the job
+gave the money back
+made it up to {me}

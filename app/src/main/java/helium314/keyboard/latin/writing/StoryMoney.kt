@@ -65,8 +65,10 @@ internal fun WritingToolsView.showStoryMoney(story: SceneStory) {
     if (story.prices.isEmpty() && spicyAllowed()) quick.addView(chip(context.getString(R.string.writing_story_price_starter), false) {
         change { it.copy(prices = parsePrices(resources.getStringArray(R.array.writing_story_prices).toList())) }
     }, flowParams())
+    requestChip(story)?.let { quick.addView(it, flowParams()) }
     content.addView(quick)
     showStoryClients(story)
+    showClientRequest(story)
 
     if (story.prices.isNotEmpty()) {
         val prices = FlowLayout(context)

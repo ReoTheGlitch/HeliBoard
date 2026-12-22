@@ -16,7 +16,8 @@ internal fun WritingToolsView.showConsequences(story: SceneStory) {
         Story.change(context, change)
         showTab(WritingToolsView.Tab.STORY)
     }
-    due.take(SHOWN).forEach { item ->
+    val shown = if (allDue) due else due.take(SHOWN)
+    shown.forEach { item ->
         val edit = { editStory(if (item.plan != null) StoryEditActivity.Kind.PLAN else StoryEditActivity.Kind.DEBT, item.index) }
         val flow = FlowLayout(context)
         flow.addView(message(nowText(item)).apply {
@@ -46,5 +47,9 @@ internal fun WritingToolsView.showConsequences(story: SceneStory) {
         }.apply { setOnLongClickListener { edit(); true } }, flowParams())
         content.addView(flow)
     }
-    if (due.size > SHOWN) content.addView(message(context.getString(R.string.writing_due_more, due.size - SHOWN)))
+    // the section it is in may be folded or hidden
+    if (due.size > shown.size) content.addView(message(context.getString(R.string.writing_due_more, due.size - shown.size)).apply {
+        setPadding(gap, gap * 2, gap, gap * 2)
+        setOnClickListener { feedback(it); allDue = true; showTab(WritingToolsView.Tab.STORY) }
+    })
 }

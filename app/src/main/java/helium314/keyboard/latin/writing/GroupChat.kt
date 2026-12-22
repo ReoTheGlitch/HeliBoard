@@ -138,6 +138,15 @@ internal fun WritingToolsView.insertSaid(text: String, hers: Boolean = true) {
     if (hers && GroupChat.said(context, group.speaker)) post { showTab(tab) }
 }
 
+/** puts in a line that only [name] can say: in a group chat she is the one who talks then */
+internal fun WritingToolsView.insertSaidBy(name: String, text: String) {
+    val state = Scenes.load(context)
+    val focus = state.scene?.partners?.indexOf(name) ?: -1
+    if (focus < 0 || !GroupChat.isOn(state.scene, Story.of(context, state.scene))) return insert(text)
+    if (focus != state.focus) Scenes.save(context, state.copy(focus = focus))
+    insertSaid(text)
+}
+
 /** who talks, on top of the tabs that put lines in; a tap on another one and all of it is hers */
 internal fun WritingToolsView.showSpeakers() {
     val state = Scenes.load(context)

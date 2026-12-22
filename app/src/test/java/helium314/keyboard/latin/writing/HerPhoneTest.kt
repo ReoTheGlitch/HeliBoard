@@ -89,6 +89,9 @@ class HerPhoneTest {
         assertEquals(setOf("mom"), HerPhone.relations("Mom", null))
         assertEquals(setOf("aunt"), HerPhone.relations("Aunt Lisa", null))
         assertEquals(emptySet(), HerPhone.relations("Mia", null))
+        assertEquals(setOf("sister"), HerPhone.relations("Big sister", null))
+        // without a card nothing says that she is grown up
+        assertEquals(emptySet(), HerPhone.relations("Little sister", null))
         // a man has no phone here
         assertNull(situation(fields = arrayOf("gender" to "Male")))
     }

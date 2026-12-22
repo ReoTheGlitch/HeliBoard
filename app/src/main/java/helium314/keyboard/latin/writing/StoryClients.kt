@@ -37,7 +37,7 @@ object Clients {
         val changed = story.copy(clients = story.clients.mapIndexed { i, c -> if (i == index) new else c })
         return changed.copy(payments = changed.payments.map {
             if (of(story, it.who) == old && of(changed, it.who) != new) it.copy(who = new.name) else it
-        })
+        }, request = story.request?.let { if (it.client.name == old.name) it.copy(client = new) else it })
     }
 
     /** without the last payment that is [payment], e.g. after a tap on the wrong client */
@@ -83,7 +83,9 @@ object Clients {
 
 /** the clients with what each usually pays and when he paid last, a tap adds that payment; then those who paid and are none yet */
 internal fun WritingToolsView.showStoryClients(story: SceneStory) {
-    val payers = Clients.payers(story)
+    // the one who asked for something is offered there, see showClientRequest
+    val asked = requestAnswer?.offered(story)?.name
+    val payers = Clients.payers(story).filter { it.name != asked }
     if (story.clients.isEmpty() && payers.isEmpty()) return
     val currency = Ledger.currency(context)
     fun show() = showTab(WritingToolsView.Tab.STORY)

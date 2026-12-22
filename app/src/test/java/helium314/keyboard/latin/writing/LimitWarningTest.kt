@@ -46,8 +46,9 @@ class LimitWarningTest {
         assertEquals(null, shown())
         type("let's do anal")
         assertEquals("⚠ Mia: no anal", shown())
-        // a tap hides it for this text
-        strip.findViewWithTag<TextView>(LimitWarning.TAG).performClick()
+        // a tap offers to hide it for this text
+        tap(LimitWarning.TAG)
+        tap(LimitWarning.TAG_HIDE)
         type("let's do anal now")
         assertEquals(null, shown())
         type("let's do anal now and choke me")
@@ -71,6 +72,46 @@ class LimitWarningTest {
         WritingLock.panic(latinIME.prefs())
         type("anal?")
         assertEquals(null, shown())
+    }
+
+    private fun tap(tag: String) = strip.findViewWithTag<TextView>(tag).performClick()
+
+    @Test fun phraseIsFine() {
+        Robolectric.buildActivity(Activity::class.java).setup().get().setContentView(strip)
+        shadowOf(Looper.getMainLooper()).idle()
+        val mia = Partner(name = "Mia", apps = listOf("chat"), limits = "no needles, no choking")
+        val dana = Partner(name = "Dana", apps = listOf("other"), limits = "no needles")
+        Partners.save(latinIME, mia)
+        Partners.save(latinIME, dana)
+        type("my sewing needles")
+        assertEquals("⚠ Mia: no needles", shown())
+        // the next word came while it is shown
+        type("my sewing needles broke")
+        tap(LimitWarning.TAG)
+        assertEquals("✓ Fine: “needles broke”", strip.findViewWithTag<TextView>(LimitWarning.TAG_FINE).text.toString())
+        tap(LimitWarning.TAG_FINE)
+        assertEquals(0, strip.childCount)
+        assertEquals(mia.copy(fine = listOf("needles broke")), Partners.get(latinIME, mia.id))
+        type("my sewing needles broke again")
+        assertEquals(null, shown())
+        // other words in the same text, and for the other partner
+        type("my sewing needles broke, but needles in you")
+        assertEquals("⚠ Mia: no needles", shown())
+        warning.reset()
+        type("needles broke", "other")
+        assertEquals("⚠ Dana: no needles", shown())
+        // never for someone under 18
+        warning.reset()
+        type("choke sixteen")
+        tap(LimitWarning.TAG)
+        assertEquals(null, strip.findViewWithTag(LimitWarning.TAG_FINE))
+        tap(LimitWarning.TAG_HIDE)
+        assertEquals(true, AdultsOnly.saysUnderage("needles broke, she is 16"))
+        // locked meanwhile: no names or phrases
+        type("needles again")
+        WritingLock.panic(latinIME.prefs())
+        tap(LimitWarning.TAG)
+        assertEquals(0, strip.childCount)
     }
 
     @Test fun goesWithPanic() {

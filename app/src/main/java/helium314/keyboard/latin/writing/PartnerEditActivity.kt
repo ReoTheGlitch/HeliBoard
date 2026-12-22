@@ -41,6 +41,8 @@ class PartnerEditActivity : Activity() {
     private lateinit var notesField: EditText
     private lateinit var countsView: TextView
     private val scenes = mutableListOf<String>()
+    /** the phrases without a limit warning when she was opened, and whether they still are */
+    private val fine = LinkedHashMap<String, Boolean>()
     private val openGroups = mutableSetOf<String>()
     private var allLimits = false
 
@@ -68,6 +70,7 @@ class PartnerEditActivity : Activity() {
         likesField = field(R.string.writing_partner_likes, partner.likes, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, multiLine = true)
         limitsField = field(R.string.writing_partner_limits, partner.limits, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, multiLine = true)
         limitOptions()
+        fineOptions()
         sceneOptions()
         recapField = field(R.string.writing_partner_recap, partner.recap, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, multiLine = true)
         notesField = field(R.string.writing_partner_notes, partner.notes, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, multiLine = true)
@@ -142,6 +145,21 @@ class PartnerEditActivity : Activity() {
         })
     }
     private var refillLimits: () -> Unit = {}
+
+    /** the phrases the limit warning was told are fine, see [LimitWarning]; a tap takes one away (and back until she is left) */
+    private fun fineOptions() {
+        partner.fine.forEach { fine[it] = true }
+        if (fine.isEmpty()) return
+        form.addView(editorLabel(getString(R.string.writing_partner_fine)))
+        val flow = WrapLayout(this).also { form.addView(it) }
+        fine.keys.toList().forEach { phrase ->
+            flow.addView(editorChip("“$phrase”", true) { chip ->
+                val on = fine[phrase] != true
+                fine[phrase] = on
+                markChip(chip, on)
+            })
+        }
+    }
 
     /** the scenes of the sounds tab, tapped to say they run with her */
     private fun sceneOptions() {
@@ -226,6 +244,7 @@ class PartnerEditActivity : Activity() {
         notes = notesField.text.toString().trim(),
         petNames = petNamesField.text.toString().trim(),
         callsMe = callsMeField.text.toString().trim(),
+        fine = fine.filterValues { it }.keys.toList(),
     )
 
     /** going back keeps the changes; asks when they can't be saved */
@@ -239,16 +258,19 @@ class PartnerEditActivity : Activity() {
     /** false when there is no space for it */
     private fun save(): Boolean {
         if (deleted || !::notesField.isInitialized) return true // or locked, nothing was shown
-        val p = current()
+        var p = current()
         if (p == base) return true
+        val fineHere = p.fine
         val empty = p.name.isEmpty() && p.likes.isEmpty() && p.limits.isEmpty() && p.recap.isEmpty() && p.notes.isEmpty() &&
             p.petNames.isEmpty() && p.callsMe.isEmpty() && p.kinks.isEmpty() && p.style.isEmpty() && p.scenes.isEmpty()
         if (empty && isNew) return true // nothing to keep
         val stored = if (isNew) null else Partners.get(this, p.id)
+        // and those said to be fine while she was open here
+        if (stored != null) p = p.copy(fine = p.fine + stored.fine.filter { it !in fine })
         if (stored != null && stored == p.copy(updated = stored.updated)) return true // unchanged
         partner = p.copy(name = p.name.ifEmpty { getString(R.string.writing_partner_new) }, updated = System.currentTimeMillis())
         if (!WritingFiles.saved { Partners.save(this, partner) }) return false
-        base = partner
+        base = partner.copy(fine = fineHere)
         isNew = false
         intent.putExtra(EXTRA_ID, partner.id) // after the PIN she opens again, not another new one
         Names.learn(this, listOf(partner.name))

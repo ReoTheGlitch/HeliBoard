@@ -103,8 +103,11 @@ object HerPhone {
         fun of(text: String) = RELATION_WORDS.filterValues { it.matches(text.trim().replace('’', '\'')) }.keys
         val said = card?.let { HerVoice.items(it, "relationship") }.orEmpty()
         return if (said.isNotEmpty()) said.flatMapTo(LinkedHashSet()) { of(it) }
+            // a name alone does not say that a younger one is grown up, a card does
+            else if (YOUNGER.containsMatchIn(name)) emptySet()
             else of(name).ifEmpty { of(name.trim().substringBefore(' ')) }.filterTo(LinkedHashSet()) { it in FAMILY }
     }
+    private val YOUNGER = Regex("\\b(younger|little|baby|kid)\\b", RegexOption.IGNORE_CASE)
     private val FAMILY = setOf("mom", "stepmom", "sister", "aunt")
 
     private val SHARED = Regex("\\bhot-?wif\\w*|\\bcuck\\w*|\\b(shared|sharing)\\b|\\bbull\\b", RegexOption.IGNORE_CASE)
@@ -410,8 +413,8 @@ object HerPhone {
 
     /** the story, what of it is due and the part of the day (a night belongs to the day before) */
     private fun stateOf(story: SceneStory, now: Long): String {
-        // whose turn it is changes with each line in a group, the message can stay
-        val hash = Story.toJson(mapOf("" to story.copy(turns = emptyList(), groupChat = false))).toString().hashCode()
+        // whose turn it is (and with it the meters) changes with each line in a group, the message can stay
+        val hash = Story.toJson(mapOf("" to story.copy(turns = emptyList(), groupChat = false, feelings = Feelings(), request = null))).toString().hashCode()
         val day = Calendar.getInstance().apply { timeInMillis = now - 5 * HOUR }
         return "$hash|${Consequences.now(story, now).map { (if (it.plan != null) "p" else "d") + it.index }}|${day[Calendar.YEAR]}-${day[Calendar.DAY_OF_YEAR]}|${dayPart(now)}"
     }
@@ -447,10 +450,14 @@ object HerPhone {
     }
 }
 
+/** the message she could send now, null when there is none */
+internal fun WritingToolsView.herPhoneText(state: Scenes.State, story: SceneStory) = HerPhone.message(context, state, story, packageName(), spicyAllowed())
+    ?.let { (her, message) -> her to message.copy(text = HerTexting.apply(HerVoice.card(her, Cards.load(context)), message.text, locale(), message.hot)) }
+
 /** the message she could send now: a tap puts it in, 🎲 gives another one, and with the AI ideas to answer it */
 internal fun WritingToolsView.showHerPhone(state: Scenes.State, story: SceneStory) {
-    val (her, message) = HerPhone.message(context, state, story, packageName(), spicyAllowed()) ?: return
-    val text = HerTexting.apply(HerVoice.card(her, Cards.load(context)), message.text, locale(), message.hot)
+    val (her, message) = herPhoneText(state, story) ?: return
+    val text = message.text
     heading(R.string.writing_her_phone)
     val flow = FlowLayout(context)
     flow.addView(chip("📱 $her: $text", false, wrap = true) { insertSaid(text) }, flowParams())
