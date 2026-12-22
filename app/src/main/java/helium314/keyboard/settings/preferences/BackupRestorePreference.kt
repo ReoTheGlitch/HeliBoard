@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.preferences
 
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.SharedPreferences
+import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
 import androidx.activity.compose.ManagedActivityResultLauncher
@@ -17,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import helium314.keyboard.dictionarypack.DictionaryPackConstants
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.emoji.GifDownloader
 import helium314.keyboard.keyboard.emoji.SupportedEmojis
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.FileUtils
@@ -167,7 +170,8 @@ private fun backupLauncher(onError: (String) -> Unit): ManagedActivityResultLaun
 private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLauncher<Intent, ActivityResult> {
     val ctx = LocalContext.current
     return filePicker { uri ->
-        val wait = CountDownLatch(1)
+        // unpacking can take long, and the main thread must not wait for it
+        val progress = AlertDialog.Builder(ctx).setMessage(R.string.restore_in_progress).setCancelable(false).show()
         ExecutorUtils.getBackgroundExecutor(ExecutorUtils.KEYBOARD).execute {
             val restoredDb = ctx.getDatabasePath(Database.NAME + "_restored")
             val oldPrefs = ctx.prefs().all.toMap()
@@ -176,7 +180,24 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
             val deviceProtectedFilesDir = DeviceProtectedUtils.getFilesDir(ctx)
             val filesDir2 = File(filesDir.absolutePath + "2")
             val deviceProtectedFilesDir2 = File(deviceProtectedFilesDir.absolutePath + "2")
-            filesDir.renameTo(filesDir2)
+            // left when a restore was interrupted
+            if (filesDir2.exists()) {
+                moveMissingFiles(filesDir2, filesDir)
+                filesDir2.deleteRecursively()
+            }
+            GifDownloader.stop()
+            val moved = mutableListOf<Pair<File, File>>()
+            if (!filesDir.renameTo(filesDir2)) {
+                Log.w("AdvancedScreen", "can't set the current files aside, not restoring")
+                onError("r files")
+                Handler(Looper.getMainLooper()).post { runCatching { progress.dismiss() } }
+                return@execute
+            }
+            // this can be large, is not in the backup, and its index is in use
+            val gifLibrary = File(filesDir, GIF_LIBRARY_DIR)
+            val gifLibrary2 = File(filesDir2, GIF_LIBRARY_DIR)
+            filesDir.mkdirs()
+            gifLibrary2.renameTo(gifLibrary)
             deviceProtectedFilesDir.renameTo(deviceProtectedFilesDir2)
             try {
                 var anyMatch = false
@@ -226,29 +247,17 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
                 Database.copyFromDb(restoredDb, ctx)
                 // files that are not in the backup are kept: the files of clips that were here before (the history is
                 // merged with the backup), writing tools, sticker packs and saved GIFs
-                filesDir2.walk().filter { it.isFile }.forEach {
-                    val target = File(filesDir, it.relativeTo(filesDir2).path)
-                    if (!target.exists()) {
-                        target.parentFile?.mkdirs()
-                        it.copyTo(target)
-                    }
-                }
+                moveMissingFiles(filesDir2, filesDir, moved)
                 // a retention time from the backup must not remove the restored clips, back to the default (no limit)
                 ctx.prefs().edit { remove(Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME) }
-                filesDir2.deleteRecursively()
                 // files that are not in the backup are kept (e.g. dictionaries added after the backup was made)
-                deviceProtectedFilesDir2.walk().filter { it.isFile }.forEach {
-                    val target = File(deviceProtectedFilesDir, it.relativeTo(deviceProtectedFilesDir2).path)
-                    if (!target.exists()) {
-                        target.parentFile?.mkdirs()
-                        it.copyTo(target)
-                    }
-                }
+                moveMissingFiles(deviceProtectedFilesDir2, deviceProtectedFilesDir, moved)
+                filesDir2.deleteRecursively()
                 deviceProtectedFilesDir2.deleteRecursively()
-                if (Looper.myLooper() == null)
-                    Looper.prepare()
-                Toast.makeText(ctx, ctx.getString(R.string.backup_restored), Toast.LENGTH_LONG).show()
+                Handler(Looper.getMainLooper()).post { Toast.makeText(ctx, R.string.backup_restored, Toast.LENGTH_LONG).show() }
             } catch (t: Throwable) {
+                moved.asReversed().forEach { (from, to) -> to.renameTo(from) }
+                gifLibrary.renameTo(gifLibrary2)
                 filesDir.deleteRecursively()
                 filesDir2.renameTo(filesDir)
                 deviceProtectedFilesDir.deleteRecursively()
@@ -282,21 +291,22 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
                 onError("r" + t.message)
                 Log.w("AdvancedScreen", "error during restore", t)
             } finally {
-                wait.countDown()
+                Handler(Looper.getMainLooper()).post {
+                    runCatching { progress.dismiss() } // the settings may be closed already
+                    checkVersionUpgrade(ctx)
+                    transferOldPinnedClips(ctx)
+                    Settings.getInstance().startListener()
+                    SubtypeSettings.reloadEnabledSubtypes(ctx)
+                    val newDictBroadcast = Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION)
+                    ctx.getActivity()?.sendBroadcast(newDictBroadcast)
+                    LayoutUtilsCustom.onLayoutFileChanged()
+                    LayoutUtilsCustom.removeMissingLayouts(ctx)
+                    (ctx.getActivity() as? SettingsActivity)?.prefChanged()
+                    SupportedEmojis.load(ctx)
+                    KeyboardSwitcher.getInstance().setThemeNeedsReload()
+                }
             }
         }
-        wait.await()
-        checkVersionUpgrade(ctx)
-        transferOldPinnedClips(ctx)
-        Settings.getInstance().startListener()
-        SubtypeSettings.reloadEnabledSubtypes(ctx)
-        val newDictBroadcast = Intent(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION)
-        ctx.getActivity()?.sendBroadcast(newDictBroadcast)
-        LayoutUtilsCustom.onLayoutFileChanged()
-        LayoutUtilsCustom.removeMissingLayouts(ctx)
-        (ctx.getActivity() as? SettingsActivity)?.prefChanged()
-        SupportedEmojis.load(ctx)
-        KeyboardSwitcher.getInstance().setThemeNeedsReload()
     }
 }
 
@@ -353,6 +363,22 @@ private fun restoreEntryToDir(zip: ZipInputStream, baseDir: File, entryName: Str
     ) return false
     FileUtils.copyStreamToNewFile(zip, file)
     return true
+}
+
+private const val GIF_LIBRARY_DIR = "gif_library"
+
+/**
+ * Moves the files of [from] that are not in [to]. The files are on the same storage, so this is fast and needs no space.
+ * What was moved is added to [moved] (from, to), so it can be moved back.
+ */
+internal fun moveMissingFiles(from: File, to: File, moved: MutableList<Pair<File, File>> = mutableListOf()) {
+    from.walk().filter { it.isFile }.toList().forEach {
+        val target = File(to, it.relativeTo(from).path)
+        if (target.exists()) return@forEach
+        target.parentFile?.mkdirs()
+        if (it.renameTo(target)) moved.add(it to target)
+        else it.copyTo(target)
+    }
 }
 
 private const val PREFS_FILE_NAME = "preferences.json"

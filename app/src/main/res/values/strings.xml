@@ -358,6 +358,8 @@ Import adds the clips you don\'t have yet and moves clips into the folders given
     <!-- Message when the library checksum doesn't match -->
     <string name="checksum_mismatch_message">Unknown library file. Are you sure you got it from a trusted source and it is for \'%s\'?</string>
     <!-- Button text for loading gesture library -->
+    <!-- Message while a backup is restored -->
+    <string name="restore_in_progress">Restoring the backup…</string>
     <string name="load_gesture_library_button_load">Load library</string>
     <!-- Button text for deleting gesture library -->
     <string name="load_gesture_library_button_delete">Delete library</string>
