@@ -42,7 +42,8 @@ internal object GifSource {
     enum class Terms { TRENDING, CATEGORIES, RELATED, AUTOCOMPLETE }
 
     /**
-     * a page of [kind], trending for an empty [query]; [remember] is false in incognito mode: nothing is written then.
+     * a page of [kind], trending for an empty [query]; [remember] is false in incognito mode: nothing is written then,
+     * and neither when the user turned the library off.
      * Throws [GifKeyException] when the key is not accepted, and the error when nothing could be found.
      */
     fun load(context: Context, provider: GifProvider, key: String, kind: GifKind, query: String, page: Int, customerId: String,
@@ -57,7 +58,7 @@ internal object GifSource {
             if (paused(provider)) throw GifRateLimitException()
             count(library, provider)
             val result = provider.load(key, kind, query, page, customerId)
-            if (remember && library != null) runCatching {
+            if (remember && library != null && GifLibrary.enabled(context)) runCatching {
                 library.add(provider, result.results, query)
                 library.putResponse(cacheKey, JsonArray(result.results.map { JsonPrimitive(it.id) }).toString(), result.hasMore)
             }.onFailure { GifLibrary.log("keeping the answer failed", it) }

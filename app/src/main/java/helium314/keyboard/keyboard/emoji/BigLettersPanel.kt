@@ -87,8 +87,12 @@ internal class BigLettersPanel(context: Context, attrs: AttributeSet?) : LinearL
         inputKeyboard = ClipboardInputKeyboard(context, findViewById<MainKeyboardView>(R.id.big_letters_keyboard)).apply {
             onText = { text.append(it); showText() }
             onDelete = {
-                if (text.isNotEmpty()) text.setLength(text.length - Character.charCount(Character.codePointBefore(text, text.length)))
-                showText()
+                // with nothing typed here it deletes in the app, to correct what was inserted
+                if (text.isEmpty()) listener.onCodeInput(KeyCode.DELETE, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+                else {
+                    text.setLength(text.length - Character.charCount(Character.codePointBefore(text, text.length)))
+                    showText()
+                }
             }
             onEnter = {
                 if (text.isEmpty()) listener.onCodeInput(Constants.CODE_ENTER, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)

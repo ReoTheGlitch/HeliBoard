@@ -17,4 +17,13 @@
             android:layout_height="match_parent"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             android:orientation="vertical" />
+    <TextView
+            android:id="@+id/emoji_page_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:padding="24dp"
+            android:textSize="15sp"
+            android:text="@string/emoji_favorites_empty"
+            android:visibility="gone" />
 </FrameLayout>

@@ -358,6 +358,8 @@ Import adds the clips you don\'t have yet and moves clips into the folders given
     <string name="button_backup">Backup</string>
     <!-- restore button -->
     <string name="button_restore">Restore</string>
+    <!-- Message while a backup is restored -->
+    <string name="restore_in_progress">Restoring the backup…</string>
     <!-- Message when backup is restored successfully -->
     <string name="backup_restored">Backup restored</string>
     <!-- Preferences item for format for timestamp keycode -->
@@ -378,8 +380,6 @@ Import adds the clips you don\'t have yet and moves clips into the folders given
     <!-- Message when the library checksum doesn't match -->
     <string name="checksum_mismatch_message">Unknown library file. Are you sure you got it from a trusted source and it is for \'%s\'?</string>
     <!-- Button text for loading gesture library -->
-    <!-- Message while a backup is restored -->
-    <string name="restore_in_progress">Restoring the backup…</string>
     <string name="load_gesture_library_button_load">Load library</string>
     <!-- Button text for deleting gesture library -->
     <string name="load_gesture_library_button_delete">Delete library</string>
@@ -552,6 +552,8 @@ Import adds the clips you don\'t have yet and moves clips into the folders given
     <string name="custom_emoji_font">Set custom emoji font from file</string>
     <!-- Message when clearing recent emojis by long pressing the recents tab icon -->
     <string name="recent_emojis_cleared">Cleared recent emojis</string>
+    <!-- Message after long pressing the recents tab icon, before anything is cleared -->
+    <string name="recent_emojis_clear_again">Hold again to clear all recent and most used emojis</string>
     <!-- Description for English (UK) keyboard subtype
          (UK) should be an abbreviation of United Kingdom. -->
     <string name="subtype_en_GB">English (UK)</string>
@@ -1123,6 +1125,8 @@ New dictionary:
     <string name="toast_msg_clipboard_copy">Content copied</string>
     <!-- Toast after an emoji was added to the favorites with the star in the long-press menu of a recent emoji -->
     <string name="emoji_favorite_added">Added to favorites ★</string>
+    <!-- Shown on the favorites page of the emoji view when it is empty -->
+    <string name="emoji_favorites_empty">Hold an emoji on the recents page and tap ★ to add it here</string>
     <!-- Toast when the favorite emojis can not take more emojis -->
     <string name="emoji_favorites_full">Too many favorites, remove some first</string>
     <!-- Title of the setting to customize icons for keyboard and toolbar keys -->
@@ -1847,6 +1851,7 @@ New dictionary:
     <string name="gif_saved_empty">Long-press a GIF or sticker to save it here, or add your own images with +. Long-press a saved one to remove it.</string>
     <string name="gif_saved">Saved</string>
     <string name="gif_removed">Removed</string>
+    <string name="content_not_accepted">This app does not accept this kind of picture here</string>
     <string name="gif_imported">Images added: %d</string>
     <!-- About: licences of the data used by the writing tools and dictionaries -->
     <string name="data_licenses">Data licences</string>
@@ -1920,10 +1925,10 @@ New dictionary:
     <string name="voice_open_settings">Open voice settings</string>
     <string name="voice_no_permission">The keyboard needs the microphone for voice typing</string>
     <string name="voice_allow_microphone">Allow microphone</string>
+    <string name="voice_microphone_settings">Tap Permissions, then allow the microphone</string>
     <string name="voice_mic_failed">The microphone can\'t be used now</string>
     <string name="voice_failed">Voice typing failed: the model could not be loaded</string>
     <string name="voice_cancel">Cancel</string>
     <string name="voice_stop">Stop</string>
     <!-- new strings should go above the section for gesture data gathering -->
-    <string name="voice_microphone_settings">Tap Permissions, then allow the microphone</string>
 </resources>

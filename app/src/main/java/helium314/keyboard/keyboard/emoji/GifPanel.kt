@@ -233,7 +233,12 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         // trending ones that were loaded a short time ago are shown again right away
         val keepShown = !tab.isLocal && shownQuery.isEmpty() && shownTab == tab && shownProvider == provider
             && items.isNotEmpty() && System.currentTimeMillis() - trendingLoadedAt < TRENDING_KEEP_MILLIS
-        if (keepShown) setStatus("") else reload()
+        if (keepShown) {
+            setStatus("")
+            adapter.notifyDataSetChanged() // pictures that were still loading when the panel was closed
+            val p = provider
+            if (headerTerms.isEmpty() && p != null) loadTerms(p, p.key(prefs), tab.kind!!, "")
+        } else reload()
         isVisible = true
         GifDownloader.start(context) // what was not downloaded last time
     }

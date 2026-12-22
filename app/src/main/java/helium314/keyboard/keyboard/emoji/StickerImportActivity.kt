@@ -23,10 +23,12 @@ import helium314.keyboard.latin.utils.Log
  */
 class StickerImportActivity : Activity() {
     private var dialog: AlertDialog? = null
+    private var picking = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState != null) return
+        // the file picker is open, its answer comes to onActivityResult; anything else starts again
+        if (savedInstanceState?.getBoolean(STATE_PICKING) == true) return
         val data = intent.data
         val shared = if (intent.action == Intent.ACTION_SEND) intentStream() else null
         when {
@@ -36,6 +38,11 @@ class StickerImportActivity : Activity() {
             shared != null -> importPack(shared)
             else -> showChoices()
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_PICKING, picking)
     }
 
     override fun onDestroy() {
@@ -81,6 +88,7 @@ class StickerImportActivity : Activity() {
         if (mimeTypes != null) intent.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
         try {
             startActivityForResult(intent, request)
+            picking = true
         } catch (e: Exception) {
             Log.w(TAG, "no file picker", e)
             finish()
@@ -161,6 +169,7 @@ class StickerImportActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        picking = false
         if (resultCode != RESULT_OK || data == null) {
             finish()
             return
@@ -194,6 +203,7 @@ class StickerImportActivity : Activity() {
 
     companion object {
         private const val TAG = "StickerImport"
+        private const val STATE_PICKING = "picking"
         private const val REQUEST_IMAGES = 1
         private const val REQUEST_PACK = 2
         private const val MAX_SIZE = 15 * 1024 * 1024

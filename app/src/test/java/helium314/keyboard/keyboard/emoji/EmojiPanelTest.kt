@@ -143,7 +143,10 @@ class EmojiPanelTest {
 
         // clearing the recents (long-press on the recents tab) also clears the most used row
         clickTab(EmojiCategory.Category.SMILEYS)
-        EmojiPalettesView::class.java.getDeclaredMethod("clearRecentKeys").apply { isAccessible = true }.invoke(view)
+        val clear = EmojiPalettesView::class.java.getDeclaredMethod("clearRecentKeys").apply { isAccessible = true }
+        clear.invoke(view)
+        assertTrue(EmojiUsage.getCounts().isNotEmpty(), "it only asks the first time")
+        clear.invoke(view)
         assertTrue(EmojiUsage.getCounts().isEmpty())
         assertEquals(View.GONE, row.visibility)
 

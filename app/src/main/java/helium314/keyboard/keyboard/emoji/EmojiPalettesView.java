@@ -16,6 +16,7 @@ import android.content.res.TypedArray;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
 import android.os.Build;
+import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -24,6 +25,7 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -140,6 +142,13 @@ public final class EmojiPalettesView extends LinearLayout
                 EmojiCategory.Category.getEntries().get((int) holder.mCategoryId),
                 EmojiPalettesView.this
             ));
+
+            // an empty favorites page tells how to add some
+            final TextView empty = holder.itemView.findViewById(R.id.emoji_page_empty);
+            final boolean isEmpty = holder.mCategoryId == EmojiCategory.Category.FAVORITES.ordinal()
+                    && getFavoritesKeyboard().getSortedKeys().isEmpty();
+            empty.setTextColor(mColors.get(ColorType.KEY_TEXT));
+            empty.setVisibility(isEmpty ? VISIBLE : GONE);
 
             if (! mInitialized) {
                 recyclerView.scrollToPosition(mEmojiCategory.getCurrentCategoryPageId());
@@ -414,8 +423,19 @@ public final class EmojiPalettesView extends LinearLayout
         return mEmojiCategory.getKeyboard(EmojiCategory.Category.FAVORITES, 0);
     }
 
+    private static final long CONFIRM_CLEAR_MILLIS = 5000;
+    private long mAskedClearRecentsAt = 0;
+
     private void clearRecentKeys() {
         if (RecentEmojis.get().isEmpty() && EmojiUsage.getCounts().isEmpty()) return;
+        // there is no undo, so it has to be done twice
+        final long now = SystemClock.elapsedRealtime();
+        if (mAskedClearRecentsAt == 0 || now - mAskedClearRecentsAt > CONFIRM_CLEAR_MILLIS) {
+            mAskedClearRecentsAt = now;
+            KeyboardSwitcher.getInstance().showToast(getResources().getString(R.string.recent_emojis_clear_again), false);
+            return;
+        }
+        mAskedClearRecentsAt = 0;
         RecentEmojis.clear();
         EmojiUsage.clear(); // the user wants the history gone, the most used row is history too
         updateMostUsedRow();
