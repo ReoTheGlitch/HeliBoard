@@ -20,6 +20,9 @@ data class Price(val service: String, val amount: Double)
 /** money that was paid: [who] paid [amount] for [what], [time] as the user wrote it */
 data class Payment(val who: String, val amount: Double, val what: String, val time: String = "")
 
+/** someone who pays: what he [likes], and what he usually pays ([amount], 0 when not known) for which [service], see [Clients] */
+data class Client(val name: String, val likes: String = "", val service: String = "", val amount: Double = 0.0, val notes: String = "")
+
 /**
  * money owed, like the rent, [due] as the user wrote it, or a [goal] to save for. [part] is what was taken for it from
  * the money earned in the story, see [Ledger.cash]
@@ -53,6 +56,8 @@ data class SceneStory(
     val turns: List<String> = emptyList(),
     /** what was paid for debts that were removed, it is not in hand any more */
     val spent: Double = 0.0,
+    /** the people who pay, in the order they were added */
+    val clients: List<Client> = emptyList(),
 )
 
 /**
@@ -122,6 +127,7 @@ object Story {
             secrets = story.secrets.map { s -> s.copy(knownBy = s.knownBy.map { name(it) }.distinct()) },
             payments = story.payments.map { it.copy(who = name(it.who)) },
             turns = story.turns.map { name(it) },
+            clients = story.clients.map { it.copy(name = name(it.name)) },
         )
     }
 
@@ -136,7 +142,7 @@ object Story {
 
     /**
      * a short recap to paste, e.g. "So far: she let him in → they kissed. Mia: in the kitchen, wearing robe, bra off."
-     * with the [last] events and where the people are and what they wear
+     * with the [last] events, where the people are, what they wear and who of them is a client
      */
     fun recapText(scene: Scene?, story: SceneStory, last: Int = 5): String {
         val parts = mutableListOf<String>()
@@ -150,6 +156,8 @@ object Story {
             clothes.filter { !it.on }.takeIf { it.isNotEmpty() }?.let { off -> about.add(off.joinToString(", ") { it.item } + " off") }
             if (about.isNotEmpty()) parts.add("$name: " + about.joinToString(", ") + ".")
         }
+        // only those who are there or in what happened
+        Clients.relevant(story, people(scene, story), events.joinToString("\n")).forEach { parts.add(Clients.about(story, it)) }
         return parts.joinToString(" ")
     }
 
@@ -197,6 +205,9 @@ object Story {
         .put("timeline", JSONArray(story.timeline.map { JSONObject().put("time", it.time).put("text", it.text).put("done", it.done) }))
         .put("turns", JSONArray(story.turns))
         .put("spent", story.spent)
+        .put("clients", JSONArray(story.clients.map {
+            JSONObject().put("name", it.name).put("likes", it.likes).put("service", it.service).put("amount", it.amount).put("notes", it.notes)
+        }))
 
     /** every field may be missing or odd: older files, or one changed by hand */
     private class Reader(private val broken: () -> Unit) {
@@ -218,6 +229,9 @@ object Story {
             timeline = objects(o, "timeline") { Plan(text(it, "time"), text(it, "text"), it.optBoolean("done")) },
             turns = strings(o, "turns"),
             spent = number(o, "spent").coerceAtLeast(0.0),
+            clients = objects(o, "clients") {
+                Client(text(it, "name"), text(it, "likes"), text(it, "service"), number(it, "amount").coerceAtLeast(0.0), text(it, "notes"))
+            },
         )
 
         /** the object [key] as a map, without what [read] gives null for */

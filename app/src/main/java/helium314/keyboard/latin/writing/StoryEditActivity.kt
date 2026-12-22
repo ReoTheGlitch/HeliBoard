@@ -16,9 +16,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** adds or changes one thing of the story of a scene: an event, a piece of clothing, a place, a secret or money */
+/** adds or changes one thing of the story of a scene: an event, a piece of clothing, a place, a secret, money or a client */
 class StoryEditActivity : Activity() {
-    enum class Kind { EVENT, CLOTHING, PLACE, SECRET, PRICE, PAYMENT, DEBT, GOAL, PLAN }
+    enum class Kind { EVENT, CLOTHING, PLACE, SECRET, PRICE, PAYMENT, DEBT, GOAL, PLAN, CLIENT }
 
     private lateinit var kind: Kind
     private lateinit var sceneId: String
@@ -89,7 +89,7 @@ class StoryEditActivity : Activity() {
                 val old = story.payments.getOrNull(index)
                 exists = old != null
                 title(R.string.writing_story_payment_title)
-                field(getString(R.string.writing_story_who_paid), old?.who.takeIf { restore })
+                field(getString(R.string.writing_story_who_paid), (old?.who ?: person).takeIf { restore })
                 field(getString(R.string.writing_story_amount), old?.amount?.let { amountText(it) }.takeIf { restore }, number = true)
                 field(getString(R.string.writing_story_for_what), (old?.what ?: prefill).takeIf { restore })
                 field(getString(R.string.writing_story_when), (old?.time ?: now()).takeIf { restore })
@@ -111,6 +111,22 @@ class StoryEditActivity : Activity() {
                 field(getString(R.string.writing_story_plan_time), old?.time.takeIf { restore })
                 field(getString(R.string.writing_story_plan_text), old?.text.takeIf { restore })
                 check(getString(R.string.writing_story_plan_done), old?.done ?: false)
+            }
+            Kind.CLIENT -> {
+                val old = story.clients.getOrNull(index)
+                exists = old != null
+                title(R.string.writing_client_title)
+                old?.let { client ->
+                    val payments = Clients.payments(story, client)
+                    if (payments.isNotEmpty()) form.addView(editorHelp(listOf(getString(R.string.writing_client_paid_so_far,
+                        Ledger.format(Clients.total(story, client), Ledger.currency(this)), payments.size), payments.last().time)
+                        .filter { it.isNotBlank() }.joinToString(" · ")))
+                }
+                field(getString(R.string.writing_client_name), old?.name.takeIf { restore })
+                field(getString(R.string.writing_client_likes), old?.likes.takeIf { restore }, multiLine = true)
+                field(getString(R.string.writing_client_service), old?.service.takeIf { restore })
+                field(getString(R.string.writing_client_amount), old?.amount?.takeIf { it > 0 }?.let { amountText(it) }.takeIf { restore }, number = true)
+                field(getString(R.string.writing_client_notes), old?.notes.takeIf { restore }, multiLine = true)
             }
         }
         val save = EditorAction(getString(R.string.writing_save), primary = true) { if (save()) { cancelled = true; finish() } }
@@ -221,6 +237,22 @@ class StoryEditActivity : Activity() {
                 val plan = Plan(first, text(1), checks[0].isChecked)
                 Story.update(this, sceneId) { it.copy(timeline = it.timeline.with(index, plan)) }
             }
+            Kind.CLIENT -> {
+                if (first.isEmpty()) return missing(0)
+                val amount = if (text(3).isEmpty()) 0.0 else amount(3) ?: return false
+                val client = Client(first, text(1), text(2), maxOf(0.0, amount), text(4))
+                if (Clients.saysUnderage(client)) {
+                    Toast.makeText(this, R.string.writing_card_adults, Toast.LENGTH_LONG).show()
+                    return false
+                }
+                // the payments are found by the name
+                if (items.withIndex().any { (i, c) -> i != index && (c as Client).name.trim().equals(first, true) }) {
+                    fields[0].error = getString(R.string.writing_client_exists)
+                    fields[0].requestFocus()
+                    return false
+                }
+                Story.update(this, sceneId) { Clients.edited(it, index, client) }
+            }
         }
         return true
     }
@@ -234,13 +266,15 @@ class StoryEditActivity : Activity() {
         Kind.PAYMENT -> story.payments
         Kind.DEBT, Kind.GOAL -> story.debts
         Kind.PLAN -> story.timeline
+        Kind.CLIENT -> story.clients
     }.also { items = it }.getOrNull(index)
     private var items = emptyList<Any>()
 
     /** the list may have been changed in the panel meanwhile: the place of the opened item now, -1 when it is gone */
     private fun findItem() {
+        val now = item(Story.loadAll(this)[sceneId] ?: SceneStory())
         val opened = opened ?: return
-        if (item(Story.loadAll(this)[sceneId] ?: SceneStory()) != opened) index = items.indexOf(opened)
+        if (now != opened) index = items.indexOf(opened)
     }
     private var opened: Any? = null
 
@@ -293,6 +327,7 @@ class StoryEditActivity : Activity() {
                         Kind.PAYMENT -> s.copy(payments = s.payments.without(index))
                         Kind.DEBT, Kind.GOAL -> Ledger.without(s, index)
                         Kind.PLAN -> s.copy(timeline = s.timeline.without(index))
+                        Kind.CLIENT -> s.copy(clients = s.clients.without(index))
                     }
                 }
                 cancelled = true

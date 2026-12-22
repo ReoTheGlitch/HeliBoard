@@ -86,7 +86,7 @@ object AdultsOnly {
         }
         return scene != null && (listOf(scene.me) + scene.partners).any { AgeCheck.nameSaysUnderage(it) } ||
             saysUnderage(own) || saysUnderage(AiIdeas.cardsText(scene, cards, budget = Int.MAX_VALUE)) ||
-            saysUnderage(Story.recapText(scene, story, Int.MAX_VALUE)) || saysUnderage(around)
+            saysUnderage(Story.recapText(scene, story, Int.MAX_VALUE)) || story.clients.any { Clients.saysUnderage(it) } || saysUnderage(around)
     }
 
     /** the same for a text that is still being written: a word after what was found must be there, it can change the meaning */

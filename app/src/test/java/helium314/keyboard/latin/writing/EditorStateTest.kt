@@ -196,4 +196,31 @@ class EditorStateTest {
         editor.get().tap("Save")
         assertTrue(story.debts[0].paid)
     }
+
+    @Test fun clientEditor() {
+        Story.update(context, "s") { SceneStory(clients = listOf(Client("Mike", "it slow", "sex", 120.0)), payments = listOf(Payment("Mike", 100.0, "sex", "Fri"))) }
+        var editor = edit(StoryEditActivity.Kind.CLIENT, 0)
+        assertTrue(editor.get().shown.any { it.startsWith("Paid $100 so far, 1 × · Fri") })
+        editor.get().texts[0].setText("Mick")
+        editor.get().texts[3].setText("")
+        editor = again(editor)
+        editor.get().tap("Save")
+        assertEquals(listOf(Client("Mick", "it slow", "sex")), story.clients)
+        assertEquals("Mick", story.payments[0].who)
+        // not the same name twice, and only adults
+        val new = edit(StoryEditActivity.Kind.CLIENT).get()
+        new.texts[0].setText("mick")
+        new.tap("Save")
+        assertFalse(new.isFinishing)
+        new.texts[0].setText("Bob")
+        new.texts[4].setText("he is 16")
+        new.tap("Save")
+        assertFalse(new.isFinishing)
+        new.texts[4].setText("he is 46")
+        new.tap("Save")
+        assertTrue(new.isFinishing)
+        assertEquals(listOf("Mick", "Bob"), story.clients.map { it.name })
+        // a payment starts with who pays
+        assertEquals("Bob", edit(StoryEditActivity.Kind.PAYMENT, person = "Bob").get().texts[0].text.toString())
+    }
 }

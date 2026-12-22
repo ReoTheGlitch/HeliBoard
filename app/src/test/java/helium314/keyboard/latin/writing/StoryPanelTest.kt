@@ -99,6 +99,38 @@ class StoryPanelTest {
         assertEquals(0, Scenes.load(latinIME).focus)
     }
 
+    private fun openStory(story: SceneStory): WritingToolsView {
+        Scenes.save(latinIME, Scenes.State(listOf(Scene("Rent", "Jake", listOf("Mia"))), 0, 0))
+        Story.change(latinIME) { story }
+        val inputView = keyboardSwitcher.onCreateInputView(latinIME, false)
+        keyboardSwitcher.reloadMainKeyboard()
+        Robolectric.buildActivity(Activity::class.java).setup().get().setContentView(inputView)
+        idle()
+        latinIME.mKeyboardActionListener.onCodeInput(KeyCode.WRITING_TOOLS, -1, -1, false)
+        idle()
+        return inputView.findViewById<WritingToolsView>(helium314.keyboard.latin.R.id.writing_tools_view)
+            .apply { showTab(WritingToolsView.Tab.STORY) }
+    }
+    private val story get() = Story.of(latinIME, Scenes.load(latinIME).scene)
+    private fun View.tap(label: String) { assertNotNull(findText(label), "no $label in ${allText()}").performClick(); idle() }
+
+    @Test
+    fun clients() {
+        val panel = openStory(SceneStory(clients = listOf(Client("Mike", service = "all night", amount = 500.0)),
+            payments = listOf(Payment("Tom", 40.0, "pics", "Fri 21:00"))))
+        panel.tap("👤 Mike · $500")
+        assertEquals(listOf("Tom" to 40.0, "Mike" to 500.0), story.payments.map { it.who to it.amount })
+        assertNotNull(panel.findText("👤 Mike · $500 · ${story.payments[1].time}"))
+        panel.tap("↩ Undo +$500")
+        assertEquals(listOf("Tom"), story.payments.map { it.who })
+        assertEquals(null, panel.findText("↩ Undo +$500"))
+        // who paid before
+        panel.tap("+ Tom as client")
+        assertEquals(Client("Tom", service = "pics", amount = 40.0), story.clients[1])
+        assertNotNull(panel.findText("👤 Tom · $40 · Fri 21:00"))
+        assertEquals(null, panel.findText("+ Tom as client"))
+    }
+
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
     private fun View.findText(text: String): View? {

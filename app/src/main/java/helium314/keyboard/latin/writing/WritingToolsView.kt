@@ -1220,6 +1220,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     /** the app the panel was opened in, its scene is remembered when the panel closes */
     private var storyApp: String? = null
 
+    /** the scene and the payment of the client tapped last, to undo it, see [showStoryClients] */
+    internal var clientPaid: Pair<String, Payment>? = null
+
     /** goes back to the scene last used in this app, see [StoryApps] */
     private fun openStoryApp() {
         // locked or hidden by panic: no names on the screen, and the scene stays until the PIN was entered
@@ -1246,6 +1249,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             QuickSwitch.onClose(context, app)
         }
         storyApp = null
+        clientPaid = null
         // empty when it was locked or not open; the active scene may have got its id only now
         if (scenesUsed.isNotEmpty()) WhereWereWe.setUsed(context, scenesUsed + listOfNotNull(Scenes.load(context).scene?.id))
         scenesUsed.clear()
