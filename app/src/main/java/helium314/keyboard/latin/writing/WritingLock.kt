@@ -3,13 +3,16 @@ package helium314.keyboard.latin.writing
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Build
 import android.os.SystemClock
 import helium314.keyboard.latin.utils.prefs
 import java.io.File
 import java.security.MessageDigest
 import java.security.SecureRandom
+import javax.crypto.Mac
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
+import javax.crypto.spec.SecretKeySpec
 
 /**
  * The PIN of the writing tools and the panic button. With a PIN, the panel, the writing settings and the editors are
@@ -56,8 +59,21 @@ object WritingLock {
     }
 
     private fun hash(pin: String, salt: ByteArray, iterations: Int): ByteArray {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return oldAndroidHash(pin, salt, iterations)
         val spec = PBEKeySpec(pin.toCharArray(), salt, iterations, 256)
         return try { SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded } finally { spec.clearPassword() }
+    }
+
+    /** the same as PBKDF2WithHmacSHA256, which Android has since 8: its first block, that is all of the 256 bits */
+    private fun oldAndroidHash(pin: String, salt: ByteArray, iterations: Int): ByteArray {
+        val mac = Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(pin.toByteArray(), "HmacSHA256")) }
+        var last = mac.doFinal(salt + byteArrayOf(0, 0, 0, 1))
+        val result = last.copyOf()
+        repeat(iterations - 1) {
+            last = mac.doFinal(last)
+            for (i in result.indices) result[i] = (result[i].toInt() xor last[i].toInt()).toByte()
+        }
+        return result
     }
 
     private fun ByteArray.hex() = joinToString("") { "%02x".format(it) }

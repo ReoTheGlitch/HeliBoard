@@ -68,10 +68,11 @@ class Database private constructor(context: Context, name: String = NAME) : SQLi
                                 clipDao.getOrCreateFolder(it.getString(1))?.let { folder -> folderIds[it.getLong(0)] = folder.id }
                             }
                         }
-                        otherDb.readableDatabase.rawQuery("SELECT TIMESTAMP, PINNED, TEXT, FILE, MIME_TYPE, FOLDER_ID FROM CLIPBOARD", null)
+                        otherDb.readableDatabase.rawQuery("SELECT TIMESTAMP, PINNED, ${ClipboardDao.SHORT_TEXT}, FILE, MIME_TYPE, FOLDER_ID, ID, ${ClipboardDao.LONG_TEXT_SIZE} FROM CLIPBOARD", null)
                             .use {
                                 while (it.moveToNext()) {
-                                    val text = it.getStringOrNull(2)
+                                    val text = if (it.isNull(7)) it.getStringOrNull(2)
+                                        else ClipboardDao.readLongText(otherDb.readableDatabase, it.getLong(6), it.getInt(7))
                                     val file = it.getStringOrNull(3)
                                     val duplicate = if (file != null) file in knownFiles else text != null && text in knownTexts
                                     if (!duplicate) {

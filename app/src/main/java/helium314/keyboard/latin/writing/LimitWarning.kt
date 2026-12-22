@@ -11,12 +11,12 @@ import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.RelativeLayout
 import android.widget.TextView
+import androidx.core.util.Supplier // the one of Java needs Android 7
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.prefs
 import java.util.concurrent.Executors
-import java.util.function.Supplier
 
 /**
  * A small "⚠ Mia: no anal" at the end of the suggestion strip when the text names something the partner of this app said
