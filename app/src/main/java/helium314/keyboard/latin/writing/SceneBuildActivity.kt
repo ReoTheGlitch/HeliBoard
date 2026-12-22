@@ -48,6 +48,7 @@ class SceneBuildActivity : Activity() {
     /** the user changed the preview, it is only made again when asked for */
     private var changed = false
     private var nameChanged = false
+    private var saved = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -228,6 +229,15 @@ class SceneBuildActivity : Activity() {
             (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(null, opening))
         Toast.makeText(this, getString(if (copyOpening && opening.isNotEmpty()) R.string.writing_scene_build_saved_copied
             else R.string.writing_scene_build_saved, name), Toast.LENGTH_SHORT).show()
+        saved = true
         finish()
+    }
+
+    // panic closes it too: what the user wrote in the preview is in the drafts then
+    override fun onPause() {
+        super.onPause()
+        if (!isFinishing || saved || !changed || !Drafts.enabled(this)) return
+        val text = listOf(openingField, beatsField, plansField).map { it.text.toString().trim() }.filter { it.isNotEmpty() }.joinToString("\n\n")
+        if (text.isNotEmpty() && !CharacterMaker.saysUnderage(text) && !AdultsOnly.involvesMinors(text)) Drafts.keep(this, packageName, text)
     }
 }

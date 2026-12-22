@@ -29,8 +29,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.writing.WritingLock
+import helium314.keyboard.latin.writing.WritingPrivacy
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.dialogs.ConfirmationDialog
 import helium314.keyboard.settings.dialogs.TextInputDialog
@@ -57,6 +59,7 @@ fun WritingPinScreen(onClickBack: () -> Unit, onUnlocked: () -> Unit) {
         }
     }
     fun check() {
+        if (!WritingLock.validPin(pin)) return // not finished, no try
         val result = WritingLock.unlock(ctx.prefs(), pin)
         pin = ""
         when (result) {
@@ -128,6 +131,8 @@ fun WritingPrivacySection(onLock: () -> Unit) {
     var afterPin by remember { mutableStateOf<(() -> Unit)?>(null) }
     // the settings are in use, so the lock time starts again
     remember(changed) { WritingLock.touch(prefs) }
+    // with the first PIN the page is hidden from the recent apps at once
+    LaunchedEffect(changed) { ctx.getActivity()?.let { WritingPrivacy.hideContent(it) } }
 
     PreferenceCategory(stringResource(R.string.writing_settings_privacy))
     Text(
@@ -164,7 +169,8 @@ fun WritingPrivacySection(onLock: () -> Unit) {
         default = false,
         onCheckedChange = { on ->
             if (on) {
-                WritingLock.panic(prefs)
+                // the user is in the settings to change this, without a PIN they stay open
+                WritingLock.panic(prefs, hide = WritingLock.hasPin(prefs))
                 if (WritingLock.isLocked(prefs)) onLock()
             } else WritingLock.endPanic(prefs)
         },

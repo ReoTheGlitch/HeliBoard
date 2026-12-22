@@ -67,6 +67,10 @@ class WritingLockPanelTest {
         tap("pleaseee")
         assertEquals("Yesss pleaseee I waaant it", field.text.toString())
 
+        // the scene of another app
+        Scenes.save(latinIME, Scenes.State(listOf(Scene("One", id = "1"), Scene("Two", id = "2")), 0, 0))
+        prefs.edit().putString("writing_story_last_app", "other").putString("writing_story_app_scenes", """{"com.example.story":"2"}""").apply()
+        panel.packageName = { "com.example.story" }
         // no PIN: panic only turns spicy off, the settings turn it on again
         tap("🙈")
         assertFalse(keyboardSwitcher.isShowingWritingTools)
@@ -77,6 +81,7 @@ class WritingLockPanelTest {
         idle()
         assertNull(panel.findText("Edit"), panel.allText())
         assertTrue("Hidden" in panel.allText(), panel.allText())
+        assertEquals(0, Scenes.load(latinIME).active)
         keyboardSwitcher.hideWritingTools()
         WritingLock.endPanic(prefs)
         latinIME.reloadSettings()
@@ -92,10 +97,13 @@ class WritingLockPanelTest {
         assertNull(panel.findText("🙈"))
         assertTrue("Enter PIN" in panel.allText(), panel.allText())
         screenshot(inputView, "writing-locked")
+        // not finished: no try
+        repeat(WritingLock.FREE_TRIES) { tap("✓") }
         listOf("1", "1", "1", "1", "✓").forEach { tap(it) }
         assertTrue("Wrong PIN" in panel.allText(), panel.allText())
         listOf("2", "5", "8", "0", "✓").forEach { tap(it) }
         assertNotNull(panel.findText("Edit"), panel.allText())
+        assertEquals(1, Scenes.load(latinIME).active) // the scene of the app, now that names may be shown
 
         // new text fields while the panel is closed are no use of it
         keyboardSwitcher.hideWritingTools()
