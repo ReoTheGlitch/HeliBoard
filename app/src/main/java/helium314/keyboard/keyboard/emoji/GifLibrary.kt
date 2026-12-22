@@ -374,8 +374,12 @@ internal object GifDownloader {
     /** a file that is only partly written would be shown as broken, so it is written next to it and then renamed */
     fun writeAtomically(file: File, bytes: ByteArray) {
         file.parentFile?.mkdirs()
-        val temp = File(file.parentFile, file.name + ".part")
-        temp.writeBytes(bytes)
-        if (!temp.renameTo(file)) { temp.delete(); file.writeBytes(bytes) }
+        val temp = File.createTempFile(file.name, ".part", file.parentFile) // the panel and the downloader can load the same one
+        try {
+            temp.writeBytes(bytes)
+            if (!temp.renameTo(file)) throw java.io.IOException("could not rename $temp")
+        } finally {
+            temp.delete() // a part of it, with a full storage
+        }
     }
 }

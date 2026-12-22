@@ -75,7 +75,7 @@ beard: light stubble
 outfit: gray sweatpants and nothing else
 relationship: son
 occupation: college student
-living: with her parents
+living: with his parents
 education: in college
 goals: you
 history: secret crush

@@ -165,6 +165,18 @@ class GifPanelTest {
         grid.findViewHolderForAdapterPosition(0)!!.itemView.performClick()
         waitFor { sent.size == 3 }
         assertTrue(sent[2].contentUri.toString().contains("recent_gifs"))
+        // held once, then the panel is closed: holding it once later does not remove it
+        repeat(2) {
+            grid.findViewHolderForAdapterPosition(0)!!.itemView.performLongClick()
+            idle()
+            assertEquals(1, RecentGifs.list(latinIME).size)
+            panel.stop()
+            panel.start(listener)
+            idle()
+            assertEquals(GifPanel.Tab.RECENT, panel.tab)
+            grid.measure(View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY))
+            grid.layout(0, 0, 720, 600)
+        }
 
         // saved: tap sends the file, holding it twice removes it (a tap in between keeps it)
         panel.selectTab(GifPanel.Tab.SAVED)
