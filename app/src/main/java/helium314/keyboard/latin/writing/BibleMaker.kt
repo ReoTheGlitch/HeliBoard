@@ -22,11 +22,15 @@ object BibleMaker {
 
     private fun asset(context: Context) = context.assets.open(FILE).bufferedReader().readText()
 
+    @Volatile private var allFields: List<CharacterMaker.Field>? = null
+
+    private fun allFields(context: Context) = allFields ?: CharacterMaker.parse(asset(context)).also { allFields = it }
+
     /** the fields of a bible */
-    fun fields(context: Context): List<CharacterMaker.Field> = CharacterMaker.parse(asset(context)).filter { "part" !in it.tags }
+    fun fields(context: Context): List<CharacterMaker.Field> = allFields(context).filter { "part" !in it.tags }
 
     /** the fields of a chapter or subplot, its own ones first */
-    fun partFields(context: Context): List<CharacterMaker.Field> = CharacterMaker.parse(asset(context))
+    fun partFields(context: Context): List<CharacterMaker.Field> = allFields(context)
         .filter { "part" in it.tags || "both" in it.tags }.sortedBy { if ("part" in it.tags) 0 else 1 }
 
     fun presets(context: Context): List<CharacterMaker.Preset> = CharacterMaker.parsePresets(asset(context))
@@ -49,9 +53,15 @@ object BibleMaker {
         values[f.key]?.trim()?.takeIf { it.isNotEmpty() }?.let { sb.append("\n").append(f.label).append(": ").append(it) }
     }
 
+    /** the order of chapters and subplots: by their place, the ones without last */
+    val inOrder = compareBy<Card>({ it.fields[ORDER]?.toIntOrNull() ?: Int.MAX_VALUE }, { it.updated })
+
+    /** the place of a new chapter: after all [parts], also when some before were removed */
+    fun nextOrder(parts: List<Card>): Int = (parts.mapNotNull { it.fields[ORDER]?.toIntOrNull() }.maxOrNull() ?: -1) + 1
+
     /** the chapters and subplots of a bible, in their order */
     fun parts(bible: Card, all: List<Card>) = all.filter { it.kind == CardKind.BIBLE && it.fields[PARENT] == bible.id }
-        .sortedWith(compareBy({ it.fields[ORDER]?.toIntOrNull() ?: Int.MAX_VALUE }, { it.updated }))
+        .sortedWith(inOrder)
 
     /** the text of a bible with the chapters and subplots that are not done */
     fun withParts(text: String, card: Card, all: List<Card>): String {

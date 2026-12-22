@@ -51,11 +51,18 @@ object WritingText {
     /** wraps the text, or unwraps it if it's already wrapped like this */
     fun wrap(text: String, open: String, close: String): String {
         val trimmed = text.trim()
-        if (trimmed.length >= open.length + close.length && trimmed.startsWith(open) && trimmed.endsWith(close))
-            return text.replace(trimmed, trimmed.substring(open.length, trimmed.length - close.length))
         val start = text.length - text.trimStart().length
         val end = text.trimEnd().length
+        if (isWrapped(trimmed, open, close))
+            return text.substring(0, start) + trimmed.substring(open.length, trimmed.length - close.length) + text.substring(end)
         return text.substring(0, start) + open + text.substring(start, end) + close + text.substring(end)
+    }
+
+    /** wrapped as a whole, not like *smiles* hi *waves* */
+    private fun isWrapped(text: String, open: String, close: String): Boolean {
+        if (text.length < open.length + close.length || !text.startsWith(open) || !text.endsWith(close)) return false
+        val inside = text.substring(open.length, text.length - close.length)
+        return open !in inside && close !in inside || isWrapped(inside, open, close)
     }
 
     // ---------- moans and sounds ----------
@@ -171,7 +178,7 @@ object WritingText {
      */
     fun changePerson(text: String, from: Person, to: Person): String {
         if (from == to) return text
-        val word = Regex("[\\p{L}']+")
+        val word = Regex("\\p{L}+(?:['’]\\p{L}+)*")
         val out = StringBuilder()
         var pos = 0
         var lastSubject = false
@@ -179,18 +186,23 @@ object WritingText {
         for ((i, m) in matches.withIndex()) {
             out.append(text, pos, m.range.first)
             pos = m.range.last + 1
-            val w = m.value
+            val curly = '’' in m.value
+            val w = m.value.replace('’', '\'')
             val lowerW = w.lowercase()
             // the next word, if only spaces are between: "her hand", not "her. Hand"
-            val next = matches.getOrNull(i + 1)?.takeIf { text.substring(pos, it.range.first).isBlank() }?.value?.lowercase()
+            val next = matches.getOrNull(i + 1)?.takeIf { text.substring(pos, it.range.first).isBlank() }?.value?.lowercase()?.replace('’', '\'')
+            val before = matches.getOrNull(i - 1)?.takeIf { text.substring(it.range.last + 1, m.range.first).isBlank() }?.value
+                ?.lowercase()?.replace('’', '\'')
             // contraction like I'm or she's
             val apostrophe = lowerW.indexOf('\'')
             val base = if (apostrophe > 0) lowerW.substring(0, apostrophe) else lowerW
             val suffix = if (apostrophe > 0) lowerW.substring(apostrophe) else ""
-            val form = formOf(base, from, next)
+            val form = if (from == Person.YOU && base == "you")
+                    (if (suffix.isNotEmpty() || isSubject(before, next)) Form.SUBJECT else Form.OBJECT)
+                else formOf(base, from, next)
             if (form == null) {
                 // the verb after a replaced subject
-                out.append(if (lastSubject) verb(w, from, to) else w)
+                out.append(if (lastSubject) verb(m.value, from, to) else m.value)
                 lastSubject = false
                 continue
             }
@@ -202,18 +214,45 @@ object WritingText {
                     else -> suffix
                 }
             } else replacement += suffix
-            out.append(matchCase(w, replacement, m.range.first == 0 || text.substring(0, m.range.first).trimEnd().let { it.isEmpty() || it.last() in ".!?\"*(" }))
+            replacement = matchCase(w, replacement, m.range.first == 0 || text.substring(0, m.range.first).trimEnd().let { it.isEmpty() || it.last() in ".!?\"*(" })
+            out.append(if (curly) replacement.replace('\'', '’') else replacement)
             lastSubject = form == Form.SUBJECT && suffix.isEmpty()
         }
         out.append(text.substring(pos))
         return out.toString()
     }
 
+    // before "you" as the one who does it: a new part of the sentence, or a question
+    private val CLAUSE_START = setOf("and", "but", "or", "if", "when", "whenever", "while", "because", "that", "so", "then", "as", "since",
+        "until", "before", "what", "where", "how", "why", "who", "though", "once", "now", "yes", "no", "hey", "oh", "maybe", "every", "time",
+        "way", "everything", "anything", "all", "thing")
+    private val QUESTION = setOf("are", "were", "did", "don't", "didn't", "aren't", "weren't", "can", "could", "will", "would", "should",
+        "can't", "couldn't", "won't", "wouldn't", "shouldn't", "shall", "may", "might")
+    private val HELPING_VERBS = QUESTION + setOf("have", "had", "haven't", "hadn't", "do", "must", "always", "never")
+    private val THINKING = setOf("know", "think", "thought", "said", "say", "bet", "hope", "wish", "guess", "believe", "sure", "swear",
+        "see", "knew", "told")
+    private val AFTER_THINKING = setOf("want", "wanted", "like", "liked", "love", "loved", "need", "needed", "feel", "felt", "look", "looked",
+        "know", "knew", "taste", "get", "got", "make", "made", "go", "went", "come", "came", "take", "took", "think", "thought", "said", "miss",
+        "missed")
+    // "make you", "let you" are followed by a verb too, but you are not the one who does it
+    private val CAUSING = setOf("make", "makes", "making", "made", "let", "lets", "letting", "help", "helping", "watch", "watching", "to",
+        "for", "with", "of", "on", "at", "in", "inside", "behind", "over", "under", "from", "about", "around", "want", "need", "love")
+
+    /** whether "you" between these words is the one who does something: "you want", "I know you want", not "I want you" */
+    private fun isSubject(before: String?, next: String?): Boolean = when {
+        before == null -> true
+        before in CAUSING -> false
+        next == null -> before in QUESTION
+        before in CLAUSE_START || before in QUESTION || before == "do" && next !in setOf("so", "right", "good", "hard", "again") -> true
+        next in HELPING_VERBS -> true
+        else -> before in THINKING && next in AFTER_THINKING
+    }
+
     private fun formOf(word: String, p: Person, next: String?): Form? {
         val isNoun = next != null && next !in setOf("and", "or", "to", "for", "with", "in", "on", "at", "from", "up", "down", "out", "off",
             "back", "so", "too", "again", "the", "a", "an", "that", "this", "but", "as", "like", "into", "over", "while")
         return when (word) {
-            p.subject.lowercase() -> if (p == Person.YOU) (if (isNoun || next == null) Form.SUBJECT else Form.OBJECT) else Form.SUBJECT
+            p.subject.lowercase() -> Form.SUBJECT // "you" can be the object too, see isSubject
             p.reflexive -> Form.REFLEXIVE
             p.possessivePronoun -> if (p.possessivePronoun == p.possessive) (if (isNoun) Form.POSSESSIVE else Form.POSSESSIVE_PRONOUN) else Form.POSSESSIVE_PRONOUN
             p.possessive -> if (p.possessive == p.obj) (if (isNoun) Form.POSSESSIVE else Form.OBJECT) else Form.POSSESSIVE
