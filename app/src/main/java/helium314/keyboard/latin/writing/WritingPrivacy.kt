@@ -5,6 +5,8 @@ import android.app.Activity
 import android.app.Application
 import android.os.Bundle
 import android.view.WindowManager
+import android.widget.Toast
+import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.prefs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,17 +29,21 @@ object WritingPrivacy : Application.ActivityLifecycleCallbacks {
     fun onPanic() {
         panicCount.value++
         editors.toMap().forEach { (activity, resumed) ->
+            hideContent(activity)
             // one in the background would not pause again, so not save: it closes when it comes back
-            if (resumed) activity.finish() else closeLater.add(activity)
+            if (resumed) close(activity) else closeLater.add(activity)
         }
     }
+
+    /** also from the recent apps, without a PIN its last picture would stay there */
+    private fun close(activity: Activity) = if (activity.isTaskRoot) activity.finishAndRemoveTask() else activity.finish()
 
     private fun isEditor(activity: Activity) =
         activity.javaClass.name.startsWith(WritingPrivacy::class.java.name.substringBeforeLast('.') + ".") && activity !is WritingLockActivity
 
-    /** hides the window of [activity] from the recent apps and screenshots, only when there is a PIN */
+    /** hides the window of [activity] from the recent apps and screenshots, only when there is a PIN or after panic */
     fun hideContent(activity: Activity) {
-        if (WritingLock.hasPin(activity.prefs())) activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        if (WritingLock.hasPin(activity.prefs()) || WritingLock.isPanic(activity.prefs())) activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         else showContent(activity)
     }
 
@@ -54,7 +60,11 @@ object WritingPrivacy : Application.ActivityLifecycleCallbacks {
         hideContent(activity)
         editors[activity] = true
         // what was typed was saved when it was left, and it opens again after the PIN
-        if (!WritingLockActivity.guard(activity) && activity in closeLater) activity.finish()
+        if (WritingLockActivity.guard(activity)) return
+        // without a PIN, panic hides them until it is turned off; what was restored in the editor is saved when it pauses
+        val panic = WritingLock.isPanic(activity.prefs())
+        if (panic) Toast.makeText(activity, R.string.writing_panic_hidden, Toast.LENGTH_LONG).show()
+        if (panic || activity in closeLater) close(activity)
     }
 
     override fun onActivityPaused(activity: Activity) {

@@ -76,6 +76,41 @@ class WritingPrivacyTest {
         assertFalse(Robolectric.buildActivity(WritingListEditActivity::class.java).setup().get().isFinishing)
     }
 
+    /** without a PIN nothing locks, but from the recent apps no editor shows anything after panic */
+    @Test
+    fun editorsStayClosedInPanic() {
+        Partners.save(context, Partner(id = "m", name = "Mia"))
+        val open = Robolectric.buildActivity(PartnerEditActivity::class.java, android.content.Intent().putExtra(PartnerEditActivity.EXTRA_ID, "m")).setup()
+        WritingLock.panic(prefs)
+        assertTrue(open.get().isFinishing && isSecure(open.get()))
+        open.pause().stop().destroy()
+        listOf(PartnerEditActivity::class.java, DiaryActivity::class.java, CardEditActivity::class.java).forEach {
+            val again = Robolectric.buildActivity(it).create().start().resume()
+            assertTrue(again.get().isFinishing && isSecure(again.get()), it.name)
+            again.pause().stop().destroy()
+        }
+        WritingLock.endPanic(prefs)
+        val later = Robolectric.buildActivity(PartnerEditActivity::class.java).setup().get()
+        assertFalse(later.isFinishing || isSecure(later))
+    }
+
+    /** a new partner who was saved when leaving is opened again after the PIN, not an empty one */
+    @Test
+    fun newPartnerAfterThePin() {
+        WritingLock.setPin(prefs, "2580")
+        val controller = Robolectric.buildActivity(PartnerEditActivity::class.java).setup()
+        fun fields(view: android.view.View): List<android.widget.EditText> = if (view is android.widget.EditText) listOf(view)
+            else if (view is android.view.ViewGroup) (0 until view.childCount).flatMap { fields(view.getChildAt(it)) } else emptyList()
+        fields(controller.get().window.decorView).first().setText("Mia")
+        controller.pause().stop()
+        WritingLock.lock(prefs)
+        controller.start().resume()
+        @Suppress("DEPRECATION")
+        val next = shadowOf(controller.get()).nextStartedActivity.getParcelableExtra<android.content.Intent>("next")
+        assertEquals(Partners.load(context).single().id, next?.getStringExtra(PartnerEditActivity.EXTRA_ID))
+        WritingLock.removePin(prefs)
+    }
+
     @Test
     fun panicKeepsTheSceneBuilderText() {
         val controller = Robolectric.buildActivity(SceneBuildActivity::class.java).setup()

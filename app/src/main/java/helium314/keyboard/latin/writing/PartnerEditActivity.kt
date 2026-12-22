@@ -240,6 +240,7 @@ class PartnerEditActivity : Activity() {
         Partners.save(this, partner)
         base = partner
         isNew = false
+        intent.putExtra(EXTRA_ID, partner.id) // after the PIN she opens again, not another new one
         Names.learn(this, listOf(partner.name))
     }
 
