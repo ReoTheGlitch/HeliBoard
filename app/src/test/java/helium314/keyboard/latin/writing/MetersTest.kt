@@ -130,7 +130,7 @@ class MetersTest {
         val step = Meters.shown(story, now).single()
         assertEquals(emptyList(), Meters.shown(story, now + Meters.SHOWN_MILLIS))
         assertEquals(2, Meters.undone(story, step, now).of("Mia")[0])
-        assertEquals(emptyList(), Meters.undone(story, step, now).feelings.steps)
+        assertEquals(emptyList(), Meters.shown(Meters.undone(story, step, now), now))
         // a value of the user is not taken back
         story = Meters.changed(story, "Mia", kind, 2, now)
         assertEquals(story, Meters.undone(story, step, now))
@@ -228,5 +228,133 @@ class MetersTest {
         // the other one is a man now: nothing about him as about a woman
         val mia = lines(SceneStory(feelings = Feelings(mapOf("Mia Rossi" to Meter(3, 3, 0)))), name = "Mia Rossi")
         assertTrue(mia.isNotEmpty() && mia.none { "{other}" in it || " her" in it || "she" in it }, mia.toString())
+    }
+
+    // ---------- as the user does it, with the cards ----------
+    private val saved get() = Story.of(context, Scenes.load(context).scene)
+    private fun start(scene: Scene, vararg cards: Pair<String, String>, focus: Int = 0) {
+        cards.forEach { (name, gender) -> Cards.save(context, Card(name, CardKind.CHARACTER, name, fields = mapOf(CharacterMaker.GENDER to gender))) }
+        Scenes.save(context, Scenes.State(listOf(scene), 0, focus))
+        Story.update(context, scene.id) { SceneStory() }
+    }
+    /** what [text] moved, "Mia trust-" */
+    private fun moved(text: String): List<String> {
+        Story.update(context, Scenes.load(context).scene!!.id) { SceneStory() }
+        Story.change(context) { it.copy(recap = listOf(text)) }
+        return saved.feelings.steps.filter { it.to != it.from }.map { "${it.name} ${it.kind.key}" + if (it.to > it.from) "+" else "-" }
+    }
+
+    @Test fun onlyItsOwnStepIsTakenBack() {
+        start(one)
+        fun pay(amount: Double) = Story.change(context) { it.copy(payments = it.payments + Payment("Mike", amount, "sex")) }
+        fun back() = Story.change(context) { it.copy(payments = it.payments.dropLast(1)) }
+        repeat(Meters.EVERYDAY + 1) { pay(10.0 + it) }
+        assertEquals(3, saved.of("Mia")[2])
+        // the last one did not bring her higher
+        back()
+        assertEquals(3, saved.of("Mia")[2])
+        back()
+        assertEquals(2, saved.of("Mia")[2])
+        // taken back at the meter, then the payment too: only once
+        Story.change(context) { Meters.undone(it, Meters.shown(it, System.currentTimeMillis()).first(), System.currentTimeMillis()) }
+        assertEquals(1, saved.of("Mia")[2])
+        back()
+        assertEquals(1, saved.of("Mia")[2])
+        assertTrue(Meters.shown(saved, System.currentTimeMillis()).all { it.to != it.from })
+    }
+
+    @Test fun theRightClientAfterTheWrongOne() {
+        start(one)
+        Story.change(context) { it.copy(payments = listOf(Payment("Mike", 10.0, ""))) }
+        Story.change(context) { it.copy(payments = emptyList()) }
+        assertEquals(0, saved.of("Mia")[2])
+        Story.change(context) { it.copy(payments = listOf(Payment("Tom", 10.0, ""))) }
+        assertEquals(1, saved.of("Mia")[2])
+    }
+
+    @Test fun whoWasPaid() {
+        fun request(her: String) {
+            Story.change(context) { it.copy(request = ClientRequest(Client("Mike"), her, "x", "sex", 80.0, 100.0)) }
+            Story.change(context) { it.copy(payments = listOf(Payment("Mike", 80.0, "sex")), request = null) }
+        }
+        // the woman he asked, not the man who is chosen, and also when another one is chosen by now
+        start(scene.copy(partners = listOf("Bob", "Mia")), "Bob" to "male")
+        request("Mia")
+        assertEquals(listOf(0, 1), listOf(saved.of("Bob")[2], saved.of("Mia")[2]))
+        start(scene)
+        request("Dana")
+        assertEquals(listOf(0, 1), listOf(saved.of("Mia Rossi")[2], saved.of("Dana")[2]))
+        Story.change(context) { it.copy(payments = emptyList(), request = ClientRequest(Client("Mike"), "Dana", "x", "sex", 80.0, 100.0)) }
+        assertEquals(0, saved.of("Dana")[2])
+        // the user's character is the one who was paid
+        start(Scene("s", "Anna", listOf("Bob"), "a"), "Anna" to "female", "Bob" to "male")
+        request("Anna")
+        assertEquals(0, saved.of("Bob")[2])
+        Story.change(context) { it.copy(payments = it.payments + Payment("Tom", 5.0, "")) }
+        assertEquals(0, saved.of("Bob")[2])
+    }
+
+    @Test fun aWomanPlaysWithAMan() {
+        start(Scene("s", "Anna", listOf("Bob"), "a"), "Anna" to "female", "Bob" to "male")
+        assertEquals(listOf("Bob guilt+"), moved("he lied to me"))
+        assertEquals(listOf("Bob trust-"), moved("she lied"))
+        assertEquals(listOf("Bob trust-"), moved("Anna lied to him"))
+        // he forgot it, not she
+        assertEquals(emptyList(), moved("he forgot her birthday"))
+        // a man beside the woman he plays with: "she" is not him
+        start(scene.copy(partners = listOf("Bob", "Mia")), "Bob" to "male")
+        assertEquals(emptyList(), moved("she lied"))
+    }
+
+    @Test fun namesInEvents() {
+        start(scene.copy(partners = listOf("Mia Rossi", "Mia Stone")))
+        assertEquals(listOf("Mia Stone jealousy+"), moved("Jake kissed Mia Rossi"))
+        assertEquals(emptyList(), moved("Jake kissed Mia"))
+        start(scene.copy(partners = listOf("Mia", "Will", "Hope")))
+        assertEquals(listOf("Mia trust-"), moved("Jake lied, and he will never tell"))
+        assertEquals(listOf("Mia trust-"), moved("Jake lied, let's hope for the best"))
+        assertEquals(listOf("Hope trust-"), moved("Jake lied to Hope"))
+        start(scene.copy(partners = listOf("Mia", "The Boss")))
+        assertEquals(listOf("Mia trust+"), moved("Jake covered the rent"))
+    }
+
+    @Test fun whatDidNotHappen() {
+        start(one)
+        listOf("Jake hasn't lied", "Jake hadn't lied", "Jake didnt fuck her, he never lied", "her ex lied", "her sister cheated").forEach { assertEquals(emptyList(), moved(it), it) }
+        assertEquals(listOf("Mia trust-"), moved("she said no. Jake lied"))
+        assertEquals(listOf("Mia trust-"), moved("he didn't show up"))
+        assertEquals(listOf("Mia guilt+"), moved("she lied"))
+    }
+
+    @Test fun limitsOfTheCardAndWhoPlaysHer() {
+        start(Scene("Rent", "Jake", listOf("Mia"), "r"))
+        val story = SceneStory(heat = 5, feelings = Feelings(mapOf("Mia" to Meter(4, 0, 0))))
+        fun lines() = Meters.lines(context, Scenes.load(context), story, "Mia", MeterKind.TRUST, true)
+        assertTrue(lines().any { "tie me up" in it })
+        Partners.save(context, Partner(name = "Sara", scenes = listOf("Rent"), limits = "no bondage"))
+        assertFalse(lines().any { "tie me up" in it })
+        Partners.save(context, Partners.load(context).single().copy(scenes = emptyList()))
+        assertTrue(lines().any { "tie me up" in it })
+        Cards.save(context, Card("m", CardKind.CHARACTER, "Mia", fields = mapOf("limits" to "no bondage")))
+        assertFalse(lines().any { "tie me up" in it })
+    }
+
+    @Test fun damagedMetersAreKeptInACopy() {
+        var broken = 0
+        assertEquals(Feelings(), Meters.fromJson(JSONObject("""{"meters":[1],"steps":[]}""")) { broken++ })
+        assertEquals(1, broken)
+    }
+
+    /** the turn went to another one meanwhile: it is taken back from her who was meant then */
+    @Test fun takenBackAfterTheTurnMoved() {
+        start(scene)
+        Story.change(context) { it.copy(payments = listOf(Payment("Mike", 10.0, ""))) }
+        Story.change(context) { it.copy(recap = listOf("Jake lied")) }
+        assertEquals(listOf(2, 0, 1), saved.of("Mia Rossi"))
+        Scenes.save(context, Scenes.load(context).copy(focus = 1))
+        Story.change(context) { it.copy(payments = emptyList()) }
+        Story.change(context) { it.copy(recap = emptyList()) }
+        assertEquals(listOf(3, 0, 0), saved.of("Mia Rossi"))
+        assertEquals(listOf(3, 0, 0), saved.of("Dana"))
     }
 }

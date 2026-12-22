@@ -45,7 +45,7 @@ enum class MeterReason(val labelId: Int) {
     EVENT(R.string.writing_meter_event)
 }
 
-/** a step a meter made by itself, to show and undo it */
+/** a step a meter made by itself, to show and undo it; [to] is [from] when what happened did not move it (or no longer), then it is not shown */
 data class MeterStep(val name: String, val kind: MeterKind, val from: Int, val to: Int, val reason: MeterReason, val text: String, val at: Long)
 
 /** the meters of a scene by partner, the last [steps] they made by themselves, and how often in a row the same partner had the turn */
@@ -65,7 +65,8 @@ object Meters {
     const val HAND_MILLIS = 2 * 60 * 1000L
     /** how long a step is shown */
     const val SHOWN_MILLIS = 5 * 60 * 1000L
-    private const val KEPT_STEPS = 6
+    private const val KEPT_STEPS = 12
+    private const val SHOWN_STEPS = 6
     /** so many more turns in a row for the same partner make the others jealous */
     const val AGAIN = 4
     /** clients and turns are everyday things, they don't bring a meter higher; only what the user writes does */
@@ -89,18 +90,29 @@ object Meters {
             steps = story.feelings.steps.filter { it.name != name || it.kind != kind }))
     }
 
-    /** takes [step] back, also when the meter moved on since */
+    /** the user takes [step] back, also when the meter moved on since */
     fun undone(story: SceneStory, step: MeterStep, now: Long): SceneStory {
         val index = story.feelings.steps.lastIndexOf(step)
         if (index < 0) return story
         val old = of(story, step.name)
         val meter = old.with(step.kind, old[step.kind] - (step.to - step.from)).copy(hand = old.hand + (step.kind to now))
+        // what happened stays, and has nothing to take back when it is removed too
         return story.copy(feelings = story.feelings.copy(meters = story.feelings.meters + (step.name to meter),
-            steps = story.feelings.steps.filterIndexed { i, _ -> i != index }))
+            steps = story.feelings.steps.mapIndexed { i, s -> if (i == index) s.copy(to = s.from) else s }))
+    }
+
+    /** without [step], because what made it is removed: the meter is as if it never happened, so it can move again at once */
+    private fun without(story: SceneStory, step: MeterStep): SceneStory {
+        val index = story.feelings.steps.lastIndexOf(step)
+        val old = of(story, step.name)
+        val meters = if (step.to == step.from) story.feelings.meters
+            else story.feelings.meters + (step.name to old.with(step.kind, old[step.kind] - (step.to - step.from)))
+        return story.copy(feelings = story.feelings.copy(meters = meters, steps = story.feelings.steps.filterIndexed { i, _ -> i != index }))
     }
 
     /** the steps to show now, the newest first */
-    fun shown(story: SceneStory, now: Long): List<MeterStep> = story.feelings.steps.filter { now - it.at in 0 until SHOWN_MILLIS }.asReversed()
+    fun shown(story: SceneStory, now: Long): List<MeterStep> =
+        story.feelings.steps.filter { it.to != it.from && now - it.at in 0 until SHOWN_MILLIS }.takeLast(SHOWN_STEPS).asReversed()
 
     // ---------- by itself ----------
     /** something that moves a meter, not higher than [most] */
@@ -114,31 +126,41 @@ object Meters {
         val state = Scenes.load(context)
         val index = state.scenes.indexOfFirst { it.id == id }
         val scene = state.scenes.getOrNull(index) ?: return new
-        return follow(scene, if (index == state.active) state.focus else 0, old, new, now) { words(context) }
+        val cards = Cards.load(context)
+        return follow(scene, if (index == state.active) state.focus else 0, old, new, now, { SceneBuilder.manFromCards(it, cards) }) { words(context) }
     }
 
-    /** [focus] is who is meant when it is not clear */
-    fun follow(scene: Scene, focus: Int, old: SceneStory, new: SceneStory, now: Long, words: () -> List<Words>): SceneStory {
+    /** [focus] is who is meant when it is not clear; [man] whether someone is one, null when it is not known */
+    fun follow(scene: Scene, focus: Int, old: SceneStory, new: SceneStory, now: Long, man: (String) -> Boolean? = { null }, words: () -> List<Words>): SceneStory {
         // the user set a meter, or everything is new (e.g. a restored story)
         if (new.feelings.meters != old.feelings.meters) return new
         val partners = Turns.partners(scene)
         val her = scene.partners.getOrNull(focus)?.takeIf { it.isNotBlank() } ?: partners.firstOrNull() ?: return new
-        // what is removed again (a wrong tap) takes back what it did
-        val back = causes(scene, her, partners, new, old, words, back = true)
+        // what is removed again (a wrong tap) takes back what it did, last and to whom: another one can be chosen by now
+        val back = (listOf(her) + partners).distinct().map { causes(scene, it, partners, new, old, man, words, back = true).distinctBy { c -> c.name to c.kind } }
+            .maxBy { causes -> new.feelings.steps.indexOfLast { step -> causes.any { it.made(step) } } }
         val wrong = new.feelings.steps.filter { step -> back.any { it.made(step) } }
         if (wrong.isNotEmpty()) return back.fold(new) { story, cause ->
-            story.feelings.steps.lastOrNull { cause.made(it) }?.let { undone(story, it, now) } ?: story
+            story.feelings.steps.lastOrNull { cause.made(it) }?.let { without(story, it) } ?: story
         }
-        return causes(scene, her, partners, old, new, words, back = false).distinctBy { it.name to it.kind }.fold(new) { story, cause ->
+        return causes(scene, her, partners, old, new, man, words, back = false).distinctBy { it.name to it.kind }.fold(new) { story, cause ->
             val meter = of(story, cause.name)
             val from = meter[cause.kind]
             val to = if (cause.by > 0) maxOf(from, minOf(from + 1, cause.most)) else maxOf(from - 1, 0)
             val byHand = meter.hand[cause.kind]?.let { now - it in 0 until HAND_MILLIS } == true
-            if (to == from || byHand) story
-            else story.copy(feelings = story.feelings.copy(meters = story.feelings.meters + (cause.name to meter.with(cause.kind, to)),
-                steps = (story.feelings.steps + MeterStep(cause.name, cause.kind, from, to, cause.reason, cause.text, now)).takeLast(KEPT_STEPS)))
+            val steps = (story.feelings.steps + MeterStep(cause.name, cause.kind, from, if (byHand) from else to, cause.reason, cause.text, now)).takeLast(KEPT_STEPS)
+            when {
+                to != from && !byHand -> story.copy(feelings = story.feelings.copy(steps = steps,
+                    meters = story.feelings.meters + (cause.name to meter.with(cause.kind, to))))
+                // so removing it again does not take back the step of one like it before
+                cause.reason !in TURNS -> story.copy(feelings = story.feelings.copy(steps = steps))
+                else -> story
+            }
         }
     }
+
+    /** these are never taken back */
+    private val TURNS = setOf(MeterReason.AGAIN, MeterReason.WAITING, MeterReason.HER_TURN)
 
     /** the one thing [new] has more than [old]; null when it is none or several, then it did not just happen */
     private fun <T> added(old: List<T>, new: List<T>): T? {
@@ -147,7 +169,8 @@ object Meters {
         return new[i].takeIf { new.subList(i + 1, new.size) == old.subList(i, old.size) }
     }
 
-    private fun causes(scene: Scene, her: String, partners: List<String>, old: SceneStory, new: SceneStory, words: () -> List<Words>, back: Boolean): List<Cause> {
+    private fun causes(scene: Scene, her: String, partners: List<String>, old: SceneStory, new: SceneStory, man: (String) -> Boolean?,
+                       words: () -> List<Words>, back: Boolean): List<Cause> {
         // what is put in all at once did not just happen
         if (listOf(old.recap != new.recap, old.secrets != new.secrets, old.payments != new.payments).count { it } > 1) return emptyList()
         val me = scene.me.trim()
@@ -176,8 +199,12 @@ object Meters {
         // someone pays her
         added(old.payments, new.payments)?.let { payment ->
             val who = payment.who.trim()
-            if (who.isNotEmpty() && !isMe(who) && partners.none { Names.isSame(it, who) })
-                causes.add(Cause(her, MeterKind.GUILT, 1, MeterReason.CLIENT, who, EVERYDAY))
+            // the one he asked, else a woman; it can be the user's character, who has no meters
+            val request = old.request?.takeIf { new.request == null && Names.isSame(it.client.name, who) }
+            val earner = if (request != null) request.her.takeIf { it in partners }
+                else (listOf(her) + partners).firstOrNull { man(it) != true }
+            if (earner != null && who.isNotEmpty() && !isMe(who) && partners.none { Names.isSame(it, who) })
+                causes.add(Cause(earner, MeterKind.GUILT, 1, MeterReason.CLIENT, who, EVERYDAY))
         }
 
         // the user's character pays what she owes; what she earned herself is her own doing
@@ -191,7 +218,7 @@ object Meters {
         if (!back && partners.size > 1) causes.addAll(turns(scene, partners, old, new))
 
         added(old.recap, new.recap)?.takeIf { it.isNotBlank() }?.let { event ->
-            find(event, scene, her, words()).forEach { (name, moves) ->
+            find(event, scene, her, words(), man).forEach { (name, moves) ->
                 moves.forEach { (kind, by) -> causes.add(Cause(name, kind, by, MeterReason.EVENT, short(event))) }
             }
         }
@@ -236,17 +263,28 @@ object Meters {
         Words(kind, if (head.endsWith("-")) -1 else 1, lines)
     }
 
-    private val NO = Regex("(?<![\\p{L}\\p{N}])(not|never|no|without|almost|nearly|isn't|wasn't|won't|can't|don't|didn't|doesn't|wouldn't|couldn't)(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+    private val NO = Regex("(?<![\\p{L}\\p{N}])(not|never|no|without|almost|nearly|cannot|(?:is|are|was|were|wo|ca|do|did|does|would|could|should|has|have|had|ai)n'?t)(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
     private const val FROM = "(?<![\\p{L}\\p{N}])"
     private const val TO = "(?![\\p{L}\\p{N}])"
     private const val NOBODY = "(?!)"
+    /** a first name is not one of these: "The Boss", "Aunt Lisa" */
+    private val TITLES = setOf("the", "my", "our", "his", "her", "a", "an", "mr", "mrs", "ms", "miss", "dr", "sir", "lady", "madam", "aunt", "uncle", "big", "old")
+    /** names that are words too, only found with a capital */
+    private val WORD_NAMES = setOf("will", "hope", "joy", "grace", "faith", "mark", "rose", "may", "dawn", "eve", "sue", "drew", "chase", "frank", "rich", "grant",
+        "bill", "pat", "rob", "guy", "art", "angel", "honey", "candy", "star", "summer")
+    /** in a phrase: made for him and her */
+    private val HE_AND_SHE = setOf("he", "him", "his", "she", "her", "she's", "husband", "woman", "waitress")
 
     /** what [event] does to whom; the partner [her] is meant when none is named, and one step up and one down are none */
-    fun find(event: String, scene: Scene, her: String, words: List<Words>): Map<String, Map<MeterKind, Int>> {
+    fun find(event: String, scene: Scene, her: String, words: List<Words>, man: (String) -> Boolean? = { null }): Map<String, Map<MeterKind, Int>> {
         val text = event.replace('’', '\'')
         val partners = Turns.partners(scene)
-        fun names(name: String): List<String> = listOf(name.trim(), name.trim().substringBefore(' ')).filter { it.length > 1 }.distinct()
-        fun anyOf(names: List<String>) = if (names.isEmpty()) NOBODY else "(?:" + names.joinToString("|") { Regex.escape(it) } + ")"
+        val firstNames = (partners + scene.me).map { it.trim().substringBefore(' ').lowercase() }
+        // the first name alone only when it is clear who that is
+        fun names(name: String): List<String> = listOfNotNull(name.trim(), name.trim().substringBefore(' ')
+            .takeIf { first -> first.lowercase().let { it.trimEnd('.') !in TITLES && firstNames.count { f -> f == it } == 1 } }).filter { it.length > 1 }.distinct()
+        fun pattern(name: String) = Regex.escape(name).let { if (name.lowercase() in WORD_NAMES) "(?-i:$it)" else it }
+        fun anyOf(names: List<String>) = if (names.isEmpty()) NOBODY else "(?:" + names.joinToString("|") { pattern(it) } + ")"
         fun named(ignoreCase: Boolean) = partners.filter { name ->
             names(name).isNotEmpty() && Regex(FROM + anyOf(names(name)) + TO, if (ignoreCase) setOf(RegexOption.IGNORE_CASE) else emptySet()).containsMatchIn(text)
         }
@@ -254,34 +292,43 @@ object Meters {
         val named = named(false).ifEmpty { named(true) }
         // "he said Mia lied" is not about him
         val between = "(?:\\s+(?!(?:${(listOf("she", "her", "he", "him", "they", "and", "that", "who") + partners.flatMap { names(it) } + names(scene.me)).joinToString("|") { Regex.escape(it) }})$TO)[\\p{L}']+){0,2}?"
-        val me = "(?:" + (names(scene.me).map { Regex.escape(it) } + listOf("he", "him", "i", "me", "you")).joinToString("|") + ")"
+        val iAmMan = man(scene.me) ?: true
+        // "she" is the user's character only when there is no other woman
+        val myPronouns = when { iAmMan -> listOf("he", "him"); partners.all { man(it) == true } -> listOf("she", "her"); else -> emptyList() }
+        // who does it is first: "her ex lied" is not about her
+        fun me(first: Boolean) = "(?:" + (names(scene.me).map { pattern(it) } + myPronouns.take(if (first) 1 else 2) + if (first) listOf("i", "you") else listOf("i", "me", "you")).joinToString("|") + ")"
         val found = LinkedHashMap<String, Map<MeterKind, Int>>()
         partners.forEach { name ->
             val meant = if (named.isEmpty()) name == her else name in named
             // "she" is only clear when nobody else is named
-            val she = anyOf(names(name)).let { if (meant && named.size <= 1) "(?:$it|she|her)" else it }
+            val isMan = man(name) == true
+            val pronouns = if (!meant || named.size > 1 || isMan && iAmMan) emptyList() else if (isMan) listOf("he", "him") else listOf("she", "her")
+            fun she(first: Boolean) = (listOf(anyOf(names(name))) + pronouns.take(if (first) 1 else 2)).joinToString("|", "(?:", ")")
             val other = anyOf(partners.filter { it != name }.flatMap { names(it) })
             val moves = words.groupBy { it.kind }.mapValues { (_, all) ->
-                all.filter { group -> group.phrases.any { (meant || "{other}" in it) && isIn(text, it, me + between, she + between, other) } }.sumOf { it.by }.coerceIn(-1, 1)
+                all.filter { group -> group.phrases.any { phrase -> (meant || "{other}" in phrase) &&
+                    (iAmMan && !isMan || phrase.split(' ').none { it in HE_AND_SHE }) &&
+                    isIn(text, phrase, { me(it) + between }, { she(it) + between }, other) } }.sumOf { it.by }.coerceIn(-1, 1)
             }.filterValues { it != 0 }
             if (moves.isNotEmpty()) found[name] = moves
         }
         return found
     }
 
-    private fun isIn(text: String, phrase: String, me: String, her: String, other: String): Boolean {
-        val pattern = phrase.split(' ').filter { it.isNotEmpty() }.joinToString("\\s+") { word ->
+    /** [me] and [her] for who is first in the phrase, or not */
+    private fun isIn(text: String, phrase: String, me: (Boolean) -> String, her: (Boolean) -> String, other: String): Boolean {
+        val pattern = phrase.split(' ').filter { it.isNotEmpty() }.withIndex().joinToString("\\s+") { (i, word) ->
             when {
-                word == "{me}" -> me
-                word == "{her}" -> her
+                word == "{me}" -> me(i == 0)
+                word == "{her}" -> her(i == 0)
                 word == "{other}" -> other
                 word.endsWith("*") -> Regex.escape(word.dropLast(1)) + "[\\p{L}']*"
                 else -> Regex.escape(word)
             }
         }
         return Regex(FROM + pattern + TO, RegexOption.IGNORE_CASE).findAll(text).any { match ->
-            // the words right before belong to it: "he never lied"
-            val before = text.substring(0, match.range.first).trimEnd().split(' ').takeLast(2).joinToString(" ")
+            // the words right before belong to it: "he never lied", but not those of another sentence
+            val before = text.substring(text.lastIndexOfAny(charArrayOf('.', '!', '?', '\n'), match.range.first) + 1, match.range.first).trimEnd().split(' ').takeLast(2).joinToString(" ")
             NO.containsMatchIn(phrase) || !NO.containsMatchIn(before + " " + match.value)
         }
     }
@@ -293,7 +340,7 @@ object Meters {
 
     /** says the steps that [saved] has more than [before], when they are in the file */
     fun tell(context: Context, before: SceneStory, saved: SceneStory) {
-        val steps = saved.feelings.steps.filter { it !in before.feelings.steps }
+        val steps = saved.feelings.steps.filter { it.to != it.from && it !in before.feelings.steps }
         if (steps.isEmpty() || Looper.myLooper() != Looper.getMainLooper() || WritingFiles.failedNow()) return
         Toast.makeText(context, steps.joinToString("\n") { label(context, it) }, Toast.LENGTH_SHORT).show()
     }
@@ -345,7 +392,8 @@ object Meters {
      * with her own heat and what she wants; the spicy ones first when it is hot. None for a man, they are hers.
      */
     fun lines(context: Context, state: Scenes.State, story: SceneStory, name: String, kind: MeterKind, spicy: Boolean): List<String> {
-        val focus = state.scene?.partners?.indexOf(name)?.takeIf { it >= 0 } ?: return emptyList()
+        val scene = state.scene ?: return emptyList()
+        val focus = scene.partners.indexOf(name).takeIf { it >= 0 } ?: return emptyList()
         val cards = Cards.load(context)
         if (SceneBuilder.manFromCards(name, cards) == true) return emptyList()
         // the other one she talks about is a woman, or not talked about
@@ -353,7 +401,10 @@ object Meters {
         val own = state.copy(focus = focus)
         val teasing = SlowBurn.of(context, own, story)?.teasing == true
         val hot = Story.heat(state.scene, story, focus) >= SlowBurn.OPEN
-        val her = Names.matching(name, Partners.load(context)) { listOf(it.name) }
+        // also those on her card, and of who plays her when that is another name
+        val notes = Partners.load(context)
+        val her = SceneOfDay.limitsOf(name, cards, notes) + notes.filter { p -> scene.name.isNotBlank() &&
+            p.scenes.any { it.trim().equals(scene.name.trim(), true) } && scene.partners.none { Names.isSame(it, p.name) } }
         return lines(context)[kind to of(story, name)[kind]].orEmpty()
             .filter { (!it.nsfw || spicy) && !(teasing && (it.nsfw || SlowBurn.isExplicit(it.text))) && !(manThere && OTHER_WOMAN.containsMatchIn(it.text)) &&
                 Limits.find(it.text, her).isEmpty() }
@@ -385,6 +436,7 @@ object Meters {
         if (json == null || json == JSONObject.NULL) return Feelings()
         val o = json as? JSONObject ?: return Feelings().also { broken() }
         val meters = LinkedHashMap<String, Meter>()
+        if (!o.isNull("meters") && o.optJSONObject("meters") == null || !o.isNull("steps") && o.optJSONArray("steps") == null) broken()
         o.optJSONObject("meters")?.let { all ->
             all.keys().forEach { name ->
                 val m = all.optJSONObject(name) ?: return@forEach broken()
