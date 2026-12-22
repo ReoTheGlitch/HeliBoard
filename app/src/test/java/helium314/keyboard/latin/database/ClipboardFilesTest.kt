@@ -89,4 +89,26 @@ class ClipboardFilesTest {
         assertFalse(File(old, "sub/kept").exists())
         assertEquals(1, moved.size)
     }
+
+    /** Android reads at most 2 MB of a row at once, one longer text made the whole history unreadable */
+    @Test
+    fun veryLongText() {
+        val long = "long ä€😀 ".repeat(400_000)
+        dao.addClip(1000, false, long)
+        dao.addClip(2000, false, "short")
+        dao.reload()
+        assertEquals(listOf("short", long), dao.snapshot().map { it.text })
+
+        // also from the database and the automatic copy of a backup
+        val copy = context.getDatabasePath(Database.NAME + "_restored")
+        Database.getInstance(context).writableDatabase.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { it.moveToFirst() }
+        context.getDatabasePath(Database.NAME).copyTo(copy, overwrite = true)
+        val export = ClipboardExport(clips = listOf(ExportedClip(text = long + "2", timestamp = 3000)))
+        dao.snapshot().forEach { dao.deleteClipById(it.id) }
+        Database.copyFromDb(copy, context)
+        assertEquals(setOf("short", long), dao.snapshot().map { it.text }.toSet())
+        assertEquals(1, dao.importClips(export).added)
+        dao.reload()
+        assertEquals(long + "2", dao.getAt(0).text)
+    }
 }

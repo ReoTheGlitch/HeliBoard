@@ -4,6 +4,7 @@ package helium314.keyboard.latin.database
 import android.content.ClipDescription
 import android.content.ContentValues
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -23,6 +24,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import kotlin.collections.joinToString
@@ -69,7 +71,7 @@ class ClipboardDao private constructor(private val db: Database) {
     private fun readClips() = mutableListOf<ClipboardHistoryEntry>().apply {
         db.readableDatabase.query(
             TABLE,
-            arrayOf(COLUMN_ID, COLUMN_TIMESTAMP, COLUMN_PINNED, COLUMN_TEXT, COLUMN_FILE, COLUMN_MIME_TYPE, COLUMN_FOLDER_ID),
+            arrayOf(COLUMN_ID, COLUMN_TIMESTAMP, COLUMN_PINNED, SHORT_TEXT, COLUMN_FILE, COLUMN_MIME_TYPE, COLUMN_FOLDER_ID, LONG_TEXT_SIZE),
             null,
             null,
             null,
@@ -81,7 +83,7 @@ class ClipboardDao private constructor(private val db: Database) {
                     it.getLong(0),
                     it.getLong(1),
                     it.getInt(2) != 0,
-                    it.getStringOrNull(3),
+                    if (it.isNull(7)) it.getStringOrNull(3) else readLongText(db.readableDatabase, it.getLong(0), it.getInt(7)),
                     it.getStringOrNull(4),
                     it.getStringOrNull(5)?.split('§')?.filter { it.isNotEmpty() },
                     it.getLongOrNull(6),
@@ -369,7 +371,7 @@ class ClipboardDao private constructor(private val db: Database) {
         export.folders.forEach { getOrCreateFolder(it) }
         val byId = cache.associateBy { it.id }
         val byText = HashMap<String, ClipboardHistoryEntry>()
-        cache.forEach { entry -> entry.text?.let { if (entry.filename == null) byText.putIfAbsent(it, entry) } }
+        cache.forEach { entry -> entry.text?.let { if (entry.filename == null && it !in byText) byText[it] = entry } }
         val added = mutableListOf<ClipboardHistoryEntry>()
         val moves = HashMap<Long, MutableList<Long>>() // folder id -> ids of the clips to move there
         var unchanged = 0
@@ -377,8 +379,7 @@ class ClipboardDao private constructor(private val db: Database) {
         database.beginTransaction()
         try {
             for (clip in export.clips) {
-                // a longer text could not be read from the database again
-                if (clip.text.isEmpty() || clip.text.length > MAX_IMPORTED_CLIP_LENGTH) continue
+                if (clip.text.isEmpty()) continue
                 val folderId = clip.folder?.let { getOrCreateFolder(it)?.id }
                 val existing = clip.id?.let { byId[it] }?.takeIf { it.text == clip.text && it.filename == null } ?: byText[clip.text]
                 if (existing != null) {
@@ -465,8 +466,6 @@ class ClipboardDao private constructor(private val db: Database) {
 
     companion object {
         private const val TAG = "ClipboardDao"
-        private const val MAX_IMPORTED_CLIP_LENGTH = 500_000
-
         private const val TABLE = "CLIPBOARD"
         // it's possible timestamp is not unique, so we use a separate ID
         // ID is generated and returned on insert, see https://sqlite.org/rowidtable.html
@@ -480,6 +479,22 @@ class ClipboardDao private constructor(private val db: Database) {
         private const val FOLDER_TABLE = "FOLDER"
         private const val COLUMN_NAME = "NAME"
         const val MAX_FOLDER_NAME_LENGTH = 40
+
+        // Android reads at most 2 MB of a row at once, and fails with more: a longer text (in bytes) is read in parts
+        private const val TEXT_PART = 500_000
+        const val SHORT_TEXT = "CASE WHEN length(CAST($COLUMN_TEXT AS BLOB)) <= $TEXT_PART THEN $COLUMN_TEXT END"
+        const val LONG_TEXT_SIZE = "CASE WHEN length(CAST($COLUMN_TEXT AS BLOB)) > $TEXT_PART THEN length(CAST($COLUMN_TEXT AS BLOB)) END"
+
+        /** the text of the clip [id] that has [size] bytes, see [LONG_TEXT_SIZE] */
+        fun readLongText(db: SQLiteDatabase, id: Long, size: Int): String {
+            val bytes = ByteArrayOutputStream(size)
+            for (start in 1..size step TEXT_PART) {
+                db.rawQuery("SELECT substr(CAST($COLUMN_TEXT AS BLOB), $start, $TEXT_PART) FROM $TABLE WHERE $COLUMN_ID = $id", null)
+                    .use { if (it.moveToFirst()) bytes.write(it.getBlob(0)) }
+            }
+            return bytes.toByteArray().decodeToString()
+        }
+
         const val CREATE_TABLE = """
             CREATE TABLE $TABLE (
                 $COLUMN_ID INTEGER PRIMARY KEY,
