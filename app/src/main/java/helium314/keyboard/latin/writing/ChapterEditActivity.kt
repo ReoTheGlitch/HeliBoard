@@ -114,9 +114,9 @@ class ChapterEditActivity : Activity() {
         if (saving) return // tapped again
         saving = true
         val content = content()
-        val (title, people, text) = content
+        val edit = edit(content)
         scope.launch {
-            val result = withContext(Diary.io) { Diary.edit(applicationContext, id, title.trim(), names(people), text) }
+            val result = withContext(Diary.io) { edit() }
             saving = false
             if (result == Diary.Saved.OK) {
                 saved = content
@@ -126,6 +126,13 @@ class ChapterEditActivity : Activity() {
                 else R.string.writing_diary_not_saved, Toast.LENGTH_LONG).show()
             if (!next) confirmDiscard { discarded = true; finish() }
         }
+    }
+
+    /** writes what is different in [content]: another editor may have changed the rest of the chapter meanwhile */
+    private fun edit(content: List<String>): () -> Diary.Saved {
+        val app = applicationContext
+        val (title, people, text) = content.zip(saved) { new, old -> new.takeIf { it != old } }
+        return { Diary.edit(app, id, title?.trim(), people?.let { names(it) }, text) }
     }
 
     private fun names(text: String) = text.split(',', '\n').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
@@ -139,9 +146,10 @@ class ChapterEditActivity : Activity() {
     override fun onPause() {
         super.onPause()
         if (keep != null || !hasChanges()) return
-        val (title, people, text) = content()
-        val app = applicationContext
-        Diary.executor.execute { Diary.edit(app, id, title.trim(), names(people), text) }
+        val content = content()
+        val edit = edit(content)
+        // then going back to how it was before is a change again
+        Diary.executor.execute { if (edit() == Diary.Saved.OK) runOnUiThread { saved = content } }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

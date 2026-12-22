@@ -43,6 +43,11 @@ class EditorLogicTest {
         val saved = listOf(a, b.copy(partners = listOf("Eve", "Rosa")), Scene("New", id = "c"))
         assertEquals(listOf("Lake", "Motel", "New"), Scenes.merge(listOf(a, b), listOf(a.copy(name = "Lake"), b), saved).map { it.name })
         assertEquals(listOf("Eve", "Rosa"), Scenes.merge(listOf(a, b), listOf(a, b), saved)[1].partners)
+        // changed at both places: what the panel added stays, what was removed in the editor is gone
+        val motel = { mine: Scene -> Scenes.merge(listOf(a, b), listOf(a, mine), saved)[1] }
+        assertEquals(b.copy(name = "Hotel", partners = listOf("Eve", "Rosa")), motel(b.copy(name = "Hotel")))
+        assertEquals(listOf("Eva", "Rosa"), motel(b.copy(partners = listOf("Eva"))).partners)
+        assertEquals(listOf("Rosa"), motel(b.copy(partners = emptyList())).partners)
         // a scene deleted in the editor doesn't come back
         assertEquals(listOf("b", "c"), Scenes.merge(listOf(a, b), listOf(b), saved).map { it.id })
         // making the scene of a story bible again keeps its story

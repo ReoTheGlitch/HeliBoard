@@ -8,7 +8,8 @@ import org.json.JSONObject
 
 /**
  * The scene last used in each app: when the writing tools open in another app than last time, its scene is chosen
- * again. Kept in the preferences as app → scene id.
+ * again. Kept in the preferences as app → scene id. The own editors are no app: a scene made or chosen there is for the
+ * app they were opened from.
  */
 object StoryApps {
     const val PREF = "writing_story_per_app"
@@ -19,7 +20,7 @@ object StoryApps {
 
     /** when the panel opens in [app]: back to the scene last used there; the new scene, or null when it stays */
     fun onOpen(context: Context, app: String?): Scene? {
-        if (app == null || !enabled(context)) return null
+        if (app == null || app == context.packageName || !enabled(context)) return null
         val prefs = context.prefs()
         val lastApp = prefs.getString(PREF_LAST_APP, null)
         prefs.edit().putString(PREF_LAST_APP, app).apply()
@@ -40,7 +41,7 @@ object StoryApps {
 
     /** the active scene is the one of [app] from now on */
     fun remember(context: Context, app: String?) {
-        if (app == null || !enabled(context) || Scenes.load(context).scenes.isEmpty()) return
+        if (app == null || app == context.packageName || !enabled(context) || Scenes.load(context).scenes.isEmpty()) return
         val id = Story.sceneId(context, Scenes.load(context).active)
         val prefs = context.prefs()
         val scenes = scenes(prefs)

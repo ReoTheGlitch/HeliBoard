@@ -49,16 +49,19 @@ object SceneOfDay {
             && CharacterMaker.adultAge(it.fields[CharacterMaker.AGE]) != null }
             .sortedBy { it.id } // not by the last use, that would change the idea
         fun names(man: Boolean) = characters.filter { SceneBuilder.manFromCards(it.title, listOf(it)) == man }.map { it.title.trim() }
-        val me = scenes.scene?.me?.trim().orEmpty().ifEmpty { names(true).randomOrNull(random).orEmpty() }
+        // each name has its own number: the choice stays when the scenes, their order or the user's character change
+        val seed = random.nextLong()
+        fun pick(names: List<String>) = names.maxByOrNull { Random(seed + it.lowercase().hashCode()).nextLong() }
+        val me = scenes.scene?.me?.trim().orEmpty().ifEmpty { pick(names(true)).orEmpty() }
         val iAmMan = SceneBuilder.manFromCards(me, cards) ?: true
         // those of the scenes that have no card are women, as in the scene builder
         val inScenes = scenes.scenes.flatMap { it.partners }.map { it.trim() }
             .filter { it.isNotEmpty() && ',' !in it && AiIdeas.cardsOf(it, cards).isEmpty() }
         val women = (names(false) + inScenes).distinctBy { it.lowercase() }
-            .filter { !it.equals(me, true) && !CharacterMaker.saysUnderage(it) }
-        val her = women.randomOrNull(random) ?: return null
-        val otherWoman = (women - her).randomOrNull(random)
-        val otherMan = names(true).filter { !it.equals(me, true) }.randomOrNull(random)
+            .filter { !Names.isSame(it, me) && !CharacterMaker.saysUnderage(it) }
+        val her = pick(women) ?: return null
+        val otherWoman = pick(women.filter { !Names.isSame(it, her) })
+        val otherMan = pick(names(true).filter { !Names.isSame(it, me) && !Names.isSame(it, her) })
         val dice = random.nextInt(10)
         val people = listOf(SceneBuilder.Person(her, false)) + listOfNotNull(when {
             dice < 3 && otherWoman != null -> SceneBuilder.Person(otherWoman, false)

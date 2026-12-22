@@ -85,9 +85,12 @@ object Diary {
     /** everything that happened, a line for each event */
     fun startText(story: SceneStory) = story.recap.map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
 
-    /** changes what the user can edit in the chapter with [id]; the rest stays */
-    fun edit(context: Context, id: String, title: String, people: List<String>, text: String): Saved = try {
+    /** changes what the user can edit in the chapter with [id]; the rest stays, and what is null */
+    fun edit(context: Context, id: String, newTitle: String?, newPeople: List<String>?, newText: String?): Saved = try {
         val old = load(context, id)
+        val title = newTitle ?: old?.info?.title.orEmpty()
+        val people = newPeople ?: old?.info?.people.orEmpty()
+        val text = newText ?: old?.text.orEmpty()
         when {
             old == null -> Saved.FAILED
             saysUnderage(title, people, text) -> Saved.UNDERAGE

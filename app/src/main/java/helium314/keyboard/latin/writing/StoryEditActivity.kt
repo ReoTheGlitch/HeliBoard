@@ -281,14 +281,16 @@ class StoryEditActivity : Activity() {
                 val what = first.ifEmpty { getString(R.string.writing_story_rent) }
                 Story.update(this, sceneId) { s ->
                     val due = if (dueChanged) dueWhen else s.debts.getOrNull(index)?.dueWhen
-                    Ledger.edited(s, index, Debt(what, amount, text(2), goal = goal, dueWhen = due), checks[0].isChecked)
+                    Ledger.edited(s, index, Debt(what, amount, text(2), goal = goal, dueWhen = due), done(s.debts.getOrNull(index)?.paid))
                 }
             }
             Kind.PLAN -> {
                 if (first.isEmpty() && text(1).isEmpty()) return missing(1)
-                val plan = Plan(first, text(1), checks[0].isChecked)
-                Story.update(this, sceneId) { it.copy(timeline = it.timeline.with(index,
-                    plan.copy(dueWhen = if (dueChanged) dueWhen else it.timeline.getOrNull(index)?.dueWhen))) }
+                Story.update(this, sceneId) { s ->
+                    val old = s.timeline.getOrNull(index)
+                    s.copy(timeline = s.timeline.with(index,
+                        Plan(first, text(1), done(old?.done), if (dueChanged) dueWhen else old?.dueWhen)))
+                }
             }
             Kind.CLIENT -> {
                 if (first.isEmpty()) return missing(0)
@@ -320,7 +322,10 @@ class StoryEditActivity : Activity() {
         return true
     }
 
-    /** without when it comes due, that changes with each event */
+    /** the box for done or paid; [now], how it is by now, when it was not changed here */
+    private fun done(now: Boolean?) = checks[0].isChecked.let { if (now != null && it.toString() == clean.last()) now else it }
+
+    /** without when it comes due, that changes with each event, and what was done or paid in the panel */
     private fun item(story: SceneStory): Any? = when (kind) {
         Kind.EVENT -> story.recap
         Kind.CLOTHING -> story.wearing[person].orEmpty()
@@ -328,8 +333,8 @@ class StoryEditActivity : Activity() {
         Kind.SECRET -> story.secrets
         Kind.PRICE -> story.prices
         Kind.PAYMENT -> story.payments
-        Kind.DEBT, Kind.GOAL -> story.debts.map { it.copy(dueWhen = null) }
-        Kind.PLAN -> story.timeline.map { it.copy(dueWhen = null) }
+        Kind.DEBT, Kind.GOAL -> story.debts.map { it.copy(dueWhen = null, part = 0.0, paid = false) }
+        Kind.PLAN -> story.timeline.map { it.copy(dueWhen = null, done = false) }
         Kind.CLIENT -> story.clients
     }.also { items = it }.getOrNull(index)
     private var items = emptyList<Any>()
