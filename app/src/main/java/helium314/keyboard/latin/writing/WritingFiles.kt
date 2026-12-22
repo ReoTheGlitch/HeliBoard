@@ -28,7 +28,8 @@ internal object WritingFiles {
             }
             if (!temp.renameTo(target)) { target.writeText(text); temp.delete() }
         } finally {
-            writeCounts.merge(target.path, 1, Int::plus)
+            // not merge, Android has it since 7
+            synchronized(writeCounts) { writeCounts[target.path] = writeCount(target) + 1 }
             allWrites.incrementAndGet()
         }
     }

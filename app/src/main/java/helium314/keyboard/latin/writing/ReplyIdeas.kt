@@ -3,6 +3,7 @@ package helium314.keyboard.latin.writing
 
 import android.content.ClipboardManager
 import android.content.Context
+import android.os.Build
 import android.util.TypedValue
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
@@ -33,7 +34,8 @@ object ReplyIdeas {
     fun fromClipboard(context: Context, from: String?): Message {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clip = runCatching { clipboard.primaryClip }.getOrNull()?.takeIf { it.itemCount > 0 } ?: return Message(null, from)
-        if (clip.description?.extras?.getBoolean(SENSITIVE) == true) return Message(null, from, sensitive = true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && clip.description?.extras?.getBoolean(SENSITIVE) == true)
+            return Message(null, from, sensitive = true)
         return Message(clip.getItemAt(0).text?.toString()?.trim()?.ifEmpty { null }, from)
     }
 

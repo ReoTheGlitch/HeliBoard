@@ -28,6 +28,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 
@@ -193,10 +194,16 @@ final class DynamicGridKeyboard extends Keyboard {
         return mIsMostUsed;
     }
 
+    // not removeIf, Android has it since 7
+    private void removeGridKeys(String emoji) {
+        for (final Iterator<GridKey> it = mGridKeys.iterator(); it.hasNext(); )
+            if (emojiOf(it.next()).equals(emoji)) it.remove();
+    }
+
     public void removeMostUsedKey(Key key) {
         EmojiUsage.remove(emojiOf(key));
         synchronized (mLock) {
-            mGridKeys.removeIf(gridKey -> emojiOf(gridKey).equals(emojiOf(key)));
+            removeGridKeys(emojiOf(key));
             mCachedGridKeys = null;
             updateCoordinates();
         }
@@ -212,7 +219,7 @@ final class DynamicGridKeyboard extends Keyboard {
     public void removeFavoriteKey(Key key) {
         FavoriteEmojis.remove(emojiOf(key));
         synchronized (mLock) {
-            mGridKeys.removeIf(gridKey -> emojiOf(gridKey).equals(emojiOf(key)));
+            removeGridKeys(emojiOf(key));
             mCachedGridKeys = null;
             updateCoordinates();
         }
