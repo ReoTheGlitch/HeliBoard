@@ -26,7 +26,9 @@ internal class StickerPack(val dir: File, val title: String, val author: String)
  */
 internal object StickerPacks {
     private const val INFO_FILE = "pack.txt"
-    private const val MAX_STICKERS = 200
+    private const val MAX_STICKERS = 1000
+    /** "tray.png", "tray_icon.webp", but not "betrayal.png" or "iconic.png" */
+    private val PACK_ICON = Regex("(?<![a-z])tray(?![a-z])|^icon(?![a-z])|^trayicon")
     private const val MAX_STICKER_SIZE = 5 * 1024 * 1024
     // Signal's CDN with a certificate from a public CA
     private const val SIGNAL_CDN = "https://cdn-ca.signal.org/stickers/"
@@ -86,7 +88,7 @@ internal object StickerPacks {
                         name == "title.txt" -> title = String(bytes).trim().take(100)
                         name == "author.txt" -> author = String(bytes).trim().take(100)
                         // the icon of a WhatsApp pack is not a sticker
-                        "tray" in name || name.startsWith("icon") -> Unit
+                        PACK_ICON.containsMatchIn(name) -> Unit
                         else -> {
                             val extension = imageExtension(bytes) ?: continue
                             digest.update(bytes)

@@ -339,12 +339,12 @@ class GifPanelTest {
         // a WhatsApp pack file, the tray icon is not a sticker
         val zip = java.io.ByteArrayOutputStream()
         java.util.zip.ZipOutputStream(zip).use { out ->
-            listOf("title.txt" to "Dogs".toByteArray(), "tray.png" to PNG, "1.webp" to WEBP, "../2.png" to PNG, "x.txt" to "hi".toByteArray())
+            listOf("title.txt" to "Dogs".toByteArray(), "tray.png" to PNG, "tray_icon.png" to PNG, "icon.png" to PNG, "1.webp" to WEBP, "../2.png" to PNG, "betrayal.png" to PNG, "iconic.gif" to GIF, "x.txt" to "hi".toByteArray())
                 .forEach { (name, bytes) -> out.putNextEntry(java.util.zip.ZipEntry(name)); out.write(bytes); out.closeEntry() }
         }
         val dogs = StickerPacks.importZip(latinIME, zip.toByteArray().inputStream(), "dogs file")
         assertEquals("Dogs", dogs.title)
-        assertEquals(listOf("000.webp", "001.png"), dogs.stickers.map { it.name })
+        assertEquals(listOf("000.webp", "001.png", "002.png", "003.gif"), dogs.stickers.map { it.name })
         assertEquals(listOf("Dogs", "Cats"), StickerPacks.list(latinIME).map { it.title })
 
         // the saved tab shows each pack with its title
@@ -365,7 +365,7 @@ class GifPanelTest {
         panel.selectTab(GifPanel.Tab.SAVED)
         idle()
         val grid = panel.findGrid()
-        assertEquals(1 + 3 + 3, grid.adapter!!.itemCount, "add, Dogs with 2, Cats with 2")
+        assertEquals(1 + 5 + 3, grid.adapter!!.itemCount, "add, Dogs with 4, Cats with 2")
         grid.measure(View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(900, View.MeasureSpec.EXACTLY))
         grid.layout(0, 0, 720, 900)
         assertTrue(panel.allText().contains("Dogs"), panel.allText())
