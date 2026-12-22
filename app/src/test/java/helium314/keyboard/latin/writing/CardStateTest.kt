@@ -48,6 +48,18 @@ class CardStateTest {
     }
     private fun inFiles(text: String) = dir.walk().filter { it.isFile }.any { text in it.readText() }
 
+    /** Android closes the app when an intent is larger than about 1 MB: the text is in a file then */
+    @Suppress("DEPRECATION")
+    @Test fun aVeryLongCardIsShared() {
+        val card = Card(kind = CardKind.SNIPPET, title = "Long", text = "word ".repeat(100_000))
+        Cards.save(context, card)
+        val editor = open(CardKind.SNIPPET, card.id).get()
+        editor.tap(R.string.writing_card_share)
+        val send = shadowOf(context as android.app.Application).nextStartedActivity.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+        assertEquals(null, send.getStringExtra(Intent.EXTRA_TEXT)?.length)
+        assertNotNull(send.clipData)
+    }
+
     @Test fun refusedTextStays() {
         val card = Card(kind = CardKind.CHARACTER, title = "Mia", text = "x", fields = mapOf("name" to "Mia", "age" to "23", "gender" to "Female", "notes" to "old"))
         Cards.save(context, card)

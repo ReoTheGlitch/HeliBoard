@@ -552,9 +552,12 @@ class CardEditActivity : Activity() {
     private fun share() {
         if (!save(fromButton = true)) return
         val card = id?.let { Cards.get(this, it) } ?: return
+        val text = Cards.pasteText(card, Cards.load(this))
+        // Android closes the app when the intent is too large
+        if (text.length > WritingFileProvider.MAX_EXTRA) return WritingFileProvider.share(this, card.title, "card.txt", text)
         val send = Intent(Intent.ACTION_SEND).setType("text/plain")
             .putExtra(Intent.EXTRA_SUBJECT, card.title)
-            .putExtra(Intent.EXTRA_TEXT, Cards.pasteText(card, Cards.load(this)))
+            .putExtra(Intent.EXTRA_TEXT, text)
         startActivity(Intent.createChooser(send, card.title))
     }
 

@@ -30,6 +30,17 @@ class CardsTextTest {
     }
 
     @Test
+    fun wordsOfAnAi() {
+        fun card(text: String) = CardsText.parse("=== CHARACTER ===\nName: Mia\nAge: 25\n$text", fields).cards.single()
+        assertEquals("daddy", card("Calls you: daddy").fields["pet_names"])
+        assertEquals("fuck yeah", card("Favorite words: fuck yeah").fields["slang"])
+        // without a known gender the options of both are shown, and the prose says "they"
+        listOf("Male (he/him)", "M", "Cis male").forEach { assertEquals("Male", card("Gender: $it").fields["gender"], it) }
+        listOf("Female, she/her", "F", "Cis woman").forEach { assertEquals("Female", card("Gender: $it").fields["gender"], it) }
+        assertEquals("Vampire", card("Gender: Vampire").fields["gender"])
+    }
+
+    @Test
     fun looseAiReply() {
         val reply = """
             Sure! Here are your characters:

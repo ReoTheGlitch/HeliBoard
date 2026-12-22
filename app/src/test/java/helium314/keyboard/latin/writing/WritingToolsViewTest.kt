@@ -208,6 +208,7 @@ class WritingToolsViewTest {
         assertEquals(listOf("new"), WritingLists.favorites(latinIME))
         assertEquals(listOf("new"), WritingLists.recent(latinIME))
         // an editor opened before a line was added in the panel keeps that line
+        assertEquals("## Mine\na\nc\n## Mine\nb", WritingLists.withAdded("## Mine\na\n## Mine\nb", "## Mine\na\n## Mine\nb", "## Mine\na\nc\n## Mine\nb"))
         assertEquals("## Mine\nmine changed\nadded", WritingLists.withAdded("## Mine\nmine changed", "## Mine\nold", "## Mine\nold\nadded"))
     }
 

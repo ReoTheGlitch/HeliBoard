@@ -1362,7 +1362,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             val repeats = withContext(Dispatchers.Default) {
                 Thesaurus.repeats(text).take(MAX_REPEATS).map { (word, count) -> Triple(word, count, Thesaurus.synonyms(context, word)) }
             }
-            if (tab != Tab.CHECK) return@launch
+            if (tab != Tab.CHECK || lockShown) return@launch // locked meanwhile: the PIN pad stays
             content.removeAllViews()
             if (issues.isEmpty() && repeats.isEmpty()) {
                 content.addView(message(context.getString(R.string.writing_check_fine)))

@@ -71,10 +71,11 @@ object WritingLists {
     /** [text] with the lines [saved] has more than [opened], for an editor that was open while lines were added elsewhere */
     fun withAdded(text: String, opened: String, saved: String): String {
         if (saved == opened) return text
-        val before = parse(opened).associate { it.name to it.entries.toSet() }
+        // the user can have a list twice
+        val before = parse(opened).groupBy({ it.name.lowercase() }, { it.entries }).mapValues { it.value.flatten().toSet() }
         var result = text
         parse(saved).forEach { list ->
-            list.entries.filter { it !in before[list.name].orEmpty() }.forEach { result = withLine(result, list.name, it) }
+            list.entries.filter { it !in before[list.name.lowercase()].orEmpty() }.forEach { result = withLine(result, list.name, it) }
         }
         return result
     }

@@ -10,7 +10,7 @@ import java.io.File
 /** gives other apps the text files shared by the writing tools (cards, the AI template) */
 class WritingFileProvider : FileProvider() {
     companion object {
-        private const val MAX_EXTRA = 100_000
+        const val MAX_EXTRA = 100_000
 
         /** shares [text] as the file [fileName] and (if not too long) as text, so an AI chat, a file manager or a notes app can take it */
         fun share(context: Context, title: String, fileName: String, text: String) {
