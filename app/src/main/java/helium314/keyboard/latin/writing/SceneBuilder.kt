@@ -132,8 +132,7 @@ object SceneBuilder {
         .map { Plan(it.substringBefore('|', "").trim(), it.substringAfter('|').trim()) }.filter { it.text.isNotEmpty() }
 
     /** the gender of the character card with this [name]: true for a man, null when there is no such card (or no gender) */
-    fun manFromCards(name: String, cards: List<Card>): Boolean? = cards
-        .firstOrNull { it.kind == CardKind.CHARACTER && it.title.trim().equals(name.trim(), true) }
+    fun manFromCards(name: String, cards: List<Card>): Boolean? = HerVoice.card(name, cards)
         ?.fields?.get(CharacterMaker.GENDER)?.trim()?.lowercase()?.let {
             when (it) { "male", "man" -> true; "female", "woman" -> false; else -> null }
         }

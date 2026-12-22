@@ -90,4 +90,38 @@ class QuickSwitchTest {
         assertEquals("Beach", Scenes.load(context).scene!!.name)
         assertEquals("Zoe", QuickSwitch.current(context, "chat.b")?.name)
     }
+
+    @Test
+    fun sameNames() {
+        assertTrue(Names.isSame("mia", "Mia Rossi") && Names.isSame("Mia Rossi (mom)", "Mia Rossi"))
+        assertFalse(Names.isSame("Mia Rossi", "Mia Lopez") || Names.isSame("The boss", "The neighbor") || Names.isSame("Mia", "Miami") || Names.isSame("", ""))
+        assertEquals(listOf("mia"), Names.matching("Mia", listOf("Mia Rossi", "mia")) { listOf(it) })
+        assertEquals(listOf("Mia Rossi", "Mia Lopez"), Names.matching("Mia", listOf("Mia Rossi", "Mia Lopez", "Eve")) { listOf(it) })
+    }
+
+    @Test
+    fun withoutASceneUntilAnotherIsChosen() {
+        Scenes.save(context, state.copy(active = 0, focus = 1))
+        val mia = Partner(name = "Mia").also { Partners.save(context, it) }
+        val zoe = Partner(name = "Zoe").also { Partners.save(context, it) }
+        assertFalse(QuickSwitch.switchTo(context, "chat.a", zoe))
+        assertEquals(zoe.id, QuickSwitch.current(context, "chat.a")?.id)
+        QuickSwitch.onClose(context, "chat.a")
+        assertEquals(zoe.id, QuickSwitch.current(context, "chat.a")?.id)
+        // coming back to the app: who {her} was too
+        assertEquals(1, QuickSwitch.focusIn(context, "chat.a", Scenes.load(context).copy(focus = 0)))
+        // another name, or another scene
+        Scenes.save(context, Scenes.load(context).copy(focus = 0))
+        assertEquals(mia.id, QuickSwitch.current(context, "chat.a")?.id)
+        Scenes.save(context, Scenes.load(context).copy(active = 1, focus = 0))
+        assertNull(QuickSwitch.current(context, "chat.a"))
+    }
+
+    @Test
+    fun withoutAnyScene() {
+        val zoe = Partner(name = "Zoe").also { Partners.save(context, it) }
+        assertFalse(QuickSwitch.switchTo(context, "chat.a", zoe))
+        assertEquals(zoe.id, QuickSwitch.current(context, "chat.a")?.id)
+        assertTrue(Scenes.load(context).scenes.isEmpty())
+    }
 }

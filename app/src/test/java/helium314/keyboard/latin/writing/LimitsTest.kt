@@ -73,6 +73,7 @@ class LimitsTest {
         assertEquals(listOf(mia), Limits.partnersFor(all, "chat", "mia"))
         assertEquals(listOf(mia, dana), Limits.partnersFor(all, "chat", "Eve"))
         assertEquals(listOf(mia, dana), Limits.partnersFor(all, "chat", null))
+        assertEquals(listOf(mia), Limits.partnersFor(all, "chat", "Mia Rossi"))
         assertEquals(emptyList(), Limits.partnersFor(all, "mail", "Mia"))
         assertEquals(emptyList(), Limits.partnersFor(all, null, "Mia"))
     }

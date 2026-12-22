@@ -13,19 +13,14 @@ import org.json.JSONObject
 object QuickSwitch {
     private const val PREF_APP_PARTNERS = "writing_app_partners"
     private const val PREF_PARTNER_SCENES = "writing_partner_scenes"
+    private const val SEPARATOR = '|'
 
     private fun same(a: String, b: String) = a.trim().equals(b.trim(), true)
 
-    /** where [name] is in the partners of [scene]: the same name, or only the first name of it ("Mia" and "Mia Rossi"); -1 if not */
+    /** where [name] is in the partners of [scene], see [Names.matching]; -1 if not */
     fun indexOf(scene: Scene?, name: String): Int {
         val names = scene?.partners ?: return -1
-        val exact = names.indexOfFirst { it.isNotBlank() && same(it, name) }
-        if (exact >= 0 || name.isBlank()) return exact
-        val first = name.trim().substringBefore(' ')
-        return names.indexOfFirst {
-            val other = it.trim()
-            other.isNotEmpty() && (' ' !in other || ' ' !in name.trim()) && same(other.substringBefore(' '), first)
-        }
+        return Names.matching(name, names.indices.toList()) { listOf(names[it]) }.firstOrNull() ?: -1
     }
 
     /** the scenes of [partner], as positions in [scenes]: the ones of her notes, else the ones with her name */
@@ -48,19 +43,25 @@ object QuickSwitch {
     }
 
     /**
-     * Who is written with in [app] now: the one chosen last there ([last], an id), unless another scene or name was
-     * chosen since; then the one {her} is, or whose scene it is, if she can be in this app. Null when it is not clear.
+     * Who is written with in [app] now: the one chosen last there ([last], an id, with [place] if she has no scene),
+     * unless another scene or name was chosen since; then the one {her} is, or whose scene it is, if she can be in this
+     * app. Null when it is not clear.
      */
     fun current(state: Scenes.State, partners: List<Partner>, app: String?, last: String?): Partner? {
-        partners.firstOrNull { it.id == last }?.let { p ->
+        partners.firstOrNull { it.id == last?.substringBefore(SEPARATOR) }?.let { p ->
             val hers = scenesOf(p, state.scenes)
             val focus = indexOf(state.scene, p.name)
-            if (hers.isEmpty() || state.active in hers && (focus < 0 || focus == state.focus)) return p
+            if (state.active in hers && (focus < 0 || focus == state.focus)) return p
+            // without a scene she is the one as long as the scene and the name stay as they were
+            if (hers.isEmpty() && last?.substringAfter(SEPARATOR, "") == place(state)) return p
         }
         val here = Partners.ordered(partners, app).filter { app == null || it.apps.isEmpty() || app in it.apps }
         return here.firstOrNull { indexOf(state.scene, it.name).let { i -> i >= 0 && i == state.focus } }
             ?: here.firstOrNull { app != null && app in it.apps && state.active in scenesOf(it, state.scenes) && indexOf(state.scene, it.name) < 0 }
     }
+
+    /** the active scene and who {her} is there, kept with a partner without a scene */
+    private fun place(state: Scenes.State) = state.scene?.id.orEmpty() + SEPARATOR + state.scene?.partners?.getOrNull(state.focus).orEmpty()
 
     fun current(context: Context, app: String?): Partner? =
         current(Scenes.load(context), Partners.load(context), app, app?.let { map(context.prefs(), PREF_APP_PARTNERS)[it] })
@@ -69,8 +70,14 @@ object QuickSwitch {
     fun switchTo(context: Context, app: String?, partner: Partner): Boolean {
         val prefs = context.prefs()
         val state = switched(Scenes.load(context), partner, map(prefs, PREF_PARTNER_SCENES)[partner.id])
+        if (state == null) {
+            if (app == null) return false
+            val now = Scenes.load(context)
+            if (now.scene != null) Story.sceneId(context, now.active) // the place needs the id
+            put(prefs, PREF_APP_PARTNERS, app, partner.id + SEPARATOR + place(Scenes.load(context)))
+            return false
+        }
         if (app != null) put(prefs, PREF_APP_PARTNERS, app, partner.id)
-        if (state == null) return false
         Scenes.save(context, state)
         put(prefs, PREF_PARTNER_SCENES, partner.id, Story.sceneId(context, state.active))
         StoryApps.remember(context, app)
@@ -80,8 +87,10 @@ object QuickSwitch {
     /** the focus on the last partner of [app] in the active scene of [state], null when she is not in it */
     fun focusIn(context: Context, app: String, state: Scenes.State): Int? {
         val last = map(context.prefs(), PREF_APP_PARTNERS)[app] ?: return null
-        val partner = Partners.get(context, last) ?: return null
-        return indexOf(state.scene, partner.name).takeIf { it >= 0 }
+        val partner = Partners.get(context, last.substringBefore(SEPARATOR)) ?: return null
+        // she has no scene: who {her} was then
+        val name = last.substringAfter(SEPARATOR, "").takeIf { it.substringBefore(SEPARATOR) == state.scene?.id }?.substringAfter(SEPARATOR)
+        return indexOf(state.scene, name ?: partner.name).takeIf { it >= 0 }
     }
 
     /** when the panel closes in [app]: remembers who was written with, and in which scene, also when they were chosen one by one */
@@ -89,9 +98,11 @@ object QuickSwitch {
         if (app == null) return
         val partner = current(context, app) ?: return
         val prefs = context.prefs()
-        put(prefs, PREF_APP_PARTNERS, app, partner.id)
         val state = Scenes.load(context)
-        if (state.active in scenesOf(partner, state.scenes))
+        val hers = scenesOf(partner, state.scenes)
+        if (hers.isEmpty()) return // kept with its place already
+        put(prefs, PREF_APP_PARTNERS, app, partner.id)
+        if (state.active in hers)
             put(prefs, PREF_PARTNER_SCENES, partner.id, Story.sceneId(context, state.active))
     }
 

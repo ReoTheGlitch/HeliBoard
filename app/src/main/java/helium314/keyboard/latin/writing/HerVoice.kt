@@ -24,12 +24,9 @@ object HerVoice {
     /** someone of the scene with a card that has a voice */
     class Speaker(val name: String, val card: Card)
 
-    /** the character card of [name], see [AiIdeas.sceneCards] */
-    fun card(name: String?, cards: List<Card>): Card? {
-        val n = name?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return null
-        val found = cards.filter { it.kind == CardKind.CHARACTER && AiIdeas.isCardOf(it, n) }
-        // the whole name before only the first name
-        return found.firstOrNull { it.title.trim().equals(n, true) } ?: found.firstOrNull()
+    /** the character card of [name] */
+    fun card(name: String?, cards: List<Card>): Card? = AiIdeas.cardsOf(name, cards).let { found ->
+        found.firstOrNull { it.title.trim().equals(name?.trim(), true) } ?: found.firstOrNull()
     }
 
     fun items(card: Card, key: String): List<String> =

@@ -23,16 +23,12 @@ object AiIdeas {
     const val MAX_IDEA_CHARS = 240
 
     /**
-     * The cards of [scene]: characters whose title is the name of someone in it (or starts with it, like "Mia Rossi"
-     * for Mia), and story bibles whose cast has one of them or whose title is the scene's name.
+     * The cards of [scene]: the characters of the people in it (see [cardsOf]), and story bibles whose cast has one of them or whose title is the scene's name.
      */
     fun sceneCards(scene: Scene?, cards: List<Card>): List<Card> {
         if (scene == null) return emptyList()
-        val names = (listOf(scene.me) + scene.partners).map { it.trim().lowercase() }.filter { it.isNotEmpty() }
-        val characters = cards.filter { card ->
-            card.kind == CardKind.CHARACTER && names.any { name -> isCardOf(card, name) }
-        }
-        val ids = characters.map { it.id }.toSet()
+        val ids = (listOf(scene.me) + scene.partners).flatMap { cardsOf(it, cards) }.map { it.id }.toSet()
+        val characters = cards.filter { it.id in ids }
         val sceneName = scene.name.trim().lowercase()
         val bibles = cards.filter { card ->
             card.kind == CardKind.BIBLE && (card.cast.any { it in ids } || sceneName.isNotEmpty() && card.title.trim().lowercase() == sceneName)
@@ -40,12 +36,9 @@ object AiIdeas {
         return bibles + characters
     }
 
-    /** whether [card] is the one of the person with this [name] (in lowercase) */
-    fun isCardOf(card: Card, name: String) = matches(card.title, name) || matches(card.fields[CharacterMaker.NAME].orEmpty(), name)
-
-    private fun matches(title: String, name: String): Boolean {
-        val t = title.trim().lowercase()
-        return t.isNotEmpty() && (t == name || t.startsWith("$name ") || t.substringBefore(' ') == name.substringBefore(' '))
+    /** the character cards of the person with this [name], see [Names.matching] */
+    fun cardsOf(name: String?, cards: List<Card>): List<Card> = Names.matching(name, cards.filter { it.kind == CardKind.CHARACTER }) {
+        listOf(it.title, it.fields[CharacterMaker.NAME].orEmpty())
     }
 
     /** the text of [sceneCards] as the model gets it: bibles bring their cast, others are not repeated, cut at [budget] */
