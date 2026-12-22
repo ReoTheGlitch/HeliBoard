@@ -44,6 +44,7 @@ import helium314.keyboard.latin.utils.SubtypeSettings;
 import helium314.keyboard.latin.utils.ToolbarKey;
 import helium314.keyboard.latin.utils.ToolbarUtilsKt;
 import helium314.keyboard.latin.utils.ToolbarMode;
+import helium314.keyboard.latin.writing.WritingLock;
 
 import java.io.File;
 import java.util.Arrays;
@@ -251,9 +252,10 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
                  PREF_RUNES_TEXT_RECENTS, PREF_GALACTIC_TEXT_RECENTS, PREF_TEXT_STYLE,
                  PREF_GIF_KLIPY_KEY, PREF_GIF_GIPHY_KEY, PREF_GIF_TAB, PREF_GIF_PROVIDER, PREF_GIF_CUSTOMER_ID, PREF_GIF_LIBRARY_SAVE, PREF_GIF_LIBRARY_WIFI_ONLY,
                  PREF_CLIPBOARD_SCREENSHOTS, PREF_CLIPBOARD_AUTO_BACKUP, PREF_VOICE_LANGUAGE, PREF_VOICE_MODEL, PREF_VOICE_CHAT_WORDS,
-                 "writing_voice", "writing_spicy_off_apps", "writing_drafts",
                  PREF_DONT_SHOW_MISSING_DICTIONARY_DIALOG, PREF_SELECTED_SUBTYPE -> false;
-            default -> !key.startsWith(PREF_SAVED_APP_SUBTYPE_PREFIX) && !key.startsWith("floating_pos");
+            // of the writing tools only panic is used here (crude words are blocked), the panel asks for a reload after spicy per app
+            default -> (!key.startsWith("writing_") || key.equals(WritingLock.PREF_PANIC))
+                    && !key.startsWith(PREF_SAVED_APP_SUBTYPE_PREFIX) && !key.startsWith("floating_pos");
         };
     }
 

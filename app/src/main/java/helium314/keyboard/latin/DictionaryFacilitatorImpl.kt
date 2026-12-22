@@ -569,10 +569,22 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 if (word.length == 1 && info.sourceDict.mDictType == Dictionary.TYPE_EMOJI && !StringUtils.mightBeEmoji(word[0].code))
                     continue
 
+                // learned words are never marked as offensive, the dictionaries know which ones are
+                if (dictType == Dictionary.TYPE_USER_HISTORY && settingsValuesForSuggestion.mBlockPotentiallyOffensive
+                    && isPossiblyOffensive(word)
+                )
+                    continue
+
                 suggestions.add(info)
             }
         }
         return suggestions
+    }
+
+    private fun isPossiblyOffensive(word: String): Boolean = dictionaryGroups.any { group ->
+        val main = group.getDict(Dictionary.TYPE_MAIN) ?: return@any false
+        val lowercase = word.lowercase(group.locale)
+        main.isPossiblyOffensive(word) || lowercase != word && main.isPossiblyOffensive(lowercase)
     }
 
     // Spell checker is using this, and has its own instance of DictionaryFacilitatorImpl,

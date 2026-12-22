@@ -3,6 +3,7 @@ package helium314.keyboard.settings.screens
 
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -19,11 +20,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -35,6 +39,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.NextScreenIcon
 import helium314.keyboard.latin.utils.Theme
+import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.previewDark
 import helium314.keyboard.latin.writing.BibleMaker
@@ -52,6 +57,7 @@ import helium314.keyboard.latin.writing.LlmDownloader
 import helium314.keyboard.latin.writing.LlmDownloads
 import helium314.keyboard.latin.writing.LlmModel
 import helium314.keyboard.latin.writing.LlmModels
+import helium314.keyboard.latin.writing.LocalLlm
 import helium314.keyboard.latin.writing.KinkAnswer
 import helium314.keyboard.latin.writing.PartnerEditActivity
 import helium314.keyboard.latin.writing.Partners
@@ -62,9 +68,11 @@ import helium314.keyboard.latin.writing.StoryApps
 import helium314.keyboard.latin.writing.WritingAi
 import helium314.keyboard.latin.writing.WritingListEditActivity
 import helium314.keyboard.latin.writing.WritingLock
+import helium314.keyboard.latin.writing.WritingPrivacy
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.settings.SettingsDestination
 import helium314.keyboard.settings.dialogs.ConfirmationDialog
+import helium314.keyboard.settings.dialogs.InfoDialog
 import helium314.keyboard.settings.dialogs.TextInputDialog
 import helium314.keyboard.settings.filePicker
 import helium314.keyboard.settings.layoutIntent
@@ -73,6 +81,9 @@ import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.PreferenceCategory
 import helium314.keyboard.settings.preferences.SliderPreference
 import helium314.keyboard.settings.preferences.SwitchPreference
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** everything of the writing tools in one place: cards, sound lists, scenes, spicy per app, drafts and the AI model */
 @Composable
@@ -83,13 +94,19 @@ fun WritingScreen(
     val prefs = ctx.prefs()
     // locked writing tools: only the PIN is asked, see WritingLock
     var unlocked by remember { mutableStateOf(!WritingLock.isLocked(prefs)) }
-    if (!unlocked) return WritingPinScreen(onClickBack) { unlocked = true }
-    // the editors are activities, so reload when coming back
     var version by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {
+        // the lock time may be over, or it was locked from the keyboard
+        if (WritingLock.isLocked(prefs)) unlocked = false else WritingLock.touch(prefs)
+        ctx.getActivity()?.let { WritingPrivacy.hideContent(it) }
+        // the editors are activities, so reload when coming back
         version++
-        onPauseOrDispose { }
+        onPauseOrDispose { if (unlocked) WritingLock.usedUntilNow(prefs) }
     }
+    DisposableEffect(Unit) {
+        onDispose { ctx.getActivity()?.let { WritingPrivacy.showContent(it) } }
+    }
+    if (!unlocked) return WritingPinScreen(onClickBack) { unlocked = true; version++ }
     val cards = remember(version) { Cards.load(ctx).sortedWith(compareBy({ it.kind }, { !it.pinned }, { it.title.lowercase() })) }
     val scene = remember(version) { Scenes.load(ctx).scene }
     val spicyOff = remember(version) { prefs.getStringSet(SpicyApps.PREF, emptySet()).orEmpty().sortedBy { appLabel(ctx, it).lowercase() } }
@@ -97,16 +114,24 @@ fun WritingScreen(
     var confirmDrafts by remember { mutableStateOf(false) }
     var editCurrency by remember { mutableStateOf(false) }
     var modelToDelete by remember { mutableStateOf<LlmModel?>(null) }
+    var modelToDownload by remember { mutableStateOf<LlmModel?>(null) }
     val downloads by LlmDownloads.states.collectAsState()
+    var allCards by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     // cards from a text file, e.g. the AI template filled by an AI; always new cards
     val importCards = filePicker { uri ->
-        val text = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.reader().readText() } }.getOrNull().orEmpty()
-        val result = CardsText.parse(text, CharacterMaker.fields(ctx), Cards.load(ctx), BibleMaker.fields(ctx))
-        Cards.addAll(ctx, result.cards)
-        Names.learn(ctx, result.cards.filter { it.kind == CardKind.CHARACTER }.map { it.title })
-        Toast.makeText(ctx, if (result.cards.isEmpty() && result.skipped == 0) ctx.getString(R.string.writing_cards_import_nothing)
-            else ctx.getString(R.string.writing_cards_imported, result.cards.size, result.skipped), Toast.LENGTH_LONG).show()
-        version++
+        scope.launch {
+            // a long file takes a while to read
+            val result = withContext(Dispatchers.IO) {
+                val text = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.reader().readText() } }.getOrNull().orEmpty()
+                CardsText.parse(text, CharacterMaker.fields(ctx), Cards.load(ctx), BibleMaker.fields(ctx))
+            }
+            Cards.addAll(ctx, result.cards)
+            Names.learn(ctx, result.cards.filter { it.kind == CardKind.CHARACTER }.map { it.title })
+            Toast.makeText(ctx, if (result.cards.isEmpty() && result.skipped == 0) ctx.getString(R.string.writing_cards_import_nothing)
+                else ctx.getString(R.string.writing_cards_imported, result.cards.size, result.skipped), Toast.LENGTH_LONG).show()
+            version++
+        }
     }
 
     SearchSettingsScreen(
@@ -126,6 +151,8 @@ fun WritingScreen(
                     description = stringResource(R.string.writing_settings_toolbar),
                     onClick = { SettingsDestination.navigateTo(SettingsDestination.Toolbar) },
                 ) { NextScreenIcon() }
+
+                WritingPrivacySection(onLock = { unlocked = false })
 
                 PreferenceCategory(stringResource(R.string.writing_tab_cards))
                 listOf(CardKind.CHARACTER to R.string.writing_card_character, CardKind.BIBLE to R.string.writing_card_bible,
@@ -152,7 +179,7 @@ fun WritingScreen(
                     onClick = { WritingFileProvider.share(ctx, ctx.getString(R.string.writing_cards_export_title, cards.size), "cards.txt",
                         CardsText.export(cards, cards, CharacterMaker.fields(ctx), BibleMaker.fields(ctx))) },
                 )
-                cards.forEach { card ->
+                (if (allCards || cards.size <= CARDS_SHOWN + 2) cards else cards.take(CARDS_SHOWN)).forEach { card ->
                     Preference(
                         name = (if (card.pinned) "★ " else "") + "${card.kind.icon} ${card.title}",
                         description = listOfNotNull(card.tags.takeIf { it.isNotEmpty() }?.joinToString(", ") { "🏷 $it" },
@@ -161,6 +188,11 @@ fun WritingScreen(
                         onClick = { ctx.startActivity(Intent(ctx, CardEditActivity::class.java).putExtra(CardEditActivity.EXTRA_ID, card.id)) },
                     ) { NextScreenIcon() }
                 }
+
+                if (cards.size > CARDS_SHOWN + 2) Preference(
+                    name = if (allCards) stringResource(R.string.writing_settings_cards_less) else stringResource(R.string.writing_settings_cards_all, cards.size),
+                    onClick = { allCards = !allCards },
+                )
 
                 PartnersSection(version)
 
@@ -242,10 +274,19 @@ fun WritingScreen(
                     key = LlmModels.PREF_ENABLED,
                     default = false,
                 )
+                val unsupported = remember { LocalLlm.isUnsupported }
+                if (unsupported) Text(
+                    stringResource(R.string.writing_ai_unsupported),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
                 val dir = remember { LlmModels.dir(ctx) }
                 val selected = remember(version, downloads) { LlmModels.selected(ctx, dir) }
                 LlmModels.ALL.forEach { model ->
                     val downloaded = remember(version, downloads) { LlmModels.isDownloaded(dir, model) }
+                    // still shown when it is there, to delete it
+                    if (unsupported && !downloaded) return@forEach
                     val state = downloads[model.id]
                     val running = state != null && state.result == null
                     val info = stringResource(R.string.writing_settings_ai_model_info, fileSize(ctx, model.size),
@@ -266,13 +307,16 @@ fun WritingScreen(
                             when {
                                 running -> LlmDownloads.cancel(model)
                                 downloaded -> { LlmModels.select(ctx, model); WritingAi.free() }
-                                else -> LlmDownloads.start(ctx, model)
+                                else -> modelToDownload = model
                             }
                             version++
                         },
                     ) {
                         if (downloaded) IconButton(onClick = { modelToDelete = model }) {
                             Icon(painterResource(R.drawable.ic_bin), stringResource(R.string.writing_card_delete))
+                        }
+                        else if (running) IconButton(onClick = { LlmDownloads.cancel(model) }) {
+                            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.writing_settings_ai_stop))
                         }
                     }
                 }
@@ -284,8 +328,6 @@ fun WritingScreen(
                     range = 32f..512f,
                     stepSize = 16,
                 )
-
-                WritingPrivacySection(onLock = { unlocked = false })
             }
         }
     }
@@ -304,6 +346,26 @@ fun WritingScreen(
             initialText = Ledger.currency(ctx),
             checkTextValid = { it.isNotBlank() && it.trim().length <= 4 },
         )
+    modelToDownload?.let { model ->
+        val missing = remember(model) { LlmModels.missingSpace(LlmModels.dir(ctx), model) }
+        val metered = remember(model) {
+            (ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager)?.isActiveNetworkMetered == true
+        }
+        val text = if (missing > 0) stringResource(R.string.writing_settings_ai_no_space, fileSize(ctx, missing))
+            else listOfNotNull(
+                stringResource(R.string.writing_settings_ai_download_confirm, model.name, fileSize(ctx, model.size)),
+                if (metered) stringResource(R.string.writing_settings_ai_metered) else null,
+                if (LlmModels.needsMuchMemory(ctx, model)) stringResource(R.string.writing_settings_ai_much_memory,
+                    fileSize(ctx, model.ramMb * 1_000_000L)) else null,
+            ).joinToString("\n\n")
+        if (missing > 0) InfoDialog(text) { modelToDownload = null }
+        else ConfirmationDialog(
+            onDismissRequest = { modelToDownload = null },
+            onConfirmed = { LlmDownloads.start(ctx, model); version++ },
+            content = { Text(text) },
+            confirmButtonText = stringResource(R.string.writing_settings_ai_download),
+        )
+    }
     modelToDelete?.let { model ->
         ConfirmationDialog(
             onDismissRequest = { modelToDelete = null },
@@ -318,6 +380,9 @@ fun WritingScreen(
         )
     }
 }
+
+/** the cards shown before "show all" */
+private const val CARDS_SHOWN = 6
 
 /** the partners, each opens her editor, and + Add */
 @Composable

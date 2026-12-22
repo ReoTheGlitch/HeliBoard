@@ -184,6 +184,13 @@ public abstract class Dictionary {
         return null;
     }
 
+    /** whether the word is in the dictionary, and marked as possibly offensive there */
+    public boolean isPossiblyOffensive(final String word) {
+        if (!isInDictionary(word)) return false;
+        final WordProperty property = getWordProperty(word, false);
+        return property != null && property.mIsPossiblyOffensive;
+    }
+
     /**
      * Not a true dictionary. A placeholder used to indicate suggestions that don't come from any
      * real dictionary.

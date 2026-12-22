@@ -101,6 +101,71 @@ class LlmModelsTest {
     }
 
     @Test
+    fun errorPageIsNotAppended() {
+        LlmModels.partFile(dir, model).writeBytes(data.copyOf(1000))
+        val server = HttpFetcher { _, _ -> HttpReply(416, 5, ByteArrayInputStream("error".toByteArray())) }
+        assertEquals(LlmDownloader.Result.FAILED, download(server))
+        assertFalse(LlmModels.partFile(dir, model).exists()) // starts again
+    }
+
+    @Test
+    fun startedAgainWhileTheOldOneStops() {
+        LlmModels.dir(context).deleteRecursively()
+        val open = java.util.concurrent.atomic.AtomicInteger()
+        val most = java.util.concurrent.atomic.AtomicInteger()
+        val reading = java.util.concurrent.CountDownLatch(1)
+        val goOn = java.util.concurrent.CountDownLatch(1)
+        LlmDownloads.fetcher = HttpFetcher { _, from ->
+            most.accumulateAndGet(open.incrementAndGet(), ::maxOf)
+            HttpReply(if (from > 0) 206 else 200, -1, object : InputStream() {
+                val inner = ByteArrayInputStream(data.copyOfRange(from.toInt(), data.size))
+                override fun read() = inner.read()
+                override fun read(b: ByteArray, off: Int, len: Int): Int {
+                    reading.countDown()
+                    goOn.await() // a slow server
+                    return inner.read(b, off, len)
+                }
+                override fun close() { open.decrementAndGet() }
+            })
+        }
+        try {
+            LlmDownloads.start(context, model)
+            reading.await()
+            LlmDownloads.cancel(model)
+            assertFalse(LlmDownloads.isRunning(model))
+            assertEquals(LlmDownloader.Result.CANCELLED, LlmDownloads.states.value[model.id]?.result)
+            LlmDownloads.start(context, model)
+            LlmDownloads.cancel(model)
+            LlmDownloads.start(context, model)
+            assertTrue(LlmDownloads.isRunning(model))
+            Thread.sleep(100)
+            goOn.countDown()
+            repeat(500) { if (LlmDownloads.states.value[model.id]?.result == null) Thread.sleep(10) }
+            assertEquals(LlmDownloader.Result.DONE, LlmDownloads.states.value[model.id]?.result)
+            assertEquals(1, most.get()) // never two at a time
+            assertTrue(data.contentEquals(LlmModels.file(LlmModels.dir(context), model).readBytes()))
+        } finally {
+            LlmDownloads.fetcher = UrlFetcher
+        }
+    }
+
+    @Test
+    fun processorsThatCanRunIt() {
+        val old = "Features\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 cpuid" // Cortex-A53, A73
+        val new = "Features\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp"
+        assertEquals(false, LocalLlm.canRun(listOf("processor\t: 0", old)))
+        assertEquals(true, LocalLlm.canRun(listOf("processor\t: 0", new, "processor\t: 1", new)))
+        assertEquals(false, LocalLlm.canRun(listOf(new, old)))
+        assertNull(LocalLlm.canRun(emptyList()))
+    }
+
+    @Test
+    fun freeSpace() {
+        assertEquals(0, LlmModels.missingSpace(File(dir, "not/there"), model))
+        assertTrue(LlmModels.missingSpace(dir, model.copy(size = Long.MAX_VALUE / 2)) > 0)
+    }
+
+    @Test
     fun cancel() {
         var reads = 0
         assertEquals(LlmDownloader.Result.CANCELLED, download(FakeServer(), cancelled = { reads++ > 2 }))

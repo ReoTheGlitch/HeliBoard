@@ -514,6 +514,8 @@ public class LatinIME extends InputMethodService implements
     /** for settings changed from the keyboard itself, like spicy per app in the writing tools */
     public void reloadSettings() {
         loadSettings();
+        // crude words and beats that are on the strip now go too
+        if (WritingLock.INSTANCE.isPanic(KtxKt.prefs(this))) setNeutralSuggestionStrip();
     }
 
     private void loadSettings() {
@@ -975,11 +977,7 @@ public class LatinIME extends InputMethodService implements
         if (WritingLock.INSTANCE.isLocked(KtxKt.prefs(this), System.currentTimeMillis()) || WritingLock.INSTANCE.isPanic(KtxKt.prefs(this))) return false;
         final CharSequence selected = ic.getSelectedText(0);
         if (selected != null && selected.length() > 0) return false;
-        mInputLogic.finishInput();
-        ic.beginBatchEdit();
-        ic.deleteSurroundingText(found.getFirst().length(), 0);
-        ic.commitText(found.getSecond() + " ", 1);
-        ic.endBatchEdit();
+        replaceTextBeforeCursor(found.getFirst().length(), found.getSecond() + " ");
         mLastSnippet = found;
         return true;
     }
@@ -1001,11 +999,14 @@ public class LatinIME extends InputMethodService implements
         final String expanded = last.getSecond() + " ";
         final CharSequence before = ic.getTextBeforeCursor(expanded.length(), 0);
         if (before == null || !before.toString().equals(expanded)) return false;
-        ic.beginBatchEdit();
-        ic.deleteSurroundingText(expanded.length(), 0);
-        ic.commitText(last.getFirst(), 1);
-        ic.endBatchEdit();
+        replaceTextBeforeCursor(expanded.length(), last.getFirst());
         return true;
+    }
+
+    private void replaceTextBeforeCursor(final int length, final String text) {
+        mInputLogic.replaceTextBeforeCursor(length, text);
+        mHandler.postUpdateSuggestionStrip(InputStyle.NONE);
+        mKeyboardSwitcher.updateShiftState(getCurrentAutoCapsState(), getCurrentRecapitalizeState());
     }
 
     void onFinishInputViewInternal(final boolean finishingInput) {

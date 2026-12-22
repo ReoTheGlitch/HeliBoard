@@ -29,17 +29,20 @@ object WritingAi {
 
     val isLoaded get() = engine != null
 
+    /** what the model wrote ([text], null on an error) and why it stopped; [loaded] false when it could not be loaded */
+    class Reply(val text: String?, val stop: StopReason, val loaded: Boolean = true)
+
     /**
-     * The reply of the model at [path] to [prompt], given to [onText] as it is written; null when the model can't be
-     * loaded or fails. [onLoading] is called before a model is loaded, which takes some seconds. Call on [dispatcher].
+     * The reply of the model at [path] to [prompt], given to [onText] as it is written. [onLoading] is called before a model is loaded, which takes some seconds. Call on [dispatcher].
      */
-    fun generate(path: String, prompt: String, params: LlmParams, onLoading: () -> Unit, onText: (String) -> Boolean): String? {
+    fun generate(path: String, prompt: String, params: LlmParams, onLoading: () -> Unit, onText: (String) -> Boolean): Reply {
         val generator = if (enginePath == path) engine else {
             close()
             onLoading()
             opener(path)?.also { engine = it; enginePath = path }
-        } ?: return null
-        return generator.generate(prompt, params, onText)
+        } ?: return Reply(null, StopReason.END, loaded = false)
+        val text = generator.generate(prompt, params, onText)
+        return Reply(text, generator.stopReason)
     }
 
     /** stops what is written now, from any thread */

@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Bundle
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
+import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -17,6 +18,7 @@ import helium314.keyboard.latin.utils.prefs
 class WritingLockActivity : Activity() {
     private lateinit var field: EditText
     private lateinit var info: TextView
+    private lateinit var ok: View
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,10 +36,12 @@ class WritingLockActivity : Activity() {
             addView(editorTitle("🔒 " + getString(R.string.writing_lock_title)))
             addView(info)
             addView(field)
-        }, EditorAction(getString(android.R.string.cancel)) { finish() },
-            EditorAction(getString(android.R.string.ok), primary = true) { check() })
+            ok = editorButton(EditorAction(getString(android.R.string.ok), primary = true) { check() })
+            addView(ok, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)).apply { topMargin = dp(12) })
+        })
         title = getString(R.string.writing_lock_title)
         field.requestFocus()
+        if (WritingLock.waitSeconds(prefs()) > 0) countDown()
     }
 
     private fun check() {
@@ -49,8 +53,18 @@ class WritingLockActivity : Activity() {
                 finish()
             }
             WritingLock.Result.Wrong -> info.setText(R.string.writing_lock_wrong_pin)
-            is WritingLock.Result.Wait -> info.text = getString(R.string.writing_lock_wait, result.seconds)
+            is WritingLock.Result.Wait -> countDown()
         }
+    }
+
+    /** the seconds until the next try */
+    private fun countDown() {
+        if (isDestroyed) return
+        val wait = WritingLock.waitSeconds(prefs())
+        ok.isEnabled = wait == 0
+        if (wait == 0) return info.setText(R.string.writing_lock_enter_pin)
+        info.text = getString(R.string.writing_lock_wait, wait)
+        info.postDelayed({ countDown() }, 1000)
     }
 
     private fun next(): Intent? =

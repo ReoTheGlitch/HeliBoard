@@ -72,6 +72,12 @@ class WritingLockPanelTest {
         assertFalse(keyboardSwitcher.isShowingWritingTools)
         assertFalse(SpicyApps.allowed(prefs, "com.example.chat"))
         assertTrue(blocksCrude())
+        // and nothing private is in the panel until then
+        latinIME.mKeyboardActionListener.onCodeInput(KeyCode.WRITING_TOOLS, -1, -1, false)
+        idle()
+        assertNull(panel.findText("Edit"), panel.allText())
+        assertTrue("Hidden" in panel.allText(), panel.allText())
+        keyboardSwitcher.hideWritingTools()
         WritingLock.endPanic(prefs)
         latinIME.reloadSettings()
         assertTrue(SpicyApps.allowed(prefs, "com.example.chat"))
@@ -88,6 +94,32 @@ class WritingLockPanelTest {
         screenshot(inputView, "writing-locked")
         listOf("1", "1", "1", "1", "✓").forEach { tap(it) }
         assertTrue("Wrong PIN" in panel.allText(), panel.allText())
+        listOf("2", "5", "8", "0", "✓").forEach { tap(it) }
+        assertNotNull(panel.findText("Edit"), panel.allText())
+
+        // new text fields while the panel is closed are no use of it
+        keyboardSwitcher.hideWritingTools()
+        prefs.edit().putLong("writing_lock_last_used", 1234).apply()
+        keyboardSwitcher.hideWritingTools()
+        assertEquals(1234, prefs.getLong("writing_lock_last_used", 0))
+        assertTrue(WritingLock.isLocked(prefs))
+        // when the time is over while it is open, a touch only shows the pad
+        WritingLock.unlock(prefs, "2580")
+        latinIME.mKeyboardActionListener.onCodeInput(KeyCode.WRITING_TOOLS, -1, -1, false)
+        idle()
+        assertNotNull(panel.findText("Edit"), panel.allText())
+        prefs.edit().putLong("writing_lock_last_used", 1234).apply()
+        val down = android.view.MotionEvent.obtain(0, 0, android.view.MotionEvent.ACTION_DOWN, 20f, 20f, 0)
+        assertTrue(panel.dispatchTouchEvent(down))
+        assertNull(panel.findText("Edit"), panel.allText())
+        assertTrue("Enter PIN" in panel.allText(), panel.allText())
+        // too many wrong ones: the wait is counted down, ✓ does nothing
+        repeat(WritingLock.FREE_TRIES) { listOf("1", "1", "1", "1", "✓").forEach { tap(it) } }
+        assertTrue("[Wait " in panel.allText(), panel.allText())
+        assertFalse(panel.findText("✓")!!.isEnabled)
+        prefs.edit().putLong("writing_pin_wait_until", 0).apply()
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
+        assertTrue(panel.findText("✓")!!.isEnabled)
         listOf("2", "5", "8", "0", "✓").forEach { tap(it) }
         assertNotNull(panel.findText("Edit"), panel.allText())
 

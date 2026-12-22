@@ -15,6 +15,7 @@ import android.text.TextUtils
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputConnection
@@ -154,6 +155,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     fun start() {
         if (lastChange?.app != packageName()) lastChange = null
+        // what the AI wrote is for the app it was asked in
+        if (aiApp != packageName()) { aiRun = null; ideasRun = null }
         openStoryApp()
         updateUndo()
         val colors = Settings.getValues().mColors
@@ -172,7 +175,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     fun stop() {
         closeStoryApp()
-        WritingLock.touch(context.prefs())
+        removeCallbacks(lockCheck)
+        // this is also called for each new text field while the panel is closed, that is not using it
+        if (visibility == VISIBLE) WritingLock.touch(context.prefs())
         scope.coroutineContext.cancelChildren()
         cancelAi()
         // a check may still run in native code: close when it is done, not under it
@@ -223,11 +228,26 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     private val pin = StringBuilder()
     private var pinMessage: String? = null
 
-    /** the PIN pad instead of everything when locked; true if it is shown */
+    /** whether the PIN pad (or that it's hidden by panic) is shown instead of the tabs */
+    private var lockShown = false
+    /** locks the open panel when the time is over, and counts down the wait after wrong PINs */
+    private val lockCheck = Runnable { if (visibility == VISIBLE) showLockIfLocked() }
+
+    /** each touch is a use of the panel; when it was locked meanwhile, only the PIN pad gets touches */
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && !lockShown && showLockIfLocked()) return true
+        return super.dispatchTouchEvent(event)
+    }
+
+    /** the PIN pad instead of everything when locked, or nothing after panic without a PIN; true if it is shown */
     private fun showLockIfLocked(): Boolean {
         val prefs = context.prefs()
-        if (!WritingLock.isLocked(prefs)) {
+        val locked = WritingLock.isLocked(prefs)
+        removeCallbacks(lockCheck)
+        lockShown = locked || WritingLock.isPanic(prefs)
+        if (!lockShown) {
             WritingLock.touch(prefs)
+            if (WritingLock.hasPin(prefs)) postDelayed(lockCheck, WritingLock.lockMinutes(prefs) * 60_000L + 500)
             panicView.visibility = VISIBLE
             return false
         }
@@ -237,10 +257,17 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         content.removeAllViews()
         undoView.visibility = GONE
         panicView.visibility = GONE
+        if (!locked) {
+            content.addView(message(context.getString(R.string.writing_panic_hidden)))
+            return true
+        }
+        val wait = WritingLock.waitSeconds(prefs)
+        if (wait > 0) postDelayed(lockCheck, 1000)
         // what to do and the dots in one line, so the pad fits in the height of the keyboard
         val dots = (0 until maxOf(WritingLock.MIN_DIGITS, pin.length)).joinToString(" ") { if (it < pin.length) "●" else "○" }
         content.addView(TextView(context).apply {
-            text = (pinMessage ?: context.getString(R.string.writing_lock_enter_pin)) + "   " + dots
+            text = (if (wait > 0) context.getString(R.string.writing_lock_wait, wait)
+                else pinMessage ?: context.getString(R.string.writing_lock_enter_pin)) + "   " + dots
             gravity = Gravity.CENTER
             setTextColor(textColor)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
@@ -250,7 +277,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         keys.chunked(3).forEach { row ->
             val line = LinearLayout(context).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER }
             row.forEach { key ->
-                line.addView(chip(key, key == "✓", big = true) { pinKey(key) },
+                line.addView(chip(key, key == "✓", big = true) { pinKey(key) }.apply { if (key == "✓") setEnabledLook(wait == 0) },
                     LayoutParams((72 * density).toInt(), LayoutParams.WRAP_CONTENT).apply { setMargins(gap, gap, gap, gap) })
             }
             content.addView(line, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
@@ -277,7 +304,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         pinMessage = when (result) {
             WritingLock.Result.Ok -> null
             WritingLock.Result.Wrong -> context.getString(R.string.writing_lock_wrong_pin)
-            is WritingLock.Result.Wait -> context.getString(R.string.writing_lock_wait, result.seconds)
+            is WritingLock.Result.Wait -> null // counted down on the pad
         }
         if (result == WritingLock.Result.Ok) {
             // crude suggestions come back
@@ -1421,6 +1448,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         var error: Int? = null
     }
     private var aiRun: AiRun? = null
+    /** the app the AI was asked in */
+    private var aiApp: String? = null
     private var aiProgress: TextView? = null
     private var aiPreview: TextView? = null
 
@@ -1429,6 +1458,10 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         aiPreview = null
         if (!LlmModels.enabled(context)) {
             content.addView(message(context.getString(R.string.writing_ai_off)))
+            return
+        }
+        if (LocalLlm.isUnsupported) {
+            content.addView(message(context.getString(R.string.writing_ai_unsupported)))
             return
         }
         val model = LlmModels.selected(context) ?: run {
@@ -1508,39 +1541,61 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             toast(context.getString(R.string.writing_ai_adults_only))
             return
         }
+        if (LlmPrompts.isTooLong(action, source)) {
+            toast(context.getString(R.string.writing_ai_too_long, source.trim().length, LlmPrompts.MAX_INPUT_CHARS))
+            return
+        }
         cancelAi()
         val run = AiRun(action, source)
         aiRun = run
+        aiApp = packageName()
         val path = LlmModels.file(LlmModels.dir(context), model).path
         val scene = Scenes.load(context).scene
         val prompt = LlmPrompts.build(action, source, scene?.let { listOf(it.me) + it.partners }.orEmpty())
         val params = LlmPrompts.params(action, source, LlmModels.maxTokens(context))
         showTab(Tab.AI)
+        // the text is checked while it is written, to stop at once
+        val watcher = AdultsOnly.Watcher()
         scope.launch {
-            val output = withContext(WritingAi.dispatcher) {
+            val reply = withContext(WritingAi.dispatcher) {
                 if (run.cancelled) return@withContext null
                 WritingAi.generate(path, prompt, params, onLoading = { post { run.loading = true; updateAi(run) } }) { piece ->
+                    val fine = watcher.add(piece)
                     post {
                         run.loading = false
-                        run.written.append(piece)
+                        if (fine) run.written.append(piece) else run.written.setLength(0)
                         updateAi(run)
                     }
-                    !run.cancelled
+                    fine && !run.cancelled
                 }
             }
-            if (run.cancelled) return@launch
+            if (run.cancelled || reply == null) return@launch
             run.running = false
             run.loading = false
+            val output = reply.text
             val text = output?.let { LlmPrompts.clean(action, source, it) }
             when {
-                output == null -> run.error = R.string.writing_ai_failed
+                watcher.found || output != null && LlmPrompts.involvesMinors(output) -> run.error = R.string.writing_ai_adults_only
+                output == null -> run.error = aiError(reply)
+                // only a part of it: it must not take the place of the whole text
+                action != AiAction.CONTINUE && reply.stop == StopReason.LIMIT -> run.error = R.string.writing_ai_cut_off
+                reply.stop == StopReason.CANCELLED -> run.error = R.string.writing_ai_stopped
                 text.isNullOrBlank() -> run.error = R.string.writing_ai_empty
                 LlmPrompts.isRefusal(text) -> run.error = R.string.writing_ai_refused
-                LlmPrompts.involvesMinors(text) -> run.error = R.string.writing_ai_adults_only
                 else -> run.result = text
             }
+            // nothing of it stays on the screen; pieces that are still on their way are not shown either
+            if (run.error == R.string.writing_ai_adults_only) run.written.setLength(0)
             if (tab == Tab.AI && run == aiRun) showTab(Tab.AI)
         }
+    }
+
+    /** why the model wrote nothing at all */
+    private fun aiError(reply: WritingAi.Reply) = when {
+        !reply.loaded -> R.string.writing_ai_not_loaded
+        reply.stop == StopReason.TOO_LONG -> R.string.writing_ai_prompt_too_long
+        reply.stop == StopReason.CANCELLED -> R.string.writing_ai_stopped
+        else -> R.string.writing_ai_failed
     }
 
     private fun cancelAi() {
@@ -1627,25 +1682,28 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         cancelAi()
         val run = IdeasRun(kind)
         ideasRun = run
+        aiApp = packageName()
         val path = LlmModels.file(LlmModels.dir(context), model).path
         val prompt = AiIdeas.build(kind, before, scene, cards)
         val params = AiIdeas.params(LlmModels.maxTokens(context))
         showTab(Tab.AI)
+        val watcher = AdultsOnly.Watcher()
         scope.launch {
-            val output = withContext(WritingAi.dispatcher) {
+            val reply = withContext(WritingAi.dispatcher) {
                 if (run.cancelled) return@withContext null
-                WritingAi.generate(path, prompt, params, onLoading = { post { run.loading = true; if (tab == Tab.AI && run == ideasRun) showTab(Tab.AI) } }) {
+                WritingAi.generate(path, prompt, params, onLoading = { post { run.loading = true; if (tab == Tab.AI && run == ideasRun) showTab(Tab.AI) } }) { piece ->
                     if (run.loading) post { run.loading = false; if (tab == Tab.AI && run == ideasRun) showTab(Tab.AI) }
-                    !run.cancelled
+                    watcher.add(piece) && !run.cancelled
                 }
             }
-            if (run.cancelled) return@launch
+            if (run.cancelled || reply == null) return@launch
             run.running = false
             run.loading = false
+            val output = reply.text
             val ideas = output?.let { AiIdeas.parse(it) }.orEmpty()
             when {
-                output == null -> run.error = R.string.writing_ai_failed
-                ideas.any { LlmPrompts.involvesMinors(it) } -> run.error = R.string.writing_ai_adults_only
+                output == null -> run.error = aiError(reply)
+                watcher.found || LlmPrompts.involvesMinors(output) -> run.error = R.string.writing_ai_adults_only
                 ideas.isEmpty() && LlmPrompts.isRefusal(output) -> run.error = R.string.writing_ai_refused
                 ideas.isEmpty() -> run.error = R.string.writing_ai_empty
                 else -> run.ideas = ideas

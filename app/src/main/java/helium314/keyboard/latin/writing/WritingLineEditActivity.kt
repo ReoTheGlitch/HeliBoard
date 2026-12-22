@@ -31,7 +31,7 @@ class WritingLineEditActivity : Activity() {
         form.addView(editorHelp(getString(R.string.writing_line_help)))
         form.addView(field)
         setEditorContent(ScrollView(this).apply { addView(form) },
-            EditorAction(getString(android.R.string.cancel)) { finish() },
+            EditorAction(getString(android.R.string.cancel)) { done = true; finish() },
             EditorAction(getString(R.string.writing_save), primary = true) { save(list, old) })
         field.requestFocus()
     }
@@ -48,8 +48,20 @@ class WritingLineEditActivity : Activity() {
             WritingLists.save(this, WritingLists.withChangedLine(text, list, old, line))
             WritingLists.lineChanged(this, old, line)
         }
+        done = true
         Toast.makeText(this, R.string.writing_saved, Toast.LENGTH_SHORT).show()
         finish()
+    }
+
+    private var done = false
+
+    // going back keeps the line, like in the other editors
+    override fun onPause() {
+        super.onPause()
+        if (!isFinishing || done || !::field.isInitialized) return
+        val old = intent.getStringExtra(EXTRA_LINE)
+        val text = field.text.toString().trim()
+        if (text.isNotEmpty() && text != old.orEmpty()) save(intent.getStringExtra(EXTRA_LIST) ?: return, old)
     }
 
     companion object {
