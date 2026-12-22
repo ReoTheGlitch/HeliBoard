@@ -25,6 +25,22 @@ object VoiceText {
     private val noise = Regex("^[\\[(*][^\\])*]*[\\])*]$")
 
     /**
+     * Whether [raw] is only what whisper was told to expect ([prompt]): it repeats that when nothing was said.
+     * The words can also be said, so in a recording that is not [quiet] it must be several phrases in the same order.
+     */
+    fun isPromptEcho(raw: String, prompt: String, quiet: Boolean): Boolean {
+        val said = phrases(raw)
+        if (said.isEmpty() || prompt.isEmpty()) return false
+        val expected = phrases(prompt)
+        if (quiet) return expected.containsAll(said)
+        return said.size >= ECHO_PHRASES && expected.windowed(said.size).any { it == said }
+    }
+
+    private fun phrases(text: String) = text.lowercase().split(Regex("[.,!?;:،؛؟\\n]+")).map { it.trim() }.filter { it.isNotEmpty() }
+
+    private const val ECHO_PHRASES = 3
+
+    /**
      * Words whisper should expect: it then writes the casual and explicit words of chats as said, spelled out,
      * instead of guessing a more common word.
      */

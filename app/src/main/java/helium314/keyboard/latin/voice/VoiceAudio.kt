@@ -43,6 +43,19 @@ object VoiceAudio {
         for (i in 0 until count) sum += pcm[i].toDouble() * pcm[i]
         return (kotlin.math.sqrt(sum / count) / 8000).toFloat().coerceIn(0f, 1f)
     }
+
+    /** whether no part of the recording is as loud as somebody speaking, not even quietly */
+    fun isQuiet(samples: FloatArray): Boolean {
+        val part = WHISPER_RATE / 10
+        for (start in samples.indices step part) {
+            val end = minOf(start + part, samples.size)
+            var sum = 0.0
+            for (i in start until end) sum += samples[i] * samples[i]
+            if (kotlin.math.sqrt(sum / (end - start)) > QUIET) return false
+        }
+        return true
+    }
+    private const val QUIET = 0.006
 }
 
 /** the recording, only in memory: it never goes to a file */

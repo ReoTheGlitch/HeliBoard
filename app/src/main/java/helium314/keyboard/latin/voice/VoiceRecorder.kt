@@ -20,35 +20,45 @@ class VoiceRecorder(
     private val onLevel: (Float) -> Unit = {},
     /** the buffer is full ([VoiceAudio.MAX_SECONDS]), from the recording thread */
     private val onFull: () -> Unit = {},
+    /** the microphone stopped working, from the recording thread */
+    private val onError: () -> Unit = {},
 ) {
-    @Volatile private var running = false
+    /** the current recording; a thread that did not stop in time must not go on with the next one */
+    @Volatile private var current: Any? = null
     private var thread: Thread? = null
     private var buffer: PcmBuffer? = null
 
-    val isRecording get() = running
+    val isRecording get() = current != null
 
     /** false when there is no permission or the microphone is busy */
     @SuppressLint("MissingPermission") // checked with hasPermission
     fun start(context: Context): Boolean {
-        if (running) return true
+        if (current != null) return true
         if (!hasPermission(context)) return false
         val record = RATES.firstNotNullOfOrNull { rate -> open(rate) } ?: return false
+        // another app can have the microphone
+        val started = runCatching { record.startRecording(); record.recordingState == AudioRecord.RECORDSTATE_RECORDING }.getOrDefault(false)
+        if (!started) {
+            record.release()
+            return false
+        }
         val pcm = PcmBuffer(record.sampleRate)
         buffer = pcm
-        running = true
+        val recording = Any()
+        current = recording
         thread = Thread({
             val chunk = ShortArray(record.sampleRate / 10)
             try {
-                record.startRecording()
-                while (running) {
+                while (current === recording) {
                     val read = record.read(chunk, 0, chunk.size)
-                    if (read < 0) break
+                    if (read < 0) throw java.io.IOException("error $read")
                     synchronized(pcm) { pcm.append(chunk, read) }
                     onLevel(VoiceAudio.level(chunk, read))
                     if (pcm.isFull) { onFull(); break }
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "recording failed", e)
+                if (current === recording) onError()
             } finally {
                 chunk.fill(0)
                 runCatching { record.stop() }
@@ -70,7 +80,7 @@ class VoiceRecorder(
 
     /** stops and gives the audio for whisper (16 kHz mono floats); the recording is cleared from memory */
     fun stop(): FloatArray {
-        running = false
+        current = null
         thread?.join(1000)
         thread = null
         val pcm = buffer ?: return FloatArray(0)
@@ -80,7 +90,7 @@ class VoiceRecorder(
 
     /** stops and throws the audio away */
     fun cancel() {
-        running = false
+        current = null
         thread?.join(1000)
         thread = null
         buffer?.let { synchronized(it) { it.clear() } }
