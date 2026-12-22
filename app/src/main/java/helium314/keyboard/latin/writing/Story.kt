@@ -126,7 +126,7 @@ object Story {
         // the story can still have something of a former person with the new name: the renamed one comes first
         fun <T> moved(map: Map<String, T>, join: (T, T) -> T) = map.entries.groupBy { name(it.key) }
             .mapValues { (_, same) -> same.sortedBy { it.key !in names }.map { it.value }.reduce(join) }
-        return story.copy(
+        val renamed = story.copy(
             wearing = moved(story.wearing) { hers, other -> hers + other.filter { it !in hers } },
             places = moved(story.places) { hers, other -> hers.ifBlank { other } },
             partnerHeat = moved(story.partnerHeat) { hers, _ -> hers },
@@ -136,6 +136,11 @@ object Story {
             clients = story.clients.map { it.copy(name = name(it.name)) },
             thoughts = moved(story.thoughts) { hers, other -> hers.ifBlank { other } },
         )
+        // what a client paid stays his, also when his name is written otherwise there ("mike")
+        return renamed.copy(payments = renamed.payments.zip(story.payments) { new, old ->
+            val client = Clients.of(story, old.who)?.takeIf { it.name in names }?.let { it.copy(name = name(it.name)) }
+            if (client != null && Clients.of(renamed, new.who) != client) new.copy(who = client.name) else new
+        })
     }
 
     /** the timeline with its index, what is still to come first, then what is done */

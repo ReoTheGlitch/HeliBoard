@@ -59,7 +59,9 @@ class ClientsTest {
         assertEquals(emptyList(), odd["b"]!!.clients)
         val renamed = Story.withNames(story, mapOf("Mike" to "Mick"))
         assertEquals("Mick", renamed.clients[0].name)
-        assertEquals(500.0, Clients.total(renamed, renamed.clients[0])) // "mike" was written otherwise
+        assertEquals(700.0, Clients.total(renamed, renamed.clients[0])) // also as "mike"
+        val other = Story.withNames(story, mapOf("Tom Baker" to "Tim Baker"))
+        assertEquals(120.0, Clients.total(other, other.clients[1])) // paid as "tom"
     }
 
     @Test
