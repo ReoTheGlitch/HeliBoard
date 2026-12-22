@@ -43,7 +43,7 @@ class DiaryTest {
     private val story = SceneStory(recap = listOf("she let him in", "they kissed"), wearing = mapOf("Mia" to listOf(Clothing("robe", false))),
         places = mapOf("Mia" to "in bed"), secrets = listOf(Secret("x", listOf("Mia"))), prices = listOf(Price("anal", 200.0)),
         payments = listOf(Payment("Tom", 12.5, "x")), debts = listOf(Debt("rent", 800.0, part = 5.0)), heat = 3, partnerHeat = mapOf("Mia" to 4),
-        timeline = listOf(Plan("9", "dad")), turns = listOf("Mia"), spent = 1.0)
+        timeline = listOf(Plan("9", "dad"), Plan("", "client rings", dueWhen = DueWhen(events = 1))), turns = listOf("Mia"), spent = 1.0)
 
     @After fun noPin() = WritingLock.removePin(context.prefs())
 

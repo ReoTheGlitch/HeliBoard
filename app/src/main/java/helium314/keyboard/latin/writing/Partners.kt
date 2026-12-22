@@ -32,6 +32,8 @@ data class Partner(
     val callsMe: String = "",
     val kinks: Map<String, KinkAnswer> = emptyMap(),
     val updated: Long = System.currentTimeMillis(),
+    /** how the user writes to her, see [PartnerStyle] */
+    val style: Set<WriteStyle> = emptySet(),
 ) {
     fun answer(kink: String) = kinks[kink.trim().lowercase()] ?: KinkAnswer.UNKNOWN
 
@@ -107,6 +109,7 @@ object Partners {
         .put("callsMe", p.callsMe)
         .put("kinks", JSONObject(p.kinks.mapValues { it.value.name }))
         .put("updated", p.updated)
+        .put("style", JSONArray(p.style.map { it.name }))
 
     private fun fromJson(o: JSONObject): Partner {
         fun list(key: String) = o.optJSONArray(key)?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
@@ -117,7 +120,7 @@ object Partners {
         } ?: emptyMap()
         return Partner(o.getString("id"), o.optString("name"), list("apps"), o.optString("likes"), o.optString("limits"),
             list("scenes"), o.optString("recap"), o.optString("notes"), o.optString("petNames"), o.optString("callsMe"),
-            kinks, o.optLong("updated"))
+            kinks, o.optLong("updated"), list("style").mapNotNullTo(LinkedHashSet()) { s -> WriteStyle.entries.firstOrNull { it.name == s } })
     }
 }
 

@@ -1506,6 +1506,32 @@ New dictionary:
     <string name="writing_story_clothing_on">Wearing it now (off when not ticked)</string>
     <string name="writing_story_place_title">Where</string>
     <string name="writing_story_place">Where %s is now (empty: unknown)</string>
+    <!-- writing tools: what a partner really thinks, how the user writes to her, and the slow burn -->
+    <string name="writing_thought_title">Her side</string>
+    <string name="writing_thought">What %s really thinks or wants now, e.g. acts shy, but wants him badly. Only you and the AI on this phone know it, it is never pasted (empty: nothing).</string>
+    <string name="writing_thought_add">What %s really thinks</string>
+    <string name="writing_write_style">How you write to her</string>
+    <!-- how the user writes to a partner, short labels of chips -->
+    <string name="writing_write_short">Short</string>
+    <string name="writing_write_long">Long</string>
+    <string name="writing_write_lowercase">all lowercase</string>
+    <string name="writing_write_no_punctuation">no punctuation</string>
+    <string name="writing_write_emoji">Emoji 😘</string>
+    <string name="writing_write_no_emoji">No emoji</string>
+    <string name="writing_write_romantic">Romantic</string>
+    <string name="writing_write_sweet">Sweet</string>
+    <string name="writing_write_playful">Playful</string>
+    <string name="writing_write_dirty">Dirty</string>
+    <string name="writing_write_dominant">Dominant</string>
+    <!-- button: writes the text in the style for this partner -->
+    <string name="writing_write_for">as to %s</string>
+    <!-- slow burn: what the keyboard offers stays teasing while the heat of the scene is low -->
+    <string name="writing_slow_burn">Slow burn</string>
+    <string name="writing_slow_burn_help">🐢 Sounds, beats and the AI stay teasing and open up with the heat. Your own lines are always there.</string>
+    <!-- %s is some 🔥 -->
+    <string name="writing_slow_burn_more">slow burn: more from %s · show all</string>
+    <string name="writing_slow_burn_ai">slow burn: the AI only teases until %s · lift</string>
+    <string name="writing_slow_burn_lifted">slow burn off for now · back on</string>
     <string name="writing_story_secret_title">Secret</string>
     <string name="writing_story_secret">The secret</string>
     <string name="writing_story_secret_known">Who knows it</string>

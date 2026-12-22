@@ -63,10 +63,22 @@ class StoryPanelTest {
         // heat: + raises the scene, the partner follows it
         tap("+")
         assertEquals(1, Story.of(latinIME, Scenes.load(latinIME).scene).heat)
+        tap("🐢 Slow burn")
+        assertEquals(true, Story.of(latinIME, Scenes.load(latinIME).scene).slowBurn)
+        tap("Sounds")
+        tap("🐢 slow burn: more from 🔥🔥 · show all")
+        tap("🐢 slow burn off for now · back on")
+        assertNotNull(panel.findText("🐢 slow burn: more from 🔥🔥 · show all"))
+        tap("Story")
         // a tap takes the robe off
         tap("robe")
         assertEquals(false, Story.of(latinIME, Scenes.load(latinIME).scene).wearing["Mia"]!![0].on)
         assertNotNull(panel.findText("✕ robe"))
+        // her thoughts are there, and not in the recap (below)
+        Story.change(latinIME) { it.copy(thoughts = mapOf("Mia" to "wants him badly")) }
+        panel.showTab(WritingToolsView.Tab.STORY)
+        tap("💭 wants him badly")
+        assertEquals("THOUGHT", shadowOf(latinIME.application).nextStartedActivity.getStringExtra(StoryEditActivity.EXTRA_KIND))
         // the rent is paid, dad is back
         tap("⏰ rent $800 · Friday")
         assertEquals(true, Story.of(latinIME, Scenes.load(latinIME).scene).debts[0].paid)

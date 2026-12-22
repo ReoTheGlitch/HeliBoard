@@ -58,6 +58,10 @@ data class SceneStory(
     val spent: Double = 0.0,
     /** the people who pay, in the order they were added */
     val clients: List<Client> = emptyList(),
+    /** what each partner really thinks, by name; only for the user and the AI, see [HerThoughts] */
+    val thoughts: Map<String, String> = emptyMap(),
+    /** what is offered stays teasing while the heat is low, see [SlowBurn] */
+    val slowBurn: Boolean = false,
 )
 
 /**
@@ -87,7 +91,7 @@ object Story {
 
     /** changes the story of the active scene */
     fun change(context: Context, change: (SceneStory) -> SceneStory) {
-        update(context, sceneId(context, Scenes.load(context).active), change)
+        update(context, sceneId(context, Scenes.load(context).active), change = change)
     }
 
     /** the id of the scene at [index] (or the active one), given and saved when it has none; makes a scene when there is none */
@@ -130,6 +134,7 @@ object Story {
             payments = story.payments.map { it.copy(who = name(it.who)) },
             turns = story.turns.map { name(it) },
             clients = story.clients.map { it.copy(name = name(it.name)) },
+            thoughts = moved(story.thoughts) { hers, other -> hers.ifBlank { other } },
         )
     }
 
@@ -139,12 +144,13 @@ object Story {
 
     /** the people of the scene, and others the story still has something of (e.g. after a name was changed) */
     fun people(scene: Scene?, story: SceneStory): List<String> =
-        (listOfNotNull(scene?.me) + scene?.partners.orEmpty() + story.wearing.filterValues { it.isNotEmpty() }.keys + story.places.keys)
+        (listOfNotNull(scene?.me) + scene?.partners.orEmpty() + story.wearing.filterValues { it.isNotEmpty() }.keys + story.places.keys + story.thoughts.keys)
             .filter { it.isNotBlank() }.distinct()
 
     /**
      * a short recap to paste, e.g. "So far: she let him in → they kissed. Mia: in the kitchen, wearing robe, bra off."
-     * with the [last] events, where the people are, what they wear and who of them is a client
+     * with the [last] events, where the people are, what they wear and who of them is a client; it goes into
+     * the chat, so never secrets or thoughts
      */
     fun recapText(scene: Scene?, story: SceneStory, last: Int = 5): String {
         val parts = mutableListOf<String>()
@@ -212,6 +218,8 @@ object Story {
         .put("clients", JSONArray(story.clients.map {
             JSONObject().put("name", it.name).put("likes", it.likes).put("service", it.service).put("amount", it.amount).put("notes", it.notes)
         }))
+        .put("thoughts", JSONObject(story.thoughts as Map<*, *>))
+        .put("slowBurn", story.slowBurn)
 
     /** null is left out of the file */
     private fun dueWhenJson(due: DueWhen?): JSONObject? =
@@ -240,6 +248,8 @@ object Story {
             clients = objects(o, "clients") {
                 Client(text(it, "name"), text(it, "likes"), text(it, "service"), number(it, "amount").coerceAtLeast(0.0), text(it, "notes"))
             },
+            thoughts = map(o, "thoughts") { t, name -> text(t, name) },
+            slowBurn = o.optBoolean("slowBurn"),
         )
 
         private fun dueWhen(o: JSONObject): DueWhen? {

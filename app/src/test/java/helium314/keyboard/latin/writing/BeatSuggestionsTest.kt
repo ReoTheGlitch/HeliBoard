@@ -56,6 +56,7 @@ class BeatSuggestionsTest {
         // turned off
         context.prefs().edit().putBoolean(BeatSuggestions.PREF, false).apply()
         assertTrue(BeatSuggestions.beats(context, null).isEmpty())
+        context.prefs().edit().remove(BeatSuggestions.PREF).apply() // the preferences stay for the next tests
     }
 
     @Test

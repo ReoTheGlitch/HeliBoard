@@ -8,7 +8,7 @@ import helium314.keyboard.latin.utils.prefs
 
 /**
  * After a closing quote the suggestion strip shows beats (what she or he does, like *bites her lip*) from the [beat]
- * lists of the sounds tab, with the voice filter, spicy per app and the names of the scene, like in the panel.
+ * lists of the sounds tab, with the voice filter, spicy per app, the slow burn and the names of the scene, like in the panel.
  */
 object BeatSuggestions {
     const val PREF = "writing_beat_suggestions"
@@ -50,6 +50,7 @@ object BeatSuggestions {
         val lists = WritingLists.load(context)
             .filter { it.kind == Kind.BEAT && (!it.nsfw || spicy) && (voice == null || it.voice == null || it.voice == voice) }
             .sortedByDescending { it.nsfw && spicy }
+            .let { SlowBurn.of(context)?.shown(it) ?: it }
         val state = Scenes.load(context)
         // her own moans, or his with the filter for his lines
         val moans = if (!spicy) emptyList() else HerVoice.speaker(state, Cards.load(context), voice)

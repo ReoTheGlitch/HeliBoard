@@ -26,7 +26,8 @@ object ReplyIdeas {
         /** who of them is a client */
         val clients: String = "",
         /** what is due now, see [Consequences] */
-        val now: String = "")
+        val now: String = "",
+        val notes: AiNotes = AiNotes())
 
     /** the text in the clipboard as a message, without text if there is none or it is sensitive like a password */
     fun fromClipboard(context: Context, from: String?): Message {
@@ -45,13 +46,14 @@ object ReplyIdeas {
         return Message(message.text, from, message.sensitive, state.scene?.name)
     }
 
-    fun setting(context: Context, message: Message, spicy: Boolean): Setting {
+    fun setting(context: Context, message: Message, spicy: Boolean, app: String? = null): Setting {
         val state = Scenes.load(context)
         val scene = state.scene
         val focus = scene?.partners?.indexOf(message.from)?.takeIf { it >= 0 } ?: state.focus
         val cards = Cards.load(context)
         val story = Story.of(context, scene)
-        val voices = HerVoice.forAi(scene, cards, focus, spicy)
+        val notes = AiNotes.of(context, state.copy(focus = focus), app, spicy)
+        val voices = HerVoice.forAi(scene, cards, focus, spicy && !notes.teasing)
         // the clients come on their own, so they are not cut
         val recap = Story.recapText(scene, story.copy(clients = emptyList()), STORY_EVENTS)
         val now = Consequences.forAi(story, Ledger.currency(context))
@@ -60,7 +62,7 @@ object ReplyIdeas {
         val heat = Story.heat(scene, story, focus)
         return Setting(
             scene?.me?.trim().orEmpty(),
-            AiIdeas.cardsText(scene, cards, focus, CARDS_BUDGET - voices.length),
+            AiIdeas.cardsText(scene, cards, focus, AiNotes.room(CARDS_BUDGET, voices, notes)),
             voices,
             if (recap.length <= STORY_BUDGET) recap else recap.take(STORY_BUDGET - 1).substringBeforeLast(' ') + "…",
             // 0 is also what a story has that does not use it
@@ -68,6 +70,7 @@ object ReplyIdeas {
                 context.resources.getStringArray(R.array.writing_heat_stages).getOrNull(heat)?.let { " ($it)" }.orEmpty(),
             clients,
             now,
+            notes,
         )
     }
 
@@ -78,11 +81,12 @@ object ReplyIdeas {
             " Reply with only the ${AiIdeas.COUNT} replies, numbered 1. 2. 3., one per line, nothing before or after them."
         val user = buildString {
             append("Write ${AiIdeas.COUNT} different short replies to the message of $her below, as $me would write them: ")
-            append(if (spicy) "one playful and teasing, one romantic, one bold and explicit. " else "one playful, one romantic, one bold but not explicit. ")
+            append(if (spicy && !setting.notes.teasing) "one playful and teasing, one romantic, one bold and explicit. " else "one playful, one romantic, one bold but not explicit. ")
             append("Each at most 30 words, written by $me to $her. Answer what the message says, do not repeat it, and do not write for $her.")
             append("\n$me and $her are adults, 18 or older.")
             if (setting.cards.isNotBlank()) append("\n\nCharacters and story:\n").append(setting.cards.trim())
             if (setting.voices.isNotBlank()) append("\n\nHow they talk:\n").append(setting.voices.trim())
+            if (setting.notes.text.isNotBlank()) append("\n\n").append(setting.notes.text.trim())
             if (setting.story.isNotBlank()) append("\n\nWhat happened: ").append(setting.story.trim())
             if (setting.now.isNotBlank()) append("\n").append(setting.now.trim())
             if (setting.clients.isNotBlank()) append("\n").append(setting.clients.trim())
@@ -165,9 +169,11 @@ internal fun WritingToolsView.startReply(asked: ReplyIdeas.Message) {
     reply = message
     val text = message.text ?: return
     val spicy = spicyAllowed()
-    val setting = ReplyIdeas.setting(context, message, spicy)
-    if (listOf(text, setting.cards, setting.voices, setting.story, setting.clients, setting.now).any { LlmPrompts.involvesMinors(it) } ||
+    val setting = ReplyIdeas.setting(context, message, spicy, packageName())
+    if (listOf(text, setting.cards, setting.voices, setting.story, setting.clients, setting.now, setting.notes.text).any { LlmPrompts.involvesMinors(it) } ||
         Scenes.load(context).scene.let { AdultsOnly.sceneSaysUnderage(it, Cards.load(context), Story.of(context, it), "") })
         return toast(context.getString(R.string.writing_ai_adults_only))
-    askIdeas(WritingToolsView.IdeasRun(null, message), ReplyIdeas.build(text, message.from, setting, spicy)) { ReplyIdeas.parse(it, setting.me) }
+    askIdeas(WritingToolsView.IdeasRun(null, message), ReplyIdeas.build(text, message.from, setting, spicy)) {
+        ReplyIdeas.parse(it, setting.me).map { line -> setting.notes.styled(line, locale()) }
+    }
 }

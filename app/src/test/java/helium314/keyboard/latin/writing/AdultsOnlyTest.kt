@@ -57,6 +57,7 @@ class AdultsOnlyTest {
         assertTrue(found(scene, "likes wine ".repeat(300) + ". She is 16."))
         assertTrue(found(scene, events = listOf("Mia is 16") + List(9) { "they talk" }))
         assertTrue(found(scene, around = "Mia is 16. " + "They talk. ".repeat(50)))
+        assertTrue(AdultsOnly.sceneSaysUnderage(scene, emptyList(), SceneStory(thoughts = mapOf("Mia" to "shy ".repeat(200) + ". She is 16.")), ""))
         listOf("Mia 16yo", "Mia 16", "Mia (15)").forEach { assertTrue(found(scene.copy(partners = listOf(it))), it) }
         listOf("Client 12", "Mia 2", "Mia 26").forEach { assertFalse(found(scene.copy(partners = listOf(it))), it) }
     }

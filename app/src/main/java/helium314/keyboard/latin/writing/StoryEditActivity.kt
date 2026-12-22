@@ -20,9 +20,9 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-/** adds or changes one thing of the story of a scene: an event, a piece of clothing, a place, a secret, money or a client */
+/** adds or changes one thing of the story of a scene: an event, a piece of clothing, a place, a thought, a secret, money or a client */
 class StoryEditActivity : Activity() {
-    enum class Kind { EVENT, CLOTHING, PLACE, SECRET, PRICE, PAYMENT, DEBT, GOAL, PLAN, CLIENT }
+    enum class Kind { EVENT, CLOTHING, PLACE, SECRET, PRICE, PAYMENT, DEBT, GOAL, PLAN, CLIENT, THOUGHT }
 
     private lateinit var kind: Kind
     private lateinit var sceneId: String
@@ -137,6 +137,11 @@ class StoryEditActivity : Activity() {
                 field(getString(R.string.writing_client_service), old?.service.takeIf { restore })
                 field(getString(R.string.writing_client_amount), old?.amount?.takeIf { it > 0 }?.let { amountText(it) }.takeIf { restore }, number = true)
                 field(getString(R.string.writing_client_notes), old?.notes.takeIf { restore }, multiLine = true)
+            }
+            Kind.THOUGHT -> {
+                exists = false // like a place
+                title(R.string.writing_thought_title)
+                field(getString(R.string.writing_thought, person), story.thoughts[person].takeIf { restore }, multiLine = true)
             }
         }
         val save = EditorAction(getString(R.string.writing_save), primary = true) { if (save()) { cancelled = true; finish() } }
@@ -301,6 +306,16 @@ class StoryEditActivity : Activity() {
                 }
                 Story.update(this, sceneId) { Clients.edited(it, index, client) }
             }
+            Kind.THOUGHT -> {
+                // the AI gets it
+                if (CharacterMaker.saysUnderage("$person\n$first")) {
+                    Toast.makeText(this, R.string.writing_card_adults, Toast.LENGTH_LONG).show()
+                    return false
+                }
+                Story.update(this, sceneId) { s ->
+                    s.copy(thoughts = if (first.isEmpty()) s.thoughts - person else s.thoughts + (person to first))
+                }
+            }
         }
         return true
     }
@@ -309,7 +324,7 @@ class StoryEditActivity : Activity() {
     private fun item(story: SceneStory): Any? = when (kind) {
         Kind.EVENT -> story.recap
         Kind.CLOTHING -> story.wearing[person].orEmpty()
-        Kind.PLACE -> emptyList()
+        Kind.PLACE, Kind.THOUGHT -> emptyList()
         Kind.SECRET -> story.secrets
         Kind.PRICE -> story.prices
         Kind.PAYMENT -> story.payments
@@ -331,8 +346,8 @@ class StoryEditActivity : Activity() {
     private var clean = emptyList<String>()
     private var cancelled = false
 
-    /** whether there is something to save; an empty place is one too */
-    private fun hasChanges() = !cancelled && fields.isNotEmpty() && (dueChanged || content() != clean) && (kind == Kind.PLACE || fields.any { it.text.isNotBlank() })
+    /** whether there is something to save; an empty place or thought is one too */
+    private fun hasChanges() = !cancelled && fields.isNotEmpty() && (dueChanged || content() != clean) && (kind == Kind.PLACE || kind == Kind.THOUGHT || fields.any { it.text.isNotBlank() })
 
     /** going back keeps the changes, like in the other editors; asks when they can't be saved */
     private fun leave() {
@@ -374,7 +389,7 @@ class StoryEditActivity : Activity() {
                     when (kind) {
                         Kind.EVENT -> s.copy(recap = s.recap.without(index))
                         Kind.CLOTHING -> s.copy(wearing = s.wearing + (person to s.wearing[person].orEmpty().without(index)))
-                        Kind.PLACE -> s
+                        Kind.PLACE, Kind.THOUGHT -> s
                         Kind.SECRET -> s.copy(secrets = s.secrets.without(index))
                         Kind.PRICE -> s.copy(prices = s.prices.without(index))
                         Kind.PAYMENT -> s.copy(payments = s.payments.without(index))

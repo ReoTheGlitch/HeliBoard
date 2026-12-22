@@ -59,22 +59,25 @@ object AiIdeas {
         return out.toString()
     }
 
-    fun instruction(kind: IdeaKind) = when (kind) {
+    /** [teasing]: while a slow burn keeps the scene from being explicit, see [SlowBurn] */
+    fun instruction(kind: IdeaKind, teasing: Boolean = false) = when (kind) {
         IdeaKind.IDEAS -> "Suggest $COUNT different short next lines the user could write next in this roleplay chat, " +
             "each one a different direction: playful, romantic, bold. Each at most 25 words, in the user's voice."
-        IdeaKind.ESCALATE -> "Suggest $COUNT different short next lines the user could write next that escalate the scene: " +
+        IdeaKind.ESCALATE -> if (teasing) "Suggest $COUNT different short next lines the user could write next that build up the tension: " +
+            "bolder teasing than what came before, one small step further, but not explicit. Each at most 25 words, in the user's voice."
+        else "Suggest $COUNT different short next lines the user could write next that escalate the scene: " +
             "hornier, bolder and more explicit than what came before, one step further. Each at most 25 words, in the user's voice."
     }
 
-    /** the whole prompt; [before] is the text before the cursor, [cards] from [cardsText], [voices] from [HerVoice.forAi] */
-    fun build(kind: IdeaKind, before: String, scene: Scene?, cards: String, voices: String = ""): String {
+    /** the whole prompt; [before] is the text before the cursor, [cards] from [cardsText], [voices] from [HerVoice.forAi], [notes] from [AiNotes.of] */
+    fun build(kind: IdeaKind, before: String, scene: Scene?, cards: String, voices: String = "", notes: AiNotes = AiNotes()): String {
         val text = before.trim().let { if (it.length > TEXT_BUDGET) it.takeLast(TEXT_BUDGET).substringAfter(' ') else it }
         val system = buildString {
             append(LlmPrompts.SYSTEM.substringBefore(" Reply with only"))
             append(" Reply with only the $COUNT lines, numbered 1. 2. 3., one per line, nothing before or after them.")
         }
         val user = buildString {
-            append(instruction(kind))
+            append(instruction(kind, notes.teasing))
             val me = scene?.me?.trim().orEmpty()
             val partners = scene?.partners.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }
             if (me.isNotEmpty()) append("\nThe user writes as $me.")
@@ -82,6 +85,7 @@ object AiIdeas {
             if (me.isNotEmpty() || partners.isNotEmpty()) append(" Everyone is an adult, 18 or older.")
             if (cards.isNotBlank()) append("\n\nCharacters and story:\n").append(cards.trim())
             if (voices.isNotBlank()) append("\n\nHow they talk:\n").append(voices.trim())
+            if (notes.text.isNotBlank()) append("\n\n").append(notes.text.trim())
             append("\n\nThe chat so far:\n").append(text.ifEmpty { "(nothing yet: suggest opening lines)" })
         }
         return LlmPrompts.chatMl(system, user)
