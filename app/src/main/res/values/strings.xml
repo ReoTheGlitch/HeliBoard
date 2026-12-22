@@ -2009,5 +2009,14 @@ New dictionary:
     <string name="voice_failed">Voice typing failed: the model could not be loaded</string>
     <string name="voice_cancel">Cancel</string>
     <string name="voice_stop">Stop</string>
+    <!-- writing tools: quick switch between partners -->
+    <!-- %s is the name of a partner -->
+    <string name="writing_switch_no_scene">No scene with %s yet, the scene stays</string>
+    <!-- writing tools: "where were we?", how the story stood after a while -->
+    <string name="writing_where">📍 Where were we?</string>
+    <string name="writing_where_info">Shows how the story stood when you come back to a scene after 3 hours or more</string>
+    <!-- %s is an amount of money -->
+    <string name="writing_where_owed">⏰ Still owed: %s</string>
+    <string name="writing_where_dismiss">✓ Got it</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

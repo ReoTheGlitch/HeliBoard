@@ -210,6 +210,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         (counter.parent as? ViewGroup)?.removeView(counter)
         content.removeAllViews()
+        Scenes.load(context).scene?.id?.let { scenesUsed.add(it) }
+        if (tab != Tab.STORY) addWhereWereWeChip()
         when (tab) {
             Tab.EDIT -> showEdit()
             Tab.SOUNDS -> showSounds()
@@ -1010,16 +1012,12 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     // ---------- partners ----------
-    private var partnerShown: String? = null
-    private var partnersApp: String? = null
-
-    /** the partners, the ones in this app first; a tap shows her notes at a glance, a long press edits her */
+    /** the partners, the ones in this app first; a tap switches to her and shows her notes at a glance, a long press edits her */
     private fun showPartners() {
         val app = packageName()
-        // in another app, the first partner of that app is shown
-        if (app != partnersApp) { partnersApp = app; partnerShown = null }
         val partners = Partners.ordered(Partners.load(context), app)
-        val shown = partners.firstOrNull { it.id == partnerShown } ?: partners.firstOrNull()
+        val shown = QuickSwitch.current(context, app) ?: partners.firstOrNull()
+        addQuickSwitch(shown)
         val tools = LinearLayout(context).apply { orientation = HORIZONTAL }
         tools.addView(chip(context.getString(R.string.writing_partner_add), false) { editPartner(null) }, rowParams())
         if (shown != null) tools.addView(chip(context.getString(R.string.writing_partner_edit), false) { editPartner(shown.id) }, rowParams())
@@ -1028,14 +1026,6 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             content.addView(message(context.getString(R.string.writing_partner_none)))
             return
         }
-        val names = FlowLayout(context)
-        partners.forEach { p ->
-            names.addView(chip("💬 " + p.name, p == shown) {
-                partnerShown = p.id
-                showTab(Tab.PARTNERS)
-            }.apply { setOnLongClickListener { editPartner(p.id); true } }, flowParams())
-        }
-        content.addView(names)
         content.addView(partnerNotes(shown))
         content.addView(hint(R.string.writing_partner_panel_help))
     }
@@ -1099,6 +1089,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val state = Scenes.load(context)
         val scene = state.scene
         val story = Story.of(context, scene)
+        addQuickSwitch()
+        addWhereWereWeBox()
         sceneRow(state)
         showTurns(state, story)
         showStoryHeat(scene, story)
@@ -1224,9 +1216,25 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
     }
 
+    /** the scenes shown since the panel was opened, see [WhereWereWe] */
+    private val scenesUsed = HashSet<String>()
+
+    /** the story tab from its top */
+    internal fun showStoryTop() {
+        showTab(Tab.STORY)
+        scroll.scrollTo(0, 0)
+        scroll.post { scroll.scrollTo(0, 0) }
+    }
+
     private fun closeStoryApp() {
-        StoryApps.onClose(context, storyApp ?: return)
+        storyApp?.let { app ->
+            StoryApps.onClose(context, app)
+            QuickSwitch.onClose(context, app)
+        }
         storyApp = null
+        // empty when it was locked or not open; the active scene may have got its id only now
+        if (scenesUsed.isNotEmpty()) WhereWereWe.setUsed(context, scenesUsed + listOfNotNull(Scenes.load(context).scene?.id))
+        scenesUsed.clear()
     }
 
     internal fun timeNow() = java.text.SimpleDateFormat("EEE HH:mm", Locale.getDefault()).format(java.util.Date())
