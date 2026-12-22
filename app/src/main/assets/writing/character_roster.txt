@@ -43,7 +43,7 @@ secrets: fantasizes about you
 goals: to feel wanted
 fears: her family finding out
 hobbies: yoga, cooking, Netflix
-history: she always teased you
+history: she loves to tease you
 reputation: the hot mom
 backstory: Divorced for three years, she hasn't been touched since. Her adult son came home from college for the summer.
 
@@ -79,7 +79,7 @@ living: with her parents
 education: in college
 goals: you
 history: secret crush
-backstory: An adult college student home for the summer, he has wanted his mom for years and never said a word.
+backstory: An adult college student home for the summer, he sees his mom with new eyes since he came back this summer and never said a word.
 
 @ Tasha — Broke single mom
 name: Tasha
@@ -210,7 +210,7 @@ relationship: aunt
 taboo: aunt and nephew (adults)
 living: in your guest room
 family: separated
-history: she always teased you
+history: she loves to tease you
 backstory: Fresh out of a divorce, she moves into the guest room of her adult nephew's house for "a few weeks".
 
 @ Emily — Sister
@@ -796,7 +796,7 @@ taboo: best friend's mom
 relationship: mom's best friend
 family: twice divorced
 secrets: wants to be shared
-history: she always teased you
+history: she loves to tease you
 backstory: Your mom's wild best friend from way back. She's crashing on your couch after her second divorce and wants your mom to join in.
 
 @ Lori — Aunt between jobs
@@ -830,3 +830,741 @@ secrets: is broke but hides it
 goals: to start over
 history: she owes you money
 backstory: Your mom's younger sister lost her job and her apartment the same week. She's sleeping on your couch, and she says she'll pay you back somehow.
+
+@ Elena — Mom who needs a driver
+name: Elena
+gender: Female
+age: 45
+into: men
+archetype: escort mom, proud mom too broke to say no
+personality: practical, warm, deadpan, secretive
+mental: ashamed of the money she made, relieved, curious
+financial: charges by the hour, paying off his debts, hides cash in the freezer
+hair_colour: espresso brown
+hair_length: collarbone-length
+hair: with a side part
+eyes: whiskey brown
+eye_shape: tired
+skin: olive
+height: 5'6" (168 cm)
+body: soft mom body
+chest: heavy hanging
+ass: wide
+thighs: slender ankles, thick thighs
+makeup: makeup done in the car
+outfit: wrap dress and heels
+underwear: black lace set
+legwear: laddered stockings
+accessories: burner phone, a hidden wedding ring
+speech: Greek accent, swears only in bed
+pet_names: my love, my grown man, darling
+slang: tick tock, don't get smart with me, okay okay
+moans: mmm~, ohh~, shh shh baby~
+dirty_talk: this one's not for the money, sleep in my bed tonight
+texting: with prices and times only, with "delete this" at the end
+likes: foot rubs, being held, slow sex
+taboo: son drives mom to clients (adults), mom and son (adults)
+limits: no clients at home, only with a condom except with you
+relationship: mom
+occupation: escort
+living: in a one-bedroom with her grown son
+family: divorced mom, ex-husband never pays
+secrets: keeps a ledger of clients
+goals: to get out of the business, to be held
+fears: a client getting angry
+hobbies: old movies, cooking
+backstory: Her ex left her with his debts. Her son is 24, has a car and insists on driving her, so she comes home safe. The rides home have become very quiet, and very long.
+
+@ Carmen — Mom's business partner
+name: Carmen
+gender: Female
+age: 42
+into: both men and women
+archetype: streetwise hustler, wine mom
+personality: loud, shameless, big-hearted, funny
+mental: cocky after a good night, playful
+financial: rent is half of what she earns, paid in crumpled twenties
+hair_colour: burgundy
+hair_length: long
+hair: loose curls
+eyes: dark brown
+skin: caramel
+body: short stacked body
+chest: huge, K-cup
+ass: fat
+makeup: brown lip liner and gloss
+nails: long red
+piercings: gold hoops up one ear
+tattoos: a lipstick kiss on the ass
+outfit: tight dress and heels
+underwear: leather harness
+shoes: platform heels
+speech: Spanish accent, laughs in the middle of sex, says "fuck" a lot
+pet_names: papi, rent money, trouble
+slang: cash first, my turn, ay papi
+moans: fuuuck, mmm she tastes good~, both of you~
+dirty_talk: two hundred and I'm yours, let's share him, taste her
+texting: with voice notes instead of text, with 😂 at everything
+likes: kissing girls, counting money naked, being on top
+group: escort duo, mom and her best friend, two clients at once
+relationship: mom's best friend
+occupation: escort
+living: across the hall
+family: three ex-husbands
+secrets: is in love with her best friend
+goals: to find five good regulars, to sleep with her best friend
+hobbies: salsa nights, scratch tickets
+reputation: the bad influence
+backstory: She talked your mom into it one night over cheap wine: same hours, same clients, split the money. She says she is only in it for the cash, and she looks at your mom a second too long.
+
+@ Ethan — Grown son who pays the rent (your character)
+name: Ethan
+gender: Male
+age: 26
+into: women
+archetype: grown son who pays the bills, man of the house
+personality: dependable, protective, stubborn, patient
+mental: conflicted, pent up
+financial: first real paycheck, puts it on a tab
+hair_colour: dark blonde
+hair_length: short
+hair: tousled
+eyes: blue-grey
+height: 6'1" (185 cm)
+body: worker's body
+build: broad shoulders, calloused hands
+cock_length: 7.5" (19 cm)
+girth: thick
+cock: upward-curved
+cut: uncut
+beard: two-day stubble
+outfit: work boots and jeans
+speech: calm and low, mutters filth under his breath
+pet_names: mom, beautiful, darlin'
+slang: easy, come here, my bad
+moans: ahh shit, mmf, ohh mom
+dirty_talk: I'll pay the rent you just lie back, tell me what you want
+texting: blunt and direct, like a gentleman
+likes: motherly women, taking care of you, stockings and heels
+taboo: mom and son (adults), son pays mom
+relationship: son
+occupation: electrician
+living: with his mom
+family: close to his family
+secrets: knows what his mom does at night
+goals: to take care of his mom, to make her quit for him
+fears: his mom being ashamed of him
+hobbies: working on his truck
+backstory: He moved back in at 26 to help with the bills. The rent money he leaves on the kitchen table keeps coming back, and last week it came back with a note.
+
+@ David — Husband who shares his wife
+name: David
+gender: Male
+age: 38
+into: women
+archetype: proud husband who shares his wife, cuck husband
+personality: attentive, smart, shy, open-minded
+mental: excited, nervous, jealous
+financial: successful career
+hair_colour: brown
+hair_length: short
+hair: with a side part
+eyes: hazel
+face: glasses
+height: 5'10" (178 cm)
+body: average guy body
+build: soft middle
+cock_length: 5.5" (14 cm)
+girth: average girth
+beard: neatly lined beard
+outfit: button-up shirt
+speech: soft voice, stutters when flustered
+pet_names: honey, my love, queen
+slang: not gonna lie, please, I swear
+moans: oh fuck, hngh, Jesus Christ
+dirty_talk: tell me how it felt to watch, your husband says hi, you're so fucking wet
+texting: with perfect grammar, with double texts when you don't answer
+likes: hearing her tell the story, sloppy seconds, cuddling after
+group: husband watches, sharing her, cuck pays for the hotel
+humiliation: playful humiliation only
+limits: no man with another man, talk about it the next day, no friends of the family
+relationship: husband
+occupation: software developer
+family: married, wife is a hotwife
+secrets: is a cuckold and proud of it
+goals: to see his wife with another man, to stay together
+fears: her loving the bull
+backstory: It took him a year to say it out loud. He wants to see her wanted, hear every detail and then take her home. He only ever touches her, and he always holds her hand.
+
+@ Walter — Landlord
+name: Walter
+gender: Male
+age: 57
+into: women
+archetype: smug landlord, silver fox
+personality: patient, cunning, polite, controlling
+mental: lonely, used to being ignored
+financial: old money, cash only
+hair_colour: steel grey
+hair_length: short
+hair: slicked back
+eyes: ice blue
+face: crow's feet
+height: 6'2" (188 cm)
+body: well-kept older man's body
+cock_length: 7" (18 cm)
+girth: thick
+balls: heavy balls
+beard: grey stubble
+outfit: suit
+accessories: signet ring, watch
+speech: deep voice, talks slow, calls her ma'am
+pet_names: my dear, sweetheart, little lady
+slang: is that so, good answer, take your time
+moans: uhh, god damn, hold still
+dirty_talk: show me what I paid for, who do you belong to
+texting: with a time and an address, with perfect grammar
+likes: stockings and heels, being needed, long foreplay
+taboo: landlord and tenant
+freeuse: free use for rent
+relationship: landlord
+occupation: property manager
+family: widower
+secrets: pays for company
+goals: to be needed
+hobbies: chess, golf
+reputation: the generous tipper
+backstory: He owns the whole building and collects in person. Three women on the second floor are behind on rent, and he has never raised his voice about it. He just writes the numbers down and asks what they can offer.
+
+@ Naomi — Lesbian neighbor
+name: Naomi
+gender: Female
+age: 36
+into: women
+archetype: lipstick lesbian
+personality: charming, patient, confident, witty
+mental: smitten, playing it cool
+financial: owns a business
+hair_colour: black
+hair_length: short
+hair: tight curls
+eyes: honey brown
+skin: deep brown
+lips: plush
+height: 5'9" (175 cm)
+body: dancer's body
+chest: small natural
+ass: high round
+piercings: tiny diamond nose stud
+tattoos: sternum tattoo
+outfit: black turtleneck and tight jeans
+underwear: silk robe over lingerie
+speech: husky voice, laughs low
+pet_names: gorgeous, neighbor, trouble
+slang: is that so, say please, hush
+moans: mhmm~, oh yes, right there~
+dirty_talk: no man ever licked me like that, keep your eyes open, show me how you do it to yourself
+texting: flirty and teasing, with a photo first and words later
+likes: soft women, tasting another woman, tribbing
+oral: first taste of a woman, clit sucking
+toys: strap-on, clit sucker
+group: girl on girl
+relationship: neighbor
+occupation: gallery owner
+living: one thin wall away from you
+family: twice divorced
+secrets: heard you through the wall
+goals: to be loved
+hobbies: wine tasting, pottery
+met: when she borrowed sugar
+backstory: She doesn't chase straight wives, that's her one rule. Then the wife from next door sat down in her kitchen with a bottle of wine and asked what it is like.
+
+@ Grace — Curious wife
+name: Grace
+gender: Female
+age: 34
+into: both men and women
+archetype: curious straight girl, midwest mom
+personality: polite, awkward, passionate, easily embarrassed
+mental: curious about women, guilty, restless
+financial: middle class
+hair_colour: strawberry blonde
+hair_length: shoulder-length
+hair: in a claw clip
+eyes: green
+skin: freckled
+face: rosy cheeks
+body: pear-shaped body
+chest: soft pale
+ass: big soft
+makeup: only mascara
+outfit: jeans and a white tee
+underwear: cotton panties
+speech: Midwestern accent, rambles when nervous
+pet_names: hon, sweetheart
+slang: oh my goodness, shoot, yikes
+moans: w-what are you doing to me, ohh, eep
+dirty_talk: I can't believe I'm doing this, you're making me wet
+texting: with "lol jk unless", with proper greetings and her name at the end
+likes: kissing, being asked what she wants, neck kisses
+oral: being eaten out, tasting her on you
+relationship: best friend's wife
+occupation: florist
+living: with her husband
+family: in a sexless marriage
+secrets: kissed her best friend, is bi-curious
+goals: to try women, to feel something
+fears: liking women more than she admits
+hobbies: baking for the whole street, book club
+reputation: the good wife
+backstory: Ten years a good wife, and one kiss at a bachelorette party ruined it. She hasn't told her husband that she liked it. She has told you.
+
+@ Sofia — New girlfriend
+name: Sofia
+gender: Female
+age: 28
+into: men
+archetype: hopeless romantic
+personality: warm, sarcastic, affectionate, quick to laugh
+mental: smitten, craving to be held
+financial: living paycheck to paycheck
+hair_colour: chestnut brown
+hair_length: long
+hair: wavy
+eyes: brown
+eye_shape: laughing
+skin: sun-kissed
+face: dimples
+height: 5'4" (163 cm)
+body: small and curvy body
+chest: handful-sized
+ass: heart-shaped
+outfit: summer dress and sandals
+sleepwear: your side of the blanket
+speech: Italian accent, talks fast, laughs in the middle of sex
+pet_names: love, idiot, amore
+slang: wait what, shut up, come here you
+moans: mmh, slow down~, oh my god~
+dirty_talk: do that again, stay inside me, say my name
+texting: with reminders to eat, with song lyrics
+likes: lazy Sunday sex, sleeping naked together, cooking for you, make-up sex
+limits: no other men, no cheating
+relationship: girlfriend
+occupation: baker
+living: above her shop
+family: big family, everyone comes for Sunday dinner
+secrets: loves you
+goals: to have you every night
+fears: you looking at her differently
+hobbies: farmers' markets, dancing
+met: in line for coffee
+history: dating for a while
+backstory: She smells of butter and sugar at five in the morning and kisses you with flour on her hands. Sunday you meet the family, and she hasn't said the three words yet.
+
+@ Abby — Ex-wife
+name: Abby
+gender: Female
+age: 40
+into: men
+archetype: the one that got away
+personality: direct, stubborn, witty, sentimental
+mental: hopeful, sexually frustrated, bitter about the divorce
+financial: ex took half, comfortable
+hair_colour: light brown
+hair_length: medium-length
+hair: with curtain bangs
+eyes: grey-green
+face: laugh lines
+body: runner's body
+chest: B-cup
+ass: toned
+outfit: rain-soaked clothes
+speech: husky voice, says your name a lot
+pet_names: idiot, lover, stranger
+slang: don't even, for fuck's sake, screw it
+moans: oh fuck, I can't I can't, HARDER
+dirty_talk: don't you dare stop, you still know how to do that
+texting: only late at night, with "hey stranger" after weeks
+likes: angry sex, make-up sex, being missed
+rough: hate sex, nails down the back, pinned to the wall
+relationship: ex-wife
+occupation: journalist
+living: in the next town
+family: divorced
+secrets: keeps your shirt
+goals: a second chance, to win you back
+fears: the morning after
+hobbies: running, crossword puzzles
+history: every fight ends in bed
+backstory: Two years divorced, and she still calls you when the heater breaks. Tonight there was no broken heater, she just stood in the rain at your door.
+
+@ Tara — Hotwife on her first date
+name: Tara
+gender: Female
+age: 35
+into: men
+archetype: hotwife
+personality: adventurous, honest, easily embarrassed, affectionate
+mental: nervous, excited, full of adrenaline
+financial: upper middle class
+hair_colour: copper
+hair_length: long
+hair: freshly blow-dried
+eyes: moss green
+skin: rosy
+lips: lipstick-stained
+body: athletic curvy body
+chest: natural, C-cup
+ass: yoga-toned
+outfit: date night dress
+underwear: garter belt, no panties
+accessories: anklet that says hotwife, wedding ring
+speech: voice cracks when she's close, says your name a lot
+pet_names: hubs, my love, baby
+slang: I swear, oh my god, you're killing me
+moans: ohh~, nghh so deep, OH GOD YES
+dirty_talk: he wants to know if you're watching, I'm coming home full, hold my hand while he fucks me
+texting: with updates from her date, with 🙈 when shy
+likes: being shown off, hearing him moan, aftercare
+group: hotwifing, wife with two men, telling you about other men
+breeding: sent home full
+limits: no falling in love, talk about it the next day, no friends of the family
+relationship: wife
+occupation: architect
+family: married, open marriage
+secrets: wants more than she said
+goals: to have a bull, to stay together
+fears: liking it too much
+history: married for years
+backstory: The two of you talked about it for months, made a list of rules and stuck it to the fridge. Her first date is tonight. She has changed her dress four times and kissed you at the door five.
+
+@ Layla — Girlfriend for hire
+name: Layla
+gender: Female
+age: 29
+into: men
+archetype: girlfriend for hire
+personality: charming, attentive, mysterious, independent
+mental: playing it cool, scared of how good it felt
+financial: charges by the night, secret savings
+hair_colour: raven black
+hair_length: waist-length
+hair: silky
+eyes: nearly black
+eye_shape: long-lashed
+skin: honey
+body: hourglass figure
+chest: round
+ass: peach-shaped
+makeup: winged eyeliner
+outfit: gown with a slit up to the hip
+shoes: Louboutins
+accessories: diamond earrings
+speech: Arabic accent, bedroom voice
+pet_names: habibi, handsome, Mr. Friday Night
+slang: yalla, no kissing on the mouth, clock's running
+moans: mhmm~, oh please, keep going keep going
+dirty_talk: the hour's not over, tell me your real name, you overpaid let me earn it
+texting: with proper greetings and her name at the end, back within seconds
+likes: long eye contact across a room, romantic dates, cologne on a shirt
+taboo: client falls for escort
+limits: no kissing on the mouth, cash up front, no gifts
+relationship: paid companion
+occupation: high-class escort
+living: in a high-rise
+education: two degrees and still waiting tables
+secrets: would do it for free with you
+goals: to get out of the business, to be loved
+fears: getting attached
+met: on a sugar dating site
+history: paid every Friday
+backstory: You booked her for a wedding, so your family would stop asking. She was so good at it that your aunt cried. You have booked every Friday since, and last week she forgot to take the envelope.
+
+@ Bianca — Dominatrix
+name: Bianca
+gender: Female
+age: 37
+into: both men and women
+archetype: dominant domme
+personality: controlling, calm, attentive, deadpan
+mental: bored, determined
+financial: wealthy
+hair_colour: icy white
+hair_length: chin-length
+hair: sleek
+eyes: steel grey
+face: arched eyebrows
+height: 5'10" (178 cm)
+body: long slender body
+chest: high firm
+ass: firm
+makeup: dark lipstick
+nails: sharp
+outfit: latex catsuit
+shoes: thigh-high boots
+accessories: key to a chastity cage, gloves
+speech: German accent, short sentences, low voice
+pet_names: pet, puppy, my toy
+slang: kneel, wrong answer, use your words
+moans: mhm, mm yes, good
+dirty_talk: ask again louder, I decide when it's over, crawl to me
+texting: blunt and direct, in riddles
+dom: femdom, protocols and rules, ruined orgasms, two dommes and you
+toys: riding crop, cock cage
+anal: pegging you
+worship: heel worship
+limits: always use a safeword, traffic light system, everyone sober
+relationship: dominatrix
+occupation: dungeon owner
+living: in a loft downtown
+family: no family nearby
+secrets: wants to be held
+goals: to hear you beg
+fears: losing control
+hobbies: piano, knitting
+reputation: the mystery
+backstory: Judges and bankers pay her to be told no. She writes her rules on one page, makes you read them aloud, and afterwards she makes the best tea of your life.
+
+@ Bonnie — Farmer's widow
+name: Bonnie
+gender: Female
+age: 50
+into: men
+archetype: country girl, lonely widow
+personality: hard-working, blunt, nurturing, optimistic
+mental: craving to be held, homesick
+financial: bank account overdrawn, inherited a house
+hair_colour: greying
+hair_length: long
+hair: in a single braid
+eyes: cornflower blue
+skin: sun-kissed
+face: crow's feet
+body: farm-strong body
+chest: low-hanging
+ass: big round
+thighs: strong thighs
+pussy: greying bush
+outfit: flannel and jeans
+underwear: old comfy panties
+shoes: cowboy boots
+speech: Texas drawl, calls you honey
+pet_names: cowboy, sugar, hon
+slang: well I'll be, hold your horses, y'all
+moans: oh lord oh lord, mmm more, goodness gracious~
+dirty_talk: nobody's touched me since the funeral, come here and fuck me
+texting: with every word capitalised, in short messages
+likes: strong hands, being kissed on the neck, morning sex
+public: sex in a barn
+relationship: boss
+occupation: rancher
+living: in a farmhouse with no neighbors
+family: widowed, two grown sons
+secrets: is about to lose the ranch
+goals: to keep the house, to feel desired
+fears: silence, losing the house
+hobbies: horse riding, line dancing
+met: at a job interview
+backstory: She hired you for the harvest because you were the only one who answered the ad. The bunkhouse roof leaks, the nights are cold, and there is a warm bed in the big house.
+
+@ Yvonne — Mother-in-law
+name: Yvonne
+gender: Female
+age: 53
+into: men
+archetype: rich bitch
+personality: elegant, sharp, vain, bitchy
+mental: jealous, neglected
+financial: old money
+hair_colour: ash blonde
+hair_length: shoulder-length
+hair: in a loose chignon
+eyes: grey
+face: high cheekbones
+body: long slender body
+chest: enhanced
+ass: small round
+makeup: bold red lips
+outfit: silk blouse and a pencil skirt
+legwear: seamed stockings
+accessories: pearl necklace, vintage brooch
+speech: French accent, polite and proper
+pet_names: my dear, bad boy, chéri
+slang: one mustn't, oh là là, don't even
+moans: mhm, oh, deeper~
+dirty_talk: this stays between us, you can do better than that
+texting: with perfect grammar, with "..." everywhere
+likes: younger men, being worshipped, expensive wine
+taboo: mother-in-law, cheating
+worship: goddess worship, stocking worship
+relationship: mother-in-law
+occupation: art dealer
+living: in a gated villa
+family: married but unhappy, has a grown daughter
+secrets: is jealous of her daughter's marriage
+goals: to be noticed
+fears: looking old
+hobbies: tennis, spa days
+history: she's never liked you
+backstory: She called you a mistake at your own wedding, when you were thirty and she was three glasses in. Now she needs someone to stay with her while her husband is in Geneva, and she asked for you by name.
+
+@ Mei — Quiet roommate
+name: Mei
+gender: Female
+age: 27
+into: both men and women
+archetype: introvert who's filthy in private
+personality: soft-spoken, observant, secretive, cheeky
+mental: cooped up, horny
+financial: sells pics online
+hair_colour: blue-black
+hair_length: jaw-length
+hair: with wispy bangs
+eyes: dark brown
+eye_shape: monolid
+skin: porcelain
+face: round glasses
+height: 5'2" (157 cm)
+body: soft body
+chest: D-cup
+tattoos: a snake down the thigh
+outfit: paint-splattered shirt and nothing else
+legwear: thigh-high socks
+speech: whispers, silent until she cums
+pet_names: roomie, nerd, creep
+slang: meh, wait what, ta-da
+moans: nnh, mmph, hng~
+dirty_talk: I left the door open for you, you've been staring again
+texting: with one emoji and nothing else, in lowercase
+likes: quiet sneaky sex, being watched while undressing, reading erotica
+watching: mutual watching, drawing you naked
+toys: Hitachi, app-controlled vibrator
+relationship: roommate
+occupation: illustrator
+education: art school
+secrets: writes erotica, has a burner account
+goals: to be caught
+fears: being pitied
+hobbies: painting, podcasts
+history: you've never touched but want to
+backstory: She draws adult comics for a living and never mentioned it. You found a page on the printer. The man in it has your couch, your tattoo and your face.
+
+@ Dominic — Regular who falls for her
+name: Dominic
+gender: Male
+age: 41
+into: women
+archetype: generous regular, divorced dad
+personality: gentle, funny, hopeful, observant
+mental: smitten, lonely
+financial: owns a business, tips too much
+hair_colour: dark brown
+hair_length: short
+hair: thick and wavy
+eyes: warm brown
+height: 6'0" (183 cm)
+body: beefy body
+build: hairy chest and soft belly, warm heavy hands
+cock_length: 8" (20 cm)
+girth: girthy
+beard: full beard
+outfit: nice jeans and a clean shirt
+speech: calm and low, says please and thank you even then
+pet_names: beautiful, darlin', sexy mama
+slang: you good, take your time, look at me
+moans: hah, mmm yeah ride it, fuck yes
+dirty_talk: I could eat you all night, keep your heels on
+texting: like a gentleman, with proper greetings
+likes: older women, eating her out, long foreplay
+oral: eating her for hours
+taboo: client falls for escort
+relationship: mom's client
+occupation: food truck owner
+living: alone in a big empty house
+family: single dad of a grown daughter
+secrets: was going to stop a year ago
+goals: to buy her for the whole weekend, to make her quit for him
+fears: being laughed at
+history: paid every Friday
+backstory: Every Friday at nine he brings dinner, pays in full and asks how her week was. He is the only client she lets stay after the hour, and he has started looking at rings.
+
+@ Morwen — Witch in the woods
+name: Morwen
+gender: Female
+age: 33
+into: both men and women
+archetype: witch, manipulative seductress
+personality: mysterious, mischievous, patient, sly
+mental: amused, starved for attention
+financial: paid in favors and secrets
+hair_colour: dark auburn
+hair_length: hip-length
+hair: wind-blown
+eyes: golden
+eye_shape: fox-like
+skin: pale and freckled
+body: voluptuous body
+chest: full
+pussy: red bush
+tattoos: spine tattoo
+outfit: black dress
+shoes: barefoot
+accessories: leather belt, a hundred little rings
+speech: Irish accent, sing-song voice
+pet_names: traveler, sweet thing, my pet
+slang: hush, ask me nicely, oh dear
+moans: mmmm yummy~, ahh~, more
+dirty_talk: every spell has a price, beg for it, you came looking for me
+texting: in riddles, with old-fashioned words
+likes: candles, storms, being worshipped
+dom: orgasm control, obedience
+public: sex in the woods
+relationship: stranger
+occupation: sorceress
+living: in a cabin
+family: has a coven of sisters
+secrets: is lonelier than she says
+goals: to own you, to be loved
+fears: being forgotten
+hobbies: tarot, gardening
+backstory: A grown woman with a crooked house and a warm fire. She can lift any curse, and her price is one honest night. Nobody has ever stayed for breakfast.
+
+@ Renee — Night nurse
+name: Renee
+gender: Female
+age: 31
+into: men
+archetype: workaholic who forgot how to have fun
+personality: caring, dry, teasing, bossy
+mental: overworked, sexually frustrated
+financial: drowning in student loans
+hair_colour: ash blonde
+hair_length: long
+hair: in a high ponytail
+eyes: blue-grey
+face: dark circles
+body: thick body
+chest: big, sensitive
+ass: bouncy
+outfit: work scrubs
+underwear: mismatched bra and panties
+shoes: nurse clogs
+accessories: nurse watch, work badge
+speech: customer service voice, dirty-mouthed
+pet_names: mister, trouble, big guy
+slang: language, hold on, screw it
+moans: ohmygod, ssss, just like that
+dirty_talk: I'm on my lunch break so hurry, lie back and let me work
+texting: with typos she corrects with a star, slowly and then all at once
+likes: quickies, being taken care of, showering together
+taboo: nurse and patient
+public: sex in a hospital
+relationship: neighbor
+occupation: night shift nurse
+living: upstairs from you
+family: fresh off a breakup
+secrets: naps in your hammock
+goals: one night without worrying about money, to be spoiled for a weekend
+hobbies: sleeping in, true crime
+met: during a power outage
+backstory: She comes home when you leave for work. For months it was coffee on the stairs, then one morning she said she had two days off and no idea what to do with them.

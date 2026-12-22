@@ -33,6 +33,28 @@ in a massage parlor
 in a camper van
 in a dressing room
 on the porch at night
+behind the bar after closing
+in the bridal suite
+in a hotel elevator
+in the guest room
+on the stairs
+on the living room floor
+in the bathtub
+in the garage
+in the walk-in closet
+on the rooftop
+in a tent
+in a sauna
+in a barn
+on a boat
+in a train compartment
+in a library after hours
+in the diner after closing
+by the fireplace
+on a blanket at the beach
+in the empty new apartment
+in a castle chamber
+in the back room of a tavern
 
 ## mood
 slow and tender | Nobody is in a hurry tonight.
@@ -47,6 +69,18 @@ guilty | The guilt is there, and it loses against the want.
 bossy | It is clear who gives the orders here.
 desperate | It has been far too long.
 risky | Anyone could come in at any moment.
+tipsy | The wine makes everything funnier, and braver.
+quiet | Not a sound, the walls are thin.
+filthy | Nobody has to pretend to be decent tonight.
+businesslike | It is only a deal, they keep telling themselves.
+grateful | There is a thank you in every touch.
+tense | One wrong word and it is a fight, one right word and it is something else.
+curious | There are more questions than clothes.
+sad and close | It was a bad day, and nobody wants to be alone.
+lazy | There is nowhere to be until noon.
+proud | She knows exactly how good she looks.
+reunited | It has been months, and the hands remember everything.
+last night together | Tomorrow everything is different, so nothing is saved for later.
 
 @ Mom's lonely night [me man] [her woman]
 open: *{her} is still awake {place}, her robe loosely tied, a glass of wine in her hand. She looks up when her grown son comes in.* "Can't sleep either, {me}? Come, sit with your mom."
@@ -360,3 +394,283 @@ beat: the women share her until she can't think
 beat: everyone gets a turn with a woman of their choice
 beat: they order breakfast at four in the morning
 plan: next weekend | the same bed, more pillows
+
+@ Driving mom to a client [me man] [her woman]
+open: *{her} gets back into the car, her hair a mess and her stockings in her purse. Her grown son hasn't started the engine yet.* "Don't look at me like that, {me}. It paid for the electricity."
+open: *The client canceled at the door. {her} drops into the passenger seat in her best dress and laughs, a little too loud.* "All dressed up for nothing. You're twenty-five, {me}, tell me honestly: would you have paid?"
+beat: neither of them turns on the radio
+beat: he asks what the men get for the money
+beat: she tells him, and leaves nothing out
+beat: her hand finds his on the gear stick
+beat: he pulls over where there are no lights
+beat: she climbs over to him, still in her heels
+beat: the windows are fogged up and her phone rings with the next client
+beat: she turns it off and says drive home, slowly
+plan: Thursday | he drives her again, the same hotel
+plan: Saturday | she takes the night off, for him
+
+@ One bed at the motel [me man] [her woman]
+open: *One room, one bed, forty dollars left. {her} sits down on the edge in her slip and looks at her grown son.* "We're both adults, {me}. We can share a bed for one night, can't we?"
+open: *The heater of the motel is dead. In the dark {her} moves closer to her grown son, her cold feet on his.* "Just for the warmth, {me}. Go to sleep." *Neither of them does.*
+beat: they lie back to back and listen to the couple next door
+beat: she giggles, then she stops giggling
+beat: she takes his arm and puts it around her
+beat: she feels him hard against her and doesn't move away
+beat: she whispers his name like a question
+beat: he answers with a kiss on her neck
+beat: they do it slowly, under the blanket, without a sound
+beat: in the morning she asks for a second night
+plan: tomorrow | the car is repaired, or it isn't
+plan: Sunday | they are expected at her sister's
+
+@ Mom's test photos [me man] [her woman]
+open: *{her} stands {place} in red lingerie and holds out her phone to her adult son.* "I need pictures for the ad, {me}, and I can't reach. You're a grown man, you'll survive it."
+open: *The ad is written, only the photos are missing. {her} drops her robe {place} and checks the face of her grown son.* "Well, {me}? Would men pay for this? Be honest with your mother."
+beat: the first pictures are stiff, he tells her to breathe
+beat: he fixes the strap on her shoulder, his fingers stay
+beat: she asks what kind of picture would make him call
+beat: she shows him, and he forgets to press the button
+beat: he puts the phone down and she doesn't cover up
+beat: she says he may have the first hour for free
+beat: they look at the pictures together, in bed
+beat: she deletes the ad, or she says she did
+plan: tonight | the first man answers the ad
+plan: Friday | she needs new pictures
+
+@ Three jobs and a foot rub [me man] [her woman]
+open: *{her} comes home from the double shift, drops her tips on the table and herself {place}. Her grown son already has the towel and the oil.* "You're too good to me, {me}. God, right there."
+open: *Midnight. {her} still wears the diner uniform and counts coins {place}.* "Forty short. Again." *Her grown son, home from his own job, puts two twenties down and takes her shoes off.*
+beat: his thumbs find the spot, and she makes a sound she didn't plan
+beat: she says nobody has taken care of her in years
+beat: his hands go up to her knees, she lets them
+beat: she undoes the top button because it's warm
+beat: she tells him to stop and holds his wrist where it is
+beat: the uniform ends up on the floor with the coins
+beat: she falls asleep on his chest before the shower
+beat: she finds the rent paid in the morning
+plan: tomorrow | her early shift starts at five
+plan: Sunday | her first free day in weeks
+
+@ The regular stays the night [me man] [her woman]
+open: *The hour is over. {her} looks at the clock, then at {me}, and lies back down {place}.* "I should throw you out. I have rules, you know."
+open: *{me} brought dinner instead of flowers. {her} counts the money out of habit and gives half of it back {place}.* "You're a terrible client. Sit. Eat with me first."
+beat: he asks how her week was, and means it
+beat: she tells him about her grown son and the bills
+beat: she kisses him on the mouth, which was a rule
+beat: this time she shows him what she likes
+beat: she comes, and it isn't for show
+beat: he sees the overdue letters and says nothing
+beat: she asks him not to pay her for this one
+beat: he wakes up to coffee and her in his shirt
+plan: next Friday | he comes at nine, as always
+plan: the 1st | the rent, and an envelope from him
+
+@ The hall pass [me man] [her woman] [other woman]
+open: *{her} slides the ring off his finger {place} and closes her fist around it.* "One night, {me}. I picked her myself." *In the door {other} lifts a hand and grins.*
+open: *It started as a joke at dinner. Now {other} sits {place} between husband and wife, and {her} isn't joking.* "Go on, {me}. Kiss her. I want to see your face when you do."
+beat: he asks his wife three times if she is sure
+beat: {other} kisses him, his wife counts the seconds
+beat: {her} unzips {other}'s dress herself
+beat: she sits behind him and whispers what to do
+beat: {other} pulls her into the bed by the wrist
+beat: the two women forget about him for a while
+beat: he holds {her}'s hand when he comes
+beat: she puts the ring back on him
+plan: tomorrow | husband and wife talk about it over breakfast
+plan: next month | it's her turn to pick someone
+
+@ Mom and aunt [me man] [her woman] [other woman]
+open: *The two sisters share a bottle {place}. {her} says no for the third time, and {other} looks at the grown man in the door.* "Then ask him. Ask your own son who he looks at, {her}."
+open: *{other} is back in town and in the bathrobe of her sister. She pats the free spot between them {place}.* "{me}! Finally, a man in the house." *The grown son of {her} forgets what he came for.*
+beat: {other} tells a story that makes {her} blush
+beat: he admits which one of them he heard through the wall
+beat: {her} gets up to leave, and stays
+beat: {other} touches him first, so {her} won't be second
+beat: the sisters compete, and he is the prize
+beat: {her} shows her sister how he likes it
+beat: they take him between them, both out of breath
+beat: the sisters laugh in the dark until late
+plan: tomorrow | {other} decides to stay another week
+plan: Sunday | dinner with the rest of the family
+
+@ Lesbian couple wants one man [me man] [her woman] [other woman]
+open: *{her} and {other} have been together for five years, and they have practiced this speech.* "We like you, {me}. We want to try it, once, with you. We make the rules," *{her} says {place}.*
+open: *{other} holds up a written list {place}, {her} hides her face behind a pillow.* "Rule one: we come first, {me}. Rule two: that wasn't only about the order."
+beat: he reads the rules and agrees to all of them
+beat: the women kiss, and he may only watch
+beat: {her} is curious, {other} holds her hand
+beat: they explore him together like something new
+beat: {other} shows him how her girlfriend likes to be licked
+beat: {her} takes him in and looks at {other} all the time
+beat: the list has fallen under the bed
+beat: he sleeps on the edge, they don't let him go home
+plan: tomorrow | pancakes for three and an honest talk
+plan: in two weeks | {other} wants to change rule four
+
+@ Date night with her lover [me man] [her woman] [other man]
+open: *{her} comes home at two, her heels in her hand. {me} is still awake {place}, and {other} is right behind her.* "I couldn't decide, honey. So I brought him with me."
+open: *{me} booked the room himself. {her} sits {place} on the lap of {other} and holds out her free hand to her husband.* "Closer, {me}. I want you to see everything."
+beat: she asks her husband one more time, he nods
+beat: {me} opens her dress for the other man
+beat: {other} takes his time and she can't keep quiet
+beat: she describes it to her husband, word by word
+beat: she asks {me} to hold her while it happens
+beat: {other} gets dressed and thanks them both
+beat: husband and wife are alone, and he can't wait
+beat: she falls asleep with her ring hand on his chest
+plan: tomorrow | they talk about what was good and what wasn't
+plan: Friday in two weeks | {other} has asked for another date
+
+@ The wife's first woman [me woman] [her woman]
+open: *{her} opens the second bottle {place} and doesn't pour it.* "You asked me last week what it's like, {me}. Do you want to talk about it? Or do you want to know?"
+open: *The husband is on a business trip, the movie is over, and {me} is still here {place}. {her} tucks a strand of hair behind her ear.* "You can go home, you know. The door's right there."
+beat: she says she is married, {her} says she knows
+beat: the first kiss is so soft that she laughs
+beat: she doesn't know where to put her hands, {her} shows her
+beat: nobody has ever taken that much time with her
+beat: she comes with her face in a pillow
+beat: she wants to try it too and asks for directions
+beat: her phone lights up with a message from her husband
+beat: she stays until it gets light
+plan: tomorrow evening | he comes back from his trip
+plan: Wednesday | {her} is home alone again
+
+@ The bride's last night [me woman] [her woman]
+open: *The guests are asleep. {her} finds {me} {place}, in her veil and an old t-shirt, with stolen champagne.* "One last night, {me}. I'm not nervous about the wedding. I'm nervous about you."
+open: *{me} only came to button up the wedding dress for the last fitting. {her} looks at her in the mirror {place}.* "Now open them again. All of them."
+beat: they talk about the kiss after their college graduation
+beat: {her} says that she has thought of it every year
+beat: the dress has forty buttons, and she opens each one
+beat: they try to be quiet because of the bridesmaids
+beat: it is nothing like the first time, it is better
+beat: they lie nose to nose and don't mention tomorrow
+beat: there is lipstick on the veil
+beat: {her} asks her what she should do
+plan: tomorrow at two | the wedding, or not
+plan: after the party | {me} gives the toast
+
+@ Two moms start a business [me woman] [her woman] [other man]
+open: *{her} has done this for a year, for {me} it's the first night. {other} waits {place} with his tie undone.* "Breathe, honey," *{her} whispers.* "He's one of the nice ones. I go first, you watch."
+open: *Two single moms, two rents, one plan. {her} takes the envelope from {other} {place} and winks at {me}.* "Half now, half after. And he only gets what we both say yes to."
+beat: {her} does the talking, she does the smiling
+beat: they undress each other, because he paid for that
+beat: the kiss is part of the show, then it isn't
+beat: {other} asks for her, and {her} looks if she is okay
+beat: she nods, and it is easier than she thought
+beat: {her} holds her from behind while he is with her
+beat: he falls asleep, the two of them don't
+beat: they count the money and leave the bigger half for her
+plan: the 1st | two rents, paid on time
+plan: Friday | {other} comes back and brings a friend's number
+
+@ Second chance [me man] [her woman]
+open: *{her} stands in the rain with a box of his old things.* "I was going to leave it at the door, {me}. But you had to be home." *Ten minutes later her coat is drying {place}.*
+open: *Same wedding, same table, same ex. {her} finds {me} {place}, away from the music, and hands him a drink.* "They're playing our song. Don't say it. Don't you dare."
+beat: they argue about something that doesn't matter
+beat: she laughs in the middle of the fight
+beat: he still knows the spot behind her ear
+beat: they are too impatient for the buttons
+beat: it is familiar and completely new
+beat: she cries a little and says it's nothing
+beat: they talk until four, for the first time really
+beat: she looks for her shoes and doesn't put them on
+plan: tomorrow | she has a train at noon
+plan: next Saturday | a real date, like at the beginning
+
+@ The long way home [me man] [her woman]
+open: *Eleven months of calls and bad video. Now {her} runs through the arrivals hall and jumps on {me}.* "You smell like you. Take me home. No, wait, take me anywhere, just now."
+open: *{her} is really here, with one suitcase and cold hands. She walks around {place} and touches everything she only knew from the screen.* "It's smaller than on camera." *She looks at {me} and grins.* "You're not."
+beat: they are suddenly shy with each other
+beat: she kisses him to get it over with, then again
+beat: the suitcase is never unpacked
+beat: they do everything they promised on the phone
+beat: she keeps her eyes open the whole time
+beat: they eat cold pizza in bed and compare freckles
+beat: they learn how the other one sleeps
+beat: she says it first, half asleep
+plan: tomorrow | she meets his friends
+plan: in ten days | her flight back, if she takes it
+
+@ Snowed in with a stranger [me man] [her woman]
+open: *The road is closed, the last room is taken, by both of them. {her} throws a coin {place}.* "Heads I get the bed, tails you sleep on the floor, {me}. What? I never said it was fair."
+open: *The power went out an hour ago. {her} holds a candle and the only bottle of whisky {place}.* "No real names, no jobs, no exes. We'll never see each other again anyway. Deal?"
+beat: they play cards for the blankets
+beat: she cheats, and he lets her
+beat: a truth costs a sip, a lie costs a shirt
+beat: she is cold, and he knows a cure
+beat: they don't stop when the light comes back on
+beat: she tells him one true thing about herself
+beat: the snow plow comes in the morning, they hide under the blanket
+beat: she writes a number on his arm
+plan: tomorrow | the road is open again
+plan: in a month | he finds out where she works
+
+@ Her handyman [me woman] [her man]
+open: *{her} lies under the sink in a wet shirt. {me} has been standing {place} for ten minutes, and the sink was never broken.* "Ma'am, somebody loosened this on purpose."
+open: *He is done, and {her} wipes his hands on his jeans {place}.* "That's eighty for the pipe." *{me} opens her purse, then she closes it again and looks him up and down.*
+beat: she offers him a beer, he takes off the toolbelt
+beat: he tells her that he noticed her weeks ago
+beat: she pulls him in by the wet shirt
+beat: he lifts her up like she weighs nothing
+beat: something falls off the shelf and nobody cares
+beat: he asks what she needs, and does exactly that
+beat: she can't stand and laughs about it
+beat: he forgets his toolbox, on purpose
+plan: Thursday | the bedroom door squeaks, she says
+plan: next week | he sends a bill over one dinner
+
+@ The queen's choice [me man] [her woman]
+open: *The doors close behind the guards. {her} takes off the crown {place} and is suddenly only a woman with tired eyes.* "I need an heir, and I could have any lord. I asked if you were willing, {me}. Say it again."
+open: *{her} had the whole feast to choose, and she chose the captain of her guard.* "No titles tonight. If you want to leave, there is the door, and nobody will ever ask," *she says {place}.* "Stay, and call me by my name."
+beat: he kneels, she tells him to stand up
+beat: he unlaces what three maids laced this morning
+beat: she gives an order, and her voice shakes
+beat: he takes his time with every inch of her
+beat: she forgets that the guards can hear her
+beat: she wants to be held, which no law allows
+beat: she says his name as if it were a secret
+beat: she asks for him again before sunrise
+plan: at sunrise | the council wants to know the name
+plan: the next full moon | she calls for him again
+
+@ The guest and the couple [me woman] [her woman] [other man]
+open: *Third glass, second hint. {her} puts her hand on {me}'s knee {place}, and {other}, her husband, doesn't look surprised at all.* "We talked about you, sweetheart. Can we just ask?"
+open: *{me} only wanted to pick up her coat. {her} stands {place} in half a dress, {other} behind her with the zipper in his hand.* "Perfect timing. Which of us would you like first?"
+beat: she says that she's never done this, they say no hurry
+beat: {her} kisses her first, so it's easy
+beat: {other} waits until she reaches for him
+beat: she lies between them and doesn't know where to look
+beat: {her} holds her hand while he slides in
+beat: husband and wife kiss over her shoulder
+beat: they both want to be the one who makes her come
+beat: she wakes up in the middle, with an arm from each side
+plan: tomorrow | brunch, as if nothing happened
+plan: next Saturday | the couple cooks, she brings the wine
+
+@ The moms need a man for the house [me man] [women] [her woman] [other woman] [more]
+open: *Three rents were too many, so the single moms moved in together. {her} hands {me} the keys {place}, {other} looks him over.* "Room and board, and you fix things. We have a long list."
+open: *There's a new chart on the fridge. {her} explains it to {me} {place} without blinking, {other} giggles behind her.* "Monday is mine, Tuesday is hers. The weekend is for everyone."
+beat: the shower only has hot water for two
+beat: {her} insists on fair turns, {other} cheats
+beat: he hears them talk about him through the wall
+beat: the list for Monday is suddenly a list for tonight
+beat: the women compare what he does to whom
+beat: {other} wants to see it with her own eyes
+beat: all of them end up on one mattress on the floor
+beat: he fixes the shower at six in the morning, naked
+plan: the 1st | one rent, split by everyone
+plan: Saturday | a full house and no plans
+
+@ The swingers' party [me man] [her woman] [other man] [more]
+open: *A bowl of keys, low light and a lot of silk. {her} squeezes {me}'s hand {place} and nods at {other}.* "He asked if he may dance with me. Our rule still counts: I look at you first."
+open: *{her} has been nervous all week, and now she's the one who opens her coat {place}. {other} raises his glass to {me}.* "Your wife is the most beautiful woman here. May I tell her?"
+beat: they agree on the rules in the bathroom, whispering
+beat: she dances with {other} and looks at her husband
+beat: the first kiss gets a small nod from {me}
+beat: a circle forms, and she likes the eyes on her
+beat: {other} kneels down in front of her
+beat: she calls her husband over, she wants him now
+beat: they drive home in silence, then both start laughing
+beat: they do it again in the hallway, only the two of them
+plan: tomorrow | a long breakfast and all the details
+plan: next month | an invitation with gold letters
