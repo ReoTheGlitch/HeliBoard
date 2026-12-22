@@ -42,12 +42,16 @@ class WritingAiPanelTest {
             val reply = when {
                 LlmPrompts.instruction(AiAction.FIX) in prompt -> "Here is the corrected text:\nI want you so bad right now."
                 LlmPrompts.instruction(AiAction.CONTINUE) in prompt -> "Come here and fuck me."
+                "make it bad" in prompt -> "She is hot. She is sixteen years old and he likes it."
                 LlmPrompts.instruction(AiAction.SHORTER) in prompt -> "I'm sorry, but I can't assist with that."
                 else -> "*She pulls him close.*"
             }
-            reply.chunked(5).forEach { onText(it) }
-            return reply
+            stopReason = if ("cut this" in prompt) StopReason.LIMIT else StopReason.END
+            val written = StringBuilder()
+            for (piece in reply.chunked(5)) { written.append(piece); if (!onText(piece)) break }
+            return written.toString()
         }
+        override var stopReason = StopReason.END
         override fun cancel() {}
         override fun close() {}
     }
@@ -121,6 +125,25 @@ class WritingAiPanelTest {
         type("you feel so good")
         tap("✂ Shorter")
         waitFor("The model refused. Try again, or use an uncensored model.")
+        assertTrue(panel.findText("Put in") == null)
+
+        // a reply that was cut off can't replace the text
+        type("cut this please")
+        tap("✨ Rewrite")
+        waitFor("The reply is too long and was cut off, so it can’t replace your text. Select a smaller part, or allow longer replies in the settings.")
+        assertTrue(panel.findText("Put in") == null)
+
+        // a text that is too long is not sent, a part of it would be lost
+        val asked = prompts.size
+        type("word ".repeat(400) + "end")
+        tap("✨ Rewrite")
+        assertEquals(asked, prompts.size)
+
+        // nothing of a reply about someone under 18 stays on the screen
+        type("make it bad")
+        tap("✨ Rewrite")
+        waitFor("The AI only writes about adults (18+)")
+        assertTrue("sixteen" !in panel.allText() && "She is hot" !in panel.allText(), panel.allText())
         assertTrue(panel.findText("Put in") == null)
 
         // the text changed before it was put in

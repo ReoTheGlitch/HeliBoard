@@ -62,6 +62,22 @@ class LlmPromptsTest {
     }
 
     @Test
+    fun longTextIsOnlyContinued() {
+        // the reply takes the place of the whole text, and the model sees only a part of it
+        val long = "word ".repeat(400)
+        AiAction.entries.forEach { assertEquals(it != AiAction.CONTINUE, LlmPrompts.isTooLong(it, long), it.name) }
+        AiAction.entries.forEach { assertFalse(LlmPrompts.isTooLong(it, "x".repeat(LlmPrompts.MAX_INPUT_CHARS) + "  ")) }
+    }
+
+    @Test
+    fun arabicAndEmojiNeedMoreTokens() {
+        assertTrue(LlmPrompts.params(AiAction.FIX, "حبيبتي ".repeat(100), 100).maxTokens >= 600)
+        assertTrue(LlmPrompts.params(AiAction.FIX, "😈".repeat(100), 100).maxTokens >= 200)
+        // twice as long is allowed there
+        assertTrue(LlmPrompts.params(AiAction.REWRITE, "x".repeat(1200), 100).maxTokens >= 800)
+    }
+
+    @Test
     fun cleanReply() {
         assertEquals("I want you so bad right now.", LlmPrompts.clean(AiAction.FIX, "i want you so bad rite now", "\"I want you so bad right now.\""))
         assertEquals("He fucks her harder.", LlmPrompts.clean(AiAction.FIX, "he fucks her harder", "Here is the corrected text:\nHe fucks her harder."))

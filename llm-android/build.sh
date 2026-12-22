@@ -12,8 +12,9 @@ if [ ! -d llama.cpp ]; then
 fi
 GENERATOR=$(command -v ninja >/dev/null && echo Ninja || echo "Unix Makefiles")
 
-# the phone: armv8.2-a with dot product, which every 64-bit phone since about 2018 has; llama.cpp needs Android 7 (API 24),
-# on older versions the library does not load and the AI writing does not run
+# the phone: armv8.2-a with dot product and half precision. Many cheaper 64-bit phones (Cortex-A53 and A73 cores) were sold
+# without them long after 2018, there the library would crash, so LocalLlm.kt checks the processor before loading it.
+# llama.cpp needs Android 7 (API 24), on older versions the library does not load and the AI writing does not run
 cmake -S . -B build-android -G "$GENERATOR" \
     -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
     -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DANDROID_STL=c++_static \

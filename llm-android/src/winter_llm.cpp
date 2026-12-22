@@ -19,12 +19,16 @@
 
 namespace {
 
+/** why the last reply ended, the same numbers as StopReason in LocalLlm.kt */
+enum Stop { STOP_END = 0, STOP_LIMIT = 1, STOP_CANCELLED = 2, STOP_TOO_LONG = 3 };
+
 struct Engine {
     llama_model *model = nullptr;
     llama_context *ctx = nullptr;
     const llama_vocab *vocab = nullptr;
     int n_batch = 512;
     std::atomic<bool> cancelled{false};
+    std::atomic<int> stop{STOP_END};
     std::mutex busy;
 };
 
@@ -107,19 +111,20 @@ Java_helium314_keyboard_latin_writing_LocalLlm_nativeLoad(JNIEnv *env, jclass, j
 
 /**
  * Writes up to [max_tokens] after [jprompt]. [listener] gets the new text as UTF-8 bytes whenever whole characters are
- * done, and returns false to stop. Returns all the text as UTF-8, or null on an error.
+ * done, and returns false to stop. Returns all the text as UTF-8, or null on an error; nativeStopReason says why it ended.
+ * The prompt comes as real UTF-8 bytes: the UTF-8 of JNI strings writes emoji in another way, the model can't read them.
  */
 JNIEXPORT jbyteArray JNICALL
-Java_helium314_keyboard_latin_writing_LocalLlm_nativeGenerate(JNIEnv *env, jclass, jlong handle, jstring jprompt,
+Java_helium314_keyboard_latin_writing_LocalLlm_nativeGenerate(JNIEnv *env, jclass, jlong handle, jbyteArray jprompt,
         jint max_tokens, jfloat temperature, jfloat top_p, jfloat repeat_penalty, jint seed, jobject listener) {
     auto *engine = reinterpret_cast<Engine *>(handle);
     if (engine == nullptr) return nullptr;
     std::lock_guard<std::mutex> lock(engine->busy);
     engine->cancelled = false;
+    engine->stop = STOP_END;
 
-    const char *chars = env->GetStringUTFChars(jprompt, nullptr);
-    std::string prompt(chars);
-    env->ReleaseStringUTFChars(jprompt, chars);
+    std::string prompt((size_t) env->GetArrayLength(jprompt), '\0');
+    env->GetByteArrayRegion(jprompt, 0, (jsize) prompt.size(), reinterpret_cast<jbyte *>(&prompt[0]));
 
     jmethodID on_text = nullptr;
     if (listener != nullptr) {
@@ -137,6 +142,7 @@ Java_helium314_keyboard_latin_writing_LocalLlm_nativeGenerate(JNIEnv *env, jclas
     if (n_prompt + max_tokens > n_ctx) max_tokens = n_ctx - n_prompt;
     if (max_tokens <= 0) {
         LOGW("prompt of %d tokens does not fit in %d", n_prompt, n_ctx);
+        engine->stop = STOP_TOO_LONG;
         return nullptr;
     }
 
@@ -163,9 +169,11 @@ Java_helium314_keyboard_latin_writing_LocalLlm_nativeGenerate(JNIEnv *env, jclas
         if (llama_process(engine->ctx, LLAMA_PROCESS_TYPE_DECODE, batch) != 0) { ok = false; break; }
         pos += n;
     }
-    for (int i = 0; ok && i < max_tokens && !engine->cancelled; i++) {
+    int stop = STOP_LIMIT; // unless it ends before
+    for (int i = 0; ok && i < max_tokens; i++) {
+        if (engine->cancelled) { stop = STOP_CANCELLED; break; }
         llama_token token = llama_sampler_sample(sampler, engine->ctx, -1);
-        if (llama_vocab_is_eog(engine->vocab, token)) break;
+        if (llama_vocab_is_eog(engine->vocab, token)) { stop = STOP_END; break; }
         char buf[256];
         const int len = llama_token_to_piece(engine->vocab, token, buf, sizeof(buf), 0, false);
         if (len > 0) pending.append(buf, len);
@@ -178,17 +186,26 @@ Java_helium314_keyboard_latin_writing_LocalLlm_nativeGenerate(JNIEnv *env, jclas
                 jbyteArray bytes = to_bytes(env, text);
                 const bool go_on = env->CallBooleanMethod(listener, on_text, bytes);
                 env->DeleteLocalRef(bytes);
-                if (env->ExceptionCheck() || !go_on) break;
+                if (env->ExceptionCheck()) { ok = false; break; }
+                if (!go_on) { stop = STOP_CANCELLED; break; }
             }
         }
         set_tokens(batch, &token, 1, pos);
-        if (llama_process(engine->ctx, LLAMA_PROCESS_TYPE_DECODE, batch) != 0) break; // e.g. cancelled
+        if (llama_process(engine->ctx, LLAMA_PROCESS_TYPE_DECODE, batch) != 0) { stop = STOP_CANCELLED; break; }
         pos++;
     }
     llama_batch_ext_free(batch);
     llama_sampler_free(sampler);
     if (!ok) return nullptr;
+    engine->stop = stop;
     return to_bytes(env, all);
+}
+
+/** why the last reply ended, see Stop */
+JNIEXPORT jint JNICALL
+Java_helium314_keyboard_latin_writing_LocalLlm_nativeStopReason(JNIEnv *, jclass, jlong handle) {
+    auto *engine = reinterpret_cast<Engine *>(handle);
+    return engine == nullptr ? STOP_END : engine->stop.load();
 }
 
 JNIEXPORT void JNICALL

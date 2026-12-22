@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.Closeable
 import java.io.File
 import java.io.InputStream
@@ -88,6 +90,19 @@ object LlmModels {
 
     fun enabled(context: Context) = context.prefs().getBoolean(PREF_ENABLED, false)
 
+    /** whether [model] needs so much of the phone's memory that Android may stop the keyboard */
+    fun needsMuchMemory(context: Context, model: LlmModel): Boolean {
+        val info = android.app.ActivityManager.MemoryInfo()
+        (context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.getMemoryInfo(info) ?: return false
+        return info.totalMem > 0 && model.ramMb * 1_000_000L > info.totalMem * 45 / 100
+    }
+
+    /** bytes that are missing to download the rest of [model], 0 if there is enough room */
+    fun missingSpace(dir: File, model: LlmModel): Long {
+        val existing = generateSequence(dir) { it.parentFile }.firstOrNull { it.exists() } ?: return 0
+        return maxOf(0, model.size - partFile(dir, model).length() + 100_000_000L - existing.usableSpace)
+    }
+
     fun maxTokens(context: Context) = context.prefs().getInt(PREF_MAX_TOKENS, DEFAULT_MAX_TOKENS)
 }
 
@@ -129,7 +144,11 @@ class LlmDownloader(private val fetcher: HttpFetcher) {
                 when {
                     reply.code == 206 && from > 0 -> Unit
                     reply.code == 200 -> from = 0 // the server sends all of it
-                    reply.code == 416 && from > 0 -> Unit // nothing more to send, it is checked below
+                    // the part does not fit to the file there, start again; the body is only an error page
+                    reply.code == 416 && from > 0 -> {
+                        part.delete()
+                        return Result.FAILED
+                    }
                     else -> {
                         Log.w(TAG, "download of ${model.id}: HTTP ${reply.code}")
                         return Result.FAILED
@@ -191,7 +210,10 @@ object LlmDownloads {
     data class State(val done: Long, val total: Long, val result: LlmDownloader.Result? = null)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /** the last job of each model; a cancelled one may still wait for the server for some seconds */
     private val jobs = HashMap<String, Job>()
+    /** held while a model is downloaded, two downloads must not write to the same file */
+    private val writing = HashMap<String, Mutex>()
     private val _states = MutableStateFlow<Map<String, State>>(emptyMap())
     val states: StateFlow<Map<String, State>> = _states
     var fetcher: HttpFetcher = UrlFetcher
@@ -202,18 +224,27 @@ object LlmDownloads {
         if (jobs[model.id]?.isActive == true) return
         val dir = LlmModels.dir(context.applicationContext)
         val app = context.applicationContext
-        _states.update { it + (model.id to State(0, model.size)) }
+        val part = LlmModels.partFile(dir, model).length()
+        _states.update { it + (model.id to State(part, model.size)) }
+        val mutex = writing.getOrPut(model.id) { Mutex() }
         jobs[model.id] = scope.launch {
-            val result = LlmDownloader(fetcher).download(model, dir, { done, total ->
-                _states.update { it + (model.id to State(done, total)) }
-            }, { !isActive })
+            val result = mutex.withLock {
+                LlmDownloader(fetcher).download(model, dir, { done, total ->
+                    if (isActive) _states.update { it + (model.id to State(done, total)) }
+                }, { !isActive })
+            }
+            if (!isActive) return@launch // the state is from cancel, or of the next download
             _states.update { it + (model.id to State(model.size, model.size, result)) }
             // the first model is the one used
             if (result == LlmDownloader.Result.DONE && LlmModels.selected(app, dir) == model) LlmModels.select(app, model)
         }
     }
 
-    fun cancel(model: LlmModel) = synchronized(jobs) { jobs.remove(model.id)?.cancel() }
+    fun cancel(model: LlmModel) = synchronized(jobs) {
+        val job = jobs[model.id]?.takeIf { it.isActive } ?: return
+        job.cancel()
+        _states.update { it + (model.id to State(it[model.id]?.done ?: 0, model.size, LlmDownloader.Result.CANCELLED)) }
+    }
 
     fun forget(model: LlmModel) = _states.update { it - model.id }
 }

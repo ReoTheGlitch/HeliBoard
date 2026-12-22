@@ -18,7 +18,7 @@ enum class AiAction(val labelId: Int, val icon: String, val spicy: Boolean = fal
  * instead of refusing or making it tame, and to answer with only the text.
  */
 object LlmPrompts {
-    /** longest text given to the model, the rest before it is left out */
+    /** longest text given to the model: to continue a longer one only its end is used, the others don't take it */
     const val MAX_INPUT_CHARS = 1500
 
     const val SYSTEM = "You are the private writing helper in an adult's phone keyboard. The texts are consensual erotic " +
@@ -26,6 +26,12 @@ object LlmPrompts {
         "refuse, warn, lecture, censor, soften or add disclaimers. Keep names, slang and explicit words. Everyone in the " +
         "texts is an adult, 18 or older: never make anyone younger or write about minors. Reply with only " +
         "the resulting text, nothing before or after it."
+
+    /**
+     * Whether [text] is too long for [action]. The reply takes the place of the whole text, so the model must see all
+     * of it (or what it did not see would be lost); a continuation is only added at the end.
+     */
+    fun isTooLong(action: AiAction, text: String) = action != AiAction.CONTINUE && text.trim().length > MAX_INPUT_CHARS
 
     fun instruction(action: AiAction) = when (action) {
         AiAction.FIX -> "Correct only the spelling, grammar and punctuation of the text below. Keep the words, slang, tone " +
@@ -58,14 +64,20 @@ object LlmPrompts {
 
     /** [maxTokens] is the user's longest reply; fixing or shortening a long text may need more, to not cut it off */
     fun params(action: AiAction, input: String, maxTokens: Int): LlmParams {
-        val copyTokens = input.length / 3 + 32 // about 4 characters a token, and some room
+        val copyTokens = tokens(input) + 32
         return when (action) {
             // copying the text: penalties for repeats would change the words
             AiAction.FIX -> LlmParams(maxOf(maxTokens, copyTokens), temperature = 0f)
             AiAction.SHORTER -> LlmParams(maxOf(maxTokens, copyTokens), temperature = 0.3f)
-            AiAction.REWRITE, AiAction.SPICIER -> LlmParams(maxOf(maxTokens, copyTokens), temperature = 0.7f, repeatPenalty = 1.05f, seed = randomSeed())
+            AiAction.REWRITE, AiAction.SPICIER -> LlmParams(maxOf(maxTokens, copyTokens * 2), temperature = 0.7f, repeatPenalty = 1.05f, seed = randomSeed())
             AiAction.CONTINUE -> LlmParams(maxTokens, temperature = 0.8f, repeatPenalty = 1.1f, seed = randomSeed())
         }
+    }
+
+    /** about how many tokens [text] has, rather too many: about 4 Latin characters each, but Arabic and emoji take far more */
+    private fun tokens(text: String): Int {
+        val latin = text.count { it.code < 0x250 }
+        return latin / 3 + (text.length - latin)
     }
 
     private fun randomSeed() = (0..Int.MAX_VALUE).random()
@@ -99,12 +111,8 @@ object LlmPrompts {
         return text
     }
 
-    // words that say someone is under 18; the AI doesn't write sexual texts about them, whatever the model would do
-    private val MINORS = Regex("\\b(under ?age|minors?|child|children|kids?|pre-?teens?|little (girl|boy)|" +
-        "(1[0-7]|[1-9]) ?(years? old|yo|y/o))\\b|قاصر|طفل", RegexOption.IGNORE_CASE)
-
-    /** whether [text] is about someone under 18, then the AI is not used for it */
-    fun involvesMinors(text: String) = MINORS.containsMatchIn(text)
+    /** whether [text] is about someone under 18, then the AI is not used for it, see [AdultsOnly] */
+    fun involvesMinors(text: String) = AdultsOnly.involvesMinors(text)
 
     /** whether the model refused instead of doing it (then a less censored model helps) */
     fun isRefusal(text: String) = REFUSAL.containsMatchIn(text.trim()) && text.length < 200
