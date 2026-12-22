@@ -486,7 +486,7 @@ class CardEditActivity : Activity() {
         if (empty && id == null) return true
         val old = id?.let { Cards.get(this, it) } // pin, tags and last use are kept
         // and nothing in the card may say otherwise; leaving then keeps the card as it was
-        if (kind != CardKind.SNIPPET && CharacterMaker.saysUnderage((listOf(title) + values.values).joinToString("\n"))) {
+        if (kind != CardKind.SNIPPET && CharacterMaker.saysUnderage((listOf(title) + values.values + Cards.parseTags(tagsField.text.toString())).joinToString("\n"))) {
             Toast.makeText(this, R.string.writing_card_adults, Toast.LENGTH_LONG).show()
             return false
         }

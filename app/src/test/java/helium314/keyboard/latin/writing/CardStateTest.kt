@@ -68,6 +68,19 @@ class CardStateTest {
         assertEquals("Mia is sixty years old, a long text", Cards.get(context, card.id)!!.fields["notes"])
     }
 
+    @Test fun tagsAreCheckedToo() {
+        val card = Card(kind = CardKind.CHARACTER, title = "Mia", text = "x", fields = mapOf("name" to "Mia", "age" to "23", "gender" to "Female"), tags = listOf("old tag"))
+        Cards.save(context, card)
+        val editor = open(CardKind.CHARACTER, card.id)
+        val tags = editor.get().texts.single { it.text.toString() == "old tag" }
+        tags.setText("16 years old")
+        editor.get().tap(R.string.writing_save)
+        assertFalse(editor.get().isFinishing || inFiles("16 years old"))
+        tags.setText("60 years old")
+        editor.get().tap(R.string.writing_save)
+        assertEquals(listOf("60 years old"), Cards.get(context, card.id)!!.tags)
+    }
+
     @Test fun newCardWithAnAgeThatIsNone() {
         var editor = open(CardKind.CHARACTER)
         editor.get().texts[0].setText("Lea")

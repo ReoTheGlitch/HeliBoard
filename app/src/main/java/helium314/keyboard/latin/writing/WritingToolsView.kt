@@ -1135,20 +1135,20 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val rows = listOf<String?>(null) + if (each) partners else emptyList()
         rows.forEach { partner ->
             val heat = if (partner == null) story.heat else story.partnerHeat[partner] ?: story.heat
-            val row = LinearLayout(context).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            val row = FlowLayout(context) // on a narrow screen the last ones go to the next line
             row.addView(chip("−", false) { Story.change(context) { Story.withHeat(it, partner, -1) }; showTab(Tab.STORY) }
-                .apply { setEnabledLook(heat > 0) }, rowParams())
+                .apply { setEnabledLook(heat > 0) }, flowParams())
             val name = partner ?: context.getString(R.string.writing_story_heat_scene)
             row.addView(chip("$name · ${"🔥".repeat(heat).ifEmpty { "❄" }} ${stages.getOrElse(heat) { "" }}", heat >= 3) {
                 Story.change(context) { Story.withHeat(it, partner, 1) }
                 showTab(Tab.STORY)
-            }, rowParams())
+            }, flowParams())
             row.addView(chip("+", false) { Story.change(context) { Story.withHeat(it, partner, 1) }; showTab(Tab.STORY) }
-                .apply { setEnabledLook(heat < Story.MAX_HEAT) }, rowParams())
-            if (partner == null) row.addView(slowBurnChip(story), rowParams())
+                .apply { setEnabledLook(heat < Story.MAX_HEAT) }, flowParams())
+            if (partner == null) row.addView(slowBurnChip(story), flowParams())
             if (partner == null && !each && partners.isNotEmpty())
-                row.addView(chip(context.getString(R.string.writing_story_heat_each), false) { storyHeatEach = true; showTab(Tab.STORY) }, rowParams())
-            content.addView(sideways(row), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+                row.addView(chip(context.getString(R.string.writing_story_heat_each), false) { storyHeatEach = true; showTab(Tab.STORY) }, flowParams())
+            content.addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
         if (story.slowBurn) content.addView(hint(R.string.writing_slow_burn_help))
     }
