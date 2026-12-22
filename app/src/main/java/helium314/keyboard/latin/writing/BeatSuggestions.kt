@@ -5,6 +5,7 @@ import android.content.Context
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo
 import helium314.keyboard.latin.utils.prefs
+import java.util.Locale
 
 /**
  * After a closing quote the suggestion strip shows beats (what she or he does, like *bites her lip*) from the [beat]
@@ -45,16 +46,18 @@ object BeatSuggestions {
         if (!enabled(context)) return emptyList()
         // the lists and the names of the scene are private, like in the panel
         if (WritingLock.isLocked(prefs) || WritingLock.isPanic(prefs)) return emptyList()
-        val voice = prefs.getString(WritingToolsView.PREF_VOICE, null)?.let { v -> Voice.entries.firstOrNull { it.name == v } }
+        val state = Scenes.load(context)
+        // in a group chat those of who talks
+        val group = GroupChat.of(context)
+        val voice = group?.voice ?: prefs.getString(WritingToolsView.PREF_VOICE, null)?.let { v -> Voice.entries.firstOrNull { it.name == v } }
         val spicy = SpicyApps.allowed(prefs, packageName)
         val lists = WritingLists.load(context)
             .filter { it.kind == Kind.BEAT && (!it.nsfw || spicy) && (voice == null || it.voice == null || it.voice == voice) }
             .sortedByDescending { it.nsfw && spicy }
             .let { SlowBurn.of(context)?.shown(it) ?: it }
-        val state = Scenes.load(context)
         // her own moans, or his with the filter for his lines
-        val moans = if (!spicy) emptyList() else HerVoice.speaker(state, Cards.load(context), voice)
-            ?.let { HerVoice.items(it.card, HerVoice.MOANS).take(MAX_MOANS) }.orEmpty()
+        val card = if (group != null) group.card else HerVoice.speaker(state, Cards.load(context), voice)?.card
+        val moans = if (!spicy) emptyList() else card?.let { HerVoice.items(it, HerVoice.MOANS).take(MAX_MOANS) }.orEmpty()
         val all = lists.flatMapTo(LinkedHashSet()) { it.entries }
         all.addAll(moans)
         if (all.isEmpty()) return emptyList()
@@ -70,7 +73,7 @@ object BeatSuggestions {
         val money = Ledger.amounts(context, state.scene)
         lines.clear()
         return ordered.take(MAX).map { line ->
-            Scenes.fill(line, state.scene, state.focus, money).also { lines[it] = line }
+            (group?.fill(line, money, spicy, Locale.getDefault()) ?: Scenes.fill(line, state.scene, state.focus, money)).also { lines[it] = line }
         }
     }
 
@@ -91,5 +94,8 @@ object BeatSuggestions {
 
     /** the beat goes to the recent list, as its line (with the placeholders) */
     @JvmStatic
-    fun picked(context: Context, beat: String) = WritingLists.addRecent(context, lines[beat] ?: beat)
+    fun picked(context: Context, beat: String) {
+        WritingLists.addRecent(context, lines[beat] ?: beat)
+        GroupChat.of(context)?.let { GroupChat.said(context, it.speaker) }
+    }
 }

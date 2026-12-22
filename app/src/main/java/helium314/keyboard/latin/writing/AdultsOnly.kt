@@ -67,7 +67,12 @@ object AdultsOnly {
     private fun find(plain: String): Sequence<MatchResult> = PATTERNS.asSequence().flatMap { it.findAll(plain) } + AgeCheck.find(plain)
 
     /** ages under 18 and words that are only used for people under 18; each line also on its own, an age can be at its end */
-    internal fun saysUnderage(text: String): Boolean =
+    internal fun saysUnderage(text: String): Boolean = isFoundIn(text) ||
+        // "*Mia* is 16", "[Mia] is 16"
+        text.any { it in MARKS } && isFoundIn(text.filter { it !in MARKS })
+
+    private const val MARKS = "*_[]"
+    private fun isFoundIn(text: String): Boolean =
         find(plain(text)).any() || '\n' in text && text.lineSequence().any { find(plain(it)).any() }
 
     /** for the AI: also when a child is mentioned */
@@ -89,7 +94,9 @@ object AdultsOnly {
         return names.any { AgeCheck.nameSaysUnderage(it) } ||
             saysUnderage(own) || saysUnderage(AiIdeas.cardsText(scene, cards, budget = Int.MAX_VALUE)) ||
             saysUnderage(Story.recapText(scene, story, Int.MAX_VALUE)) || story.clients.any { Clients.saysUnderage(it) } ||
-            saysUnderage(Consequences.allText(story)) || saysUnderage(HerThoughts.all(story)) || saysUnderage(around)
+            saysUnderage(Consequences.allText(story)) || saysUnderage(HerThoughts.all(story)) || saysUnderage(around) ||
+            // "Mia: 18 next month" in a group chat
+            scene != null && GroupChat.withoutNames(around, scene.partners + scene.me).let { it != around && saysUnderage(it) }
     }
 
     /** the same for a text that is still being written: a word after what was found must be there, it can change the meaning */

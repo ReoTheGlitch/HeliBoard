@@ -69,18 +69,24 @@ object AiIdeas {
             "hornier, bolder and more explicit than what came before, one step further. Each at most 25 words, in the user's voice."
     }
 
-    /** the whole prompt; [before] is the text before the cursor, [cards] from [cardsText], [voices] from [HerVoice.forAi], [notes] from [AiNotes.of] */
-    fun build(kind: IdeaKind, before: String, scene: Scene?, cards: String, voices: String = "", notes: AiNotes = AiNotes()): String {
+    /**
+     * the whole prompt; [before] is the text before the cursor, [cards] from [cardsText], [voices] from [HerVoice.forAi], [notes] from [AiNotes.of],
+     * [speaker] who says the lines in a [GroupChat], null for the user's character
+     */
+    fun build(kind: IdeaKind, before: String, scene: Scene?, cards: String, voices: String = "", notes: AiNotes = AiNotes(), speaker: String? = null): String {
         val text = before.trim().let { if (it.length > TEXT_BUDGET) it.takeLast(TEXT_BUDGET).substringAfter(' ') else it }
         val system = buildString {
             append(LlmPrompts.SYSTEM.substringBefore(" Reply with only"))
             append(" Reply with only the $COUNT lines, numbered 1. 2. 3., one per line, nothing before or after them.")
         }
         val user = buildString {
-            append(instruction(kind, notes.teasing))
+            append(instruction(kind, notes.teasing).let { text ->
+                if (speaker == null) text else text.replace("the user could write next", "$speaker could write next").replace("in the user's voice", "in the voice of $speaker")
+            })
             val me = scene?.me?.trim().orEmpty()
             val partners = scene?.partners.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }
-            if (me.isNotEmpty()) append("\nThe user writes as $me.")
+            if (speaker != null) append("\nWrite only what $speaker says and does, without the name in front.")
+            if (me.isNotEmpty()) append(if (speaker == null) "\nThe user writes as $me." else "\n$me is in the group chat too.")
             if (partners.isNotEmpty()) append("\nThe partners: ${partners.joinToString(", ")}.")
             if (me.isNotEmpty() || partners.isNotEmpty()) append(" Everyone is an adult, 18 or older.")
             if (cards.isNotBlank()) append("\n\nCharacters and story:\n").append(cards.trim())

@@ -69,7 +69,11 @@ class LimitWarning(private val context: Context) {
                 if (partners.none { app in it.apps }) emptyList()
                 else {
                     val scenes = Scenes.load(context)
-                    Limits.find(words, Limits.partnersFor(partners, app, scenes.scene?.partners?.getOrNull(scenes.focus)))
+                    if (GroupChat.isOn(scenes.scene, Story.of(context, scenes.scene))) {
+                        // all of the group read it, and the names in front of the lines are not what is said
+                        val names = scenes.scene?.partners.orEmpty()
+                        Limits.find(GroupChat.withoutNames(words, names), names.flatMap { Limits.partnersFor(partners, app, it) }.distinctBy { it.id })
+                    } else Limits.find(words, Limits.partnersFor(partners, app, scenes.scene?.partners?.getOrNull(scenes.focus)))
                 }
             }.getOrDefault(emptyList())
             handler.post {

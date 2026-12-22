@@ -128,6 +128,67 @@ class HerPhonePanelTest {
     }
 
     @Test
+    fun groupChat() {
+        val panel = openPanel(Scene("Party", "Jake", listOf("Mia", "Dana")))
+        // off: only the way in, and lines go in as they are
+        assertNull(panel.findText("Mia: …"))
+        panel.tap("📱 Mia: ${panel.message()}")
+        assertTrue(!field.text.startsWith("Mia"), field.text.toString())
+        field.setText("")
+        panel.tap("🗣 Group chat")
+        val message = panel.message()
+        panel.tap("📱 Mia: $message")
+        assertEquals("Mia: $message", field.text.toString())
+        panel.tap("⏭ Next after each line")
+        panel.tap("Mia: …")
+        panel.tap("*Mia* …")
+        panel.scrollTo("[Mia] …")
+        screenshot(panel, "group-chat")
+        field.setText("")
+        panel.showTab(WritingToolsView.Tab.SOUNDS)
+        idle()
+        screenshot(panel, "group-chat-sounds")
+        assertNotNull(panel.findText("🗣 Mia"))
+        assertNull(panel.findText("Mia")) // not twice
+        val line = WritingLists.load(latinIME).first { it.voice == Voice.HER }.entries.first { '{' !in it }
+        latinIME.prefs().edit { putString("writing_list", WritingLists.load(latinIME).first { it.voice == Voice.HER }.name) }
+        panel.insertEntry(line) { it }
+        idle()
+        // each on her own line, and the next one talks
+        assertEquals("[Mia] $line", field.text.toString())
+        assertEquals(1, Scenes.load(latinIME).focus)
+        panel.insertEntry(line) { it }
+        idle()
+        assertEquals("[Mia] $line\n[Dana] $line", field.text.toString())
+        assertEquals(listOf("Mia", "Dana"), Story.of(latinIME, Scenes.load(latinIME).scene).turns.takeLast(2))
+        panel.tap("🗣 Dana")
+        assertEquals(1, Scenes.load(latinIME).focus)
+        // the names stay when her line is changed
+        panel.showTab(WritingToolsView.Tab.EDIT)
+        idle()
+        panel.tap("OHHH CAPS")
+        assertTrue(field.text.toString().substringAfter('\n').startsWith("[Dana] "), field.text.toString())
+        // ideas of the AI are hers
+        useModel()
+        panel.showTab(WritingToolsView.Tab.AI)
+        idle()
+        field.setText("")
+        panel.tap("💡 " + latinIME.getString(R.string.writing_ai_ideas))
+        repeat(500) { idle(); if (panel.findText("Say please.") == null) Thread.sleep(10) }
+        assertTrue("Dana could write next" in prompts.last(), prompts.last())
+        panel.tap("Say please.")
+        assertEquals("[Dana] Say please.", field.text.toString())
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-night-xhdpi")
+    fun groupChatNarrow() {
+        val panel = openPanel(Scene("Party", "Jake", listOf("Mia", "Dana", "Zoe")), SceneStory(groupChat = true))
+        panel.scrollTo("🗣 Group chat")
+        screenshot(panel, "group-chat-narrow")
+    }
+
+    @Test
     fun nothingWithoutAPartner() {
         val panel = openPanel(Scene("Alone", "Jake"))
         assertNull(panel.findText("Her phone"))

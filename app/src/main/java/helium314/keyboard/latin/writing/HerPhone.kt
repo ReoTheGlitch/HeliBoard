@@ -411,7 +411,7 @@ object HerPhone {
     /** the story, what of it is due and the part of the day (a night belongs to the day before) */
     private fun stateOf(story: SceneStory, now: Long): String {
         // whose turn it is changes with each line in a group, the message can stay
-        val hash = Story.toJson(mapOf("" to story.copy(turns = emptyList()))).toString().hashCode()
+        val hash = Story.toJson(mapOf("" to story.copy(turns = emptyList(), groupChat = false))).toString().hashCode()
         val day = Calendar.getInstance().apply { timeInMillis = now - 5 * HOUR }
         return "$hash|${Consequences.now(story, now).map { (if (it.plan != null) "p" else "d") + it.index }}|${day[Calendar.YEAR]}-${day[Calendar.DAY_OF_YEAR]}|${dayPart(now)}"
     }
@@ -453,7 +453,7 @@ internal fun WritingToolsView.showHerPhone(state: Scenes.State, story: SceneStor
     val text = HerTexting.apply(HerVoice.card(her, Cards.load(context)), message.text, locale(), message.hot)
     heading(R.string.writing_her_phone)
     val flow = FlowLayout(context)
-    flow.addView(chip("📱 $her: $text", false, wrap = true) { insert(text) }, flowParams())
+    flow.addView(chip("📱 $her: $text", false, wrap = true) { insertSaid(text) }, flowParams())
     flow.addView(chip("🎲", false) {
         val now = Scenes.load(context)
         HerPhone.message(context, now, Story.of(context, now.scene), packageName(), spicyAllowed(), another = true)

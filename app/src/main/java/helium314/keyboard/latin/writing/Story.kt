@@ -62,6 +62,8 @@ data class SceneStory(
     val thoughts: Map<String, String> = emptyMap(),
     /** what is offered stays teasing while the heat is low, see [SlowBurn] */
     val slowBurn: Boolean = false,
+    /** what is put in is said by the partner in focus, see [GroupChat] */
+    val groupChat: Boolean = false,
 )
 
 /**
@@ -225,6 +227,7 @@ object Story {
         }))
         .put("thoughts", JSONObject(story.thoughts as Map<*, *>))
         .put("slowBurn", story.slowBurn)
+        .put("groupChat", story.groupChat)
 
     /** null is left out of the file */
     private fun dueWhenJson(due: DueWhen?): JSONObject? =
@@ -255,6 +258,7 @@ object Story {
             },
             thoughts = map(o, "thoughts") { t, name -> text(t, name) },
             slowBurn = o.optBoolean("slowBurn"),
+            groupChat = o.optBoolean("groupChat"),
         )
 
         private fun dueWhen(o: JSONObject): DueWhen? {
