@@ -96,6 +96,7 @@ class SceneEditActivity : Activity() {
         val partners = partnerFields.map { it.text.toString().trim() }
         // copy, so the id that links the story stays
         scenes[active] = old.copy(name = nameField.text.toString().trim(), me = me, partners = partners.filter { it.isNotEmpty() }.distinct())
+        focus = Scenes.movedFocus(old.partners, scenes[active].partners, focus)
         val names = Scenes.renamed(listOf(old.me) + List(Scene.MAX_PARTNERS) { old.partners.getOrElse(it) { "" } }, listOf(me) + partners)
         // the partners of the partners tab know their scenes by name
         val name = scenes[active].name

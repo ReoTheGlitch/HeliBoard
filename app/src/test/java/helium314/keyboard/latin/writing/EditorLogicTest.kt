@@ -63,4 +63,16 @@ class EditorLogicTest {
         // nothing left on is not a person of the story any more
         assertEquals(emptyList(), Story.people(null, SceneStory(wearing = mapOf("Ghost" to emptyList()))))
     }
+
+    @Test
+    fun focusStaysOnHer() {
+        assertEquals(0, Scenes.movedFocus(listOf("Mia", "Dana"), listOf("Dana"), 1))
+        assertEquals(0, Scenes.movedFocus(listOf("Mia", "Dana"), listOf("Dana", "Mia"), 1))
+        assertEquals(1, Scenes.movedFocus(listOf("Mia", "Dana"), listOf("Mia", "Diana"), 1))
+        assertEquals(0, Scenes.movedFocus(listOf("Mia", "Dana"), listOf("Mia"), 1))
+        val state = Scenes.State(listOf(Scene("Rent", "Jake", listOf("", "Mia", "Dana"), "a")), 5, 2)
+        assertEquals(Scenes.State(listOf(Scene("Rent", "Jake", listOf("Mia", "Dana"), "a")), 0, 0), Scenes.cleaned(state).copy(focus = 0))
+        assertEquals(1, Scenes.cleaned(state).focus)
+        assertEquals(Scenes.State(emptyList(), 0, 0), Scenes.cleaned(Scenes.State(emptyList(), 3, 3)))
+    }
 }

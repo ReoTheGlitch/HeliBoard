@@ -45,11 +45,26 @@ object Scenes {
                 val partners = o.optJSONArray("partners") ?: JSONArray()
                 Scene(o.optString("name"), o.optString("me"), (0 until partners.length()).map { partners.optString(it) }, o.optString("id"))
             }
-            State(scenes, json.optInt("active"), json.optInt("focus"))
+            cleaned(State(scenes, json.optInt("active"), json.optInt("focus")))
         } catch (e: Exception) {
             WritingFiles.keepBroken(f) // a copy stays, the next save would replace the file
             State(emptyList(), 0, 0)
         }
+    }
+
+    /** [state] without empty names, which {her1} and the focus would count, and with a scene and focus that exist */
+    fun cleaned(state: State): State {
+        val active = state.active.coerceIn(0, maxOf(0, state.scenes.lastIndex))
+        val her = state.scenes.getOrNull(active)?.partners?.getOrNull(state.focus)
+        val scenes = state.scenes.map { scene -> scene.copy(partners = scene.partners.filter { it.isNotBlank() }) }
+        return State(scenes, active, scenes.getOrNull(active)?.partners.orEmpty().indexOf(her).coerceAtLeast(0))
+    }
+
+    /** where the focus goes when the partners change from [old] to [new]: it stays on her, also with a new name in her place */
+    fun movedFocus(old: List<String>, new: List<String>, focus: Int): Int {
+        val moved = new.indexOf(old.getOrNull(focus))
+        if (moved >= 0) return moved
+        return if (old.size == new.size && focus in new.indices) focus else 0
     }
 
     fun save(context: Context, state: State) {
