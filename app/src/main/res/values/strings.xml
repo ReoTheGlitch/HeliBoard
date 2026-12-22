@@ -2212,6 +2212,16 @@ New dictionary:
     <string name="writing_diary_keep_heat">Heat</string>
     <string name="writing_diary_keep_plans">Coming up</string>
     <string name="writing_diary_keep_feelings">Trust, jealousy and guilt</string>
+    <!-- the chapters, "What if?" copies and scenes that go on from a chapter, as a tree -->
+    <string name="writing_paths">🌳 Story paths</string>
+    <string name="writing_paths_help">Tap a scene to go on in it, a chapter to read it.</string>
+    <string name="writing_paths_none">Nothing yet. Save a chapter or use \"What if?\" in the story tab.</string>
+    <string name="writing_paths_now">Now in \"%s\"</string>
+    <string name="writing_paths_here">you are here</string>
+    <string name="writing_paths_gone">deleted</string>
+    <string name="writing_paths_gone_scene">Deleted scene</string>
+    <!-- %s is a chapter or scene -->
+    <string name="writing_paths_from">from %s</string>
     <string name="writing_diary_not_now">Not now</string>
     <string name="writing_diary_next_start">Next chapter</string>
     <string name="writing_diary_next_started">Next chapter started</string>

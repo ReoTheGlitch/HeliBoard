@@ -9,10 +9,11 @@ import java.io.File
 /**
  * the names in a roleplay: [me] is the user's character, [partners] the others (up to [MAX_PARTNERS]); [id] links the
  * scene to its story (see [Story]), it is given when the story is first used. A copy (see [SceneCopy]) has the id of the
- * scene it was made [from], and the name of the first one ([fromName]), which its story bible can go by.
+ * scene it was made [from], and the name of the first one ([fromName]), which its story bible can go by; one that goes on
+ * from a chapter also has the id of that ([fromChapter], missing in older files).
  */
 data class Scene(val name: String, val me: String = "", val partners: List<String> = emptyList(), val id: String = "",
-                 val from: String = "", val fromName: String = "") {
+                 val from: String = "", val fromName: String = "", val fromChapter: String = "") {
     companion object {
         const val MAX_PARTNERS = 5
     }
@@ -46,7 +47,7 @@ object Scenes {
                 val o = array.optJSONObject(i) ?: return@mapNotNull null
                 val partners = o.optJSONArray("partners") ?: JSONArray()
                 Scene(o.optString("name"), o.optString("me"), (0 until partners.length()).map { partners.optString(it) }, o.optString("id"),
-                    o.optString("from"), o.optString("fromName"))
+                    o.optString("from"), o.optString("fromName"), o.optString("fromChapter"))
             }
             cleaned(State(scenes, json.optInt("active"), json.optInt("focus")))
         } catch (e: Exception) {
@@ -80,6 +81,7 @@ object Scenes {
                         if (scene.id.isNotEmpty()) put("id", scene.id)
                         if (scene.from.isNotEmpty()) put("from", scene.from)
                         if (scene.fromName.isNotEmpty()) put("fromName", scene.fromName)
+                        if (scene.fromChapter.isNotEmpty()) put("fromChapter", scene.fromChapter)
                     }
             }))
         WritingFiles.save(context, file(context), json.toString(2))

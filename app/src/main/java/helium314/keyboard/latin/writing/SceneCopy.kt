@@ -21,9 +21,9 @@ object SceneCopy {
 
     /**
      * Adds a scene like [original] (which may be gone by now) with [story] and makes it the active one in [app]. The name
-     * is the one of the original in [nameFormat].
+     * is the one of the original in [nameFormat]; [chapter] is the id of the chapter it goes on from.
      */
-    fun add(context: Context, original: Scene, story: SceneStory, nameFormat: String, focus: Int, app: String?): Scene {
+    fun add(context: Context, original: Scene, story: SceneStory, nameFormat: String, focus: Int, app: String?, chapter: String = ""): Scene {
         val state = Scenes.load(context)
         val index = state.scenes.indexOfFirst { it.id == original.id }
         // the original may have another name than when the chapter was saved
@@ -31,7 +31,7 @@ object SceneCopy {
         val formats = listOf(R.string.writing_what_if_name, R.string.writing_continued_name).map { context.getString(it) }
         val name = name(state.scenes, current.ifBlank { context.getString(R.string.writing_scene_default) }, nameFormat, formats)
         val scene = original.copy(name = name, id = UUID.randomUUID().toString(), from = original.id,
-            fromName = original.fromName.ifEmpty { original.name })
+            fromName = original.fromName.ifEmpty { original.name }, fromChapter = chapter)
         // the story first: a scene without its story would be worse than a story without its scene
         if (!WritingFiles.saved { Story.update(context, scene.id, count = false) { story } }) return scene
         // next to the original in the list

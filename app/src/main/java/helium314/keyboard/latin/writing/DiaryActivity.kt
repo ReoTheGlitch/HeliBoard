@@ -11,9 +11,11 @@ import android.text.InputType
 import android.text.TextUtils
 import android.text.TextWatcher
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import android.widget.AbsListView
 import android.widget.BaseAdapter
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -31,7 +33,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** all chapters by scene, with a search, and one of them to read */
+/** all chapters by scene, with a search, or the story paths ([StoryPaths]), and one of the chapters to read */
 class DiaryActivity : Activity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var loading: Job? = null
@@ -41,6 +43,9 @@ class DiaryActivity : Activity() {
     private var openId: String? = null
     /** where the list was, for coming back from a chapter */
     private var listPosition = 0
+    /** the story paths instead of the list, and where they were; -1 to start at the scene that is used now */
+    private var paths = false
+    private var pathsPosition = -1
     private var ready = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,6 +55,8 @@ class DiaryActivity : Activity() {
         ready = true
         query = state?.getString(STATE_QUERY).orEmpty()
         openId = if (state != null) state.getString(EXTRA_ID) else intent.getStringExtra(EXTRA_ID)
+        paths = (state?.getBoolean(EXTRA_PATHS) ?: intent.getBooleanExtra(EXTRA_PATHS, false))
+        pathsPosition = state?.getInt(STATE_PATHS_POSITION, -1) ?: -1
         title = getString(R.string.writing_diary)
         onEditorBack { leave() }
     }
@@ -62,7 +69,7 @@ class DiaryActivity : Activity() {
 
     private fun show() {
         loading?.cancel()
-        openId?.let { read(it) } ?: showList()
+        openId?.let { read(it) } ?: if (paths) showPaths() else showList()
     }
 
     // ---------- the list ----------
@@ -86,7 +93,7 @@ class DiaryActivity : Activity() {
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(16), dp(16), dp(16), dp(4))
-                addView(editorTitle(getString(R.string.writing_diary)))
+                addView(switchTitle(getString(R.string.writing_diary), getString(R.string.writing_paths)) { paths = true; show() })
                 addView(field)
             })
             addView(empty)
@@ -117,6 +124,67 @@ class DiaryActivity : Activity() {
             override fun afterTextChanged(s: Editable) { query = s.toString(); load(250) }
         })
         load(0)
+    }
+
+    // ---------- the story paths ----------
+    private fun showPaths() {
+        searchField = null
+        val rows = StoryPathsAdapter(this)
+        val list = ListView(this).apply {
+            divider = null
+            clipToPadding = false
+            setPadding(0, 0, 0, dp(16))
+            adapter = rows
+            setOnItemClickListener { _, _, i, _ ->
+                pathsPosition = firstVisiblePosition
+                rows.getItem(i).let { row -> row.chapter?.let { open(it.id) } ?: useScene(row) }
+            }
+            setOnItemLongClickListener { _, _, i, _ ->
+                pathsPosition = firstVisiblePosition
+                rows.getItem(i).chapter?.let { edit(it.id); true } ?: false
+            }
+            setOnScrollListener(object : AbsListView.OnScrollListener {
+                override fun onScrollStateChanged(view: AbsListView, state: Int) { pathsPosition = view.firstVisiblePosition }
+                override fun onScroll(view: AbsListView, first: Int, visible: Int, total: Int) {}
+            })
+        }
+        val help = editorHelp(getString(R.string.writing_paths_help))
+        setEditorContent(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(16), dp(16), dp(16), dp(4))
+                addView(switchTitle(getString(R.string.writing_paths), getString(R.string.writing_diary)) { paths = false; show() })
+                addView(help)
+            })
+            addView(list, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        })
+        loading = scope.launch {
+            val chapters = withContext(Diary.io) { Diary.list(applicationContext) }
+            val state = Scenes.load(this@DiaryActivity)
+            val shown = StoryPaths.rows(state.scenes, state.active, chapters)
+            rows.show(shown)
+            if (shown.isEmpty()) help.setText(R.string.writing_paths_none)
+            // a bit of what is before the current one
+            list.setSelection(if (pathsPosition >= 0) pathsPosition else maxOf(0, shown.indexOfFirst { it.current } - 2))
+        }
+    }
+
+    /** goes on in the scene of [row], in the app the panel was open in */
+    private fun useScene(row: StoryPaths.Row) {
+        val state = Scenes.load(this)
+        val index = StoryPaths.index(state.scenes, row) ?: return show() // gone meanwhile
+        if (index != state.active && !WritingFiles.saved { Scenes.save(this, state.copy(active = index, focus = 0)) }) return
+        SceneCopy.remember(this, intent.getStringExtra(EXTRA_APP))
+        Toast.makeText(this, getString(R.string.writing_paths_now, row.name.ifBlank { getString(R.string.writing_scene_default) }), Toast.LENGTH_SHORT).show()
+        finish()
+    }
+
+    /** the title with a button to the [other] view of the chapters */
+    private fun switchTitle(text: String, other: String, onClick: () -> Unit) = LinearLayout(this).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        addView(editorTitle(text).apply { setPadding(0, 0, 0, 0) }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        addView(editorButton(EditorAction(other, false, onClick)))
     }
 
     /** a name of a scene, then its chapters */
@@ -254,6 +322,8 @@ class DiaryActivity : Activity() {
         outState.putBundle(EDITOR_STATE, Bundle().apply {
             putString(STATE_QUERY, query)
             putString(EXTRA_ID, openId)
+            putBoolean(EXTRA_PATHS, paths)
+            putInt(STATE_PATHS_POSITION, pathsPosition)
         })
     }
 
@@ -267,6 +337,9 @@ class DiaryActivity : Activity() {
         const val EXTRA_ID = "id"
         /** the app the panel was open in, where a scene that is continued is used */
         const val EXTRA_APP = "app"
+        /** whether the story paths are shown first instead of the list */
+        const val EXTRA_PATHS = "paths"
         private const val STATE_QUERY = "query"
+        private const val STATE_PATHS_POSITION = "paths_position"
     }
 }

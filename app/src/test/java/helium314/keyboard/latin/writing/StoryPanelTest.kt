@@ -131,6 +131,10 @@ class StoryPanelTest {
         idle()
         assertNotNull(panel.findText("👥 Rent ▾"))
         assertEquals(null, panel.findText("↩ Rent"))
+        assertNotNull(panel.findText("🌳 Story paths")).performClick()
+        val opened = shadowOf(org.robolectric.RuntimeEnvironment.getApplication()).nextStartedActivity
+        assertEquals(DiaryActivity::class.java.name, opened.component?.className)
+        assertEquals(true, opened.getBooleanExtra(DiaryActivity.EXTRA_PATHS, false))
     }
 
     @Test
