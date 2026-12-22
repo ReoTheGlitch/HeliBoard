@@ -89,7 +89,7 @@ object SceneOfDay {
     }
 
     /** the notes about the partner, and the limits on the character's card */
-    private fun limitsOf(name: String, cards: List<Card>, notes: List<Partner>): List<Partner> =
+    internal fun limitsOf(name: String, cards: List<Card>, notes: List<Partner>): List<Partner> =
         Names.matching(name, notes) { listOf(it.name) } + AiIdeas.cardsOf(name, cards).filter { !it.fields["limits"].isNullOrBlank() }
             .map { Partner(id = "card:" + it.id, name = it.title, limits = it.fields["limits"].orEmpty()) }
 

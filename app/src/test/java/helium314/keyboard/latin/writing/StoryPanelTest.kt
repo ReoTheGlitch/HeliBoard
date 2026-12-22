@@ -183,7 +183,7 @@ class StoryPanelTest {
     private fun openStory(story: SceneStory): WritingToolsView {
         Scenes.save(latinIME, Scenes.State(listOf(Scene("Rent", "Jake", listOf("Mia"))), 0, 0))
         Story.change(latinIME) { story }
-        listOf("timeline", "people", "secrets", "money").forEach { StorySections.setFolded(latinIME, it, false) }
+        listOf("timeline", "people", "secrets", "money", "dice").forEach { StorySections.setFolded(latinIME, it, false) }
         return openPanel()
             .apply { showTab(WritingToolsView.Tab.STORY); idle() }
     }
@@ -212,6 +212,121 @@ class StoryPanelTest {
         assertEquals(Client("Tom", service = "pics", amount = 40.0), story.clients[1])
         assertNotNull(panel.findText("👤 Tom · $40 · Fri 21:00"))
         assertEquals(null, panel.findText("+ Tom as client"))
+    }
+
+    @Test
+    fun clientRequests() {
+        val panel = openStory(SceneStory())
+        panel.tap("📩 Request")
+        assertNotNull(story.request)
+        assertEquals(null, panel.findText("📩 Request"))
+        // one that is agreed for later
+        Story.change(latinIME) { it.copy(request = ClientRequest(Client("Mike", notes = "a shy accountant"), "Mia", "have dinner with me", "dinner date", 150.0, 200.0, "Friday")) }
+        panel.showTab(WritingToolsView.Tab.STORY)
+        idle()
+        assertNotNull(panel.findText("📩 Mike, a shy accountant · dinner date · Friday · $150\n“have dinner with me”"), panel.allText())
+        assertNotNull(panel.findText("💰 Haggle"))
+        panel.scrollTo("✗ No")
+        screenshot(panel, "request")
+        panel.tap("✓ Yes · Friday · $150")
+        assertEquals(listOf(Plan("Friday", "Mike: dinner date, $150")), story.timeline)
+        assertEquals(emptyList(), story.payments)
+        panel.tap("+ Mike as client")
+        assertEquals(Client("Mike", service = "dinner date", amount = 150.0, notes = "a shy accountant"), story.clients.single())
+        assertEquals(null, panel.findText("+ Mike as client"))
+        panel.tap("↩ Undo 🕘 Friday")
+        assertEquals(emptyList(), story.timeline)
+        panel.tap("✗ No")
+        assertEquals(null, story.request)
+        panel.scrollTo("↩ Undo ✗ No")
+        screenshot(panel, "request-no")
+        panel.tap("↩ Undo ✗ No")
+        // he pays at once, he is offered only once
+        Story.change(latinIME) { it.copy(clients = emptyList(), request = it.request!!.copy(plan = "", said = "okay, {price}")) }
+        panel.showTab(WritingToolsView.Tab.STORY)
+        idle()
+        panel.tap("✓ Yes · $150")
+        assertEquals("Mike" to 150.0, story.payments.single().let { it.who to it.amount })
+        assertEquals(2, panel.allText().split("+ Mike as client").size)
+        panel.tap("↩ Undo +$150")
+        assertEquals(emptyList(), story.payments)
+        // haggle till he has said his last word or is gone
+        repeat(4) { panel.findText("💰 Haggle")?.performClick(); idle() }
+        assertEquals(null, panel.findText("💰 Haggle"))
+        story.request?.let { assertEquals(ClientRequests.ROUNDS, it.rounds) } ?: assertNotNull(panel.findText("📩 Request"))
+        // explicit ones are not shown where spicy is off
+        Story.change(latinIME) { it.copy(request = ClientRequest(Client("Mike"), "Mia", "suck my cock", "blowjob", 60.0, 90.0, heat = 3)) }
+        panel.spicyAllowed = { false }
+        panel.showTab(WritingToolsView.Tab.STORY)
+        assertEquals(1, panel.allText().split("suck my cock").size)
+    }
+
+    private fun View.findStart(text: String): TextView? {
+        if (this is TextView && this.text.startsWith(text) && isShown) return this
+        if (this is ViewGroup) for (i in 0 until childCount) getChildAt(i).findStart(text)?.let { return it }
+        return null
+    }
+
+    @Test
+    fun dice() {
+        val panel = openStory(SceneStory())
+        val field = EditText(latinIME)
+        val ic = field.onCreateInputConnection(EditorInfo())
+        panel.inputConnection = { ic }
+        panel.tap("Jake → Mia ⇄")
+        panel.tap("🎲 Truth")
+        val truth = assertNotNull(panel.findStart("Truth for Jake: ")).text.toString()
+        panel.tap(truth)
+        assertEquals(truth, field.text.toString().trim())
+        panel.tap("Mia → Jake ⇄")
+        assertEquals(null, panel.findStart("Truth for"))
+        panel.tap("🎲 Dare")
+        assertNotNull(panel.findStart("Dare for Mia: "))
+        panel.tap("🎲 What next")
+        panel.tap("+ It happens")
+        val event = story.recap.single()
+        panel.scrollTo("🎲 Dare")
+        screenshot(panel, "dice")
+        assertEquals(null, panel.findText("+ Plan"))
+        panel.tap("↩ Undo event")
+        assertEquals(emptyList(), story.recap)
+        panel.tap("+ Plan")
+        assertEquals(listOf(Plan("", event)), story.timeline)
+        panel.tap("↩ Undo plan")
+        assertEquals(emptyList(), story.timeline)
+        panel.tap("🎲")
+        assertNotNull(panel.findText("+ It happens"))
+    }
+
+    /** no scene yet, only men, and a narrow dark screen */
+    @Test
+    @Config(qualifiers = "w320dp-h600dp-night-xhdpi")
+    fun requestAndDiceOnASmallScreen() {
+        listOf("money", "dice").forEach { StorySections.setFolded(latinIME, it, false) }
+        val panel = openPanel()
+        panel.showTab(WritingToolsView.Tab.STORY)
+        idle()
+        panel.tap("the man → the woman ⇄")
+        panel.tap("🎲 What next")
+        panel.tap("+ Plan")
+        assertEquals(1, story.timeline.size)
+        assertNotNull(panel.findText("↩ Undo plan"))
+        Story.change(latinIME) { it.copy(request = ClientRequest(Client("Mike", notes = "a politician under a wrong name"), "",
+            "my mother thinks I have a girlfriend. can you be her for one lunch?", "fake girlfriend", 150.0, 200.0, "Sunday")) }
+        panel.showTab(WritingToolsView.Tab.STORY)
+        idle()
+        panel.scrollTo("🎲 Dare")
+        screenshot(panel, "dice-small")
+        panel.scrollTo("✗ No")
+        screenshot(panel, "request-small")
+        fun bounds(view: View, check: (View) -> Unit) { check(view); if (view is ViewGroup) for (i in 0 until view.childCount) bounds(view.getChildAt(i), check) }
+        bounds(panel) { if (it is WritingToolsView.FlowLayout) for (i in 0 until it.childCount) assertEquals(true, it.getChildAt(i).right <= it.width) }
+        // two men don't ask each other
+        Cards.save(latinIME, Card(kind = CardKind.CHARACTER, title = "Bob", fields = mapOf("name" to "Bob", "gender" to "Male")))
+        Scenes.save(latinIME, Scenes.State(listOf(Scene("Men", "Jake", listOf("Bob"))), 0, 0))
+        panel.showTab(WritingToolsView.Tab.STORY)
+        assertEquals(null, panel.findText("🎲 Dare"))
+        assertEquals(null, panel.findText("📩 Request"))
     }
 
     @Test

@@ -1125,6 +1125,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             StorySection("recap", R.string.writing_story_recap, { StorySections.recap(story) }) { showStoryRecap(scene, story) },
             StorySection("diary", R.string.writing_section_diary) { addDiaryRow(state) },
             StorySection("timeline", R.string.writing_story_plan_title, { StorySections.timeline(story) }, folded = true) { showStoryTimeline(story) },
+            StorySection("dice", R.string.writing_dice, { diceSummary(state, story) }, folded = true) { showDice(state, story) },
             StorySection("people", R.string.writing_section_people, { StorySections.people(context, scene, story) }, folded = true) { showStoryPeople(scene, story) },
             StorySection("secrets", R.string.writing_section_secrets, { StorySections.secrets(story) }, folded = true) { showStorySecrets(story) },
             StorySection("money", R.string.writing_story_money, { StorySections.money(context, story) }, folded = true) { showStoryMoney(story) },
@@ -1245,6 +1246,11 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     /** the scene and the payment of the client tapped last, to undo it, see [showStoryClients] */
     internal var clientPaid: Pair<String, Payment>? = null
+    /** what was answered last to a client, see [showClientRequest] */
+    internal var requestAnswer: RequestAnswer? = null
+    /** what was rolled last, and who asks whom, see [showDice] */
+    internal var diceRoll: Dice.Roll? = null
+    internal var dicePair: Dice.Pair? = null
 
     /** goes back to the scene last used in this app, see [StoryApps] */
     private fun openStoryApp() {
@@ -1277,6 +1283,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         storyApp = null
         clientPaid = null
+        requestAnswer = null
         // empty when it was locked or not open; the active scene may have got its id only now
         if (scenesUsed.isNotEmpty()) WhereWereWe.setUsed(context, scenesUsed + listOfNotNull(Scenes.load(context).scene?.id))
         scenesUsed.clear()

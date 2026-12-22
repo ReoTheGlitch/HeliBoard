@@ -113,6 +113,8 @@ object StorySections {
         val owed = Ledger.owed(story)
         val cash = Ledger.cash(story)
         return when {
+            // someone waits for an answer
+            story.request != null -> "📩 ${story.request.client.name} · ${Ledger.format(story.request.price, currency)}"
             owed > 0 -> {
                 val open = story.debts.filter { !it.goal && Ledger.remaining(it) > 0 }
                 val due = open.firstNotNullOfOrNull { d -> d.due.trim().ifEmpty { d.dueWhen?.let { Consequences.label(context, it) } } }

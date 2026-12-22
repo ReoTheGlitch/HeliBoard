@@ -1645,6 +1645,39 @@ New dictionary:
     <string name="writing_client_amount">What he usually pays (empty: from the price list)</string>
     <string name="writing_client_notes">Notes</string>
     <string name="writing_client_exists">There is a client with this name</string>
+    <!-- a client asks for something, see showClientRequest -->
+    <string name="writing_request_new">📩 Request</string>
+    <!-- %s is e.g. "Friday · $150" -->
+    <string name="writing_request_yes">✓ Yes · %s</string>
+    <string name="writing_request_no">✗ No</string>
+    <string name="writing_request_haggle">💰 Haggle</string>
+    <!-- "↩ Undo +$150", "↩ Undo 🕘 Friday" or "↩ Undo ✗ No" -->
+    <string name="writing_request_undo">↩ Undo %s</string>
+    <!-- he walked away: his name, what he said -->
+    <string name="writing_request_gone">🚶 %1$s: “%2$s”</string>
+    <!-- put into the chat: who, the price, what he says -->
+    <string name="writing_request_insert">*%1$s, offers %2$s:* %3$s</string>
+    <!-- truth or dare and what happens next, see showDice -->
+    <string name="writing_dice">Dice</string>
+    <string name="writing_dice_summary">truth or dare, what next</string>
+    <string name="writing_dice_truth">🎲 Truth</string>
+    <string name="writing_dice_dare">🎲 Dare</string>
+    <string name="writing_dice_twist">🎲 What next</string>
+    <!-- who asks whom, a tap changes it -->
+    <string name="writing_dice_who">%1$s → %2$s ⇄</string>
+    <!-- people without a name -->
+    <string name="writing_dice_him">the man</string>
+    <string name="writing_dice_her">the woman</string>
+    <!-- put into the chat: for whom, the question or what to do -->
+    <string name="writing_dice_truth_text">Truth for %1$s: %2$s</string>
+    <string name="writing_dice_dare_text">Dare for %1$s: %2$s</string>
+    <string name="writing_dice_event">+ It happens</string>
+    <string name="writing_dice_plan">+ Plan</string>
+    <string name="writing_dice_undo_event">↩ Undo event</string>
+    <string name="writing_dice_undo_plan">↩ Undo plan</string>
+    <!-- requests and dice -->
+    <string name="writing_play_another">Another one</string>
+    <string name="writing_play_nothing">Nothing fits the limits and the heat now</string>
     <string name="writing_story_client_paid">+ client paid</string>
     <string name="writing_story_rent_due">+ rent due</string>
     <string name="writing_story_price_add">+ price</string>

@@ -228,6 +228,14 @@ object Limits {
         return WORDS_BEFORE.find(text.substring(0, range.first))?.value.orEmpty() + found
     }
 
+    /** what [partner] said about [kink], also under another name of it; her limits are a no */
+    fun answer(partner: Partner, kink: String): KinkAnswer {
+        val label = concept(kink)?.label
+        if (partner.answer(kink) == KinkAnswer.NO || parsedBans(partner).any { it.label == "no " + (label ?: normal(kink)) || isIn(kink, it) }) return KinkAnswer.NO
+        val answers = partner.kinks.filterKeys { it == normal(kink) || label != null && concept(it)?.label == label }.values
+        return listOf(KinkAnswer.YES, KinkAnswer.MAYBE).firstOrNull { it in answers } ?: KinkAnswer.UNKNOWN
+    }
+
     /** what [partners] said no to in [text] */
     fun find(text: String, partners: List<Partner>): List<Hit> {
         if (text.isBlank()) return emptyList()
