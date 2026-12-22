@@ -516,7 +516,9 @@ public class LatinIME extends InputMethodService implements
     public void reloadSettings() {
         loadSettings();
         // crude words and beats that are on the strip now go too
-        if (WritingLock.INSTANCE.isPanic(KtxKt.prefs(this))) setNeutralSuggestionStrip();
+        if (!WritingLock.INSTANCE.isPanic(KtxKt.prefs(this))) return;
+        setNeutralSuggestionStrip();
+        if (mLimitWarning != null) mLimitWarning.reset();
     }
 
     private void loadSettings() {
@@ -968,10 +970,10 @@ public class LatinIME extends InputMethodService implements
 
     /** tells when the text names a limit of the partner, see {@link LimitWarning} */
     private void updateLimitWarning() {
-        // in number and search fields and with incognito mode nothing is looked at
+        // in number and search fields, with incognito mode and on the lock screen nothing is looked at
         final SettingsValues settingsValues = mSettings.getCurrent();
         final EditorInfo editorInfo = getCurrentInputEditorInfo();
-        if (editorInfo == null || settingsValues.mIncognitoModeEnabled || settingsValues.mInputAttributes.mIsPasswordField
+        if (editorInfo == null || settingsValues.mIsLocked || settingsValues.mIncognitoModeEnabled || settingsValues.mInputAttributes.mIsPasswordField
                 || !settingsValues.mInputAttributes.mIsGeneralTextInput) return;
         if (mLimitWarning == null) mLimitWarning = new LimitWarning(this);
         mLimitWarning.textChanged(editorInfo.packageName,
@@ -981,6 +983,7 @@ public class LatinIME extends InputMethodService implements
     /** replaces a snippet's short word before the cursor with the snippet, returns whether it did */
     public boolean expandSnippet() {
         final InputConnection ic = getCurrentInputConnection();
+        if (mSettings.getCurrent().mIsLocked) return false; // the cards are private, not for the lock screen
         final InputAttributes attributes = mSettings.getCurrent().mInputAttributes;
         // not in passwords, addresses, numbers or searches, and not when text is selected (it would be replaced)
         if (ic == null || attributes.mIsPasswordField || !attributes.mIsGeneralTextInput) return false;
@@ -1027,8 +1030,7 @@ public class LatinIME extends InputMethodService implements
     void onFinishInputViewInternal(final boolean finishingInput) {
         super.onFinishInputView(finishingInput);
         Log.i(TAG, "onFinishInputView");
-        Drafts.capture(this, getCurrentInputConnection(), getCurrentInputEditorInfo() == null ? null
-                : getCurrentInputEditorInfo().packageName, mSettings.getCurrent());
+        Drafts.capture(this, getCurrentInputConnection(), getCurrentInputEditorInfo(), mSettings.getCurrent());
         cleanupInternalStateForFinishInput();
     }
 

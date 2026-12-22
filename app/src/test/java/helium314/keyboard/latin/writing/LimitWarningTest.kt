@@ -69,4 +69,20 @@ class LimitWarningTest {
         type("anal?")
         assertEquals(null, shown())
     }
+
+    @Test fun goesWithPanic() {
+        WritingLock.endPanic(latinIME.prefs()) // the preferences may be those of the other test
+        Robolectric.buildActivity(Activity::class.java).setup().get().setContentView(strip)
+        shadowOf(Looper.getMainLooper()).idle()
+        Partners.save(latinIME, Partner(name = "Mia", apps = listOf("chat"), limits = "no anal"))
+        LatinIME::class.java.getDeclaredField("mLimitWarning").apply { isAccessible = true }.set(latinIME, warning)
+        type("let's do anal")
+        assertEquals("⚠ Mia: no anal", shown())
+        latinIME.reloadSettings()
+        assertEquals("⚠ Mia: no anal", shown())
+        WritingLock.panic(latinIME.prefs())
+        latinIME.reloadSettings()
+        assertEquals(null, shown())
+        WritingLock.endPanic(latinIME.prefs())
+    }
 }

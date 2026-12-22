@@ -1750,7 +1750,9 @@ public final class InputLogic {
             return;
         }
 
-        if (!mWordComposer.isComposingWord() && !settingsValues.mBigramPredictionEnabled) {
+        // beats after a closing quote are shown without next-word suggestions too
+        if (!mWordComposer.isComposingWord() && !settingsValues.mBigramPredictionEnabled
+                && !(BeatSuggestions.enabled(mLatinIME) && isAfterClosingQuote(mConnection.getTextAtCursor()))) {
             mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
             return;
         }
@@ -2518,6 +2520,11 @@ public final class InputLogic {
         return true;
     }
 
+    private static boolean isAfterClosingQuote(@Nullable TextAtCursor textAtCursor) {
+        return textAtCursor != null
+                && BeatSuggestions.afterClosingQuote(textAtCursor.getText().subSequence(0, textAtCursor.getCursorPosition()));
+    }
+
     void getSuggestedWords(InputStyle inputStyle, int sequenceNumber, OnGetSuggestedWordsCallback callback) {
         getSuggestedWords(inputStyle, null, sequenceNumber, callback);
     }
@@ -2534,14 +2541,17 @@ public final class InputLogic {
             return;
         }
         if (inputStyle != InputStyle.UPDATE_BATCH && inputStyle != InputStyle.TAIL_BATCH
-                && !mWordComposer.isComposingWord() && textAtCursor != null
-                && BeatSuggestions.afterClosingQuote(textAtCursor.getText().subSequence(0, textAtCursor.getCursorPosition()))) {
+                && !mWordComposer.isComposingWord() && !Settings.getValues().mIsLocked && isAfterClosingQuote(textAtCursor)) {
             final EditorInfo editorInfo = getCurrentInputEditorInfo();
             final List<String> beats = BeatSuggestions.beats(mLatinIME, editorInfo == null ? null : editorInfo.packageName);
             if (!beats.isEmpty()) {
                 final ArrayList<SuggestedWordInfo> infos = BeatSuggestions.suggestions(beats);
                 callback.onGetSuggestedWords(new SuggestedWords(infos, null, null, false, false, false,
                         InputStyle.PREDICTION, sequenceNumber));
+                return;
+            }
+            if (!Settings.getValues().mBigramPredictionEnabled) {
+                callback.onGetSuggestedWords(SuggestedWords.getEmptyInstance());
                 return;
             }
         }
