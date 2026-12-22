@@ -30,6 +30,25 @@ class WritingLockTest {
         assertFalse(prefs.all.values.any { it.toString() == "4321" })
     }
 
+    /** Android before 8 can't make this hash by itself; a PIN of a restored backup opens there too */
+    @Test
+    fun pinOnOldAndroid() {
+        val salt = ByteArray(16) { it.toByte() }
+        val sdk = android.os.Build.VERSION.SDK_INT
+        val pin = WritingLock.encode("1234", salt)
+        org.robolectric.util.ReflectionHelpers.setStaticField(android.os.Build.VERSION::class.java, "SDK_INT", 25)
+        val algorithm = java.security.Security.getProviders("SecretKeyFactory.PBKDF2WithHmacSHA256").orEmpty()
+        try {
+            algorithm.forEach { java.security.Security.removeProvider(it.name) }
+            assertEquals(pin, WritingLock.encode("1234", salt))
+            assertTrue(WritingLock.matches(pin, "1234"))
+            assertFalse(WritingLock.matches(pin, "1235"))
+        } finally {
+            algorithm.forEach { java.security.Security.addProvider(it) }
+            org.robolectric.util.ReflectionHelpers.setStaticField(android.os.Build.VERSION::class.java, "SDK_INT", sdk)
+        }
+    }
+
     @Test
     fun locksAfterTheTimeAndOpensWithThePin() {
         assertFalse(WritingLock.isLocked(prefs, 0)) // no PIN, no lock
