@@ -170,6 +170,9 @@ class ClipboardFolderTest {
         assertEquals("changed", dao.get(original.id)?.text)
         assertEquals(work.id, dao.getAll().single { it.text == "other" }.folderId)
         assertEquals(3, dao.count())
+        // and without a chosen folder it stays in its own
+        assertEquals(ClipboardDao.EditResult.EXISTS, dao.saveEditedClip(original.id, "other", null, asNew = false))
+        assertEquals(work.id, dao.getAll().single { it.text == "other" }.folderId)
 
         assertEquals(ClipboardDao.EditResult.EMPTY, dao.saveEditedClip(original.id, "", null, asNew = false))
         assertEquals(ClipboardDao.EditResult.GONE, dao.saveEditedClip(-5, "new text", null, asNew = false))

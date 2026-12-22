@@ -175,7 +175,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
                     // back to the list of folders to move to
                     inputMode == InputMode.NEW_FOLDER_FOR_MOVE -> stopInput()
                     folderForActions != null -> { folderForActions = null; confirmFolderDelete = false; updateInputState() }
-                    pendingDelete != null && !selectionActive && inputMode == InputMode.NONE && searchQuery == null -> commitPendingDelete()
+                    pendingDelete != null && !selectionActive && inputMode == InputMode.NONE -> commitPendingDelete()
                     selectionActive && moveTargetMode -> { moveTargetMode = false; updateSelectionUi() }
                     selectionActive -> endSelection()
                     inputMode == InputMode.SEARCH || (inputMode == InputMode.NONE && searchQuery != null) -> clearSearch()
@@ -534,11 +534,11 @@ class ClipboardHistoryView @JvmOverloads constructor(
                 folderBar.showInput(text, hint, editing = true, isSearch = isSearch, showConfirm = !isSearch, confirmEnabled = text.isNotBlank(),
                     showSelectAll = isSearch && clipboardAdapter.itemCount > 0)
             }
-            searchQuery != null -> folderBar.showInput(text, context.getString(R.string.clipboard_search_hint), editing = false, isSearch = true,
-                showConfirm = false, confirmEnabled = false, showSelectAll = clipboardAdapter.itemCount > 0)
             pendingDelete != null -> folderBar.showActions(context.getString(R.string.clipboard_clip_deleted), listOf(
                 ClipboardFolderBar.BarAction(R.drawable.ic_undo, R.string.undo) { undoDelete() }
             ))
+            searchQuery != null -> folderBar.showInput(text, context.getString(R.string.clipboard_search_hint), editing = false, isSearch = true,
+                showConfirm = false, confirmEnabled = false, showSelectAll = clipboardAdapter.itemCount > 0)
             else -> refreshFolderBar()
         }
         if (inputKeyboard.view.isVisible != inputShown) {

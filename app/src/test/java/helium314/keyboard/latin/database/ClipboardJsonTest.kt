@@ -123,4 +123,35 @@ class ClipboardJsonTest {
         daoCtor.isAccessible = true
         return daoCtor.newInstance(db)
     }
+
+    @Test
+    fun automaticBackupKeepsTheFoldersOfNow() {
+        val dao = newDao(context, "keep-${UUID.randomUUID()}.db")
+        val work = assertNotNull(dao.createFolder("Work"))
+        listOf("moved", "unsorted", "lost").forEachIndexed { i, text -> dao.insertNewEntry(1000L + i, false, text, null, null, null, work.id) }
+        val export = ClipboardJson.toExport(dao.getAll(), dao.getFolders())
+        fun id(text: String) = dao.getAll().single { it.text == text }.id
+        val job = assertNotNull(dao.createFolder("Job"))
+        dao.moveClipsToFolder(listOf(id("moved")), job.id)
+        dao.moveClipsToFolder(listOf(id("unsorted")), null)
+        dao.deleteClipById(id("lost"))
+
+        assertEquals(1, dao.importClips(export, keepFolders = true).added)
+        fun folderOf(text: String) = dao.getAll().single { it.text == text }.folderId
+        assertEquals(job.id, folderOf("moved"))
+        assertEquals(work.id, folderOf("unsorted"))
+        assertEquals(work.id, folderOf("lost"))
+    }
+
+    @Test
+    fun reloadHasWhatIsSaved() {
+        val dao = newDao(context, "reload-${UUID.randomUUID()}.db")
+        val work = assertNotNull(dao.createFolder("Work"))
+        dao.insertNewEntry(1000, true, "one", null, null, null, work.id)
+        dao.insertNewEntry(2000, false, "two", null, null, null)
+        val before = dao.getAll().map { listOf(it.id, it.text, it.folderId, it.isPinned) }
+        dao.reload()
+        assertEquals(before, dao.getAll().map { listOf(it.id, it.text, it.folderId, it.isPinned) })
+        assertEquals(listOf("Work"), dao.getFolders().map { it.name })
+    }
 }

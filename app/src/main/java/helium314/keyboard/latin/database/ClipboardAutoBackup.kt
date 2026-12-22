@@ -95,6 +95,6 @@ object ClipboardAutoBackup {
         }
     }
 
-    /** adds the clips and folders of the backup that are missing in the history, nothing is removed */
-    fun restore(file: File, dao: ClipboardDao): ClipboardImportResult = dao.importClips(ClipboardJson.decode(file.readText()))
+    /** adds the clips and folders of the backup that are missing in the history, nothing is removed or sorted again */
+    fun restore(file: File, dao: ClipboardDao): ClipboardImportResult = dao.importClips(ClipboardJson.decode(file.readText()), keepFolders = true)
 }

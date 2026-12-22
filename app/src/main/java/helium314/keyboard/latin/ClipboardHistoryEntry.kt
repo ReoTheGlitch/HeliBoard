@@ -54,7 +54,10 @@ class ClipboardHistoryEntry(
             BitmapFactory.decodeFile(path, opt)
             // reduce size of images larger than the screen, only needs to fit half screen width
             val scale = opt.outWidth / (imageView.resources.displayMetrics.widthPixels * 2)
-            opt.inSampleSize = scale
+            // and of very tall ones like long screenshots, a too large bitmap can't be drawn
+            var sample = maxOf(1, scale)
+            while (opt.outWidth.toLong() / sample * (opt.outHeight / sample) > MAX_PIXELS) sample *= 2
+            opt.inSampleSize = sample
             opt.inJustDecodeBounds = false
             val bitmap = BitmapFactory.decodeFile(path, opt)
             if (bitmap != null) {
@@ -62,7 +65,7 @@ class ClipboardHistoryEntry(
                 textView.text = null
                 return
             }
-        } catch (e: Exception) {
+        } catch (e: Throwable) { // also out of memory
             Log.w("ClipboardHistoryEntry", "could not load image for clip $id", e)
         }
         val description = if (text.isNullOrBlank()) ""
@@ -77,5 +80,10 @@ class ClipboardHistoryEntry(
         imageView.setImageResource(R.drawable.ic_dictionary)
         Settings.getValues().mColors.setColor(imageView, ColorType.EMOJI_CATEGORY)
         textView.text = textView.context.getString(R.string.item_type, mimeTypes.first()) + description
+    }
+
+    private companion object {
+        /** 48 MB in memory */
+        const val MAX_PIXELS = 12_000_000
     }
 }

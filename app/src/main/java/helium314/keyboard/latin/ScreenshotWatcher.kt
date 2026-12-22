@@ -27,7 +27,8 @@ class ScreenshotWatcher(private val context: Context) {
     private var thread: HandlerThread? = null
     private var handler: Handler? = null
     private var observer: ContentObserver? = null
-    private var lastId = -1L
+    /** ids of the screenshots that were there or are added already */
+    private val seen = java.util.Collections.synchronizedSet(HashSet<Long>())
 
     /** starts or stops watching, depending on the setting and the permission */
     fun update() {
@@ -56,7 +57,8 @@ class ScreenshotWatcher(private val context: Context) {
         thread = t
         handler = h
         observer = o
-        lastId = newestScreenshot()?.first ?: -1L // only screenshots taken from now on
+        seen.clear()
+        screenshots().forEach { seen.add(it.first) } // only screenshots taken from now on
     }
 
     fun stop() {
@@ -69,16 +71,18 @@ class ScreenshotWatcher(private val context: Context) {
 
     private fun checkNewest() {
         if (!isEnabled(context)) return
-        val (id, mimeType) = newestScreenshot() ?: return
-        if (id <= lastId) return // an older one is the newest again after a screenshot was deleted
-        lastId = id
-        val uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
-        val description = ClipDescription(context.getString(R.string.screenshot_clip_label), arrayOf(mimeType))
-        ClipboardDao.getInstance(context)?.addClipUri(System.currentTimeMillis(), false, uri, description, context)
+        val now = System.currentTimeMillis()
+        // several can be taken before it settled
+        screenshots().filter { seen.add(it.first) }.forEachIndexed { i, (id, mimeType) ->
+            val uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
+            val description = ClipDescription(context.getString(R.string.screenshot_clip_label), arrayOf(mimeType))
+            ClipboardDao.getInstance(context)?.addClipUri(now + i, false, uri, description, context)
+        }
     }
 
-    /** id and mime type of a screenshot added in the last minute */
-    private fun newestScreenshot(): Pair<Long, String>? {
+    /** id and mime type of the screenshots added in the last minute, oldest first */
+    private fun screenshots(): List<Pair<Long, String>> {
+        val found = mutableListOf<Pair<Long, String>>()
         val projection = mutableListOf(MediaStore.Images.Media._ID, MediaStore.Images.Media.MIME_TYPE, MediaStore.Images.Media.DISPLAY_NAME)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) projection.add(MediaStore.Images.Media.RELATIVE_PATH)
         else @Suppress("DEPRECATION") projection.add(MediaStore.Images.Media.DATA)
@@ -88,18 +92,18 @@ class ScreenshotWatcher(private val context: Context) {
         val args = arrayOf((System.currentTimeMillis() / 1000 - 60).toString())
         try {
             context.contentResolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, projection.toTypedArray(),
-                selection, args, "${MediaStore.Images.Media.DATE_ADDED} DESC")?.use { cursor ->
+                selection, args, "${MediaStore.Images.Media.DATE_ADDED} ASC, ${MediaStore.Images.Media._ID} ASC")?.use { cursor ->
                 while (cursor.moveToNext()) {
                     val name = cursor.getString(2).orEmpty()
                     val path = cursor.getString(3).orEmpty()
                     if (!name.contains("screenshot", true) && !path.contains("screenshot", true)) continue
-                    return cursor.getLong(0) to (cursor.getString(1) ?: "image/png")
+                    found.add(cursor.getLong(0) to (cursor.getString(1) ?: "image/png"))
                 }
             }
         } catch (e: Exception) {
             Log.w(TAG, "could not read screenshots", e)
         }
-        return null
+        return found
     }
 
     companion object {
@@ -117,6 +121,7 @@ class ScreenshotWatcher(private val context: Context) {
             val prefs = context.prefs()
             return prefs.getBoolean(Settings.PREF_CLIPBOARD_SCREENSHOTS, Defaults.PREF_CLIPBOARD_SCREENSHOTS)
                 && prefs.getBoolean(Settings.PREF_ENABLE_CLIPBOARD_HISTORY, Defaults.PREF_ENABLE_CLIPBOARD_HISTORY)
+                && prefs.getBoolean(Settings.PREF_CLIPBOARD_USE_FILES, Defaults.PREF_CLIPBOARD_USE_FILES)
                 && hasPermission(context)
         }
     }

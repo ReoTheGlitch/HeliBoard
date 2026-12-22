@@ -50,7 +50,8 @@ class Database private constructor(context: Context, name: String = NAME) : SQLi
             val clipDao = ClipboardDao.getInstance(context) // insert to dao because of cache
             val db = getInstance(context)
 
-            try {
+            // clips are added on other threads too, they lock the dao first and then the database
+            try { synchronized(clipDao ?: db) {
                 db.writableDatabase.transaction {
                     if (clipDao == null) {
                         Log.e(TAG, "can't transfer clipboard data because ClipboardDao is null")
@@ -98,6 +99,9 @@ class Database private constructor(context: Context, name: String = NAME) : SQLi
                             }
                         }
                 }
+            } } catch (e: Exception) {
+                clipDao?.reload() // it has the clips that are not saved
+                throw e
             } finally {
                 otherDb.close()
                 file.delete()

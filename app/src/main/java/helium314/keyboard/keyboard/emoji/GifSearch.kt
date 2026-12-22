@@ -347,7 +347,13 @@ internal class GifFolder(private val name: String) {
     /** the file of a GIF from a service, the same GIF always gets the same file */
     fun fileFor(context: Context, provider: GifProvider, id: String, kind: GifKind = GifKind.GIFS, extension: String = "gif") =
         File(dir(context), provider.name.lowercase() + (if (kind == GifKind.GIFS) "" else "-" + kind.name.lowercase()) + "-" +
-            id.replace(Regex("[^A-Za-z0-9_-]"), "_").take(80) + "." + extension)
+            fileName(id) + "." + extension)
+
+    /** a changed or cut id gets a hash, so two GIFs never have the same file */
+    private fun fileName(id: String): String {
+        val name = id.replace(Regex("[^A-Za-z0-9_-]"), "_").take(80)
+        return if (name == id) name else name + "-" + Integer.toHexString(id.hashCode())
+    }
 
     /** newest first */
     fun list(context: Context): List<File> = dir(context).listFiles()?.filter { it.isFile && mimeType(it) != null }

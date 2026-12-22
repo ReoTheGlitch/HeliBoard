@@ -24,6 +24,9 @@ class ScreenshotWatcherTest {
         assertFalse(ScreenshotWatcher.isEnabled(app), "not without permission")
         shadowOf(app).grantPermissions(ScreenshotWatcher.permission)
         assertTrue(ScreenshotWatcher.isEnabled(app))
+        app.prefs().edit { putBoolean(Settings.PREF_CLIPBOARD_USE_FILES, false) }
+        assertFalse(ScreenshotWatcher.isEnabled(app), "not without files in the history")
+        app.prefs().edit { putBoolean(Settings.PREF_CLIPBOARD_USE_FILES, true) }
         app.prefs().edit { putBoolean(Settings.PREF_ENABLE_CLIPBOARD_HISTORY, false) }
         assertFalse(ScreenshotWatcher.isEnabled(app), "not without clipboard history")
         // watching and stopping does not fail

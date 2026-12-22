@@ -587,7 +587,9 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
                 withContext(Dispatchers.IO) {
                     val extension = SavedGifs.extension(result.sendMimeType) ?: "gif"
                     val recent = provider?.let { RecentGifs.fileFor(context, it, result.id, result.kind, extension) }
-                    SavedGifs.add(context, recent?.takeIf { it.length() > 0 }?.readBytes() ?: GifHttp.get(result.sendUrl), extension)
+                    val bytes = recent?.takeIf { it.length() > 0 }?.readBytes()
+                        ?: provider?.let { libraryFile(it, result, result.sendUrl) } ?: GifHttp.get(result.sendUrl)
+                    SavedGifs.add(context, bytes, extension)
                 }
                 toast(context.getString(R.string.gif_saved))
             } catch (e: Exception) {

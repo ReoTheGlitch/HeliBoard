@@ -290,6 +290,9 @@ internal object GifDownloader {
     @VisibleForTesting
     var pause = 300L
 
+    /** what failed since the app was started, tried after all others so it can't keep them from being loaded */
+    private val failedBefore = java.util.Collections.synchronizedSet(HashSet<String>())
+
     val running get() = job?.isActive == true
 
     /** starts downloading what is missing, if it is not already running */
@@ -321,11 +324,14 @@ internal object GifDownloader {
         var failedInARow = 0
         val tried = HashSet<String>() // a failed one is tried again in the next run, not right away
         while (true) {
-            val batch = library.pending(tried.size + 20).filter { tried.add(it.provider.name + it.result.kind + it.result.id) }
+            val pending = library.pending(tried.size + failedBefore.size + 20).filter { key(it) !in tried }
+            val batch = pending.filter { key(it) !in failedBefore }.ifEmpty { pending }
             if (batch.isEmpty()) return
             for (entry in batch) {
                 if (!GifLibrary.enabled(context) || !networkAllowed(context)) return
+                tried.add(key(entry))
                 val ok = download(library, entry)
+                if (ok) failedBefore.remove(key(entry)) else failedBefore.add(key(entry))
                 failedInARow = if (ok) 0 else failedInARow + 1
                 // probably no connection: stop, it's continued the next time
                 if (failedInARow >= 5) return
@@ -333,6 +339,8 @@ internal object GifDownloader {
             }
         }
     }
+
+    private fun key(entry: GifLibrary.Entry) = entry.provider.name + entry.result.kind + entry.result.id
 
     /** the preview and the file to send, if they are not there yet */
     fun download(library: GifLibrary, entry: GifLibrary.Entry): Boolean {

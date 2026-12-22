@@ -34,8 +34,8 @@ class StickerImportActivity : Activity() {
         when {
             data != null && intent.action == Intent.ACTION_VIEW && data.scheme != "content" && data.scheme != "file" ->
                 StickerPacks.parseSignalLink(data.toString())?.let { confirmSignal(it) } ?: finish()
-            data != null && intent.action == Intent.ACTION_VIEW -> importPack(data)
-            shared != null -> importPack(shared)
+            data != null && intent.action == Intent.ACTION_VIEW -> confirmPack(data)
+            shared != null -> confirmPack(shared)
             else -> showChoices()
         }
     }
@@ -140,6 +140,14 @@ class StickerImportActivity : Activity() {
         }) { getString(R.string.sticker_pack_added, it.title) }
     }
 
+    /** other apps can open this, so it asks first */
+    private fun confirmPack(uri: Uri) {
+        show(dialogBuilder().setTitle(StickerPacks.titleFromUri(uri))
+            .setMessage(R.string.sticker_install_question)
+            .setPositiveButton(R.string.sticker_install) { _, _ -> importPack(uri) }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> finish() })
+    }
+
     private fun importPack(uri: Uri) {
         show(dialogBuilder().setMessage(R.string.sticker_installing).setCancelable(false))
         inBackground({
@@ -190,8 +198,7 @@ class StickerImportActivity : Activity() {
         uris.forEach { uri ->
             try {
                 val extension = SavedGifs.extension(contentResolver.getType(uri)) ?: return@forEach
-                val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@forEach
-                if (bytes.size > MAX_SIZE) return@forEach
+                val bytes = contentResolver.openInputStream(uri)?.use { readAtMost(it, MAX_SIZE) } ?: return@forEach
                 SavedGifs.add(this, bytes, extension)
                 added++
             } catch (e: Exception) {
@@ -199,6 +206,18 @@ class StickerImportActivity : Activity() {
             }
         }
         return added
+    }
+
+    /** null for a larger file, which is not read to its end */
+    private fun readAtMost(input: java.io.InputStream, max: Int): ByteArray? {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) return out.toByteArray()
+            out.write(buffer, 0, read)
+            if (out.size() > max) return null
+        }
     }
 
     companion object {

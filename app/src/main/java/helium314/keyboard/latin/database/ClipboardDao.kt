@@ -44,14 +44,29 @@ class ClipboardDao private constructor(private val db: Database) {
     private var lastClearOldClips = 0L
 
     // folders are cached as well, they are few
-    private val folders = mutableListOf<ClipboardFolder>().apply {
+    private val folders = readFolders().toMutableList()
+
+    private fun readFolders() = buildList {
         db.readableDatabase.query(FOLDER_TABLE, arrayOf(COLUMN_ID, COLUMN_NAME), null, null, null, null, "$COLUMN_ID ASC").use {
             while (it.moveToNext()) add(ClipboardFolder(it.getLong(0), it.getString(1)))
         }
     }
 
     // cache is loaded at start and never dropped
-    private val cache = mutableListOf<ClipboardHistoryEntry>().apply {
+    private val cache = readClips().toMutableList()
+
+    /** what is in the database, after a transaction with changes to it failed */
+    fun reload() = synchronized(this) {
+        val savedFolders = readFolders()
+        val savedClips = readClips()
+        folders.clear()
+        folders.addAll(savedFolders)
+        cache.clear()
+        cache.addAll(savedClips)
+        Handler(Looper.getMainLooper()).post { listener?.onClipInserted(0) }
+    }
+
+    private fun readClips() = mutableListOf<ClipboardHistoryEntry>().apply {
         db.readableDatabase.query(
             TABLE,
             arrayOf(COLUMN_ID, COLUMN_TIMESTAMP, COLUMN_PINNED, COLUMN_TEXT, COLUMN_FILE, COLUMN_MIME_TYPE, COLUMN_FOLDER_ID),
@@ -321,7 +336,8 @@ class ClipboardDao private constructor(private val db: Database) {
         if (!asNew && (original == null || original.filename != null)) return@synchronized EditResult.GONE
         val sameText = cache.firstOrNull { it.filename == null && it.text == text && (asNew || it.id != id) }
         if (sameText != null) {
-            moveClipsToFolder(listOf(sameText.id), folder)
+            // another clip stays in its folder if none was chosen, without folder it could be cleared
+            if (folder != null || sameText.id == id) moveClipsToFolder(listOf(sameText.id), folder)
             if (asNew || sameText.id != id) return@synchronized EditResult.EXISTS
         }
         if (asNew) {
@@ -346,9 +362,9 @@ class ClipboardDao private constructor(private val db: Database) {
      * Adds the folders and clips of an export to the history. Nothing is removed:
      * folders are matched by name, and a clip whose text is in the history already is not added again.
      * Such a clip is moved to the folder it has in the file, so an edited export can organize the history.
-     * A clip without folder in the file stays where it is.
+     * A clip without folder in the file stays where it is, and with [keepFolders] each clip that is in a folder now.
      */
-    fun importClips(export: ClipboardExport): ClipboardImportResult = synchronized(this) {
+    fun importClips(export: ClipboardExport, keepFolders: Boolean = false): ClipboardImportResult = synchronized(this) {
         changed()
         export.folders.forEach { getOrCreateFolder(it) }
         val byId = cache.associateBy { it.id }
@@ -366,7 +382,7 @@ class ClipboardDao private constructor(private val db: Database) {
                 val folderId = clip.folder?.let { getOrCreateFolder(it)?.id }
                 val existing = clip.id?.let { byId[it] }?.takeIf { it.text == clip.text && it.filename == null } ?: byText[clip.text]
                 if (existing != null) {
-                    if (folderId != null && existing.folderId != folderId) moves.getOrPut(folderId) { mutableListOf() }.add(existing.id)
+                    if (folderId != null && existing.folderId != folderId && !(keepFolders && existing.folderId != null)) moves.getOrPut(folderId) { mutableListOf() }.add(existing.id)
                     else unchanged++
                     continue
                 }

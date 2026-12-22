@@ -208,7 +208,10 @@ class KeyboardSwitcher private constructor() {
         Log.d(TAG, "create new input view")
         val prefs = displayContext.prefs()
         inputView?.keyboardView?.closing()
-        clipboardHistory?.let { prefs.unregisterOnSharedPreferenceChangeListener(it) }
+        clipboardHistory?.let {
+            it.stopClipboardHistory() // a swiped clip is removed now, the new view has no undo for it
+            prefs.unregisterOnSharedPreferenceChangeListener(it)
+        }
         inputView?.suggestionStripView?.let { prefs.unregisterOnSharedPreferenceChangeListener(it) }
         PointerTracker.clearOldViewData()
         if (themeNeedsReload) // necessary in some cases (e.g. theme switch) when themeNeedsReload is set before first keyboard load

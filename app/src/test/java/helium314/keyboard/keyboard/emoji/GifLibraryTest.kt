@@ -121,6 +121,24 @@ class GifLibraryTest {
     }
 
     @Test
+    fun unreachableOnesDontBlockTheOthers() {
+        library.add(GifProvider.GIPHY, List(30) { gif("ok$it") }, "x")
+        library.add(GifProvider.GIPHY, List(12) { gif("blocked$it") }, "y")
+        GifHttp.fakeResponses = { url -> if ("blocked" in url) throw java.io.IOException("blocked") else url.toByteArray() }
+        repeat(5) { runBlocking { GifDownloader.run(context) } }
+        assertTrue((0 until 30).all { library.entry(GifProvider.GIPHY, GifKind.GIFS, "ok$it")!!.sendFile != null })
+        assertEquals(12, library.pending(100).size, "tried again later")
+    }
+
+    @Test
+    fun eachGifHasItsOwnRecentFile() {
+        fun name(id: String) = RecentGifs.fileFor(context, GifProvider.KLIPY, id).name
+        assertEquals("klipy-dancing-cat_1.gif", name("dancing-cat_1"))
+        assertTrue(name("猫猫") != name("犬犬"))
+        assertTrue(name("a".repeat(80) + "1") != name("a".repeat(80) + "2"))
+    }
+
+    @Test
     fun settings() {
         val prefs = context.prefs()
         assertTrue(GifLibrary.enabled(context), "on by default")
