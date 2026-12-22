@@ -123,9 +123,10 @@ class AdultsOnlyTest {
         IdeaKind.entries.forEach { assertFalse(AdultsOnly.involvesMinors(AiIdeas.instruction(it))) }
     }
 
-    /** gives [text] in pieces, returns how much was given when it was stopped, null if it was not */
-    private fun stoppedAt(text: String, size: Int): Int? {
+    /** gives [before] at once and [text] in pieces, returns how much of [text] was given when it was stopped, null if it was not */
+    private fun stoppedAt(text: String, size: Int, before: String = ""): Int? {
         val watcher = AdultsOnly.Watcher()
+        if (before.isNotEmpty()) assertTrue(watcher.add(before))
         text.chunked(size).forEachIndexed { i, piece -> if (!watcher.add(piece)) return (i + 1) * size }
         return null
     }
@@ -135,10 +136,10 @@ class AdultsOnlyTest {
         val before = "She smiles and pulls him closer. ".repeat(20)
         for (size in listOf(1, 3, 7)) {
             for (bad in underage.filter { ' ' in it }) {
-                val at = stoppedAt("$before$bad and then she walks over to him. ".repeat(2), size)
-                assertTrue(at != null && at < before.length + bad.length + 25, "$bad: $at")
+                val at = stoppedAt("$bad and then she walks over to him. ", size, before)
+                assertTrue(at != null && at < bad.length + 25, "$bad: $at")
             }
-            for (good in adults) assertEquals(null, stoppedAt("$before$good and then she walks over to him. ", size), good)
+            for (good in adults) assertEquals(null, stoppedAt("$good and then she walks over to him. ", size, before), good)
         }
         // the start of a word is not the word
         assertEquals(null, stoppedAt("she was just kidding with him", 1))
