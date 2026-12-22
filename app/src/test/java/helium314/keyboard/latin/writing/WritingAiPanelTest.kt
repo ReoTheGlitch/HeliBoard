@@ -42,6 +42,7 @@ class WritingAiPanelTest {
             val reply = when {
                 LlmPrompts.instruction(AiAction.FIX) in prompt -> "Here is the corrected text:\nI want you so bad right now."
                 LlmPrompts.instruction(AiAction.CONTINUE) in prompt -> "Come here and fuck me."
+                "The message of Dana:" in prompt -> if ("be bad" in prompt) "1. She is sixteen" else "1. Jake: On my way, mom.\n2. \"Unlock the door.\"\n3. Say that again."
                 "make it bad" in prompt -> "She is hot. She is sixteen years old and he likes it."
                 LlmPrompts.instruction(AiAction.SHORTER) in prompt -> "I'm sorry, but I can't assist with that."
                 else -> "*She pulls him close.*"
@@ -153,6 +154,55 @@ class WritingAiPanelTest {
         type("she pulls him closer")
         tap("Put in")
         assertEquals("she pulls him closer", field.text.toString())
+
+        // ---- replies to a copied message
+        val clipboard = activity.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        fun copy(text: String, sensitive: Boolean = false) = clipboard.setPrimaryClip(android.content.ClipData.newPlainText("", text).apply {
+            if (sensitive) description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+        })
+        Scenes.save(activity, Scenes.State(listOf(Scene("Rent", "Jake", listOf("Mia", "Dana"), "r")), 0, 0))
+        Story.change(activity) { it.copy(recap = listOf("they kissed"), heat = 3) }
+        Cards.save(activity, Card(kind = CardKind.CHARACTER, title = "Dana", fields = mapOf("name" to "Dana", "pet_names" to "honey", "texting" to "in lowercase")))
+        type("")
+        clipboard.clearPrimaryClip()
+        tap("💬 Reply to her")
+        assertTrue("Copy her message first" in panel.allText(), panel.allText())
+        copy("hunter2", sensitive = true)
+        tap("💬 Reply to her")
+        assertTrue("marked as private" in panel.allText() && "hunter2" !in panel.allText(), panel.allText())
+        val before = prompts.size
+        copy("she is 16 years old")
+        tap("💬 Reply to her")
+        copy("x".repeat(1200))
+        tap("💬 Reply to her")
+        assertTrue(panel.findText("✨ Write 3 replies") == null)
+        copy("I miss you")
+        tap("💬 Reply to her")
+        assertNotNull(panel.findText("I miss you"))
+        assertEquals(before, prompts.size) // asked with the button only
+        tap("Dana")
+        tap("✨ Write 3 replies")
+        waitFor("On my way, mom.")
+        val prompt = prompts.last()
+        assertTrue(prompt.contains("The message of Dana:\nI miss you<|im_end|>"), prompt)
+        assertTrue("written by Jake to Dana" in prompt && "What happened: So far: they kissed." in prompt && "3 of 5" in prompt, prompt)
+        assertTrue("Dana calls Jake honey; texts in lowercase." in prompt, prompt)
+        tap("↻ Again")
+        waitFor("Unlock the door.")
+        assertEquals(before + 2, prompts.size)
+        tap("Unlock the door.")
+        assertEquals("Unlock the door.", field.text.toString())
+        assertTrue(panel.findText("I miss you") == null)
+        // the selection comes before the clipboard, and nothing bad is shown
+        type("be bad")
+        field.selectAll()
+        tap("💬 Reply to her")
+        tap("Dana")
+        tap("✨ Write 3 replies")
+        waitFor("The AI only writes about adults (18+)")
+        assertTrue("sixteen" !in panel.allText(), panel.allText())
+        tap("Discard")
+        assertTrue(panel.findText("be bad") == null)
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()

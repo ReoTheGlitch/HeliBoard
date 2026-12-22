@@ -157,6 +157,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         if (lastChange?.app != packageName()) lastChange = null
         // what the AI wrote is for the app it was asked in
         if (aiApp != packageName()) { aiRun = null; ideasRun = null }
+        // another message may be copied by now
+        if (ideasRun?.reply == null) reply = null
         openStoryApp()
         updateUndo()
         val colors = Settings.getValues().mColors
@@ -319,6 +321,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         cancelAi()
         aiRun = null
         ideasRun = null
+        reply = null
         lastChange = null
         lineAction = null
         draftToRemove = null
@@ -1484,6 +1487,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         addIdeaChips(actions)
         content.addView(actions)
+        showReply()
         showIdeas()
         val run = aiRun ?: return
         val progress = TextView(context).apply {
@@ -1557,6 +1561,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             return
         }
         cancelAi()
+        if (ideasRun?.reply != null) ideasRun = null
+        reply = null
         val run = AiRun(action, source)
         aiRun = run
         aiApp = packageName()
@@ -1633,8 +1639,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     // ---------- AI ideas ----------
-    /** 3 next lines the model is asked for, tapped to put in */
-    private class IdeasRun(val kind: IdeaKind) {
+    /** 3 next lines the model is asked for, or replies to a message ([reply]), tapped to put in */
+    internal class IdeasRun(val kind: IdeaKind?, val reply: ReplyIdeas.Message? = null) {
         @Volatile var cancelled = false
         var running = true
         var loading = false
@@ -1643,10 +1649,23 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
     private var ideasRun: IdeasRun? = null
 
+    /** the message to answer, see [showReply] */
+    internal var reply: ReplyIdeas.Message? = null
+    internal val isWritingReplies get() = ideasRun?.let { it.reply != null && it.running } == true
+    internal val hasReplies get() = ideasRun?.reply != null
+
+    /** stops the AI and removes what it wrote */
+    internal fun clearAi() {
+        cancelAi()
+        aiRun = null
+        ideasRun = null
+    }
+
     private fun addIdeaChips(flow: FlowLayout) {
         IdeaKind.entries.filter { !it.spicy || spicyAllowed() }.forEach { kind ->
             flow.addView(chip("${kind.icon} " + context.getString(kind.labelId), ideasRun?.kind == kind) { startIdeas(kind) }, flowParams())
         }
+        flow.addView(replyChip(), flowParams())
     }
 
     private fun showIdeas() {
@@ -1667,20 +1686,20 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             flow.addView(chip(idea, false, wrap = true) {
                 insert(idea)
                 ideasRun = null
+                reply = null
                 post { showTab(Tab.AI) }
             }, flowParams())
         }
         if (run.running) flow.addView(chip(context.getString(R.string.writing_cancel), false) { cancelIdeas(); showTab(Tab.AI) }, flowParams())
         else {
-            flow.addView(chip("↻ " + context.getString(R.string.writing_ai_again), false) { startIdeas(run.kind) }, flowParams())
-            flow.addView(chip(context.getString(R.string.writing_ai_discard), false) { ideasRun = null; showTab(Tab.AI) }, flowParams())
+            flow.addView(chip("↻ " + context.getString(R.string.writing_ai_again), false) { if (run.reply != null) startReply(run.reply) else run.kind?.let { startIdeas(it) } }, flowParams())
+            flow.addView(chip(context.getString(R.string.writing_ai_discard), false) { ideasRun = null; reply = null; showTab(Tab.AI) }, flowParams())
         }
         content.addView(flow)
     }
 
     /** asks the model for ideas, with the scene, its cards and the text before the cursor */
     private fun startIdeas(kind: IdeaKind) {
-        val model = LlmModels.selected(context) ?: return
         val before = inputConnection()?.getTextBeforeCursor(AiIdeas.TEXT_BUDGET * 2, 0)?.toString().orEmpty()
         val sceneState = Scenes.load(context)
         val scene = sceneState.scene
@@ -1691,12 +1710,17 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             toast(context.getString(R.string.writing_ai_adults_only))
             return
         }
-        cancelAi()
-        val run = IdeasRun(kind)
+        reply = null
+        askIdeas(IdeasRun(kind), AiIdeas.build(kind, before, scene, cards, voices)) { AiIdeas.parse(it) }
+    }
+
+    /** gives [prompt] to the model and shows what [parse] finds in its reply */
+    internal fun askIdeas(run: IdeasRun, prompt: String, parse: (String) -> List<String>) {
+        val model = LlmModels.selected(context) ?: return
+        clearAi()
         ideasRun = run
         aiApp = packageName()
         val path = LlmModels.file(LlmModels.dir(context), model).path
-        val prompt = AiIdeas.build(kind, before, scene, cards, voices)
         val params = AiIdeas.params(LlmModels.maxTokens(context))
         showTab(Tab.AI)
         val watcher = AdultsOnly.Watcher()
@@ -1712,7 +1736,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             run.running = false
             run.loading = false
             val output = reply.text
-            val ideas = output?.let { AiIdeas.parse(it) }.orEmpty()
+            val ideas = output?.let { parse(it) }.orEmpty()
             when {
                 output == null -> run.error = aiError(reply)
                 watcher.found || LlmPrompts.involvesMinors(output) -> run.error = R.string.writing_ai_adults_only
