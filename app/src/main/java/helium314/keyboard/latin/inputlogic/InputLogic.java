@@ -225,6 +225,18 @@ public final class InputLogic {
     }
 
     /**
+     * Replaces the [length] characters before the cursor, for snippets. This must go through the connection here, else it
+     * does not know the new cursor position and takes the change for one of the app.
+     */
+    public void replaceTextBeforeCursor(final int length, final String text) {
+        finishInput();
+        mConnection.beginBatchEdit();
+        mConnection.deleteTextBeforeCursor(length);
+        mConnection.commitText(text, 1);
+        mConnection.endBatchEdit();
+    }
+
+    /**
      * React to a string input.
      * <p>
      * This is triggered by keys that input many characters at once, like the ".com" key or
