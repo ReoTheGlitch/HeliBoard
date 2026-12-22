@@ -18,6 +18,7 @@ import helium314.keyboard.latin.utils.prefs
 class WritingLockActivity : Activity() {
     private lateinit var field: EditText
     private lateinit var info: TextView
+    private lateinit var ok: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,13 +36,15 @@ class WritingLockActivity : Activity() {
             addView(editorTitle("🔒 " + getString(R.string.writing_lock_title)))
             addView(info)
             addView(field)
-            addView(Button(this@WritingLockActivity).apply {
+            ok = Button(this@WritingLockActivity).apply {
                 setText(android.R.string.ok)
                 setOnClickListener { check() }
-            })
+            }
+            addView(ok)
         })
         title = getString(R.string.writing_lock_title)
         field.requestFocus()
+        if (WritingLock.waitSeconds(prefs()) > 0) countDown()
     }
 
     private fun check() {
@@ -53,8 +56,18 @@ class WritingLockActivity : Activity() {
                 finish()
             }
             WritingLock.Result.Wrong -> info.setText(R.string.writing_lock_wrong_pin)
-            is WritingLock.Result.Wait -> info.text = getString(R.string.writing_lock_wait, result.seconds)
+            is WritingLock.Result.Wait -> countDown()
         }
+    }
+
+    /** the seconds until the next try */
+    private fun countDown() {
+        if (isDestroyed) return
+        val wait = WritingLock.waitSeconds(prefs())
+        ok.isEnabled = wait == 0
+        if (wait == 0) return info.setText(R.string.writing_lock_enter_pin)
+        info.text = getString(R.string.writing_lock_wait, wait)
+        info.postDelayed({ countDown() }, 1000)
     }
 
     private fun next(): Intent? =

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -10,6 +11,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +38,7 @@ import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.settings.preferences.PreferenceCategory
 import helium314.keyboard.settings.preferences.SliderPreference
 import helium314.keyboard.settings.preferences.SwitchPreference
+import kotlinx.coroutines.delay
 
 /** the writing settings while the writing tools are locked: only the PIN, nothing of the cards or lists */
 @Composable
@@ -45,18 +48,27 @@ fun WritingPinScreen(onClickBack: () -> Unit, onUnlocked: () -> Unit) {
     var message by remember { mutableStateOf<String?>(null) }
     val wrong = stringResource(R.string.writing_lock_wrong_pin)
     val focus = remember { FocusRequester() }
+    var wait by remember { mutableIntStateOf(WritingLock.waitSeconds(ctx.prefs())) }
+    var forgot by remember { mutableStateOf(false) }
+    LaunchedEffect(wait) {
+        if (wait > 0) {
+            delay(1000)
+            wait = WritingLock.waitSeconds(ctx.prefs())
+        }
+    }
     fun check() {
         val result = WritingLock.unlock(ctx.prefs(), pin)
         pin = ""
         when (result) {
             WritingLock.Result.Ok -> onUnlocked()
             WritingLock.Result.Wrong -> message = wrong
-            is WritingLock.Result.Wait -> message = ctx.getString(R.string.writing_lock_wait, result.seconds)
+            is WritingLock.Result.Wait -> { message = null; wait = result.seconds }
         }
     }
     SearchSettingsScreen(onClickBack = onClickBack, title = stringResource(R.string.writing_tools), settings = emptyList()) {
         Column(Modifier.padding(16.dp)) {
-            Text("🔒 " + (message ?: stringResource(R.string.writing_lock_enter_pin)), style = MaterialTheme.typography.titleMedium)
+            Text("🔒 " + (if (wait > 0) stringResource(R.string.writing_lock_wait, wait)
+                else message ?: stringResource(R.string.writing_lock_enter_pin)), style = MaterialTheme.typography.titleMedium)
             OutlinedTextField(
                 value = pin,
                 onValueChange = { new -> pin = new.filter { it.isDigit() }.take(WritingLock.MAX_DIGITS) },
@@ -66,10 +78,39 @@ fun WritingPinScreen(onClickBack: () -> Unit, onUnlocked: () -> Unit) {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { check() }),
             )
-            Button(onClick = { check() }) { Text(stringResource(android.R.string.ok)) }
+            Button(onClick = { check() }, enabled = wait == 0 && WritingLock.validPin(pin)) { Text(stringResource(android.R.string.ok)) }
+            TextButton(onClick = { forgot = true }) { Text(stringResource(R.string.writing_lock_forgot)) }
         }
     }
+    if (forgot)
+        ConfirmationDialog(
+            onDismissRequest = { forgot = false },
+            onConfirmed = { WritingLock.reset(ctx); onUnlocked() },
+            title = { Text(stringResource(R.string.writing_lock_forgot)) },
+            content = { Text(stringResource(R.string.writing_lock_forgot_info)) },
+            confirmButtonText = stringResource(R.string.writing_lock_forgot_delete),
+        )
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+}
+
+/** asks for the PIN before something it protects, [onRight] is only called with the right one */
+@Composable
+fun WritingPinDialog(onDismissRequest: () -> Unit, onRight: () -> Unit) {
+    val ctx = LocalContext.current
+    TextInputDialog(
+        onDismissRequest = onDismissRequest,
+        onConfirmed = {
+            when (val result = WritingLock.unlock(ctx.prefs(), it.trim())) {
+                WritingLock.Result.Ok -> onRight()
+                WritingLock.Result.Wrong -> Toast.makeText(ctx, R.string.writing_lock_wrong_pin, Toast.LENGTH_SHORT).show()
+                is WritingLock.Result.Wait ->
+                    Toast.makeText(ctx, ctx.getString(R.string.writing_lock_wait, result.seconds), Toast.LENGTH_SHORT).show()
+            }
+        },
+        title = { Text("🔒 " + stringResource(R.string.writing_lock_enter_pin)) },
+        keyboardType = KeyboardType.NumberPassword,
+        checkTextValid = { WritingLock.validPin(it.trim()) },
+    )
 }
 
 /** the PIN, the lock time and panic, in the writing settings; [onLock] when it was locked now */
@@ -81,6 +122,10 @@ fun WritingPrivacySection(onLock: () -> Unit) {
     val hasPin = remember(changed) { WritingLock.hasPin(prefs) }
     var setPin by remember { mutableStateOf(false) }
     var removePin by remember { mutableStateOf(false) }
+    // the new PIN, typed once
+    var repeatPin by remember { mutableStateOf<String?>(null) }
+    // what to do after the current PIN was entered
+    var afterPin by remember { mutableStateOf<(() -> Unit)?>(null) }
     // the settings are in use, so the lock time starts again
     remember(changed) { WritingLock.touch(prefs) }
 
@@ -93,7 +138,7 @@ fun WritingPrivacySection(onLock: () -> Unit) {
     Preference(
         name = stringResource(if (hasPin) R.string.writing_settings_pin_change else R.string.writing_settings_pin_set),
         description = if (hasPin) stringResource(R.string.writing_settings_pin_on) else stringResource(R.string.writing_settings_pin_off),
-        onClick = { setPin = true },
+        onClick = { if (hasPin) afterPin = { setPin = true } else setPin = true },
     )
     if (hasPin) {
         SliderPreference(
@@ -109,7 +154,7 @@ fun WritingPrivacySection(onLock: () -> Unit) {
         )
         Preference(
             name = stringResource(R.string.writing_settings_pin_remove),
-            onClick = { removePin = true },
+            onClick = { afterPin = { removePin = true } },
         )
     }
     SwitchPreference(
@@ -117,15 +162,37 @@ fun WritingPrivacySection(onLock: () -> Unit) {
         description = stringResource(R.string.writing_settings_panic_info),
         key = WritingLock.PREF_PANIC,
         default = false,
+        onCheckedChange = { on ->
+            if (on) {
+                WritingLock.panic(prefs)
+                if (WritingLock.isLocked(prefs)) onLock()
+            } else WritingLock.endPanic(prefs)
+        },
     )
+    afterPin?.let { action ->
+        WritingPinDialog(onDismissRequest = { afterPin = null }, onRight = action)
+    }
     if (setPin)
         TextInputDialog(
             onDismissRequest = { setPin = false },
-            onConfirmed = { WritingLock.setPin(prefs, it.trim()); changed++ },
+            onConfirmed = { repeatPin = it.trim() },
             title = { Text(stringResource(R.string.writing_settings_pin_new, WritingLock.MIN_DIGITS, WritingLock.MAX_DIGITS)) },
+            description = { Text(stringResource(R.string.writing_settings_pin_warning)) },
             keyboardType = KeyboardType.NumberPassword,
             checkTextValid = { WritingLock.validPin(it.trim()) },
         )
+    repeatPin?.let { first ->
+        TextInputDialog(
+            onDismissRequest = { repeatPin = null },
+            onConfirmed = {
+                if (it.trim() == first) { WritingLock.setPin(prefs, first); changed++ }
+                else Toast.makeText(ctx, R.string.writing_settings_pin_different, Toast.LENGTH_LONG).show()
+            },
+            title = { Text(stringResource(R.string.writing_settings_pin_repeat)) },
+            keyboardType = KeyboardType.NumberPassword,
+            checkTextValid = { WritingLock.validPin(it.trim()) },
+        )
+    }
     if (removePin)
         ConfirmationDialog(
             onDismissRequest = { removePin = false },

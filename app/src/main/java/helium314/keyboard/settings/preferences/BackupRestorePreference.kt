@@ -30,11 +30,13 @@ import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.protectedPrefs
+import helium314.keyboard.latin.writing.WritingLock
 import helium314.keyboard.settings.Setting
 import helium314.keyboard.settings.SettingsActivity
 import helium314.keyboard.settings.dialogs.ConfirmationDialog
 import helium314.keyboard.settings.dialogs.InfoDialog
 import helium314.keyboard.settings.filePicker
+import helium314.keyboard.settings.screens.WritingPinDialog
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.FileInputStream
@@ -58,7 +60,11 @@ fun BackupRestorePreference(setting: Setting) {
     var error: String? by rememberSaveable { mutableStateOf(null) }
     val backupLauncher = backupLauncher { error = it }
     val restoreLauncher = restoreLauncher { error = it }
-    Preference(name = setting.title, onClick = { showDialog = true })
+    // the backup has the private data of the writing tools as it is
+    var askPin by rememberSaveable { mutableStateOf(false) }
+    Preference(name = setting.title, onClick = { if (WritingLock.isLocked(ctx.prefs())) askPin = true else showDialog = true })
+    if (askPin)
+        WritingPinDialog(onDismissRequest = { askPin = false }, onRight = { showDialog = true })
     if (showDialog) {
         ConfirmationDialog(
             onDismissRequest = { showDialog = false },
@@ -208,6 +214,7 @@ private fun restoreLauncher(onError: (String) -> Unit): ManagedActivityResultLau
                                 prefs.edit { clear() }
                                 anyMatch = true
                                 readJsonLinesToSettings(prefLines, prefs)
+                                WritingLock.keepAfterRestore(oldPrefs, prefs)
                             } else if (entry.name == PROTECTED_PREFS_FILE_NAME) {
                                 val prefLines = String(zip.readBytes()).split("\n")
                                 val protectedPrefs = ctx.protectedPrefs()

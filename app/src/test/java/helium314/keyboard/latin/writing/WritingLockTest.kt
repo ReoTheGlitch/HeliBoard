@@ -60,6 +60,53 @@ class WritingLockTest {
     }
 
     @Test
+    fun waitAfterTheDateWasWrong() {
+        val wrongDate = 100L * 365 * 24 * 60 * minute
+        WritingLock.setPin(prefs, "1111", now = wrongDate)
+        repeat(WritingLock.FREE_TRIES) { WritingLock.unlock(prefs, "2222", wrongDate) }
+        assertEquals(30, WritingLock.waitSeconds(prefs, wrongDate))
+        // the right date again: the wait starts again, it does not last for a hundred years
+        assertEquals(30, WritingLock.waitSeconds(prefs, 0))
+        assertEquals(WritingLock.Result.Wait(10), WritingLock.unlock(prefs, "1111", 20_000))
+        assertEquals(WritingLock.Result.Ok, WritingLock.unlock(prefs, "1111", 30_000))
+        assertEquals(0, WritingLock.waitSeconds(prefs, 30_000))
+    }
+
+    @Test
+    fun longUseOfAnEditor() {
+        WritingLock.setPin(prefs, "1111", now = 0)
+        // open for longer than the lock time
+        WritingLock.usedUntilNow(prefs, 20 * minute)
+        assertFalse(WritingLock.isLocked(prefs, 21 * minute))
+        assertTrue(WritingLock.isLocked(prefs, 25 * minute))
+        // but not after it was locked
+        WritingLock.lock(prefs)
+        WritingLock.usedUntilNow(prefs, 26 * minute)
+        assertTrue(WritingLock.isLocked(prefs, 26 * minute))
+    }
+
+    @Test
+    fun oldBackupDoesNotOpenIt() {
+        WritingLock.setPin(prefs, "2580", now = 0)
+        WritingLock.panic(prefs)
+        val before = prefs.all.toMap()
+        // a backup without a PIN
+        prefs.edit().clear().apply()
+        WritingLock.keepAfterRestore(before, prefs)
+        assertTrue(WritingLock.isLocked(prefs, minute) && WritingLock.isPanic(prefs))
+        assertEquals(WritingLock.Result.Ok, WritingLock.unlock(prefs, "2580", minute))
+        // a backup with another PIN
+        val other = MemoryPrefs().also { WritingLock.setPin(it, "9999", now = 0) }
+        WritingLock.keepAfterRestore(before, other)
+        assertEquals(WritingLock.Result.Wrong, WritingLock.unlock(other, "9999", minute))
+        assertEquals(WritingLock.Result.Ok, WritingLock.unlock(other, "2580", minute))
+        // on a new phone the PIN of the backup is used
+        val new = MemoryPrefs().also { WritingLock.setPin(it, "9999", now = 0) }
+        WritingLock.keepAfterRestore(emptyMap<String, Any>(), new)
+        assertEquals(WritingLock.Result.Ok, WritingLock.unlock(new, "9999", minute))
+    }
+
+    @Test
     fun panicTurnsSpicyOffEverywhere() {
         assertTrue(SpicyApps.allowed(prefs, "com.chat"))
         WritingLock.panic(prefs)

@@ -16,6 +16,7 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.upgradeToolbarPrefs
+import helium314.keyboard.latin.writing.WritingPrivacy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.joinAll
@@ -29,10 +30,13 @@ class App : Application() {
         val ctx: Context = this
         DebugFlags.init(this) // needed by several other inits, so do it first
 
+        // also before the others: the first use of the subtypes reads the settings, on another thread they could be missing
+        Settings.init(ctx)
+        registerActivityLifecycleCallbacks(WritingPrivacy)
+
         val scope = CoroutineScope(Dispatchers.Default)
         // other inits can be in parallel, except what depends on SubtypeSettings
         val inits = listOf(
-            { Settings.init(ctx) }, // first, the others may read settings when run in order
             {
                 SubtypeSettings.init(ctx)
                 RichInputMethodManager.init(ctx)

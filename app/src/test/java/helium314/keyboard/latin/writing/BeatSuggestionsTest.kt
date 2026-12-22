@@ -42,6 +42,17 @@ class BeatSuggestionsTest {
         // spicy off in the app
         SpicyApps.set(context.prefs(), "app", false)
         assertEquals(listOf("*bites her lip*"), BeatSuggestions.beats(context, "app"))
+        // nothing of the lists when locked or in panic
+        val prefs = context.prefs()
+        WritingLock.setPin(prefs, "2580")
+        assertTrue(BeatSuggestions.beats(context, null).isNotEmpty())
+        WritingLock.lock(prefs)
+        assertTrue(BeatSuggestions.beats(context, null).isEmpty())
+        WritingLock.removePin(prefs)
+        WritingLock.panic(prefs)
+        assertTrue(BeatSuggestions.beats(context, null).isEmpty())
+        WritingLock.endPanic(prefs)
+        assertTrue(BeatSuggestions.beats(context, null).isNotEmpty())
         // turned off
         context.prefs().edit().putBoolean(BeatSuggestions.PREF, false).apply()
         assertTrue(BeatSuggestions.beats(context, null).isEmpty())

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.writing
 
+import android.content.Context
 import android.content.SharedPreferences
+import helium314.keyboard.latin.utils.prefs
+import java.io.File
 import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
@@ -92,11 +95,32 @@ object WritingLock {
         if (hasPin(prefs)) prefs.edit().putBoolean(PREF_LOCKED, true).apply()
     }
 
+    /** the tools were used until now, e.g. an editor that was open for longer than the lock time; nothing after [lock] */
+    fun usedUntilNow(prefs: SharedPreferences, now: Long = System.currentTimeMillis()) {
+        if (hasPin(prefs) && !prefs.getBoolean(PREF_LOCKED, false)) prefs.edit().putLong(PREF_LAST_USED, now).apply()
+    }
+
+    /** seconds until the next try after too many wrong PINs, 0 if there is no wait */
+    fun waitSeconds(prefs: SharedPreferences, now: Long = System.currentTimeMillis()): Int {
+        val left = prefs.getLong(PREF_WAIT_UNTIL, 0) - now
+        if (left <= 0) return 0
+        // more than it can be: the date of the phone was wrong when the wait started, so it starts again
+        val most = waitFor(prefs.getInt(PREF_FAILS, 0))
+        if (left > most * 1000) {
+            prefs.edit().putLong(PREF_WAIT_UNTIL, now + most * 1000).apply()
+            return most.toInt()
+        }
+        return ((left + 999) / 1000).toInt()
+    }
+
+    /** 30 s, 1 min, 2 min … up to an hour */
+    private fun waitFor(fails: Int) = minOf(3600L, 30L shl (fails - FREE_TRIES).coerceIn(0, 7))
+
     /** opens with the right [pin], which also ends panic; after [FREE_TRIES] wrong ones each try waits longer */
     fun unlock(prefs: SharedPreferences, pin: String, now: Long = System.currentTimeMillis()): Result {
         val stored = prefs.getString(PREF_PIN, null) ?: return Result.Ok
-        val waitUntil = prefs.getLong(PREF_WAIT_UNTIL, 0)
-        if (now < waitUntil) return Result.Wait(((waitUntil - now + 999) / 1000).toInt())
+        val wait = waitSeconds(prefs, now)
+        if (wait > 0) return Result.Wait(wait)
         if (matches(stored, pin)) {
             prefs.edit().putBoolean(PREF_LOCKED, false).putBoolean(PREF_PANIC, false).putLong(PREF_LAST_USED, now)
                 .putInt(PREF_FAILS, 0).putLong(PREF_WAIT_UNTIL, 0).apply()
@@ -105,8 +129,7 @@ object WritingLock {
         val fails = prefs.getInt(PREF_FAILS, 0) + 1
         val edit = prefs.edit().putInt(PREF_FAILS, fails)
         if (fails >= FREE_TRIES) {
-            // 30 s, 1 min, 2 min … up to an hour
-            val seconds = minOf(3600L, 30L shl minOf(fails - FREE_TRIES, 7))
+            val seconds = waitFor(fails)
             edit.putLong(PREF_WAIT_UNTIL, now + seconds * 1000)
             edit.apply()
             return Result.Wait(seconds.toInt())
@@ -120,6 +143,39 @@ object WritingLock {
     /** spicy off everywhere and locked (with a PIN) */
     fun panic(prefs: SharedPreferences) {
         prefs.edit().putBoolean(PREF_PANIC, true).putBoolean(PREF_LOCKED, hasPin(prefs)).apply()
+    }
+
+    /**
+     * After a backup replaced the settings: the PIN, the lock and panic of [before] stay, else an old backup from before
+     * the PIN would open everything. A PIN from the backup is used when there was none.
+     */
+    fun keepAfterRestore(before: Map<String, *>, prefs: SharedPreferences) {
+        val edit = prefs.edit()
+        if (!(before[PREF_PIN] as? String).isNullOrEmpty())
+            listOf(PREF_PIN, PREF_LOCK_MINUTES, PREF_LOCKED, PREF_LAST_USED, PREF_FAILS, PREF_WAIT_UNTIL).forEach { key ->
+                when (val value = before[key]) {
+                    is String -> edit.putString(key, value)
+                    is Int -> edit.putInt(key, value)
+                    is Long -> edit.putLong(key, value)
+                    is Boolean -> edit.putBoolean(key, value)
+                    else -> edit.remove(key)
+                }
+            }
+        edit.putBoolean(PREF_PANIC, before[PREF_PANIC] == true)
+        edit.apply()
+    }
+
+    /**
+     * For a forgotten PIN, only after the user confirmed it: deletes everything the PIN protects (cards, partners,
+     * scenes, stories, lists and drafts) and removes the PIN.
+     */
+    fun reset(context: Context) {
+        val dir = File(context.filesDir, "writing")
+        dir.listFiles()?.forEach { it.deleteRecursively() }
+        File(context.cacheDir, "writing_share").deleteRecursively()
+        val prefs = context.prefs()
+        removePin(prefs)
+        endPanic(prefs)
     }
 
     /** for the settings when there is no PIN; with a PIN, unlocking ends panic */

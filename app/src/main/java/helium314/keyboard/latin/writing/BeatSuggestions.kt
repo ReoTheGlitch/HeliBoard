@@ -39,6 +39,8 @@ object BeatSuggestions {
     fun beats(context: Context, packageName: String?): List<String> {
         val prefs = context.prefs()
         if (!prefs.getBoolean(PREF, true)) return emptyList()
+        // the lists and the names of the scene are private, like in the panel
+        if (WritingLock.isLocked(prefs) || WritingLock.isPanic(prefs)) return emptyList()
         val voice = prefs.getString(WritingToolsView.PREF_VOICE, null)?.let { v -> Voice.entries.firstOrNull { it.name == v } }
         val spicy = SpicyApps.allowed(prefs, packageName)
         val lists = WritingLists.load(context)
