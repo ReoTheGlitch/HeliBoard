@@ -924,7 +924,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
                 cardDeletePending = true
                 showTab(Tab.CARDS)
             } else {
-                Cards.remove(context, card.id)
+                // the chapters stay, on their own; the editor of the story bible can delete them too
+                if (card.kind == CardKind.BIBLE) Cards.removeBible(context, card.id, withParts = false) else Cards.remove(context, card.id)
                 toast(context.getString(R.string.writing_card_deleted, card.title))
                 done()
             }

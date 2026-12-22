@@ -140,7 +140,7 @@ class CardEditActivity : Activity() {
         makerFields = if (!part) BibleMaker.fields(this) else BibleMaker.partFields(this).map { f ->
             // who's involved: the characters of the bible first
             if (f.key != "involved") f else f.copy(options = parent?.cast.orEmpty().mapNotNull { id -> Cards.get(this, id)?.title }
-                .map { CharacterMaker.Option(it) } + f.options)
+                .map { CharacterMaker.Option(it.replace(",", "")) } + f.options)
         }
         titleField = field(getString(R.string.writing_card_title), card?.title, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
         if (part) parent?.let { p -> form.addView(TextView(this).apply { text = getString(R.string.writing_card_part_of, p.title); alpha = 0.75f }) }
@@ -362,7 +362,7 @@ class CardEditActivity : Activity() {
             id = card.id
         }
         val bible = id ?: return
-        val order = Cards.get(this, bible)?.let { b -> BibleMaker.parts(b, Cards.load(this)).size } ?: 0
+        val order = Cards.get(this, bible)?.let { b -> BibleMaker.nextOrder(BibleMaker.parts(b, Cards.load(this))) } ?: 0
         startActivity(Intent(this, CardEditActivity::class.java).putExtra(EXTRA_KIND, CardKind.BIBLE.name)
             .putExtra(EXTRA_PARENT, bible).putExtra(EXTRA_ORDER, order.toString()))
     }
@@ -474,6 +474,11 @@ class CardEditActivity : Activity() {
             (kind != CardKind.SNIPPET || textField?.text.isNullOrBlank())
         if (empty && id == null) return true
         val old = id?.let { Cards.get(this, it) } // pin, tags and last use are kept
+        // and nothing in the card may say otherwise; leaving then keeps the card as it was
+        if (kind != CardKind.SNIPPET && CharacterMaker.saysUnderage((listOf(title) + values.values).joinToString("\n"))) {
+            Toast.makeText(this, R.string.writing_card_adults, Toast.LENGTH_LONG).show()
+            return false
+        }
         if (kind == CardKind.CHARACTER && CharacterMaker.adultAge(values[CharacterMaker.AGE].orEmpty()) == null) {
             Toast.makeText(this, R.string.writing_card_adults, Toast.LENGTH_LONG).show()
             if (fromButton) {
@@ -549,18 +554,19 @@ class CardEditActivity : Activity() {
     }
 
     private fun confirmDelete() {
-        AlertDialog.Builder(this)
-            .setMessage(getString(R.string.writing_card_delete_confirm, titleField.text.toString().ifBlank { getString(R.string.writing_card_untitled) }))
-            .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.writing_card_delete) { _, _ ->
-                id?.let { bible ->
-                    Cards.get(this, bible)?.let { card -> BibleMaker.parts(card, Cards.load(this)).forEach { Cards.remove(this, it.id) } }
-                    Cards.remove(this, bible)
-                }
-                deleted = true
-                finish()
-            }
-            .show()
+        val parts = id?.let { Cards.get(this, it) }?.takeIf { it.kind == CardKind.BIBLE }?.let { BibleMaker.parts(it, Cards.load(this)).size } ?: 0
+        fun delete(withParts: Boolean) {
+            id?.let { if (kind == CardKind.BIBLE) Cards.removeBible(this, it, withParts) else Cards.remove(this, it) }
+            deleted = true
+            finish()
+        }
+        val question = getString(R.string.writing_card_delete_confirm, titleField.text.toString().ifBlank { getString(R.string.writing_card_untitled) })
+        val dialog = AlertDialog.Builder(this).setNegativeButton(android.R.string.cancel, null)
+        if (parts == 0) dialog.setMessage(question).setPositiveButton(R.string.writing_card_delete) { _, _ -> delete(false) }
+        else dialog.setMessage(question + "\n" + getString(R.string.writing_card_delete_parts, parts))
+            .setPositiveButton(R.string.writing_card_delete_with_parts) { _, _ -> delete(true) }
+            .setNeutralButton(R.string.writing_card_delete_keep_parts) { _, _ -> delete(false) }
+        dialog.show()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

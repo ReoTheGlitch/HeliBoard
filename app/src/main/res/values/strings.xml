@@ -1501,7 +1501,7 @@ New dictionary:
     <string name="writing_story_plan_text">What (e.g. rent due, dad back, client)</string>
     <string name="writing_story_plan_done">Done</string>
     <string name="writing_story_money">Money</string>
-    <string name="writing_story_money_sum">Paid %1$s · owed %2$s · balance %3$s</string>
+    <string name="writing_story_money_sum">Paid %1$s · owed %2$s · left after debts %3$s</string>
     <string name="writing_story_money_help">Tap a 💵 price when it is paid, tap a ⏰ debt when it is paid off, hold to change. In lines: {paid} the last payment, {total} all paid, {owed} still owed.</string>
     <string name="writing_story_client_paid">+ client paid</string>
     <string name="writing_story_rent_due">+ rent due</string>
@@ -1788,6 +1788,10 @@ New dictionary:
     <string name="writing_card_make_scene">Use the names for the sounds</string>
     <string name="writing_card_scene_made">Scene \"%s\" made</string>
     <string name="writing_card_untitled">Untitled</string>
+    <!-- %d is the number of chapters of the story bible -->
+    <string name="writing_card_delete_parts">It has %d chapters and subplots.</string>
+    <string name="writing_card_delete_with_parts">Delete all</string>
+    <string name="writing_card_delete_keep_parts">Keep the chapters</string>
     <string name="writing_card_delete">Delete</string>
     <string name="writing_card_start_from">Start from</string>
     <string name="writing_card_random">🎲</string>
