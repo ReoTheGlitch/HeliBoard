@@ -52,15 +52,15 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     enum class Tab(val labelId: Int) { EDIT(R.string.writing_tab_edit), SOUNDS(R.string.writing_tab_sounds), CARDS(R.string.writing_tab_cards), STORY(R.string.writing_tab_story),
         AI(R.string.writing_tab_ai), PARTNERS(R.string.writing_tab_partners), CHECK(R.string.writing_tab_check) }
 
-    private val density = resources.displayMetrics.density
-    private val gap = (4 * density).toInt()
-    private val padding = (10 * density).toInt()
+    internal val density = resources.displayMetrics.density
+    internal val gap = (4 * density).toInt()
+    internal val padding = (10 * density).toInt()
     // made once, not for each of the many chips
     private val mediumTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var checkJob: Job? = null
-    private var textColor = Color.BLACK
-    private val accentColor get() = Settings.getValues().mColors.get(ColorType.ACTION_KEY_BACKGROUND)
+    internal var textColor = Color.BLACK
+    internal val accentColor get() = Settings.getValues().mColors.get(ColorType.ACTION_KEY_BACKGROUND)
     /** the text on the accent color: the theme's, or black or white when that is hard to read */
     private val onAccentColor get() = Settings.getValues().mColors.get(ColorType.ACTION_KEY_ICON).let { color ->
         val accent = accentColor or 0xff000000.toInt()
@@ -94,7 +94,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         setPadding(padding, gap, padding, gap)
         minHeight = (24 * density).toInt()
     }
-    private val content = LinearLayout(context).apply { orientation = VERTICAL; setPadding(gap * 2, gap, gap * 2, gap * 3) }
+    internal val content = LinearLayout(context).apply { orientation = VERTICAL; setPadding(gap * 2, gap, gap * 2, gap * 3) }
     private val scroll = ScrollView(context).apply { isFillViewport = true; addView(content) }
     private var checker: GrammarChecker? = null
     private val divider = View(context)
@@ -372,7 +372,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         post { showTab(tab) }
     }
 
-    private fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+    internal fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 
     // ---------- edit ----------
     private fun showEdit() {
@@ -448,7 +448,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
     }
 
-    private fun transform(paragraph: Boolean = false, change: (String) -> String) {
+    internal fun transform(paragraph: Boolean = false, change: (String) -> String) {
         val ic = inputConnection() ?: return
         val editor = EditorText(ic)
         val target = editor.target(paragraph)
@@ -475,7 +475,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         transform { WritingText.wrap(it.trimEnd(), open, close) + it.substring(it.trimEnd().length) }
     }
 
-    private fun insert(text: String, space: Boolean = true) {
+    internal fun insert(text: String, space: Boolean = true) {
         val ic = inputConnection() ?: return
         recording { if (space) EditorText(ic).insert(text) else { ic.finishComposingText(); ic.commitText(text, 1) } }
         post { updateCounter() }
@@ -491,7 +491,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     private var scenesOpen = false
 
     /** the chips for the scene (a tap shows the others) and who {her} is, in [row]; the same in the tabs that fill names */
-    private fun addSceneChips(row: LinearLayout, state: Scenes.State) {
+    internal fun addSceneChips(row: LinearLayout, state: Scenes.State) {
         fun name(i: Int) = "👥 " + state.scenes[i].name.ifBlank { (i + 1).toString() }
         val editScenes = {
             scenesOpen = false
@@ -524,13 +524,13 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
     }
 
-    private fun sceneRow(state: Scenes.State) {
+    internal fun sceneRow(state: Scenes.State) {
         val row = LinearLayout(context).apply { orientation = HORIZONTAL }
         addSceneChips(row, state)
         addRow(row)
     }
 
-    private fun addRow(row: View) = content.addView(sideways(row), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+    internal fun addRow(row: View) = content.addView(sideways(row), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
     // ---------- sounds ----------
     /** whether all lists are shown to choose from, instead of the lines of one */
@@ -690,14 +690,14 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
-    private fun sideways(row: View) = HorizontalScrollView(context).apply {
+    internal fun sideways(row: View) = HorizontalScrollView(context).apply {
         isHorizontalScrollBarEnabled = false
         isHorizontalFadingEdgeEnabled = true // shows that there is more
         setFadingEdgeLength(padding * 2)
         addView(row)
     }
 
-    private fun insertEntry(entry: String, fill: (String) -> String) {
+    internal fun insertEntry(entry: String, fill: (String) -> String) {
         insert(fill(entry))
         WritingLists.addRecent(context, entry)
     }
@@ -996,7 +996,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         setOnClickListener { feedback(it); onClick() }
     }
 
-    private fun editCard(id: String?, kind: CardKind, tag: String? = null) {
+    internal fun editCard(id: String?, kind: CardKind, tag: String? = null) {
         context.startActivity(Intent(context, CardEditActivity::class.java)
             .putExtra(CardEditActivity.EXTRA_ID, id)
             .putExtra(CardEditActivity.EXTRA_KIND, kind.name)
@@ -1077,7 +1077,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         return box
     }
 
-    private fun editPartner(id: String?) {
+    internal fun editPartner(id: String?) {
         context.startActivity(Intent(context, PartnerEditActivity::class.java)
             .putExtra(PartnerEditActivity.EXTRA_ID, id)
             .putExtra(PartnerEditActivity.EXTRA_APP, if (id == null) packageName() else null)
@@ -1271,9 +1271,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         content.addView(hint(R.string.writing_story_money_help))
     }
 
-    private fun timeNow() = java.text.SimpleDateFormat("EEE HH:mm", Locale.getDefault()).format(java.util.Date())
+    internal fun timeNow() = java.text.SimpleDateFormat("EEE HH:mm", Locale.getDefault()).format(java.util.Date())
 
-    private fun editStory(kind: StoryEditActivity.Kind, index: Int = -1, person: String? = null, text: String? = null) {
+    internal fun editStory(kind: StoryEditActivity.Kind, index: Int = -1, person: String? = null, text: String? = null) {
         context.startActivity(Intent(context, StoryEditActivity::class.java)
             .putExtra(StoryEditActivity.EXTRA_SCENE, Story.sceneId(context, Scenes.load(context).active))
             .putExtra(StoryEditActivity.EXTRA_KIND, kind.name)
@@ -1284,9 +1284,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     /** a small title over a part of a tab */
-    private fun heading(titleId: Int) = headingText(context.getString(titleId))
+    internal fun heading(titleId: Int) = headingText(context.getString(titleId))
 
-    private fun headingText(title: String) {
+    internal fun headingText(title: String) {
         content.addView(TextView(context).apply {
             text = title
             setTextColor(ColorUtils.setAlphaComponent(textColor, 160))
@@ -1298,7 +1298,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         })
     }
 
-    private fun hint(textId: Int) = TextView(context).apply {
+    internal fun hint(textId: Int) = TextView(context).apply {
         setText(textId)
         setTextColor(ColorUtils.setAlphaComponent(textColor, 140))
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
@@ -1721,14 +1721,14 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     // ---------- views ----------
-    private fun section(titleId: Int, buttons: List<Pair<String, () -> Unit>>) {
+    internal fun section(titleId: Int, buttons: List<Pair<String, () -> Unit>>) {
         heading(titleId)
         val flow = FlowLayout(context)
         buttons.forEach { (label, action) -> flow.addView(chip(label, false) { action() }, flowParams()) }
         content.addView(flow)
     }
 
-    private fun message(text: String) = TextView(context).apply {
+    internal fun message(text: String) = TextView(context).apply {
         this.text = text
         gravity = Gravity.CENTER
         setTextColor(ColorUtils.setAlphaComponent(textColor, 200))
@@ -1736,18 +1736,18 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         setPadding(padding * 2, padding * 2, padding * 2, padding * 2)
     }
 
-    private fun rowParams() = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { setMargins(gap, gap, gap, gap) }
-    private fun flowParams() = ViewGroup.MarginLayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+    internal fun rowParams() = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { setMargins(gap, gap, gap, gap) }
+    internal fun flowParams() = ViewGroup.MarginLayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     private val chipHeight = (36 * density).toInt()
 
     /** a chip that can not be used now looks faded (and does nothing) */
-    private fun View.setEnabledLook(enabled: Boolean) {
+    internal fun View.setEnabledLook(enabled: Boolean) {
         isEnabled = enabled
         alpha = if (enabled) 1f else 0.4f
     }
 
     /** [wrap]: long text gets up to 3 lines, for lines to insert that should be read before */
-    private fun chip(label: String, selected: Boolean, big: Boolean = false, wrap: Boolean = false, onClick: () -> Unit) = TextView(context).apply {
+    internal fun chip(label: String, selected: Boolean, big: Boolean = false, wrap: Boolean = false, onClick: () -> Unit) = TextView(context).apply {
         text = label
         contentDescription = label
         maxLines = if (wrap) 3 else 1
@@ -1769,7 +1769,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         setOnClickListener { feedback(it); onClick() }
     }
 
-    private fun rounded(color: Int, radiusDp: Float, stroke: Int = 0): Drawable = GradientDrawable().apply {
+    internal fun rounded(color: Int, radiusDp: Float, stroke: Int = 0): Drawable = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
         cornerRadius = radiusDp * density
         setColor(color)
@@ -1800,11 +1800,11 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         setOnClickListener { feedback(it); onClick() }
     }
 
-    private fun feedback(view: View) = AudioAndHapticFeedbackManager.getInstance()
+    internal fun feedback(view: View) = AudioAndHapticFeedbackManager.getInstance()
         .performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, view, HapticEvent.KEY_PRESS)
 
     /** puts the children in rows, a new row when one is full */
-    private inner class FlowLayout(context: Context) : ViewGroup(context) {
+    internal inner class FlowLayout(context: Context) : ViewGroup(context) {
         init { setPadding(gap, 0, gap, 0) }
 
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
