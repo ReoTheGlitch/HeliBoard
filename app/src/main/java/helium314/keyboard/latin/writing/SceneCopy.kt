@@ -90,8 +90,3 @@ internal fun WritingToolsView.addWhatIfChips(row: LinearLayout, state: Scenes.St
         showStoryTop() // the name of the scene is there
     }, rowParams())
 }
-
-internal fun WritingToolsView.addWhatIfRow(state: Scenes.State) {
-    if (state.scene == null) return
-    addRow(LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }.also { addWhatIfChips(it, state) })
-}

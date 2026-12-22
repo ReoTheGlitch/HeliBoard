@@ -147,6 +147,14 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
             android:label="@string/writing_tab_story" android:windowSoftInputMode="adjustResize|stateAlwaysVisible"
             android:theme="@style/writingEditorTheme"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden" />
+        <activity android:name="helium314.keyboard.latin.writing.DiaryActivity" android:exported="false"
+            android:label="@string/writing_diary" android:windowSoftInputMode="adjustResize|stateHidden"
+            android:theme="@style/writingEditorTheme"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden" />
+        <activity android:name="helium314.keyboard.latin.writing.ChapterEditActivity" android:exported="false"
+            android:label="@string/writing_diary" android:windowSoftInputMode="adjustResize"
+            android:theme="@style/writingEditorTheme"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden" />
         <activity android:name="helium314.keyboard.latin.writing.WritingLockActivity" android:exported="false"
             android:label="@string/writing_lock_title" android:windowSoftInputMode="adjustResize|stateAlwaysVisible"
             android:excludeFromRecents="true" android:theme="@style/writingEditorTheme" />

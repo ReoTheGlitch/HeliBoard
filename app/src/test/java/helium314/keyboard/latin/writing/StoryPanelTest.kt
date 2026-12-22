@@ -13,6 +13,7 @@ import helium314.keyboard.ShadowInputMethodService
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.utils.prefs
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -113,6 +114,40 @@ class StoryPanelTest {
         idle()
         assertNotNull(panel.findText("👥 Rent ▾"))
         assertEquals(null, panel.findText("↩ Rent"))
+    }
+
+    @Test
+    fun chapters() {
+        Scenes.save(latinIME, Scenes.State(listOf(Scene("Rent", "Jake", listOf("Mia"))), 0, 0))
+        Story.change(latinIME) { SceneStory(recap = listOf("she let him in", "they kissed")) }
+        val panel = openPanel()
+        val field = EditText(latinIME)
+        val ic = field.onCreateInputConnection(EditorInfo())
+        panel.inputConnection = { ic }
+        panel.showTab(WritingToolsView.Tab.STORY)
+        fun settle() = repeat(3) { idle(); Diary.executor.submit {}.get(); idle() }
+        fun tap(label: String) { assertNotNull(panel.findText(label), "no $label in ${panel.allText()}").performClick(); settle() }
+        tap("📖 Save chapter")
+        val info = Diary.list(latinIME).single()
+        val opened = shadowOf(org.robolectric.RuntimeEnvironment.getApplication()).nextStartedActivity
+        assertEquals(ChapterEditActivity::class.java.name, opened.component?.className)
+        assertEquals(info.id, opened.getStringExtra(ChapterEditActivity.EXTRA_ID))
+        tap("📚 Diary")
+        tap("📖 Chapter 1 · " + chapterDate(info.date))
+        assertNotNull(panel.findText("she let him in\nthey kissed"))
+        tap("Insert")
+        assertEquals("she let him in\nthey kissed", field.text.toString().trim())
+        tap("← Back")
+        tap("← Back")
+        assertNotNull(panel.findText("📖 Save chapter"))
+        // locked while it loads: nothing is shown
+        panel.findText("📚 Diary")!!.performClick()
+        WritingLock.panic(latinIME.prefs())
+        panel.showTab(WritingToolsView.Tab.STORY)
+        settle()
+        assertEquals(null, panel.findText("RENT"))
+        assertEquals(null, panel.findText("🔍 All chapters"))
+        latinIME.prefs().edit().remove(WritingLock.PREF_PANIC).commit()
     }
 
     private fun openPanel(): WritingToolsView {

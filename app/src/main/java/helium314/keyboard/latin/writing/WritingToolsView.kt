@@ -1107,7 +1107,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         if (story == SceneStory()) addSceneBuilder()
         showStoryHeat(scene, story)
         showStoryRecap(scene, story)
-        addWhatIfRow(state)
+        addDiaryRow(state)
         showStoryTimeline(story)
         showStoryPeople(scene, story)
         showStorySecrets(story)
