@@ -210,6 +210,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         (counter.parent as? ViewGroup)?.removeView(counter)
         content.removeAllViews()
+        Scenes.load(context).scene?.id?.let { scenesUsed.add(it) }
+        if (tab != Tab.STORY) addWhereWereWeChip()
         when (tab) {
             Tab.EDIT -> showEdit()
             Tab.SOUNDS -> showSounds()
@@ -1083,6 +1085,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val scene = state.scene
         val story = Story.of(context, scene)
         addQuickSwitch()
+        addWhereWereWeBox()
         sceneRow(state)
         showStoryHeat(scene, story)
         showStoryRecap(scene, story)
@@ -1207,10 +1210,25 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
     }
 
+    /** the scenes shown since the panel was opened, see [WhereWereWe] */
+    private val scenesUsed = HashSet<String>()
+
+    /** the story tab from its top */
+    internal fun showStoryTop() {
+        showTab(Tab.STORY)
+        scroll.scrollTo(0, 0)
+        scroll.post { scroll.scrollTo(0, 0) }
+    }
+
     private fun closeStoryApp() {
-        StoryApps.onClose(context, storyApp ?: return)
-        QuickSwitch.onClose(context, storyApp)
+        storyApp?.let { app ->
+            StoryApps.onClose(context, app)
+            QuickSwitch.onClose(context, app)
+        }
         storyApp = null
+        // empty when it was locked or not open; the active scene may have got its id only now
+        if (scenesUsed.isNotEmpty()) WhereWereWe.setUsed(context, scenesUsed + listOfNotNull(Scenes.load(context).scene?.id))
+        scenesUsed.clear()
     }
 
     /** the price list, payments and debts; a price taps in a payment at once */
