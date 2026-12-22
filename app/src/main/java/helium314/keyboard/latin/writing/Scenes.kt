@@ -113,13 +113,23 @@ object Scenes {
 
     /**
      * The scenes of an editor ([mine], opened with [base]) and what else was saved in the meantime ([saved], e.g. a
-     * partner added in the panel while the editor was open): a scene that was not changed in the editor is taken as it is
-     * saved, and a new one is added. All scenes have an id.
+     * partner added in the panel while the editor was open): what was not changed in the editor is taken as it is saved,
+     * an added partner stays, and a new scene is added. All scenes have an id.
      */
     fun merge(base: List<Scene>, mine: List<Scene>, saved: List<Scene>): List<Scene> {
         val before = base.associateBy { it.id }
         val now = saved.associateBy { it.id }
-        val merged = mine.map { scene -> if (scene == before[scene.id]) now[scene.id] ?: scene else scene }
+        val merged = mine.map { scene ->
+            val old = before[scene.id]
+            val other = now[scene.id]
+            when {
+                old == null || other == null -> scene
+                scene == old -> other
+                else -> scene.copy(name = if (scene.name == old.name) other.name else scene.name, me = if (scene.me == old.me) other.me else scene.me,
+                    partners = if (scene.partners == old.partners) other.partners
+                        else (scene.partners + (other.partners - old.partners.toSet())).distinct().take(Scene.MAX_PARTNERS))
+            }
+        }
         val known = before.keys + mine.map { it.id }
         return merged + saved.filter { it.id !in known }
     }
