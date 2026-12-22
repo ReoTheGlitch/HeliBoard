@@ -39,6 +39,25 @@ class LimitsTest {
         check("no biting", "no biting", "bites your neck", "*bites her lip*|a bit later|just a bite to eat")
     }
 
+    @Test fun finePhrases() {
+        val mia = Partner(name = "Mia", limits = "no choking, no anal")
+        fun warned(text: String, vararg fine: String) = Limits.warnings(text, listOf(mia.copy(fine = fine.toList()))).map { it.phrase }
+        assertEquals(listOf("want to choke"), warned("I want to choke"))
+        assertEquals(listOf("choke him"), warned("I'll Choke  him for that"))
+        assertEquals(listOf("in your ass"), warned("a pain in your ass"))
+        assertEquals(emptyList(), warned("I'll choke him, choke him!", "choke him"))
+        assertEquals(listOf("choke you"), warned("choke him, choke you", "choke him"))
+        assertEquals(listOf("choke himself"), warned("choke himself", "choke him"))
+        // one word alone does not allow it in all texts
+        assertEquals(listOf("anal"), warned("Anal?"))
+        assertEquals(emptyList(), warned("Anal?", "anal"))
+        assertEquals(listOf("want anal"), warned("want anal", "anal"))
+        // odd ones, and only the warning knows them
+        assertEquals(listOf("choke him"), warned("choke him", "", " ", "(", "{a}"))
+        assertEquals(1, Limits.find("choke him", listOf(mia.copy(fine = listOf("choke him")))).size)
+        assertEquals(emptyList(), Limits.allowed(listOf("anal"), listOf(mia.copy(fine = listOf("anal")))))
+    }
+
     @Test fun textOfLimits() {
         assertEquals(listOf("no scat", "no watersports"), Limits.fromText("no scat or watersports").map { it.label })
         assertEquals(listOf("no anal", "no spitting"), Limits.fromText("Anal, spitting\nsoft only, always use a safeword, no pressure").map { it.label })

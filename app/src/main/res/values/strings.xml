@@ -2115,7 +2115,14 @@ New dictionary:
     <!-- writing tools: limit warning -->
     <!-- %1$s is the name of a partner, %2$s what she does not want, like "no anal" -->
     <string name="writing_limit_warning">⚠ %1$s: %2$s</string>
-    <string name="writing_limit_warning_spoken">Limit of %1$s: %2$s. Tap to hide.</string>
+    <string name="writing_limit_warning_spoken">Limit of %1$s: %2$s. Tap to hide or allow.</string>
+    <!-- after a tap on the warning; %s is what was typed, like "choke on" -->
+    <string name="writing_limit_fine">✓ Fine: “%s”</string>
+    <string name="writing_limit_fine_spoken">Don\'t warn about “%1$s” for %2$s any more</string>
+    <string name="writing_limit_fine_done">“%1$s” is fine with %2$s now. Her limit stays. Edit her in Partners to undo it.</string>
+    <string name="writing_limit_hide">Hide the warning</string>
+    <!-- when editing a partner, over the phrases -->
+    <string name="writing_partner_fine">No limit warning for (tap to warn again)</string>
     <string name="writing_settings_limit_warning">Limit warning</string>
     <string name="writing_settings_limit_warning_info">Shows a small ⚠ in the suggestion bar when you type something the partner of this app said no to (✗ or her limits in Partners)</string>
     <!-- writing tools: scene builder -->
