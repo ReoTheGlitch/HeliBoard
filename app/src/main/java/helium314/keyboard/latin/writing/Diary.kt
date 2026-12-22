@@ -147,7 +147,7 @@ object Diary {
 
     private fun without(story: SceneStory, what: Keep) = when (what) {
         // the price list is no money yet
-        Keep.MONEY -> story.copy(payments = emptyList(), debts = emptyList(), spent = 0.0)
+        Keep.MONEY -> story.copy(payments = emptyList(), debts = emptyList(), spent = 0.0, request = null)
         Keep.SECRETS -> story.copy(secrets = emptyList())
         Keep.CLOTHES -> story.copy(wearing = emptyMap())
         Keep.PLACES -> story.copy(places = emptyMap())

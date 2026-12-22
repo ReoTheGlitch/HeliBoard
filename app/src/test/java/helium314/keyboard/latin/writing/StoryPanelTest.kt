@@ -211,6 +211,53 @@ class StoryPanelTest {
     }
 
     @Test
+    fun clientRequests() {
+        val panel = openStory(SceneStory())
+        panel.tap("📩 Request")
+        assertNotNull(story.request)
+        assertEquals(null, panel.findText("📩 Request"))
+        // one that is agreed for later
+        Story.change(latinIME) { it.copy(request = ClientRequest(Client("Mike", notes = "a shy accountant"), "Mia", "have dinner with me", "dinner date", 150.0, 200.0, "Friday")) }
+        panel.showTab(WritingToolsView.Tab.STORY)
+        idle()
+        assertNotNull(panel.findText("📩 Mike, a shy accountant · dinner date · Friday · $150\n“have dinner with me”"), panel.allText())
+        assertNotNull(panel.findText("💰 Haggle"))
+        panel.scrollTo("✗ No")
+        screenshot(panel, "request")
+        panel.tap("✓ Yes · Friday · $150")
+        assertEquals(listOf(Plan("Friday", "Mike: dinner date, $150")), story.timeline)
+        assertEquals(emptyList(), story.payments)
+        panel.tap("+ Mike as client")
+        assertEquals(Client("Mike", service = "dinner date", amount = 150.0, notes = "a shy accountant"), story.clients.single())
+        assertEquals(null, panel.findText("+ Mike as client"))
+        panel.tap("↩ Undo 🕘 Friday")
+        assertEquals(emptyList(), story.timeline)
+        panel.tap("✗ No")
+        assertEquals(null, story.request)
+        panel.scrollTo("↩ Undo ✗ No")
+        screenshot(panel, "request-no")
+        panel.tap("↩ Undo ✗ No")
+        // he pays at once, he is offered only once
+        Story.change(latinIME) { it.copy(clients = emptyList(), request = it.request!!.copy(plan = "", said = "okay, {price}")) }
+        panel.showTab(WritingToolsView.Tab.STORY)
+        idle()
+        panel.tap("✓ Yes · $150")
+        assertEquals("Mike" to 150.0, story.payments.single().let { it.who to it.amount })
+        assertEquals(2, panel.allText().split("+ Mike as client").size)
+        panel.tap("↩ Undo +$150")
+        assertEquals(emptyList(), story.payments)
+        // haggle till he has said his last word or is gone
+        repeat(4) { panel.findText("💰 Haggle")?.performClick(); idle() }
+        assertEquals(null, panel.findText("💰 Haggle"))
+        story.request?.let { assertEquals(ClientRequests.ROUNDS, it.rounds) } ?: assertNotNull(panel.findText("📩 Request"))
+        // explicit ones are not shown where spicy is off
+        Story.change(latinIME) { it.copy(request = ClientRequest(Client("Mike"), "Mia", "suck my cock", "blowjob", 60.0, 90.0, heat = 3)) }
+        panel.spicyAllowed = { false }
+        panel.showTab(WritingToolsView.Tab.STORY)
+        assertEquals(1, panel.allText().split("suck my cock").size)
+    }
+
+    @Test
     fun consequences() {
         val panel = openStory(SceneStory(timeline = listOf(Plan("Friday", "dad comes home", dueWhen = DueWhen(1000)), Plan("", "client rings", dueWhen = DueWhen(events = 1))),
             debts = listOf(Debt("rent", 800.0, "Friday", dueWhen = DueWhen(1000)), Debt("phone", 40.0, dueWhen = DueWhen(events = 2)))))

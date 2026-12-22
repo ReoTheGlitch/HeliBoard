@@ -62,6 +62,8 @@ data class SceneStory(
     val thoughts: Map<String, String> = emptyMap(),
     /** what is offered stays teasing while the heat is low, see [SlowBurn] */
     val slowBurn: Boolean = false,
+    /** what a client asks for now and was not answered yet, see [ClientRequests] */
+    val request: ClientRequest? = null,
 )
 
 /**
@@ -135,6 +137,7 @@ object Story {
             turns = story.turns.map { name(it) },
             clients = story.clients.map { it.copy(name = name(it.name)) },
             thoughts = moved(story.thoughts) { hers, other -> hers.ifBlank { other } },
+            request = story.request?.let { it.copy(client = it.client.copy(name = name(it.client.name)), her = name(it.her)) },
         )
         // what a client paid stays his, also when his name is written otherwise there ("mike")
         return renamed.copy(payments = renamed.payments.zip(story.payments) { new, old ->
@@ -220,11 +223,16 @@ object Story {
         }))
         .put("turns", JSONArray(story.turns))
         .put("spent", story.spent)
-        .put("clients", JSONArray(story.clients.map {
-            JSONObject().put("name", it.name).put("likes", it.likes).put("service", it.service).put("amount", it.amount).put("notes", it.notes)
-        }))
+        .put("clients", JSONArray(story.clients.map { clientJson(it) }))
         .put("thoughts", JSONObject(story.thoughts as Map<*, *>))
         .put("slowBurn", story.slowBurn)
+        .put("request", story.request?.let {
+            JSONObject().put("client", clientJson(it.client)).put("her", it.her).put("ask", it.ask).put("service", it.service).put("price", it.price)
+                .put("most", it.most).put("plan", it.plan).put("heat", it.heat).put("said", it.said).put("rounds", it.rounds)
+        })
+
+    private fun clientJson(client: Client) = JSONObject().put("name", client.name).put("likes", client.likes)
+        .put("service", client.service).put("amount", client.amount).put("notes", client.notes)
 
     /** null is left out of the file */
     private fun dueWhenJson(due: DueWhen?): JSONObject? =
@@ -250,12 +258,22 @@ object Story {
             timeline = objects(o, "timeline") { Plan(text(it, "time"), text(it, "text"), it.optBoolean("done"), dueWhen(it)) },
             turns = strings(o, "turns"),
             spent = number(o, "spent").coerceAtLeast(0.0),
-            clients = objects(o, "clients") {
-                Client(text(it, "name"), text(it, "likes"), text(it, "service"), number(it, "amount").coerceAtLeast(0.0), text(it, "notes"))
-            },
+            clients = objects(o, "clients") { client(it) },
             thoughts = map(o, "thoughts") { t, name -> text(t, name) },
             slowBurn = o.optBoolean("slowBurn"),
+            request = request(o),
         )
+
+        private fun client(o: JSONObject) =
+            Client(text(o, "name"), text(o, "likes"), text(o, "service"), number(o, "amount").coerceAtLeast(0.0), text(o, "notes"))
+
+        private fun request(o: JSONObject): ClientRequest? {
+            if (o.isNull("request")) return null
+            val request = o.optJSONObject("request")
+            val client = request?.optJSONObject("client") ?: return null.also { broken() }
+            return ClientRequest(client(client), text(request, "her"), text(request, "ask"), text(request, "service"), number(request, "price").coerceAtLeast(0.0),
+                number(request, "most"), text(request, "plan"), request.optInt("heat"), text(request, "said"), request.optInt("rounds").coerceAtLeast(0))
+        }
 
         private fun dueWhen(o: JSONObject): DueWhen? {
             if (o.isNull("dueWhen")) return null

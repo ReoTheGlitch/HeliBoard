@@ -1237,6 +1237,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     /** the scene and the payment of the client tapped last, to undo it, see [showStoryClients] */
     internal var clientPaid: Pair<String, Payment>? = null
+    /** what was answered last to a client, see [showClientRequest] */
+    internal var requestAnswer: RequestAnswer? = null
 
     /** goes back to the scene last used in this app, see [StoryApps] */
     private fun openStoryApp() {
@@ -1265,6 +1267,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         storyApp = null
         clientPaid = null
+        requestAnswer = null
         // empty when it was locked or not open; the active scene may have got its id only now
         if (scenesUsed.isNotEmpty()) WhereWereWe.setUsed(context, scenesUsed + listOfNotNull(Scenes.load(context).scene?.id))
         scenesUsed.clear()
