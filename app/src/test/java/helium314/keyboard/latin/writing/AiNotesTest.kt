@@ -54,6 +54,22 @@ class AiNotesTest {
         assertEquals(1000, AiNotes.room(1000, "", AiNotes()))
     }
 
+    /** the name of a partner who is in no scene reaches the prompt too */
+    @Test
+    fun nameWithAnAge() {
+        fun found(name: String): Boolean {
+            val mia = Partner(id = "m", name = name, apps = listOf("app"), style = setOf(WriteStyle.SHORT))
+            Partners.save(context, mia)
+            Scenes.save(context, Scenes.State(listOf(Scene("Rent", "Jake", emptyList(), "r")), 0, 0))
+            QuickSwitch.switchTo(context, "app", mia)
+            val notes = AiNotes.of(context, Scenes.load(context), "app", true)
+            assertTrue("to $name, " in notes.text, notes.text)
+            return notes.involvesMinors
+        }
+        assertTrue(found("Mia 16"))
+        assertFalse(found("Mia 26"))
+    }
+
     @Test
     fun howTheUserWritesToHer() {
         val short = PartnerStyle.toggle(PartnerStyle.toggle(emptySet(), WriteStyle.SHORT), WriteStyle.DIRTY)

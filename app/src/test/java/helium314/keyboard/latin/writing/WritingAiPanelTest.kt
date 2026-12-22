@@ -218,6 +218,19 @@ class WritingAiPanelTest {
         assertTrue("sixteen" !in panel.allText(), panel.allText())
         tap("Discard")
         assertTrue(panel.findText("be bad") == null)
+
+        // ideas are for the partner they were asked for
+        type("")
+        tap("💡 " + activity.getString(helium314.keyboard.latin.R.string.writing_ai_ideas))
+        waitFor("*She pulls him close.*")
+        panel.showTab(WritingToolsView.Tab.STORY)
+        panel.showTab(WritingToolsView.Tab.AI)
+        idle()
+        assertNotNull(panel.findText("*She pulls him close.*"))
+        Scenes.save(activity, rent.copy(focus = 1))
+        panel.showTab(WritingToolsView.Tab.AI)
+        idle()
+        assertTrue(panel.findText("*She pulls him close.*") == null, panel.allText())
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()

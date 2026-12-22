@@ -1552,7 +1552,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val voices = if (LlmPrompts.usesVoices(action)) HerVoice.forAi(scene, Cards.load(context), sceneState.focus, spicyAllowed() && !notes.teasing) else ""
         // the whole text, the paragraph may not say how old someone in it is
         val around = inputConnection()?.let { "${it.getTextBeforeCursor(GUARD_CHARS, 0) ?: ""}${it.getTextAfterCursor(GUARD_CHARS, 0) ?: ""}" }.orEmpty()
-        if (LlmPrompts.involvesMinors(voices) || LlmPrompts.usesVoices(action) && LlmPrompts.involvesMinors(notes.text) || AdultsOnly.sceneSaysUnderage(scene, Cards.load(context), Story.of(context, scene), around)) {
+        if (LlmPrompts.involvesMinors(voices) || LlmPrompts.usesVoices(action) && notes.involvesMinors || AdultsOnly.sceneSaysUnderage(scene, Cards.load(context), Story.of(context, scene), around)) {
             toast(context.getString(R.string.writing_ai_adults_only))
             return
         }
@@ -1636,7 +1636,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     // ---------- AI ideas ----------
     /** 3 next lines the model is asked for, or replies to a message ([reply]), tapped to put in */
-    internal class IdeasRun(val kind: IdeaKind?, val reply: ReplyIdeas.Message? = null) {
+    internal class IdeasRun(val kind: IdeaKind?, val reply: ReplyIdeas.Message? = null, val her: Pair<String?, String?>? = null) {
         @Volatile var cancelled = false
         var running = true
         var loading = false
@@ -1666,6 +1666,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     private fun showIdeas() {
         val run = ideasRun ?: return
+        // ideas for another scene or partner
+        if (run.kind != null && run.her != ideasFor(Scenes.load(context))) return clearIdeas(run)
         content.addView(TextView(context).apply {
             text = when {
                 run.loading -> context.getString(R.string.writing_ai_loading)
@@ -1694,6 +1696,14 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         content.addView(flow)
     }
 
+    /** the scene and the partner that ideas are for */
+    private fun ideasFor(state: Scenes.State) = state.scene?.name to state.scene?.partners?.getOrNull(state.focus)
+
+    private fun clearIdeas(run: IdeasRun) {
+        if (run.running) cancelIdeas()
+        ideasRun = null
+    }
+
     /** asks the model for ideas, with the scene, its cards and the text before the cursor */
     private fun startIdeas(kind: IdeaKind) {
         val before = inputConnection()?.getTextBeforeCursor(AiIdeas.TEXT_BUDGET * 2, 0)?.toString().orEmpty()
@@ -1704,13 +1714,13 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val voices = HerVoice.forAi(scene, allCards, sceneState.focus, spicyAllowed() && !notes.teasing)
         val cards = AiIdeas.cardsText(scene, allCards, sceneState.focus, AiNotes.room(AiIdeas.CARDS_BUDGET, voices, notes))
         val around = inputConnection()?.getTextBeforeCursor(GUARD_CHARS, 0)?.toString().orEmpty()
-        if (listOf(before, cards, voices, notes.text).any { LlmPrompts.involvesMinors(it) } ||
+        if (listOf(before, cards, voices).any { LlmPrompts.involvesMinors(it) } || notes.involvesMinors ||
             AdultsOnly.sceneSaysUnderage(scene, allCards, Story.of(context, scene), around)) {
             toast(context.getString(R.string.writing_ai_adults_only))
             return
         }
         reply = null
-        askIdeas(IdeasRun(kind), AiIdeas.build(kind, before, scene, cards, voices, notes)) { AiIdeas.parse(it).map { line -> notes.styled(line, locale()) } }
+        askIdeas(IdeasRun(kind, her = ideasFor(sceneState)), AiIdeas.build(kind, before, scene, cards, voices, notes)) { AiIdeas.parse(it).map { line -> notes.styled(line, locale()) } }
     }
 
     /** gives [prompt] to the model and shows what [parse] finds in its reply */

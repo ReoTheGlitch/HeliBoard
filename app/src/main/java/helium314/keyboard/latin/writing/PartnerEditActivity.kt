@@ -250,6 +250,7 @@ class PartnerEditActivity : Activity() {
         if (!WritingFiles.saved { Partners.save(this, partner) }) return false
         base = partner
         isNew = false
+        intent.putExtra(EXTRA_ID, partner.id) // after the PIN she opens again, not another new one
         Names.learn(this, listOf(partner.name))
         return true
     }

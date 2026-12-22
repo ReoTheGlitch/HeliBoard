@@ -74,6 +74,20 @@ class SlowBurnTest {
         assertEquals(1, now().shown(lists)[0].entries.size)
     }
 
+    /** a favourite that is in no list any more still comes with its heat */
+    @Test
+    fun favouriteOfARemovedLine() {
+        val all = WritingLists.parse(WritingLists.defaults(context))
+        val rough = all.first { it.name == "Rough" }.entries.first { line -> all.count { line in it.entries } == 1 }
+        WritingLists.save(context, "## Mine [nsfw]\ncock\n")
+        heat(3)
+        assertFalse(now().showsCombo(rough))
+        heat(4)
+        assertTrue(now().showsCombo(rough))
+        heat(5)
+        assertTrue(now().showsCombo(rough))
+    }
+
     @Test
     fun beatsAndAi() {
         fun beats() = BeatSuggestions.beats(context, null)

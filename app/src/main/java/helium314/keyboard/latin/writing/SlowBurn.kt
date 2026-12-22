@@ -86,7 +86,11 @@ object SlowBurn {
                 ?.takeIf { it <= Story.MAX_HEAT }
 
         /** whether [line], used before and in no list that is shown (a combo of lines), can be shown */
-        fun showsCombo(line: String) = lifted || heats.values.none { it.containsKey(line) } && (heat >= OPEN || !isExplicit(line))
+        fun showsCombo(line: String): Boolean {
+            // a line of the app that is in no list of the user any more
+            val own = heats.values.mapNotNull { it[line] }.minOrNull()
+            return lifted || if (own != null) own <= heat else heat >= OPEN || !isExplicit(line)
+        }
     }
 
     /** null when it is off for the active scene */

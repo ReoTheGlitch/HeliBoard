@@ -27,6 +27,15 @@ class LimitsTest {
         check("no rough sex", "no rough sex", "fuck you rough|pounding you", "I had a rough day|rough idea")
         check("no facials", "no facials", "cum all over your pretty face", "nice facial hair|smile on your face|come see my face")
         check("no bondage", "no bondage", "I tie you to the bed|tied up and waiting", "tied up at work|nice tie")
+        check("no hair pulling", "no hair pulling", "pulls your hair|I grab her by the hair", "she pulls her hair up|she pulls her hair back into a bun")
+        check("no fingering", "no fingering", "I finger you slowly|two fingers inside her", "she runs her fingers through his hair|I cut my finger")
+        check("no oral", "no oral", "a slow blowjob|oral all night", "my oral exam is tomorrow")
+        check("no group", "no group", "the three of us in one bed|a threesome", "four of us went to dinner|all three of us are coming")
+        check("no sharing", "no sharing", "I want to watch other men fuck you", "the other guys at work")
+        check("no photos", "no photos", "send me a pic|send me some nudes", "can you send me a pic of the menu|take a photo of the receipt")
+        check("no bondage", "no bondage", "tie her up", "I tie her shoes")
+        check("no cheating", "no cheating", "I'm cheating on him", "cheating on my diet")
+        check("no public", "no public", "fuck me in public", "I hate being sick in public transport")
         check("no biting", "no biting", "bites your neck", "*bites her lip*|a bit later|just a bite to eat")
     }
 
@@ -43,6 +52,11 @@ class LimitsTest {
         assertEquals(listOf("no choking"), found("let me choke you", "no choking", "being choked"))
         assertEquals(listOf("no wax play"), found("some wax play tonight", "", "wax play"))
         assertEquals(emptyList(), found("wax on the car", "", "wax play"))
+        // the words of a longer kink that are said about other things
+        assertEquals(emptyList(), found("the master bedroom is ready, my queen", "", "sir / master", "queening"))
+        assertEquals(listOf("no sir / master"), found("yes, master", "", "sir / master"))
+        assertEquals(emptyList(), found("the collar of your shirt is dirty", "", "being collared"))
+        assertEquals(listOf("no being collared"), found("I put the collar on you", "", "being collared"))
         assertEquals(listOf("no edging"), found("I'll edge you for hours", "", "edging"))
         assertEquals(emptyList(), found("I'm on the train watching the sea", "", "train", "watching"))
         // maybe and yes are no limits

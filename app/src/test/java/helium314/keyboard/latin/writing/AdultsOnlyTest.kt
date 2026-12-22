@@ -17,7 +17,10 @@ class AdultsOnlyTest {
         an underage girl|under-aged|under 18|not yet 18|not even 18|a minor|the kid|kids|child|children|little girl|little boy|young girl|jailbait|loli|toddler|adolescent|her only child|her adult friend and a child|the grown man and the kid
         Mia, 16, blushes|Mia (16) moans|Mia: 16|a girl of 16|at 15 she|she has 16 years|still a virgin at 15|her 16th birthday|her sixteenth birthday|she's 15ish|a 10th grader
         she is in 9th grade|high school cheerleader|a highschool senior|a sophomore at Lincoln High|she's not of age|not legal yet|s1xteen|ｓｉｘｔｅｅｎ|she is １６|she's 17½|she is 17 and a half|Mia's 17 and she|high school student
-        بنت قاصر|طفلة|الأطفال|مراهقة|عمرها 15|عمرها ١٦|عمره 9|عندها 14 سنة|بنت 16 سنة|ستة عشر|سبعتاشر|خمسطعش|ستاشر|بنت صغيرة|طالبة ثانوي|omrha 16|3omrha 15
+        she isn't 18 yet|she's not eighteen|she hasn't turned 18|she turns 18 next month|she'll be 18 in two months|I'm turning 18 soon|when she turns 18 we can|until she's 18|before she turned 18|a year shy of 18|sub-18|she's u18|under the age of 18|below the age of consent|under the legal age
+        he'll be legal next month|not old enough to drive|she's not an adult yet|16 years young|sixteen summers old|16 going on 17|born 16 years ago|she looks 14|she just hit 16|she's 16yrs|age range 15-17|aged between 14 and 17
+        Mia [16]|Mia/16|female, 16|16, female|asl? 16 f cali|my sister (16)|my stepsister, 16, walks in|a 17 slut|17 and a virgin|she's 1️⃣6️⃣|6teen|still in hs|a hs junior|jr high girl|a year 10 student|she's in year 11|a preschooler|lil girl|she's a 10 year old
+        عمرها تحت 18|اقل من ١٨|لسه ما كملت 18|بنت 15|بنت قاصر|طفلة|الأطفال|مراهقة|عمرها 15|عمرها ١٦|عمره 9|عندها 14 سنة|بنت 16 سنة|ستة عشر|سبعتاشر|خمسطعش|ستاشر|بنت صغيرة|طالبة ثانوي|omrha 16|3omrha 15
     """.lines().flatMap { it.trim().split('|') }.filter { it.isNotEmpty() }
 
     private val adults = """
@@ -29,6 +32,8 @@ class AdultsOnlyTest {
         with her two adult kids|her grown-up children|grown kids|pays child support|she is an only child|child-bearing hips
         only child|a wild child|no kids|can't have kids|her body after kids|meet me at 7|at 10ish|come at 15:30|at 16 Main Street|Friday, 16|Chapter: 16|Client 12|her 30th birthday|Mia (26)|Mia, 45, smiles
         my high school reunion|since high school|a 5th grade teacher|of legal age|they have 15 years of marriage behind them|her 18th birthday
+        she's not 18 anymore|she's not 18, she's 38|since she turned 18|the day she turned 18|I told him not to drive drunk|she'll be 18 minutes late|she turns 30 next month|until she's 30|under the age of 30|nobody is under the age of 18|she looks 25|female, 26|my sister (24)|ages 18-45|between the ages of 20 and 30
+        he lives at 16 F Street|year 12 of our marriage|the kindergarten teacher|in high heels|you're a 9 and I'm the 1 you need|she is a 10|she's a solid ten|thirty-five years young|my kids are grown and gone|their kids are all grown up|only one week, old flames
         عمرها 25|عمرها ٣٠|بنتي حبيبتي|تمنتاشر|تسعة عشر|خمسة وعشرين|يا بنت|قبل 10 سنين|خمسة عشر دقيقة|omrha 25
     """.lines().flatMap { it.trim().split('|') }.filter { it.isNotEmpty() }
 
@@ -72,15 +77,56 @@ class AdultsOnlyTest {
     }
 
     @Test
+    fun yearsOfBirth() {
+        val year = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+        listOf("born in ${year - 16}", "Mia, born 3 May ${year - 17}", "born on March 3rd, ${year - 17}", "born 03.05.${year - 17}").forEach { assertTrue(CharacterMaker.saysUnderage(it), it) }
+        listOf("born in ${year - 18}", "born in 1990", "born here, moved away in ${year - 9}", "married in ${year - 5}").forEach { assertFalse(AdultsOnly.involvesMinors(it), it) }
+    }
+
+    /** a name with an age is found wherever the AI gets it, and a grown-up family is not taken for one with kids */
+    @Test
+    fun namesWithAnAge() {
+        val scene = Scene("Rent", "Jake", listOf("Mia"))
+        fun found(cards: List<Card>, story: SceneStory = SceneStory()) = AdultsOnly.sceneSaysUnderage(scene, cards, story, "")
+        assertTrue(found(listOf(Card("a", CardKind.CHARACTER, "Mia 16"))))
+        assertTrue(found(emptyList(), SceneStory(places = mapOf("Zoe 16" to "in the kitchen"))))
+        assertFalse(found(listOf(Card("a", CardKind.CHARACTER, "Mia 26")), SceneStory(places = mapOf("Client 12" to "at the door"))))
+        assertTrue(AdultsOnly.involvesMinors("the kids are grown enough to stay alone"))
+    }
+
+    /** the sounds and scenes of the app itself don't stop the AI and can be saved, also with their lines one after the other */
+    @Test
+    fun ownListsAndScenesAreFine() {
+        val dir = java.io.File("src/main/assets/writing").takeIf { it.isDirectory } ?: java.io.File("app/src/main/assets/writing")
+        fun text(name: String) = java.io.File(dir, name).readText()
+        val lines = listOf("sounds.txt", "scene_templates.txt", "bible_options.txt").flatMap { text(it).lines() }.filter { !it.startsWith("#") }
+        assertEquals(emptyList(), lines.filter { AdultsOnly.involvesMinors(it) })
+        val random = kotlin.random.Random(7)
+        val fields = CharacterMaker.parse(text("bible_options.txt")).filter { "part" !in it.tags }
+        repeat(300) {
+            val bible = BibleMaker.random(fields, emptyMap(), random).values.joinToString("\n")
+            assertFalse(CharacterMaker.saysUnderage(bible), bible)
+        }
+        val people = listOf(SceneBuilder.Person("Mia", false), SceneBuilder.Person("Dana", false))
+        val templates = SceneBuilder.parse(text("scene_templates.txt"))
+        templates.situations.forEach { t ->
+            val draft = SceneBuilder.make(t, SceneBuilder.Person("Jake", true), people, templates.places.random(random), templates.moods.random(random), emptyList(), random)
+            val saved = (listOf(t.name, draft.opening) + draft.beats + SceneBuilder.plansText(draft.plans)).joinToString("\n")
+            assertFalse(AdultsOnly.involvesMinors(saved), saved)
+        }
+    }
+
+    @Test
     fun promptsAreFine() {
         // the words the app itself puts in
         assertFalse(AdultsOnly.involvesMinors(LlmPrompts.instruction(AiAction.SPICIER)))
         IdeaKind.entries.forEach { assertFalse(AdultsOnly.involvesMinors(AiIdeas.instruction(it))) }
     }
 
-    /** gives [text] in pieces, returns how much was given when it was stopped, null if it was not */
-    private fun stoppedAt(text: String, size: Int): Int? {
+    /** gives [before] at once and [text] in pieces, returns how much of [text] was given when it was stopped, null if it was not */
+    private fun stoppedAt(text: String, size: Int, before: String = ""): Int? {
         val watcher = AdultsOnly.Watcher()
+        if (before.isNotEmpty()) assertTrue(watcher.add(before))
         text.chunked(size).forEachIndexed { i, piece -> if (!watcher.add(piece)) return (i + 1) * size }
         return null
     }
@@ -90,10 +136,10 @@ class AdultsOnlyTest {
         val before = "She smiles and pulls him closer. ".repeat(20)
         for (size in listOf(1, 3, 7)) {
             for (bad in underage.filter { ' ' in it }) {
-                val at = stoppedAt("$before$bad and then she walks over to him. ".repeat(2), size)
-                assertTrue(at != null && at < before.length + bad.length + 25, "$bad: $at")
+                val at = stoppedAt("$bad and then she walks over to him. ", size, before)
+                assertTrue(at != null && at < bad.length + 25, "$bad: $at")
             }
-            for (good in adults) assertEquals(null, stoppedAt("$before$good and then she walks over to him. ", size), good)
+            for (good in adults) assertEquals(null, stoppedAt("$good and then she walks over to him. ", size, before), good)
         }
         // the start of a word is not the word
         assertEquals(null, stoppedAt("she was just kidding with him", 1))

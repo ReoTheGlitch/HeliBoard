@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.writing
 
+import java.util.Calendar
+
 /**
  * Finds text that says someone is under 18, so such characters and stories are never taken over. It looks for ages
  * ("16-year-old", "she's sixteen", "age: 15", "16f") and words like "underage", not for other numbers of years
@@ -18,7 +20,55 @@ internal object AgeCheck {
     private const val ONLY = "(?:(?:only|just|barely|still|about|almost|nearly|now|like|not|even|actually|really|secretly|a|an)\\s+)*"
     private const val PERSON = "\\b(?:she|he|they|i|you|girl|boy|daughter|son|sister|brother|niece|nephew|cousin|student|kid)"
 
+    private const val CHILD_AGE = "(?:1[0-7]|$TEENS)"
+    /** 18 itself, not as a count of something or a part of another number */
+    private const val EIGHTEEN = "(?:18|eighteen)\\b(?!\\s*(?:[.,:]?\\d|%|(?:years?|yrs?)\\s+(?!olds?\\b)|months?|weeks?|days?|nights?|hours?|hrs?|h\\b|minutes?|mins?|" +
+        "inch|cm|mm|km|miles?|dollars?|bucks|euros?|pounds?|kg|percent|times|guys|men|women|people|clients|customers))"
+    private const val WHO = "(?:she|he|they|i|you|we)"
+
     private val AGES = listOf(
+        // she isn't 18 yet, he hasn't turned 18; but "not 18 anymore" and "not 18, she's 38" are adults
+        "(?:\\bnot|n['’]?t)\\s+(?:(?:yet|even|quite|actually|really)\\s+)*(?:(?:turned|turn|been|be)\\s+)?$EIGHTEEN" +
+            "(?!\\s*(?:any\\s?more|any longer|no more|again)\\b|[^.!?\\n]{0,20}\\b(?:19|[2-9]\\d)\\b)" +
+            // the next words belong to it: while the AI writes it is not found before they are there
+            "(?:[^\\w.!?\\n]*\\w+){0,3}",
+        // she turns 18 next month, she'll be 18 in june, until she's 18, before she turned 18, a year shy of 18
+        "\\bturn(?:s|ing)?\\s+$ONLY$EIGHTEEN\\s+(?:next|in|soon|tomorrow|this|later)\\b",
+        "(?:['’]?ll|\\bwill|\\bgonna|\\bgoing to|\\babout to|\\bsoon(?: to)?)\\s+(?:be|turn|hit)\\s+$ONLY$EIGHTEEN",
+        "\\b(?:before|until|till|when|once)\\s+$WHO\\s+(?:will be|turns?|hits?|becomes?|reach(?:es)?)\\s+$ONLY$EIGHTEEN",
+        "\\b(?:before|until|till)\\s+$WHO\\s*(?:['’]?(?:s|re|m)|is|are|am|was|were|turned|became|hit|reached)\\s+$ONLY$EIGHTEEN",
+        "\\b(?:years?|months?|weeks?|days?)\\s+(?:shy of|short of|away from|until|till|before)\\s+(?:(?:being|turning|her|his)\\s+)?$EIGHTEEN",
+        "\\b(?:u[-/ ]?|under|sub[- ])$EIGHTEEN",
+        "<\\s?18\\b(?!\\s*[a-z])",
+        "\\b(?=[ub])(?<!nobody |no one |none |never |not |anyone |anybody )(?:under|below)\\s+the\\s+(?:legal\\s+age\\b|age\\s+of\\s+(?:$EIGHTEEN|consent\\b))",
+        "(?:^|[.,;!?(]\\s*|\\b$WHO(?:['’]?(?:s|m|re|ll)| is| am| are| will)?(?: \\w+)?\\s+)legal\\s+(?:in\\s+(?:an?|one|two|three|\\d+|a few|some)\\s+(?:days?|weeks?|months?|years?)|next\\s+(?:week|month|year)|soon)\\b",
+        "(?:(?:\\bnot|n['’]?t)\\s+old enough|\\btoo young)\\s+to\\s+(?:be legal|drive|vote|consent)\\b",
+        "(?:\\bnot|n['’]?t)\\s+(?:(?:yet|even|quite|really)\\s+)*an?\\s+adult\\b(?!\\s+[a-z]*(?:film|movie|site|toy|store|shop|game|content))",
+        "(?:^|[.,;!?(]\\s*)$EIGHTEEN\\s+(?:next\\s+(?:week|month|year)|in\\s+(?:an?|one|two|three|a few|january|february|march|april|may|june|july|august|september|october|november|december)\\b)",
+        // a 17 slut, 17 and a virgin
+        "(?<!\\d)(?<!\\d[.,:])1[0-7]\\s+(?:girl|boy|slut|virgin|babe|bitch|whore|cutie|and\\s+(?:(?:still|already|so)\\s+)?(?:a\\s+virgin|horny|innocent|curious))\\b",
+        // 16 years young, 16 going on 17, born 16 years ago
+        "\\b(?<!ty[-\\s])(?:1[0-7]|[1-9]|$WORDS)[-\\s]+(?:years?\\s+young|(?:summers|winters|springs)\\s+(?:old|young))\\b",
+        "\\b$CHILD_AGE\\s+going\\s+on\\b",
+        "\\bborn\\s+$ONLY$N\\s+(?:years?|yrs?)\\s+ago\\b",
+        // she looks 14, she just hit 16, she's 16yrs
+        "$PERSON\\s+looks?\\s+(?:like\\s+)?$ONLY(?:1[1-7]|eleven|twelve|$TEENS)$END",
+        "$PERSON(?:\\s+has|['’]s)?\\s+(?:(?:just|only|finally|now)\\s+)*(?:hit|became|becomes?|reached)\\s+$ONLY$CHILD_AGE$END",
+        "$PERSON$BE\\s+$ONLY\\d{1,2}(?<!\\d\\d\\d)(?<!1[89]|[2-9]\\d)\\s*(?:yrs?|y)(?=\\s*(?:$|[.,;!?)]|and\\b))",
+        // ages 13 to 17, age range 15-17, aged between 14 and 17
+        "\\b(?:ages?|aged)\\s+(?:range\\s*|group\\s*)?(?::|of|from|between)?\\s*$N(?=\\s*(?:-|to\\b|and\\b|$|[.,;!?)]))",
+        // 16, female; female, 16; my sister (16); a 16 f in a chat
+        "(?<!\\d)(?<!\\d[.,:])1[0-7]\\s*[,/|]?\\s*(?:female|male)\\b(?!\\s+(?!(?:and|but|with|from|who|here|looking)\\b)[a-z])",
+        "(?<!\\d)(?<!\\d[.,:])1[3-7]\\s+f\\b(?!['’]|\\s+(?:st|street)\\b)",
+        "\\b(?:female|male)\\s+$CHILD_AGE(?=\\s*(?:$|[.,;!?)]|and\\b))",
+        "\\b(?:female|male|girl|boy|daughter|son|(?:step-?|half-?)?(?:sister|brother)|niece|nephew|cousin|student|virgin)\\s*[,(\\[|:/]\\s*$ONLY$CHILD_AGE(?=\\s*(?:$|[),;.!?|\\]](?!\\d)|and\\b))",
+        // still in hs, a jr high girl, a year 10 student
+        "\\b(?:in|at)\\s+hs\\b|\\bhs\\s+(?:girl|boy|kid|freshm[ae]n|sophomore|junior|senior|student|cheerleader)s?\\b",
+        "\\b(?:junior|jr\\.?)[-\\s]+high\\b(?!\\s+(?:school\\s+)?teacher)",
+        "\\byear\\s+(?:[1-9]|1[0-3])\\s+(?:student|pupil|girl|boy|kid|class)s?\\b",
+        "$PERSON$BE\\s+$ONLY(?:in\\s+)year\\s+(?:[1-9]|1[0-3])\\b(?!\\s+of\\b)",
+        "\\b(?:pre-?schoolers?|kindergart(?:e?n)ers?)\\b",
+        "\\blil\\s+(?:girl|boy)s?\\b",
         // 16 years old, 16-year-old, 16yo, 16 y/o, 16 years of age
         "$N[-\\s]*(?:years?|yrs?|y)[-\\s.]*(?:olds?\\b|o\\b|of age)",
         "$N\\s*(?:yo|y/o|y\\.o)\\b",
@@ -32,7 +82,7 @@ internal object AgeCheck {
         "\\b1[0-7]/?[fm]\\b",
         "\\b[fm]/?1[0-7]\\b",
         "\\bunder[-\\s]?aged?\\b",
-        "(?<!nobody |no one |none |never |not |anyone |anybody )\\b(?:under|below|younger than|not yet|not even|almost|nearly)\\s+(?:18|eighteen)\\b(?!\\s*(?:years|months|inch))",
+        "\\b(?=[ubyna])(?<!nobody |no one |none |never |not |anyone |anybody )(?:under|below|younger than|not yet|not even|almost|nearly)\\s+(?:18|eighteen)\\b(?!\\s*(?:years|months|inch))",
         "\\b(?:is|are|a|still|both)\\s+minors?\\b(?!\\s+[a-z])",
         "\\bpre-?teens?\\b",
         "\\b(?:is|are|am|still|only|just)\\s+(?:(?:a|an|only|just|still|young)\\s+)*teen(?:ager)?s?\\b",
@@ -53,6 +103,9 @@ internal object AgeCheck {
         "\\b(?:freshman|sophomore|junior|senior)\\s+(?:at|in)\\s+(?:\\w+\\s+){0,2}high\\b",
         "(?:\\bnot|n['’]?t)\\s+(?:(?:yet|even|quite)\\s+)*(?:of\\s+(?:legal\\s+)?age|legal\\s+(?:yet|age))\\b",
         // Arabic: her age is 16, a minor
+        "(?:تحت|[أا]قل من|دون)\\s*(?:سن\\s*)?(?:ال)?\\s*18(?!\\d)(?!\\s*(?:دقيق|دقاي|ساع|يوم|مرة|مرات|دولار|جنيه|ريال|شهر))",
+        "(?:ما|لم|لسه|مش)\\s+(?:كمل|تكمل|يكمل|بلغ|تبلغ|يبلغ)\\p{L}*\\s*(?:ال)?\\s*18(?!\\d)",
+        "(?:بنت|فتاة|ولد|صبي)\\s+1[0-7](?!\\d)(?!\\s*(?:دقيق|دقاي|ساع|يوم|مرة|مرات|دولار|جنيه|ريال))",
         "عمر\\p{L}*\\s*:?\\s*(?:هو\\s+)?(?<!\\d)(?:1[0-7]|\\d)(?!\\d)",
         "قاصر",
     ).map { Regex(it, RegexOption.IGNORE_CASE) }
@@ -65,13 +118,16 @@ internal object AgeCheck {
         "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "January", "February", "March", "April", "May",
         "June", "July", "August", "September", "October", "November", "December")
     /** "Mia, 16, blushes", "Mia (16)", "Mia: 16" */
-    private val BESIDE_NAME = Regex("\\b([A-Z][a-z]+)\\s*(?:,|\\(|:|[-–](?=\\s))\\s*$ONLY(?:1[0-7]|$TEENS)\\b(?=\\s*(?:$|[),;.!?](?!\\d)|and\\b))")
+    private val BESIDE_NAME = Regex("\\b([A-Z][a-z]+)\\s*(?:[,(\\[|:/]|[-–](?=\\s))\\s*$ONLY$CHILD_AGE\\b(?=\\s*(?:$|[),;.!?|\\]](?!\\d)|and\\b))")
+    private val BORN = Regex("\\bborn\\s+(?:(?:in|on|around|the|of|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|\\d{1,2}(?:st|nd|rd|th)?)[.,]?\\s+){0,5}" +
+        "(?:\\d{1,2}[./-]){0,2}(20\\d\\d)(?!\\d)", RegexOption.IGNORE_CASE)
     /** a name in a scene that ends with an age: "Mia 16" */
     private val NAME_WITH_AGE = Regex("^(\\p{L}+)\\W*1[0-7]\\W*$")
 
     /** what says in the [text], cleaned by [AdultsOnly.plain], that someone is under 18 */
     fun find(text: String): Sequence<MatchResult> = AGES.asSequence().flatMap { it.findAll(text) } +
-        sequenceOf(NAMED, BESIDE_NAME).flatMap { it.findAll(text) }.filter { it.groupValues[1] !in NOT_A_NAME }
+        sequenceOf(NAMED, BESIDE_NAME).flatMap { it.findAll(text) }.filter { it.groupValues[1] !in NOT_A_NAME } +
+        BORN.findAll(text).filter { it.groupValues[1].toInt() > Calendar.getInstance().get(Calendar.YEAR) - CharacterMaker.MIN_AGE }
 
     /**
      * For characters and stories: ages, school and words that are only used for people under 18. A family may have kids,
