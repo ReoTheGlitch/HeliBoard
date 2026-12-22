@@ -66,7 +66,7 @@ class StoryPanelTest {
         assertEquals(true, Story.of(latinIME, Scenes.load(latinIME).scene).debts[0].paid)
         tap("🕘 Sunday · dad back")
         assertEquals(true, Story.of(latinIME, Scenes.load(latinIME).scene).timeline[0].done)
-        assertNotNull(panel.findText("Paid $0 · owed $0 · balance $0"))
+        assertNotNull(panel.findText("Paid $0 · owed $0 · left after debts $0"))
         tap("📋 Paste recap")
         assertEquals("So far: she let him in. Mia: robe off.", field.text.toString().trim())
     }
