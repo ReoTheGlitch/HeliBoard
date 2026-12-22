@@ -177,6 +177,11 @@ object SettingsDestination {
     const val Dictionaries = "dictionaries"
     val navTarget = MutableStateFlow(Settings)
 
+    /** the screens other parts of the app can open directly; other apps can ask for anything, unknown ones would crash */
+    private val startDestinations = setOf(About, TextCorrection, Preferences, Toolbar, Writing, Voice, GestureTyping, Advanced,
+        Appearance, PersonalDictionaries, Languages, Layouts, Dictionaries)
+    fun startDestination(requested: String?) = requested?.takeIf { it in startDestinations }
+
     private val navScope = CoroutineScope(Dispatchers.Default)
     fun navigateTo(target: String) {
         if (navTarget.value == target) {
