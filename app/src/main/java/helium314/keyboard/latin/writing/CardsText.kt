@@ -368,7 +368,8 @@ object CardsText {
     private val ALIASES = mapOf(
         "fullname" to CharacterMaker.NAME, "charactername" to CharacterMaker.NAME, "sex" to CharacterMaker.GENDER,
         "notes" to CharacterMaker.NOTES, "other" to CharacterMaker.NOTES, "extra" to CharacterMaker.NOTES, "more" to CharacterMaker.NOTES,
-        "kinks" to "likes", "likes" to "likes", "clothes" to "outfit", "clothing" to "outfit", "voice" to "speech",
+        "kinks" to "likes", "likes" to "likes", "clothes" to "outfit", "clothing" to "outfit", "voice" to "speech", "nicknames" to "pet_names", "calls you" to "pet_names", "calls him" to "pet_names",
+        "catchphrases" to "slang", "favorite words" to "slang", "sounds" to "moans", "texts" to "texting",
         "relationship" to "relationship", "background" to "backstory", "history" to "backstory", "tag" to TAGS,
         "story" to TITLE, "name" to TITLE, "characters" to CAST, "cast" to CAST, "content" to TEXT, "snippet" to TEXT,
         "shortword" to TRIGGER, "trigger" to TRIGGER,

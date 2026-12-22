@@ -13,6 +13,7 @@ import helium314.keyboard.latin.utils.prefs
 object BeatSuggestions {
     const val PREF = "writing_beat_suggestions"
     private const val MAX = 15
+    private const val MAX_MOANS = 3
 
     /** where the beats come from, so picking one inserts it as it is */
     @JvmField
@@ -46,21 +47,26 @@ object BeatSuggestions {
         val lists = WritingLists.load(context)
             .filter { it.kind == Kind.BEAT && (!it.nsfw || spicy) && (voice == null || it.voice == null || it.voice == voice) }
             .sortedByDescending { it.nsfw && spicy }
+        val state = Scenes.load(context)
+        // her own moans, or his with the filter for his lines
+        val moans = if (!spicy) emptyList() else HerVoice.speaker(state, Cards.load(context), voice)
+            ?.let { HerVoice.items(it.card, HerVoice.MOANS).take(MAX_MOANS) }.orEmpty()
         val all = lists.flatMapTo(LinkedHashSet()) { it.entries }
+        all.addAll(moans)
         if (all.isEmpty()) return emptyList()
-        // the ones used last first, then a few of each list in turn
+        // the one used last and the moans of the character first, then the others used before and a few of each list in turn
         val ordered = LinkedHashSet<String>()
-        WritingLists.recent(context).filterTo(ordered) { it in all }
-        val longest = lists.maxOf { it.entries.size }
+        val recent = WritingLists.recent(context).filter { it in all }
+        ordered.addAll(recent.take(1) + moans + recent)
+        val longest = lists.maxOfOrNull { it.entries.size } ?: 0
         for (i in 0 until longest) {
             if (ordered.size >= MAX) break
             lists.forEach { it.entries.getOrNull(i)?.let { e -> ordered.add(e) } }
         }
-        val scenes = Scenes.load(context)
-        val money = Ledger.amounts(context, scenes.scene)
+        val money = Ledger.amounts(context, state.scene)
         lines.clear()
         return ordered.take(MAX).map { line ->
-            Scenes.fill(line, scenes.scene, scenes.focus, money).also { lines[it] = line }
+            Scenes.fill(line, state.scene, state.focus, money).also { lines[it] = line }
         }
     }
 

@@ -1978,5 +1978,8 @@ New dictionary:
     <string name="voice_failed">Voice typing failed: the model could not be loaded</string>
     <string name="voice_cancel">Cancel</string>
     <string name="voice_stop">Stop</string>
+    <!-- writing tools: her voice. %s is the name of a character -->
+    <string name="writing_voice_of">What %s says, tap to show all or less</string>
+    <string name="writing_voice_add">🎙 Give %s a voice</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

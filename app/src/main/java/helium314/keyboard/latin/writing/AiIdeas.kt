@@ -30,7 +30,7 @@ object AiIdeas {
         if (scene == null) return emptyList()
         val names = (listOf(scene.me) + scene.partners).map { it.trim().lowercase() }.filter { it.isNotEmpty() }
         val characters = cards.filter { card ->
-            card.kind == CardKind.CHARACTER && names.any { name -> matches(card.title, name) || matches(card.fields[CharacterMaker.NAME].orEmpty(), name) }
+            card.kind == CardKind.CHARACTER && names.any { name -> isCardOf(card, name) }
         }
         val ids = characters.map { it.id }.toSet()
         val sceneName = scene.name.trim().lowercase()
@@ -39,6 +39,9 @@ object AiIdeas {
         }
         return bibles + characters
     }
+
+    /** whether [card] is the one of the person with this [name] (in lowercase) */
+    fun isCardOf(card: Card, name: String) = matches(card.title, name) || matches(card.fields[CharacterMaker.NAME].orEmpty(), name)
 
     private fun matches(title: String, name: String): Boolean {
         val t = title.trim().lowercase()
@@ -69,8 +72,8 @@ object AiIdeas {
             "hornier, bolder and more explicit than what came before, one step further. Each at most 25 words, in the user's voice."
     }
 
-    /** the whole prompt; [before] is the text before the cursor, [cards] from [cardsText] */
-    fun build(kind: IdeaKind, before: String, scene: Scene?, cards: String): String {
+    /** the whole prompt; [before] is the text before the cursor, [cards] from [cardsText], [voices] from [HerVoice.forAi] */
+    fun build(kind: IdeaKind, before: String, scene: Scene?, cards: String, voices: String = ""): String {
         val text = before.trim().let { if (it.length > TEXT_BUDGET) it.takeLast(TEXT_BUDGET).substringAfter(' ') else it }
         val system = buildString {
             append(LlmPrompts.SYSTEM.substringBefore(" Reply with only"))
@@ -84,6 +87,7 @@ object AiIdeas {
             if (partners.isNotEmpty()) append("\nThe partners: ${partners.joinToString(", ")}.")
             if (me.isNotEmpty() || partners.isNotEmpty()) append(" Everyone is an adult, 18 or older.")
             if (cards.isNotBlank()) append("\n\nCharacters and story:\n").append(cards.trim())
+            if (voices.isNotBlank()) append("\n\nHow they talk:\n").append(voices.trim())
             append("\n\nThe chat so far:\n").append(text.ifEmpty { "(nothing yet: suggest opening lines)" })
         }
         return LlmPrompts.chatMl(system, user)

@@ -48,13 +48,21 @@ object LlmPrompts {
             "tense, names and what each person wants. At most twice as long. Do not answer it."
     }
 
-    /** the whole prompt for [text]; [names] are the people of the scene, so the model keeps who is who */
-    fun build(action: AiAction, text: String, names: List<String> = emptyList()): String {
+    /**
+     * the whole prompt for [text]; [names] are the people of the scene, so the model keeps who is who;
+     * [voices] is how they talk (see [HerVoice.forAi]), only used where [usesVoices]
+     */
+    fun build(action: AiAction, text: String, names: List<String> = emptyList(), voices: String = ""): String {
         val input = text.trim().let { if (it.length > MAX_INPUT_CHARS) it.takeLast(MAX_INPUT_CHARS).substringAfter(' ') else it }
         val who = names.filter { it.isNotBlank() }.takeIf { it.isNotEmpty() }
             ?.let { "\nThe characters are adults: ${it.joinToString(", ")}." } ?: ""
-        return chatMl(SYSTEM + who, instruction(action) + "\n\nText:\n" + input)
+        val talk = if (voices.isBlank() || !usesVoices(action)) "" else
+            "\nHow they talk, for what each one says (keep who is speaking, don't use all of it):\n" + voices.trim()
+        return chatMl(SYSTEM + who + talk, instruction(action) + "\n\nText:\n" + input)
     }
+
+    /** whether new words are written, in the voice of the characters; the others keep the user's words */
+    fun usesVoices(action: AiAction) = action == AiAction.REWRITE || action == AiAction.CONTINUE || action == AiAction.SPICIER
 
     fun chatMl(system: String, user: String) =
         "<|im_start|>system\n${clean(system)}<|im_end|>\n<|im_start|>user\n${clean(user)}<|im_end|>\n<|im_start|>assistant\n"

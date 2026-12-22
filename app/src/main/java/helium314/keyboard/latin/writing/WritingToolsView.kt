@@ -620,6 +620,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         addRow(names)
         if (listsOpen) return showListChooser(lists, list)
         addRow(tools)
+        showVoice(sceneState, voice, fill)
         if (list == null) return
         val inFile = list !in made
         val favoriteSet = favorites.toSet()
@@ -644,6 +645,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             setPadding(gap * 2, gap, gap * 2, gap)
         })
     }
+
+    /** whether all lines of the character are shown, see [showVoice] */
+    internal var voiceOpen = false
 
     private var lineAction: String? = null
     private var deletePending = false
@@ -1545,13 +1549,19 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             toast(context.getString(R.string.writing_ai_too_long, source.trim().length, LlmPrompts.MAX_INPUT_CHARS))
             return
         }
+        val sceneState = Scenes.load(context)
+        val scene = sceneState.scene
+        val voices = if (LlmPrompts.usesVoices(action)) HerVoice.forAi(scene, Cards.load(context), sceneState.focus, spicyAllowed()) else ""
+        if (LlmPrompts.involvesMinors(voices)) {
+            toast(context.getString(R.string.writing_ai_adults_only))
+            return
+        }
         cancelAi()
         val run = AiRun(action, source)
         aiRun = run
         aiApp = packageName()
         val path = LlmModels.file(LlmModels.dir(context), model).path
-        val scene = Scenes.load(context).scene
-        val prompt = LlmPrompts.build(action, source, scene?.let { listOf(it.me) + it.partners }.orEmpty())
+        val prompt = LlmPrompts.build(action, source, scene?.let { listOf(it.me) + it.partners }.orEmpty(), voices)
         val params = LlmPrompts.params(action, source, LlmModels.maxTokens(context))
         showTab(Tab.AI)
         // the text is checked while it is written, to stop at once
@@ -1674,8 +1684,10 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val before = inputConnection()?.getTextBeforeCursor(AiIdeas.TEXT_BUDGET * 2, 0)?.toString().orEmpty()
         val sceneState = Scenes.load(context)
         val scene = sceneState.scene
-        val cards = AiIdeas.cardsText(scene, Cards.load(context), sceneState.focus)
-        if (LlmPrompts.involvesMinors(before) || LlmPrompts.involvesMinors(cards)) {
+        val allCards = Cards.load(context)
+        val voices = HerVoice.forAi(scene, allCards, sceneState.focus, spicyAllowed())
+        val cards = AiIdeas.cardsText(scene, allCards, sceneState.focus, AiIdeas.CARDS_BUDGET - voices.length)
+        if (listOf(before, cards, voices).any { LlmPrompts.involvesMinors(it) }) {
             toast(context.getString(R.string.writing_ai_adults_only))
             return
         }
@@ -1684,7 +1696,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         ideasRun = run
         aiApp = packageName()
         val path = LlmModels.file(LlmModels.dir(context), model).path
-        val prompt = AiIdeas.build(kind, before, scene, cards)
+        val prompt = AiIdeas.build(kind, before, scene, cards, voices)
         val params = AiIdeas.params(LlmModels.maxTokens(context))
         showTab(Tab.AI)
         val watcher = AdultsOnly.Watcher()
