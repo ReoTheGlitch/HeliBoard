@@ -193,6 +193,21 @@ class WritingAiPanelTest {
         tap("Unlock the door.")
         assertEquals("Unlock the door.", field.text.toString())
         assertTrue(panel.findText("I miss you") == null)
+        // another scene since: the message is from who {her} is there
+        copy("I miss you")
+        tap("💬 Reply to her")
+        val rent = Scenes.load(activity)
+        Scenes.save(activity, Scenes.State(rent.scenes + Scene("Club", "Sam", listOf("Zoe"), "c"), 1, 0))
+        panel.showTab(WritingToolsView.Tab.AI)
+        idle()
+        tap("✨ Write 3 replies")
+        waitFor("*She pulls him close.*")
+        assertTrue("The message of Zoe:" in prompts.last() && "written by Sam to Zoe" in prompts.last() && "Dana" !in prompts.last(), prompts.last())
+        Scenes.save(activity, rent)
+        panel.showTab(WritingToolsView.Tab.AI)
+        idle()
+        assertTrue(panel.findText("*She pulls him close.*") == null) // that was to Zoe
+        tap("Discard")
         // the selection comes before the clipboard, and nothing bad is shown
         type("be bad")
         field.selectAll()

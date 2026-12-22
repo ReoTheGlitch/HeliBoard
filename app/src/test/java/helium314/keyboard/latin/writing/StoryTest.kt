@@ -219,4 +219,71 @@ class StoryTest {
         assertEquals(story.turns, Story.fromJson(Story.toJson(mapOf("a" to story)))["a"]!!.turns)
         assertEquals(false, Turns.isGroup(Scene("Two", "Jake", listOf("Mia", ""))))
     }
+
+    @Test
+    fun editedAndRemovedDebts() {
+        val rent = Debt("rent", 100.0)
+        val open = SceneStory(payments = listOf(Payment("", 500.0, "")), debts = listOf(rent))
+        val paid = Ledger.withPaid(open, 0, true)
+        assertEquals(400.0, Ledger.cash(paid))
+        // a paid one that costs more or less is taken from the cash again
+        val more = Ledger.edited(paid, 0, rent.copy(amount = 300.0, due = "Friday"), true)
+        assertEquals(200.0, Ledger.cash(more))
+        assertEquals(Debt("rent", 300.0, "Friday", true, 300.0), more.debts[0])
+        assertEquals(450.0, Ledger.cash(Ledger.edited(paid, 0, rent.copy(amount = 50.0), true)))
+        assertEquals(400.0, Ledger.cash(Ledger.edited(paid, 0, rent.copy(what = "the rent"), true)))
+        assertEquals(500.0, Ledger.cash(Ledger.edited(paid, 0, rent, false)))
+        assertEquals(480.0, Ledger.cash(Ledger.edited(open, -1, Debt("phone", 20.0), true)))
+        // what was paid without having it is not taken later
+        val gift = Ledger.withPaid(open.copy(payments = emptyList()), 0, true).copy(payments = open.payments)
+        assertEquals(400.0, Ledger.cash(Ledger.edited(gift, 0, rent.copy(amount = 200.0), true)))
+        // removed: the money stays spent, everywhere
+        val removed = Ledger.without(paid, 0)
+        assertEquals(emptyList(), removed.debts)
+        assertEquals(400.0, Ledger.cash(removed))
+        assertEquals(Ledger.Amounts("$500", "$500", "$0", "$400"), Ledger.amounts(removed, "$"))
+        assertEquals(removed, Story.fromJson(JSONObject(Story.toJson(mapOf("a" to removed)).toString()))["a"])
+        // what was saved for a goal is there again
+        val goal = Ledger.payFromCash(open.copy(debts = listOf(Debt("car", 1000.0, goal = true))), 0)
+        assertEquals(0.0, Ledger.cash(goal))
+        assertEquals(500.0, Ledger.cash(Ledger.without(goal, 0)))
+        assertEquals(paid, Ledger.without(paid, -1))
+    }
+
+    @Test
+    fun oddEntries() {
+        dir.mkdirs()
+        val file = File(dir, "story.json")
+        file.writeText("""{"scenes":{"a":{"recap":["hi",null],"heat":-3,"partnerHeat":{"Mia":99},"places":{"Mia":null},"wearing":{"Mia":"robe"},
+            "payments":[{"who":null,"amount":"NaN","what":"x"},"y",{"amount":"20"}],"debts":"none","timeline":[{"text":"dad back"}],"turns":[1]},
+            "b":"broken","c":null,"d":{"recap":["there"]}}}""")
+        val all = Story.loadAll(context)
+        assertEquals(setOf("a", "d"), all.keys)
+        assertEquals(SceneStory(recap = listOf("hi"), heat = 0, partnerHeat = mapOf("Mia" to 5), places = mapOf("Mia" to ""),
+            payments = listOf(Payment("", 0.0, "x"), Payment("", 20.0, "")), timeline = listOf(Plan("", "dad back")), turns = listOf("1")), all["a"])
+        assertEquals(listOf("there"), all["d"]!!.recap)
+        // a copy of the odd file stays
+        assertEquals(1, dir.listFiles()!!.count { it.name.startsWith("story.json.broken-") && it.readText() == file.readText() })
+        Story.update(context, "d") { it.copy(heat = 1) }
+        assertEquals(setOf("a", "d"), Story.loadAll(context).keys)
+        assertEquals(1, dir.listFiles()!!.count { it.name.startsWith("story.json.broken-") })
+        assertEquals(null, Ledger.parse("9".repeat(400)))
+        // an amount that is no number is reported, a missing one is not
+        var broken = 0
+        fun read(price: String) = Story.fromJson(JSONObject("{\"scenes\":{\"a\":{\"prices\":[$price]}}}")) { broken++ }["a"]!!.prices
+        assertEquals(listOf(Price("x", 0.0)), read("{\"service\":\"x\"}"))
+        assertEquals(0, broken)
+        assertEquals(listOf(Price("x", 0.0)), read("{\"service\":\"x\",\"amount\":\"a lot\"}"))
+        assertEquals(1, broken)
+    }
+
+    @Test
+    fun renamedToAFormerName() {
+        val story = SceneStory(wearing = mapOf("Mia" to listOf(Clothing("bra"), Clothing("robe")), "Zoe" to listOf(Clothing("robe"), Clothing("heels"))),
+            places = mapOf("Mia" to "gone", "Zoe" to "in bed", "Jake" to "here"), partnerHeat = mapOf("Mia" to 1, "Zoe" to 4))
+        val renamed = Story.withNames(story, mapOf("Zoe" to "Mia"))
+        assertEquals(mapOf("Mia" to listOf(Clothing("robe"), Clothing("heels"), Clothing("bra"))), renamed.wearing)
+        assertEquals(mapOf("Mia" to "in bed", "Jake" to "here"), renamed.places)
+        assertEquals(mapOf("Mia" to 4), renamed.partnerHeat)
+    }
 }

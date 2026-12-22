@@ -236,7 +236,10 @@ class WritingToolsViewTest {
         assertEquals("look at me, you two", Scenes.fill("look at me, {them}", Scene("s"), 0))
         assertEquals("no {braces} changed", Scenes.fill("no {braces} changed", scene, 0))
         Scenes.save(latinIME, Scenes.State(listOf(scene, Scene("t")), 1, 1))
-        assertEquals(Scenes.State(listOf(scene, Scene("t")), 1, 1), Scenes.load(latinIME))
+        // the second partner of a scene without partners is nobody
+        assertEquals(Scenes.State(listOf(scene, Scene("t")), 1, 0), Scenes.load(latinIME))
+        Scenes.save(latinIME, Scenes.State(listOf(scene, Scene("t")), 0, 1))
+        assertEquals(Scenes.State(listOf(scene, Scene("t")), 0, 1), Scenes.load(latinIME))
         // a line that is never filled: every placeholder of the app's lists is known
         WritingLists.parse(WritingLists.defaults(latinIME)).flatMap { it.entries }.forEach {
             assertTrue(!Scenes.fill(it, scene, 0).contains('{'), it)

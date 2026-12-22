@@ -25,7 +25,7 @@ object Ledger {
     fun owed(story: SceneStory) = story.debts.filter { !it.goal }.sumOf { remaining(it) }
 
     /** the money earned that was not used for debts or goals yet */
-    fun cash(story: SceneStory) = maxOf(0.0, total(story) - story.debts.sumOf { it.part })
+    fun cash(story: SceneStory) = maxOf(0.0, total(story) - story.spent - story.debts.sumOf { it.part })
 
     /** the debt at [index] paid off (from the cash as far as it goes), or open again with the money back */
     fun withPaid(story: SceneStory, index: Int, paid: Boolean): SceneStory = change(story, index) { debt ->
@@ -39,6 +39,30 @@ object Ledger {
         // half a cent: amounts are not exact
         if (cash(story) + 0.005 >= rest) debt.copy(paid = true, part = debt.part + minOf(cash(story), rest))
         else debt.copy(part = debt.part + cash(story))
+    }
+
+    /**
+     * the debt at [index] (or a new one) with the values of [new], [paid] or not. What was paid in advance stays, but not
+     * more than the new amount; when a paid one costs more now, that comes from the cash.
+     */
+    fun edited(story: SceneStory, index: Int, new: Debt, paid: Boolean): SceneStory {
+        val old = story.debts.getOrNull(index) ?: return (story.debts + new).let { debts ->
+            story.copy(debts = debts).let { if (paid) withPaid(it, debts.lastIndex, true) else it }
+        }
+        val debt = new.copy(paid = old.paid, part = minOf(old.part, new.amount))
+        val changed = change(story, index) { debt }
+        return when {
+            paid != old.paid -> withPaid(changed, index, paid)
+            paid && new.amount > old.amount -> change(changed, index) { it.copy(part = it.part + minOf(cash(changed), new.amount - old.amount)) }
+            else -> changed
+        }
+    }
+
+    /** without the debt at [index]; what was paid for it stays spent, only what was saved for an open goal is there again */
+    fun without(story: SceneStory, index: Int): SceneStory {
+        val debt = story.debts.getOrNull(index) ?: return story
+        val spent = if (debt.goal && !debt.paid) 0.0 else debt.part
+        return story.copy(debts = story.debts.filterIndexed { i, _ -> i != index }, spent = story.spent + spent)
     }
 
     private fun change(story: SceneStory, index: Int, change: (Debt) -> Debt) =
@@ -91,13 +115,13 @@ object Ledger {
         }.joinToString("")
         if (t.none { it.isDigit() }) return null
         val last = t.indexOfLast { it == '.' || it == ',' }
-        if (last < 0) return t.toDoubleOrNull()
+        if (last < 0) return t.toDoubleOrNull()?.takeIf { it.isFinite() }
         val before = t.substring(0, last)
         val after = t.substring(last + 1)
         val whole = before.filter { it != '.' && it != ',' }
         // the last separator is the decimal one, unless the same one was there before or it groups thousands: "1.200"
         val groups = t[last] in before
             || whole.length == before.length && after.length == 3 && whole.trimStart('-').let { it.length in 1..3 && it != "0" }
-        return (if (groups) whole + after else "$whole.$after").toDoubleOrNull()
+        return (if (groups) whole + after else "$whole.$after").toDoubleOrNull()?.takeIf { it.isFinite() }
     }
 }

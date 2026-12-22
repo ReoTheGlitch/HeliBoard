@@ -76,15 +76,17 @@ class WritingLockActivity : Activity() {
 
         /**
          * For the start of the editors: when the writing tools are locked, asks for the PIN first and opens [activity]
-         * again after it; true then, and the editor stops.
+         * again after it, with its [state] (see [editorState]); true then, and the editor stops.
          */
-        fun guard(activity: Activity): Boolean {
+        fun guard(activity: Activity, state: Bundle? = null): Boolean {
             val prefs = activity.prefs()
             if (!WritingLock.isLocked(prefs)) {
                 WritingLock.touch(prefs)
                 return false
             }
-            activity.startActivity(Intent(activity, WritingLockActivity::class.java).putExtra(EXTRA_NEXT, Intent(activity.intent)))
+            val next = Intent(activity.intent)
+            if (state != null) next.putExtra(EDITOR_STATE, state)
+            activity.startActivity(Intent(activity, WritingLockActivity::class.java).putExtra(EXTRA_NEXT, next))
             activity.finish()
             return true
         }

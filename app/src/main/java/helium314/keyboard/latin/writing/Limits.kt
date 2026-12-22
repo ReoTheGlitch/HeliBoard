@@ -170,8 +170,7 @@ object Limits {
      */
     fun partnersFor(partners: List<Partner>, app: String?, focused: String?): List<Partner> {
         val here = partners.filter { app != null && app in it.apps }
-        val one = focused?.trim()?.takeIf { it.isNotEmpty() }?.let { name -> here.filter { it.name.trim().equals(name, true) } }
-        return if (one.isNullOrEmpty()) here else one
+        return Names.matching(focused, here) { listOf(it.name) }.ifEmpty { here }
     }
 
     // parsed once, until the partner is changed

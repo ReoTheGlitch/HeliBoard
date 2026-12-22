@@ -94,4 +94,31 @@ class HerVoiceTest {
         SpicyApps.set(context.prefs(), "app", false)
         assertEquals(listOf("*nods*", "*grins*"), BeatSuggestions.beats(context, "app"))
     }
+
+    @Test
+    fun cardOfTheRightPerson() {
+        fun card(name: String) = Card(id = name, kind = CardKind.CHARACTER, title = name)
+        val cards = listOf(card("Mia Lopez"), card("The neighbor"), card("Mia Rossi"))
+        assertEquals("Mia Rossi", HerVoice.card("mia rossi", cards)?.id)
+        assertEquals("Mia Lopez", HerVoice.card("Mia", cards)?.id)
+        assertNull(HerVoice.card("Mia Bianchi", cards))
+        assertNull(HerVoice.card("The boss", cards))
+        assertEquals(listOf("Mia Rossi"), AiIdeas.sceneCards(Scene("s", "The boss", listOf("Mia Rossi")), cards).map { it.id })
+        assertEquals(listOf("Mia"), AiIdeas.sceneCards(Scene("s", "", listOf("Mia")), cards + card("Mia")).map { it.id })
+    }
+
+    @Test
+    fun replyInAnotherScene() {
+        val message = ReplyIdeas.Message("hi", "Dana", scene = state.scene!!.name)
+        assertTrue(message === ReplyIdeas.forScene(message, state))
+        val other = Scenes.State(listOf(Scene("Club", "Sam", listOf("Zoe", "Eve"))), 0, 1)
+        assertEquals("Eve", ReplyIdeas.forScene(message, other).from)
+        assertEquals("hi", ReplyIdeas.forScene(message, other).text)
+        // the same partner in another scene: still from her, but another message, so the old replies go
+        val again = ReplyIdeas.forScene(message, Scenes.State(listOf(Scene("Club", "Sam", listOf("Zoe", "Dana"))), 0, 0))
+        assertTrue(again !== message && again.from == "Dana" && again.scene == "Club")
+        assertNull(ReplyIdeas.forScene(message, Scenes.State(emptyList(), 0, 0)).from)
+        val nobody = ReplyIdeas.Message("hi", null)
+        assertTrue(nobody === ReplyIdeas.forScene(nobody, Scenes.State(emptyList(), 0, 0)))
+    }
 }

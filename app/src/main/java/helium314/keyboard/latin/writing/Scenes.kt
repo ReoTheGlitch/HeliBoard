@@ -97,8 +97,9 @@ object Scenes {
 
     /** [state] with [scene] added (replacing one of the same name, whose story it keeps) and chosen */
     fun withScene(state: State, scene: Scene): State {
-        val old = state.scenes.firstOrNull { it.name == scene.name }
-        val scenes = state.scenes.filter { it.name != scene.name } +
+        val index = state.scenes.indexOfFirst { it.name == scene.name }
+        val old = state.scenes.getOrNull(index)
+        val scenes = state.scenes.filterIndexed { i, _ -> i != index } + // only one, others of this name have stories too
             scene.copy(id = scene.id.ifEmpty { old?.id.orEmpty() }, me = scene.me.ifEmpty { old?.me.orEmpty() })
         return State(scenes, scenes.lastIndex, 0)
     }

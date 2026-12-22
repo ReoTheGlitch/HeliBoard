@@ -547,7 +547,7 @@ class CardEditActivity : Activity() {
     private fun makeScene(characters: List<Card>) {
         val names = cast.mapNotNull { id -> characters.firstOrNull { it.id == id }?.title }.take(Scene.MAX_PARTNERS)
         val state = Scenes.load(this)
-        val scene = Scene(titleField.text.toString().trim().ifEmpty { getString(R.string.writing_scene_default) },
+        val scene = Scene(titleField.text.toString().trim().ifEmpty { Scenes.uniqueName(state, getString(R.string.writing_scene_default)) },
             fieldViews["me"]?.text?.toString()?.trim().orEmpty(), names)
         Scenes.save(this, Scenes.withScene(state, scene))
         Toast.makeText(this, getString(R.string.writing_card_scene_made, scene.name), Toast.LENGTH_SHORT).show()

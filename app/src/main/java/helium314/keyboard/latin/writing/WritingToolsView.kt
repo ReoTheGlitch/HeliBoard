@@ -954,7 +954,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         if (card.kind == CardKind.BIBLE && card.cast.isNotEmpty()) {
             row.addView(chip(context.getString(R.string.writing_card_bible_scene), false) {
-                val scene = Scenes.fromBible(card, cards, context.getString(R.string.writing_scene_default))
+                val scene = Scenes.fromBible(card, cards, Scenes.uniqueName(sceneState, context.getString(R.string.writing_scene_default)))
                 Scenes.save(context, Scenes.withScene(sceneState, scene))
                 toast(context.getString(R.string.writing_card_scene_made, scene.name))
                 done()
