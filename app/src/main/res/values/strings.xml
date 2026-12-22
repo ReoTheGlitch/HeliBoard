@@ -1560,7 +1560,42 @@ New dictionary:
     <string name="writing_turns_none">%s · not yet</string>
     <string name="writing_turns_next">🎲 Next</string>
     <string name="writing_turns_reset">Start over</string>
-    <string name="writing_story_money_help">Tap a 💵 price when it is paid, tap a ⏰ debt or 🎯 goal when it is paid off, hold to change. In lines: {paid} the last payment, {total} all earned, {cash} in hand, {owed} still owed.</string>
+    <string name="writing_story_money_help">Tap a 💵 price when it is paid, tap a ⏰ debt or 🎯 goal when it is paid off, a 👤 client when he paid the usual, hold to change. In lines: {paid} the last payment, {total} all earned, {cash} in hand, {owed} still owed.</string>
+    <!-- plans and debts that come due by themselves, see showConsequences; %s is e.g. "rent $800" -->
+    <string name="writing_due_now">⏰ now: %s</string>
+    <string name="writing_due_now_short">now</string>
+    <plurals name="writing_due_events">
+        <item quantity="one">after %d more event</item>
+        <item quantity="other">after %d more events</item>
+    </plurals>
+    <string name="writing_due_more">and %d more</string>
+    <string name="writing_due_happened">✓ It happened</string>
+    <string name="writing_due_not_paid">✗ Not paid</string>
+    <string name="writing_due_not_paid_event">%s was not paid</string>
+    <string name="writing_due_later_hour">Later: in 1 hour</string>
+    <string name="writing_due_later_tomorrow">Later: tomorrow</string>
+    <string name="writing_due_later_events">Later: after %d events</string>
+    <string name="writing_due_title">Comes up by itself</string>
+    <string name="writing_due_never">no</string>
+    <string name="writing_due_hour">in 1 hour</string>
+    <string name="writing_due_tonight">tonight</string>
+    <string name="writing_due_tomorrow">tomorrow</string>
+    <string name="writing_due_pick">date and time…</string>
+    <string name="writing_due_after_events">after events…</string>
+    <!-- client book, see showStoryClients -->
+    <string name="writing_client_add">+ client</string>
+    <string name="writing_client_undo">↩ Undo +%s</string>
+    <!-- someone who paid before is not in the client book yet -->
+    <string name="writing_client_from_payment">+ %s as client</string>
+    <string name="writing_client_title">Client</string>
+    <!-- "Paid $700 so far, 3 ×" -->
+    <string name="writing_client_paid_so_far">Paid %1$s so far, %2$d ×</string>
+    <string name="writing_client_name">Name (as in the payments)</string>
+    <string name="writing_client_likes">What he likes</string>
+    <string name="writing_client_service">What he usually pays for</string>
+    <string name="writing_client_amount">What he usually pays (empty: from the price list)</string>
+    <string name="writing_client_notes">Notes</string>
+    <string name="writing_client_exists">There is a client with this name</string>
     <string name="writing_story_client_paid">+ client paid</string>
     <string name="writing_story_rent_due">+ rent due</string>
     <string name="writing_story_price_add">+ price</string>

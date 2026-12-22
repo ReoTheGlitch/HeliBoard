@@ -36,11 +36,12 @@ internal fun WritingToolsView.addWhereWereWeBox() {
     })
     val ago = DateUtils.getRelativeTimeSpanString(time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
     line(context.getString(R.string.writing_where) + " · " + ago, title = true)
+    summary.now.forEach { line(nowText(it)) }
     if (summary.events.isNotEmpty()) line(summary.events.joinToString(" → "))
     if (summary.people.isNotEmpty()) line(summary.people)
     if (summary.heat > 0)
         line("🔥".repeat(summary.heat) + " " + resources.getStringArray(R.array.writing_heat_stages).getOrElse(summary.heat) { "" })
-    summary.plan?.let { p -> line("🕘 " + listOf(p.time, p.text).filter { it.isNotBlank() }.joinToString(" · ")) }
+    summary.plan?.let { p -> line("🕘 " + listOf(p.time, p.text).filter { it.isNotBlank() }.joinToString(" · ") + Consequences.suffix(context, p.dueWhen)) }
     if (summary.owed > 0) line(context.getString(R.string.writing_where_owed, Ledger.format(summary.owed, Ledger.currency(context))))
     if (summary.note.isNotEmpty()) line("📝 " + summary.note)
     val dismiss = {

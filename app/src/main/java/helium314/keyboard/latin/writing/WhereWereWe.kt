@@ -17,7 +17,8 @@ object WhereWereWe {
     private const val EVENTS = 3
 
     /** the parts of the box, empty or null when there is nothing */
-    data class Summary(val events: List<String>, val heat: Int, val people: String, val plan: Plan?, val owed: Double, val note: String)
+    data class Summary(val events: List<String>, val heat: Int, val people: String, val plan: Plan?, val owed: Double, val note: String,
+        val now: List<Consequences.Now> = emptyList())
 
     /** when the active scene was used last, if that is long enough ago and there is a story to come back to; else null */
     fun lastUsed(context: Context, now: Long = System.currentTimeMillis()): Long? {
@@ -39,16 +40,17 @@ object WhereWereWe {
 
     /** the heat alone is no story */
     fun hasStory(scene: Scene?, story: SceneStory): Boolean = Story.recapText(scene, story).isNotEmpty() ||
-        story.timeline.any { !it.done } || Ledger.owed(story) > 0
+        story.timeline.any { !it.done } || Ledger.owed(story) > 0 || Consequences.now(story).isNotEmpty()
 
     /** [note] is the recap in the notes of the partner */
-    fun summary(scene: Scene?, story: SceneStory, focus: Int, note: String): Summary = Summary(
+    fun summary(scene: Scene?, story: SceneStory, focus: Int, note: String, now: Long = System.currentTimeMillis()): Summary = Summary(
         events = story.recap.map { it.trim() }.filter { it.isNotEmpty() }.takeLast(EVENTS),
         heat = Story.heat(scene, story, focus),
         people = Story.recapText(scene, story.copy(recap = emptyList())),
-        plan = story.timeline.firstOrNull { !it.done },
+        plan = story.timeline.firstOrNull { !it.done && !Consequences.isDue(it.dueWhen, now) },
         owed = Ledger.owed(story),
         note = note.trim(),
+        now = Consequences.now(story, now),
     )
 
     private fun used(prefs: SharedPreferences): Map<String, Long> = try {

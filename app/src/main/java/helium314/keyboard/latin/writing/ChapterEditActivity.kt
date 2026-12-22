@@ -203,7 +203,8 @@ class ChapterEditActivity : Activity() {
             EditorAction(getString(R.string.writing_diary_next_start), primary = true) {
                 // what is not asked about has nothing to clear, or came in only now
                 val kept = Diary.Keep.entries.filter { checks[it]?.isChecked != false }
-                Story.update(this, sceneId) { Diary.next(it, chapter.story, kept) }
+                // what happened is only moved to the chapter, so the plans that wait for events don't wait longer
+                Story.update(this, sceneId, count = false) { Diary.next(it, chapter.story, kept) }
                 Toast.makeText(this, R.string.writing_diary_next_started, Toast.LENGTH_SHORT).show()
                 finish()
             })

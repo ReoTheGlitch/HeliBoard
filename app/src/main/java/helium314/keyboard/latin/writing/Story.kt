@@ -20,15 +20,18 @@ data class Price(val service: String, val amount: Double)
 /** money that was paid: [who] paid [amount] for [what], [time] as the user wrote it */
 data class Payment(val who: String, val amount: Double, val what: String, val time: String = "")
 
+/** someone who pays: what he [likes], and what he usually pays ([amount], 0 when not known) for which [service], see [Clients] */
+data class Client(val name: String, val likes: String = "", val service: String = "", val amount: Double = 0.0, val notes: String = "")
+
 /**
  * money owed, like the rent, [due] as the user wrote it, or a [goal] to save for. [part] is what was taken for it from
- * the money earned in the story, see [Ledger.cash]
+ * the money earned in the story, see [Ledger.cash]. With [dueWhen] it comes due by itself
  */
 data class Debt(val what: String, val amount: Double, val due: String = "", val paid: Boolean = false,
-                val part: Double = 0.0, val goal: Boolean = false)
+                val part: Double = 0.0, val goal: Boolean = false, val dueWhen: DueWhen? = null)
 
-/** something that will happen, [time] as the user wrote it ("Friday", "at 9") */
-data class Plan(val time: String, val text: String, val done: Boolean = false)
+/** something that will happen, [time] as the user wrote it ("Friday", "at 9"); with [dueWhen] it comes up by itself */
+data class Plan(val time: String, val text: String, val done: Boolean = false, val dueWhen: DueWhen? = null)
 
 /** how a scene stands: what happened so far and how things are now */
 data class SceneStory(
@@ -53,6 +56,8 @@ data class SceneStory(
     val turns: List<String> = emptyList(),
     /** what was paid for debts that were removed, it is not in hand any more */
     val spent: Double = 0.0,
+    /** the people who pay, in the order they were added */
+    val clients: List<Client> = emptyList(),
 )
 
 /**
@@ -72,10 +77,12 @@ object Story {
     fun of(context: Context, scene: Scene?): SceneStory =
         scene?.id?.takeIf { it.isNotEmpty() }?.let { loadAll(context)[it] } ?: SceneStory()
 
-    /** changes the story of the scene with [id] */
-    fun update(context: Context, id: String, change: (SceneStory) -> SceneStory) {
+    /** changes the story of the scene with [id]; [count]: a new or removed event counts for what is due after some events */
+    fun update(context: Context, id: String, count: Boolean = true, change: (SceneStory) -> SceneStory) {
         val all = loadAll(context)
-        WritingFiles.write(file(context), toJson(all + (id to change(all[id] ?: SceneStory()))).toString(2))
+        val old = all[id] ?: SceneStory()
+        val new = change(old)
+        WritingFiles.write(file(context), toJson(all + (id to if (count) Consequences.counted(old, new) else new)).toString(2))
     }
 
     /** changes the story of the active scene */
@@ -122,6 +129,7 @@ object Story {
             secrets = story.secrets.map { s -> s.copy(knownBy = s.knownBy.map { name(it) }.distinct()) },
             payments = story.payments.map { it.copy(who = name(it.who)) },
             turns = story.turns.map { name(it) },
+            clients = story.clients.map { it.copy(name = name(it.name)) },
         )
     }
 
@@ -136,7 +144,7 @@ object Story {
 
     /**
      * a short recap to paste, e.g. "So far: she let him in → they kissed. Mia: in the kitchen, wearing robe, bra off."
-     * with the [last] events and where the people are and what they wear
+     * with the [last] events, where the people are, what they wear and who of them is a client
      */
     fun recapText(scene: Scene?, story: SceneStory, last: Int = 5): String {
         val parts = mutableListOf<String>()
@@ -150,6 +158,8 @@ object Story {
             clothes.filter { !it.on }.takeIf { it.isNotEmpty() }?.let { off -> about.add(off.joinToString(", ") { it.item } + " off") }
             if (about.isNotEmpty()) parts.add("$name: " + about.joinToString(", ") + ".")
         }
+        // only those who are there or in what happened
+        Clients.relevant(story, people(scene, story), events.joinToString("\n")).forEach { parts.add(Clients.about(story, it)) }
         return parts.joinToString(" ")
     }
 
@@ -190,13 +200,22 @@ object Story {
         }))
         .put("debts", JSONArray(story.debts.map {
             JSONObject().put("what", it.what).put("amount", it.amount).put("due", it.due).put("paid", it.paid)
-                .put("part", it.part).put("goal", it.goal)
+                .put("part", it.part).put("goal", it.goal).put("dueWhen", dueWhenJson(it.dueWhen))
         }))
         .put("heat", story.heat)
         .put("partnerHeat", JSONObject(story.partnerHeat as Map<*, *>))
-        .put("timeline", JSONArray(story.timeline.map { JSONObject().put("time", it.time).put("text", it.text).put("done", it.done) }))
+        .put("timeline", JSONArray(story.timeline.map {
+            JSONObject().put("time", it.time).put("text", it.text).put("done", it.done).put("dueWhen", dueWhenJson(it.dueWhen))
+        }))
         .put("turns", JSONArray(story.turns))
         .put("spent", story.spent)
+        .put("clients", JSONArray(story.clients.map {
+            JSONObject().put("name", it.name).put("likes", it.likes).put("service", it.service).put("amount", it.amount).put("notes", it.notes)
+        }))
+
+    /** null is left out of the file */
+    private fun dueWhenJson(due: DueWhen?): JSONObject? =
+        due?.let { JSONObject().put("at", it.at).put("wall", it.wall).put("set", it.set).put("events", it.events) }
 
     /** every field may be missing or odd: older files, or one changed by hand */
     private class Reader(private val broken: () -> Unit) {
@@ -211,14 +230,24 @@ object Story {
             payments = objects(o, "payments") { Payment(text(it, "who"), number(it, "amount"), text(it, "what"), text(it, "time")) },
             debts = objects(o, "debts") {
                 Debt(text(it, "what"), number(it, "amount"), text(it, "due"), it.optBoolean("paid"),
-                    number(it, "part").coerceAtLeast(0.0), it.optBoolean("goal"))
+                    number(it, "part").coerceAtLeast(0.0), it.optBoolean("goal"), dueWhen(it))
             },
             heat = o.optInt("heat").coerceIn(0, MAX_HEAT),
             partnerHeat = map(o, "partnerHeat") { h, name -> h.optInt(name).coerceIn(0, MAX_HEAT) },
-            timeline = objects(o, "timeline") { Plan(text(it, "time"), text(it, "text"), it.optBoolean("done")) },
+            timeline = objects(o, "timeline") { Plan(text(it, "time"), text(it, "text"), it.optBoolean("done"), dueWhen(it)) },
             turns = strings(o, "turns"),
             spent = number(o, "spent").coerceAtLeast(0.0),
+            clients = objects(o, "clients") {
+                Client(text(it, "name"), text(it, "likes"), text(it, "service"), number(it, "amount").coerceAtLeast(0.0), text(it, "notes"))
+            },
         )
+
+        private fun dueWhen(o: JSONObject): DueWhen? {
+            if (o.isNull("dueWhen")) return null
+            val due = o.optJSONObject("dueWhen")
+                ?.let { DueWhen(it.optLong("at"), it.optBoolean("wall"), it.optLong("set"), if (it.isNull("events")) null else it.optInt("events")) }
+            return due?.takeIf { it.events != null || it.at > 0 } ?: null.also { broken() }
+        }
 
         /** the object [key] as a map, without what [read] gives null for */
         fun <T : Any> map(o: JSONObject, key: String, read: (JSONObject, String) -> T?): Map<String, T> {

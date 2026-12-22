@@ -198,8 +198,10 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         if (newTab != tab) context.prefs().edit().putString(PREF_TAB, newTab.name).apply()
         tab = newTab
         tabRow.removeAllViews()
+        Consequences.check(context)
+        val due = Consequences.now(Story.of(context, Scenes.load(context).scene)).isNotEmpty()
         Tab.entries.forEach { t ->
-            tabRow.addView(tabView(context.getString(t.labelId), t == tab) { showTab(t) },
+            tabRow.addView(tabView((if (due && t == Tab.STORY) "⏰ " else "") + context.getString(t.labelId), t == tab) { showTab(t) },
                 LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
         }
         // there are more tabs than fit: the open one is scrolled into view
@@ -1100,6 +1102,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val scene = state.scene
         val story = Story.of(context, scene)
         addQuickSwitch()
+        showConsequences(story)
         addWhereWereWeBox()
         sceneRow(state)
         showTurns(state, story)
@@ -1167,7 +1170,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         heading(R.string.writing_story_timeline)
         val flow = FlowLayout(context)
         Story.upcoming(story).forEach { (i, plan) ->
-            val label = (if (plan.done) "✓ " else "🕘 ") + listOf(plan.time, plan.text).filter { it.isNotBlank() }.joinToString(" · ")
+            val label = (if (plan.done) "✓ " else "🕘 ") + listOf(plan.time, plan.text).filter { it.isNotBlank() }.joinToString(" · ") +
+                if (plan.done) "" else Consequences.suffix(context, plan.dueWhen)
             flow.addView(chip(label, false, wrap = true) {
                 Story.change(context) { s -> s.copy(timeline = s.timeline.mapIndexed { j, p -> if (j == i) p.copy(done = !p.done) else p }) }
                 showTab(Tab.STORY)
@@ -1222,6 +1226,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     /** the app the panel was opened in, its scene is remembered when the panel closes */
     private var storyApp: String? = null
 
+    /** the scene and the payment of the client tapped last, to undo it, see [showStoryClients] */
+    internal var clientPaid: Pair<String, Payment>? = null
+
     /** goes back to the scene last used in this app, see [StoryApps] */
     private fun openStoryApp() {
         // locked or hidden by panic: no names on the screen, and the scene stays until the PIN was entered
@@ -1248,6 +1255,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             QuickSwitch.onClose(context, app)
         }
         storyApp = null
+        clientPaid = null
         // empty when it was locked or not open; the active scene may have got its id only now
         if (scenesUsed.isNotEmpty()) WhereWereWe.setUsed(context, scenesUsed + listOfNotNull(Scenes.load(context).scene?.id))
         scenesUsed.clear()
