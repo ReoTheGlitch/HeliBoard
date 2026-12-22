@@ -1118,6 +1118,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         showStoryRecap(scene, story)
         addDiaryRow(state)
         showStoryTimeline(story)
+        showDice(state, story)
         showStoryPeople(scene, story)
         showStorySecrets(story)
         showStoryMoney(story)
@@ -1239,6 +1240,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     internal var clientPaid: Pair<String, Payment>? = null
     /** what was answered last to a client, see [showClientRequest] */
     internal var requestAnswer: RequestAnswer? = null
+    /** what was rolled last, and who asks whom, see [showDice] */
+    internal var diceRoll: Dice.Roll? = null
+    internal var dicePair: Dice.Pair? = null
 
     /** goes back to the scene last used in this app, see [StoryApps] */
     private fun openStoryApp() {

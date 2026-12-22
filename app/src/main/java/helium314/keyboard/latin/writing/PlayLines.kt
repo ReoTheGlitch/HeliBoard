@@ -87,6 +87,10 @@ internal class PlayCast(val me: Person, val partners: List<Person>, private val 
     private val answers = HashMap<Pair<String, String>, KinkAnswer>()
     private fun answer(partner: Partner, kink: String) = answers.getOrPut(partner.id to kink) { Limits.answer(partner, kink) }
 
+    // asked for each pair of a group
+    private val limits = HashMap<Pair<String, String>, Boolean>()
+    private fun limited(partner: Partner, line: PlayLine) = limits.getOrPut(partner.id to line.id) { Limits.find(line.text, listOf(partner)).isNotEmpty() }
+
     /** how hot a line for [who] can be: as hot as all of them are, with slow burn */
     fun heat(who: List<Person>): Int {
         val most = if (allHeats) Story.MAX_HEAT else who.filter { it != me }.minOfOrNull { story.partnerHeat[it.name] ?: story.heat } ?: story.heat
@@ -101,7 +105,7 @@ internal class PlayCast(val me: Person, val partners: List<Person>, private val 
             notes.none { answer(it, kink) == KinkAnswer.NO } && (kink !in HARD || who.filter { it != me }.all { p ->
                 own[p.name].orEmpty().ifEmpty { others }.any { answer(it, kink) == KinkAnswer.YES }
             })
-        } && Limits.find(line.text, notes).isEmpty()
+        } && notes.none { limited(it, line) }
     }
 
     companion object {

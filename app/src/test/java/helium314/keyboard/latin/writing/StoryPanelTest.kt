@@ -257,6 +257,74 @@ class StoryPanelTest {
         assertEquals(1, panel.allText().split("suck my cock").size)
     }
 
+    private fun View.findStart(text: String): TextView? {
+        if (this is TextView && this.text.startsWith(text) && isShown) return this
+        if (this is ViewGroup) for (i in 0 until childCount) getChildAt(i).findStart(text)?.let { return it }
+        return null
+    }
+
+    @Test
+    fun dice() {
+        val panel = openStory(SceneStory())
+        val field = EditText(latinIME)
+        val ic = field.onCreateInputConnection(EditorInfo())
+        panel.inputConnection = { ic }
+        assertEquals(null, panel.findText("Dice"))
+        panel.tap("Jake → Mia ⇄")
+        panel.tap("🎲 Truth")
+        val truth = assertNotNull(panel.findStart("Truth for Jake: ")).text.toString()
+        panel.tap(truth)
+        assertEquals(truth, field.text.toString().trim())
+        panel.tap("Mia → Jake ⇄")
+        assertEquals(null, panel.findStart("Truth for"))
+        panel.tap("🎲 Dare")
+        assertNotNull(panel.findStart("Dare for Mia: "))
+        panel.tap("🎲 What next")
+        panel.tap("+ It happens")
+        val event = story.recap.single()
+        panel.scrollTo("🎲 Dare")
+        screenshot(panel, "dice")
+        assertEquals(null, panel.findText("+ Plan"))
+        panel.tap("↩ Undo event")
+        assertEquals(emptyList(), story.recap)
+        panel.tap("+ Plan")
+        assertEquals(listOf(Plan("", event)), story.timeline)
+        panel.tap("↩ Undo plan")
+        assertEquals(emptyList(), story.timeline)
+        panel.tap("🎲")
+        assertNotNull(panel.findText("+ It happens"))
+    }
+
+    /** no scene yet, only men, and a narrow dark screen */
+    @Test
+    @Config(qualifiers = "w320dp-h600dp-night-xhdpi")
+    fun requestAndDiceOnASmallScreen() {
+        val panel = openPanel()
+        panel.showTab(WritingToolsView.Tab.STORY)
+        idle()
+        panel.tap("the man → the woman ⇄")
+        panel.tap("🎲 What next")
+        panel.tap("+ Plan")
+        assertEquals(1, story.timeline.size)
+        assertNotNull(panel.findText("↩ Undo plan"))
+        Story.change(latinIME) { it.copy(request = ClientRequest(Client("Mike", notes = "a politician under a wrong name"), "",
+            "my mother thinks I have a girlfriend. can you be her for one lunch?", "fake girlfriend", 150.0, 200.0, "Sunday")) }
+        panel.showTab(WritingToolsView.Tab.STORY)
+        idle()
+        panel.scrollTo("🎲 Dare")
+        screenshot(panel, "dice-small")
+        panel.scrollTo("✗ No")
+        screenshot(panel, "request-small")
+        fun bounds(view: View, check: (View) -> Unit) { check(view); if (view is ViewGroup) for (i in 0 until view.childCount) bounds(view.getChildAt(i), check) }
+        bounds(panel) { if (it is WritingToolsView.FlowLayout) for (i in 0 until it.childCount) assertEquals(true, it.getChildAt(i).right <= it.width) }
+        // two men don't ask each other
+        Cards.save(latinIME, Card(kind = CardKind.CHARACTER, title = "Bob", fields = mapOf("name" to "Bob", "gender" to "Male")))
+        Scenes.save(latinIME, Scenes.State(listOf(Scene("Men", "Jake", listOf("Bob"))), 0, 0))
+        panel.showTab(WritingToolsView.Tab.STORY)
+        assertEquals(null, panel.findText("🎲 Dare"))
+        assertEquals(null, panel.findText("📩 Request"))
+    }
+
     @Test
     fun consequences() {
         val panel = openStory(SceneStory(timeline = listOf(Plan("Friday", "dad comes home", dueWhen = DueWhen(1000)), Plan("", "client rings", dueWhen = DueWhen(events = 1))),

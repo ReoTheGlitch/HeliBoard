@@ -68,7 +68,8 @@ class PlayLinesTest {
                     hard.forEach { (kink, no) ->
                         if (Limits.find(line.text, no).isNotEmpty() && line.kinks.none { Limits.answer(no[0], it) == KinkAnswer.NO }) bad.add("$kink: $text")
                     }
-                    line.kinks.filter { Limits.answer(Partner(name = "x", limits = "no $it"), it) != KinkAnswer.NO }.forEach { bad.add("unknown $it: $text") }
+                    // "being watched" is only a kink of the list, as a limit it would be found in too much
+                    line.kinks.filter { it != "being watched" && Limits.answer(Partner(name = "x", limits = "no $it"), it) != KinkAnswer.NO }.forEach { bad.add("unknown $it: $text") }
                 }
             }
             assertEquals("", bad.joinToString("\n"))
