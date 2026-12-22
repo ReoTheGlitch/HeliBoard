@@ -57,6 +57,13 @@ class StoryPanelTest {
         // heat: + raises the scene, the partner follows it
         tap("+")
         assertEquals(1, Story.of(latinIME, Scenes.load(latinIME).scene).heat)
+        tap("🐢 Slow burn")
+        assertEquals(true, Story.of(latinIME, Scenes.load(latinIME).scene).slowBurn)
+        tap("Sounds")
+        tap("🐢 slow burn: more from 🔥🔥 · show all")
+        tap("🐢 slow burn off for now · back on")
+        assertNotNull(panel.findText("🐢 slow burn: more from 🔥🔥 · show all"))
+        tap("Story")
         // a tap takes the robe off
         tap("robe")
         assertEquals(false, Story.of(latinIME, Scenes.load(latinIME).scene).wearing["Mia"]!![0].on)

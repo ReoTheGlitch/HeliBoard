@@ -6,9 +6,9 @@ import java.util.Locale
 
 /**
  * What the AI keeps in mind when it writes something new for a scene, besides the cards and how the people talk;
- * [style] is how the user writes to the partner
+ * [style] is how the user writes to the partner, [teasing] is set while a slow burn keeps it from being explicit
  */
-class AiNotes(val text: String = "", val style: Set<WriteStyle> = emptySet()) {
+class AiNotes(val text: String = "", val style: Set<WriteStyle> = emptySet(), val teasing: Boolean = false) {
     /** an idea or reply of the AI the way the user writes to her; small models don't keep to it */
     fun styled(line: String, locale: Locale) = PartnerStyle.apply(style, line, locale)
 
@@ -20,8 +20,10 @@ class AiNotes(val text: String = "", val style: Set<WriteStyle> = emptySet()) {
             val partner = PartnerStyle.partner(context, state, app)
             val style = partner?.style.orEmpty()
             val her = scene?.partners?.getOrNull(state.focus)?.takeIf { it.isNotBlank() } ?: partner?.name.orEmpty()
-            val parts = listOf(HerThoughts.forAi(state, story), PartnerStyle.forAi(style, scene?.me.orEmpty(), her, spicy))
-            return AiNotes(parts.filter { it.isNotEmpty() }.joinToString("\n\n"), style)
+            val burn = SlowBurn.of(context, state, story)?.takeIf { it.teasing }
+            val parts = listOf(HerThoughts.forAi(state, story), PartnerStyle.forAi(style, scene?.me.orEmpty(), her, spicy && burn == null),
+                burn?.let { SlowBurn.forAi(it.heat) }.orEmpty())
+            return AiNotes(parts.filter { it.isNotEmpty() }.joinToString("\n\n"), style, burn != null)
         }
 
         /** what is left of [budget] for the cards, at least half of it */

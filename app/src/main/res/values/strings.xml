@@ -1525,6 +1525,13 @@ New dictionary:
     <string name="writing_write_dominant">Dominant</string>
     <!-- button: writes the text in the style for this partner -->
     <string name="writing_write_for">as to %s</string>
+    <!-- slow burn: what the keyboard offers stays teasing while the heat of the scene is low -->
+    <string name="writing_slow_burn">Slow burn</string>
+    <string name="writing_slow_burn_help">🐢 Sounds, beats and the AI stay teasing and open up with the heat. Your own lines are always there.</string>
+    <!-- %s is some 🔥 -->
+    <string name="writing_slow_burn_more">slow burn: more from %s · show all</string>
+    <string name="writing_slow_burn_ai">slow burn: the AI only teases until %s · lift</string>
+    <string name="writing_slow_burn_lifted">slow burn off for now · back on</string>
     <string name="writing_story_secret_title">Secret</string>
     <string name="writing_story_secret">The secret</string>
     <string name="writing_story_secret_known">Who knows it</string>

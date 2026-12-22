@@ -58,10 +58,13 @@ object AiIdeas {
         return out.toString()
     }
 
-    fun instruction(kind: IdeaKind) = when (kind) {
+    /** [teasing]: while a slow burn keeps the scene from being explicit, see [SlowBurn] */
+    fun instruction(kind: IdeaKind, teasing: Boolean = false) = when (kind) {
         IdeaKind.IDEAS -> "Suggest $COUNT different short next lines the user could write next in this roleplay chat, " +
             "each one a different direction: playful, romantic, bold. Each at most 25 words, in the user's voice."
-        IdeaKind.ESCALATE -> "Suggest $COUNT different short next lines the user could write next that escalate the scene: " +
+        IdeaKind.ESCALATE -> if (teasing) "Suggest $COUNT different short next lines the user could write next that build up the tension: " +
+            "bolder teasing than what came before, one small step further, but not explicit. Each at most 25 words, in the user's voice."
+        else "Suggest $COUNT different short next lines the user could write next that escalate the scene: " +
             "hornier, bolder and more explicit than what came before, one step further. Each at most 25 words, in the user's voice."
     }
 
@@ -73,7 +76,7 @@ object AiIdeas {
             append(" Reply with only the $COUNT lines, numbered 1. 2. 3., one per line, nothing before or after them.")
         }
         val user = buildString {
-            append(instruction(kind))
+            append(instruction(kind, notes.teasing))
             val me = scene?.me?.trim().orEmpty()
             val partners = scene?.partners.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }
             if (me.isNotEmpty()) append("\nThe user writes as $me.")

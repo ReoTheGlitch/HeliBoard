@@ -570,13 +570,15 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     private fun showSounds() {
         val prefs = context.prefs()
         val voice = prefs.getString(PREF_VOICE, null)?.let { v -> Voice.entries.firstOrNull { it.name == v } }
-        val allowed = WritingLists.load(context).filter { !it.nsfw || spicyAllowed() }
+        val all = WritingLists.load(context).filter { !it.nsfw || spicyAllowed() }
+        val burn = SlowBurn.of(context)
+        val allowed = burn?.shown(all) ?: all
         val lists = allowed.filter { voice == null || it.voice == null || it.voice == voice }
             .let { l -> if (Scenes.heat(context) >= 3) l.sortedByDescending { it.nsfw } else l } // hot scene: spicy first
         val allowedEntries = allowed.flatMapTo(HashSet()) { it.entries }
         // combos are not in a list, so they are kept as long as their parts could be
-        val recent = WritingLists.recent(context).filter { it in allowedEntries || it.contains(' ') && spicyAllowed() }
-        val favorites = WritingLists.favorites(context).filter { it in allowedEntries || it.contains(' ') && spicyAllowed() }
+        val recent = WritingLists.recent(context).filter { it in allowedEntries || it.contains(' ') && spicyAllowed() && burn?.showsCombo(it) != false }
+        val favorites = WritingLists.favorites(context).filter { it in allowedEntries || it.contains(' ') && spicyAllowed() && burn?.showsCombo(it) != false }
         // lists that are not in the file: they can't be added to, their lines are changed in their own lists
         val made = listOfNotNull(
             recent.takeIf { it.isNotEmpty() }?.let { WritingList(context.getString(R.string.writing_recent), false, it) },
@@ -626,6 +628,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             .distinct().take(made.size + MAX_LISTS_USED).filter { it != list }
             .forEach { l -> names.addView(chip(l.name, false) { chooseList(l.name, l !in made) }, rowParams()) }
         addRow(names)
+        showSlowBurn(burn, burn?.moreFrom(all), R.string.writing_slow_burn_more)
         if (listsOpen) return showListChooser(lists, list)
         addRow(tools)
         showVoice(sceneState, voice, fill)
@@ -1135,10 +1138,12 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             }, rowParams())
             row.addView(chip("+", false) { Story.change(context) { Story.withHeat(it, partner, 1) }; showTab(Tab.STORY) }
                 .apply { setEnabledLook(heat < Story.MAX_HEAT) }, rowParams())
+            if (partner == null) row.addView(slowBurnChip(story), rowParams())
             if (partner == null && !each && partners.isNotEmpty())
                 row.addView(chip(context.getString(R.string.writing_story_heat_each), false) { storyHeatEach = true; showTab(Tab.STORY) }, rowParams())
             content.addView(sideways(row), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
+        if (story.slowBurn) content.addView(hint(R.string.writing_slow_burn_help))
     }
 
     private fun showStoryRecap(scene: Scene?, story: SceneStory) {
@@ -1462,6 +1467,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         addIdeaChips(actions)
         content.addView(actions)
+        showSlowBurn(SlowBurn.of(context), SlowBurn.OPEN.takeIf { Scenes.heat(context) < it }, R.string.writing_slow_burn_ai)
         showReply()
         showIdeas()
         val run = aiRun ?: return
@@ -1530,8 +1536,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         val sceneState = Scenes.load(context)
         val scene = sceneState.scene
-        val voices = if (LlmPrompts.usesVoices(action)) HerVoice.forAi(scene, Cards.load(context), sceneState.focus, spicyAllowed()) else ""
         val notes = AiNotes.of(context, sceneState, packageName(), spicyAllowed())
+        val voices = if (LlmPrompts.usesVoices(action)) HerVoice.forAi(scene, Cards.load(context), sceneState.focus, spicyAllowed() && !notes.teasing) else ""
         // the whole text, the paragraph may not say how old someone in it is
         val around = inputConnection()?.let { "${it.getTextBeforeCursor(GUARD_CHARS, 0) ?: ""}${it.getTextAfterCursor(GUARD_CHARS, 0) ?: ""}" }.orEmpty()
         if (LlmPrompts.involvesMinors(voices) || LlmPrompts.usesVoices(action) && LlmPrompts.involvesMinors(notes.text) || AdultsOnly.sceneSaysUnderage(scene, Cards.load(context), Story.of(context, scene), around)) {
@@ -1682,8 +1688,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val sceneState = Scenes.load(context)
         val scene = sceneState.scene
         val allCards = Cards.load(context)
-        val voices = HerVoice.forAi(scene, allCards, sceneState.focus, spicyAllowed())
         val notes = AiNotes.of(context, sceneState, packageName(), spicyAllowed())
+        val voices = HerVoice.forAi(scene, allCards, sceneState.focus, spicyAllowed() && !notes.teasing)
         val cards = AiIdeas.cardsText(scene, allCards, sceneState.focus, AiNotes.room(AiIdeas.CARDS_BUDGET, voices, notes))
         val around = inputConnection()?.getTextBeforeCursor(GUARD_CHARS, 0)?.toString().orEmpty()
         if (listOf(before, cards, voices, notes.text).any { LlmPrompts.involvesMinors(it) } ||

@@ -18,7 +18,7 @@ object HerVoice {
     private const val MAX_ITEMS = 4
 
     /** words that are only shown where spicy is on, moans and dirty talk are never shown there */
-    private val CRUDE = Regex("\\b(\\w*fuck\\w*|cocks?|dicks?|cum\\w*|cunts?|puss(y|ies)|tits?|ass|slut\\w*|whores?|bitch\\w*|slave|horny|filthy|explicit|breed)\\b|[💦🍆🥵]",
+    internal val CRUDE = Regex("\\b(\\w*fuck\\w*|cocks?|dicks?|cum\\w*|cunts?|puss(y|ies)|tits?|ass|slut\\w*|whores?|bitch\\w*|slave|horny|filthy|explicit|breed)\\b|[💦🍆🥵]",
         RegexOption.IGNORE_CASE)
 
     /** someone of the scene with a card that has a voice */

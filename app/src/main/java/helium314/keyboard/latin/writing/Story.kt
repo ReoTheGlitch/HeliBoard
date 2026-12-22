@@ -55,6 +55,8 @@ data class SceneStory(
     val spent: Double = 0.0,
     /** what each partner really thinks, by name; only for the user and the AI, see [HerThoughts] */
     val thoughts: Map<String, String> = emptyMap(),
+    /** what is offered stays teasing while the heat is low, see [SlowBurn] */
+    val slowBurn: Boolean = false,
 )
 
 /**
@@ -201,6 +203,7 @@ object Story {
         .put("turns", JSONArray(story.turns))
         .put("spent", story.spent)
         .put("thoughts", JSONObject(story.thoughts as Map<*, *>))
+        .put("slowBurn", story.slowBurn)
 
     /** every field may be missing or odd: older files, or one changed by hand */
     private class Reader(private val broken: () -> Unit) {
@@ -223,6 +226,7 @@ object Story {
             turns = strings(o, "turns"),
             spent = number(o, "spent").coerceAtLeast(0.0),
             thoughts = map(o, "thoughts") { t, name -> text(t, name) },
+            slowBurn = o.optBoolean("slowBurn"),
         )
 
         /** the object [key] as a map, without what [read] gives null for */

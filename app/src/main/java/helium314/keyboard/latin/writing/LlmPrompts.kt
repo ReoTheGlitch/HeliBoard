@@ -33,7 +33,8 @@ object LlmPrompts {
      */
     fun isTooLong(action: AiAction, text: String) = action != AiAction.CONTINUE && text.trim().length > MAX_INPUT_CHARS
 
-    fun instruction(action: AiAction) = when (action) {
+    /** [teasing]: while a slow burn keeps the scene from being explicit, see [SlowBurn] */
+    fun instruction(action: AiAction, teasing: Boolean = false) = when (action) {
         AiAction.FIX -> "Correct only the spelling, grammar and punctuation of the text below. Keep the words, slang, tone " +
             "and explicitness; do not reword it, do not answer it."
         AiAction.REWRITE -> "Rewrite the text below to be more vivid and descriptive, in roleplay style. Keep the same person " +
@@ -44,7 +45,9 @@ object LlmPrompts {
             "writer (not a reply to it), in the same voice, person and tense. Write only the new sentences."
         AiAction.SHORTER -> "Make the text below shorter and punchier. Keep the meaning, person, names and explicit words. " +
             "Do not answer it."
-        AiAction.SPICIER -> "Rewrite the text below to be hornier and more explicit, in roleplay style. Keep the same person, " +
+        AiAction.SPICIER -> if (teasing) "Rewrite the text below to be more teasing and full of tension, in roleplay style, but not more explicit. " +
+            "Keep the same person, tense, names and what each person wants. At most twice as long. Do not answer it."
+        else "Rewrite the text below to be hornier and more explicit, in roleplay style. Keep the same person, " +
             "tense, names and what each person wants. At most twice as long. Do not answer it."
     }
 
@@ -59,7 +62,7 @@ object LlmPrompts {
         val talk = if (voices.isBlank() || !usesVoices(action)) "" else
             "\nHow they talk, for what each one says (keep who is speaking, don't use all of it):\n" + voices.trim()
         val mind = if (notes.text.isBlank() || !usesVoices(action)) "" else "\n\n" + notes.text.trim()
-        return chatMl(SYSTEM + who + talk, instruction(action) + mind + "\n\nText:\n" + input)
+        return chatMl(SYSTEM + who + talk, instruction(action, notes.teasing) + mind + "\n\nText:\n" + input)
     }
 
     /** whether new words are written, in the voice of the characters; the others keep the user's words */

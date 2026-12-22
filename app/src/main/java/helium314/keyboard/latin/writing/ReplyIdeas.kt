@@ -47,8 +47,8 @@ object ReplyIdeas {
         val focus = scene?.partners?.indexOf(message.from)?.takeIf { it >= 0 } ?: state.focus
         val cards = Cards.load(context)
         val story = Story.of(context, scene)
-        val voices = HerVoice.forAi(scene, cards, focus, spicy)
         val notes = AiNotes.of(context, state.copy(focus = focus), app, spicy)
+        val voices = HerVoice.forAi(scene, cards, focus, spicy && !notes.teasing)
         val recap = Story.recapText(scene, story, STORY_EVENTS)
         val heat = Story.heat(scene, story, focus)
         return Setting(
@@ -70,7 +70,7 @@ object ReplyIdeas {
             " Reply with only the ${AiIdeas.COUNT} replies, numbered 1. 2. 3., one per line, nothing before or after them."
         val user = buildString {
             append("Write ${AiIdeas.COUNT} different short replies to the message of $her below, as $me would write them: ")
-            append(if (spicy) "one playful and teasing, one romantic, one bold and explicit. " else "one playful, one romantic, one bold but not explicit. ")
+            append(if (spicy && !setting.notes.teasing) "one playful and teasing, one romantic, one bold and explicit. " else "one playful, one romantic, one bold but not explicit. ")
             append("Each at most 30 words, written by $me to $her. Answer what the message says, do not repeat it, and do not write for $her.")
             append("\n$me and $her are adults, 18 or older.")
             if (setting.cards.isNotBlank()) append("\n\nCharacters and story:\n").append(setting.cards.trim())
