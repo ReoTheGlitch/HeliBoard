@@ -27,7 +27,7 @@ object ClipboardListFilter {
         return all.filter { it.text?.contains(searchText, ignoreCase = true) == true }
     }
 
-    /** the text of the clips, one per line. Image clips have no text and are left out. */
+    /** the text of the clips, one per line. Files are left out, their text is only a label. */
     fun textToCopy(entries: List<ClipboardHistoryEntry>): String =
-        entries.mapNotNull { it.text }.joinToString("\n")
+        entries.mapNotNull { clip -> clip.text.takeIf { clip.filename == null } }.joinToString("\n")
 }

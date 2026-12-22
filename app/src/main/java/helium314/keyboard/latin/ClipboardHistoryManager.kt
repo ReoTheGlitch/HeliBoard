@@ -7,6 +7,7 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.text.InputType
 import android.text.TextUtils
@@ -17,6 +18,7 @@ import android.view.inputmethod.EditorInfo
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
+import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.KeyboardTypeface
 import helium314.keyboard.compat.ClipboardManagerCompat
 import helium314.keyboard.event.Event
@@ -163,6 +165,28 @@ class ClipboardHistoryManager(
 
     fun deleteFolder(id: Long): Boolean = clipboardDao?.deleteFolder(id) == true
 
+    /** asks before the history is cleared, set while the clipboard panel is shown */
+    var onAskClear: (() -> Unit)? = null
+    private var askedClearAt = 0L
+
+    /** the number of clips that [clearHistory] would remove */
+    fun clearableCount() = clipboardDao?.clearableCount() ?: 0
+
+    /** clears the history after a question, there is no undo: in the clipboard panel if it's shown, else the key must be pressed twice */
+    fun requestClearHistory() {
+        val count = clearableCount()
+        if (count == 0) return clearHistory()
+        onAskClear?.let { return it() }
+        val now = SystemClock.elapsedRealtime()
+        if (askedClearAt != 0L && now - askedClearAt < CONFIRM_CLEAR_MILLIS) {
+            askedClearAt = 0L
+            return clearHistory()
+        }
+        askedClearAt = now
+        KeyboardSwitcher.getInstance().showToast(latinIME.getString(R.string.clipboard_clear_again, count), false)
+    }
+
+    /** removes the clips that are not pinned and in no folder, and the current clip of the system */
     fun clearHistory() {
         clipboardDao?.clearNonPinned()
         ClipboardManagerCompat.clearPrimaryClip(clipboardManager)
@@ -303,6 +327,8 @@ class ClipboardHistoryManager(
 
         // avoid showing the current suggestion because it has been dismissed or pasted
         private var dontShowCurrentSuggestion: Boolean = false
+
+        private const val CONFIRM_CLEAR_MILLIS = 5000L
 
         const val RECENT_TIME_MILLIS = 3 * 60 * 1000L // 3 minutes (for clipboard suggestions)
 

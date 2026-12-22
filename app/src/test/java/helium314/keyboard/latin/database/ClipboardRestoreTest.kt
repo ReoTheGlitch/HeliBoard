@@ -37,6 +37,9 @@ class ClipboardRestoreTest {
             old.execSQL("INSERT INTO CLIPBOARD (TIMESTAMP, PINNED, TEXT) VALUES (2000, 0, 'recent on main keyboard')")
             old.execSQL("INSERT INTO CLIPBOARD (TIMESTAMP, PINNED, TEXT) VALUES (3000, 1, 'in both')")
             old.execSQL("INSERT INTO CLIPBOARD (TIMESTAMP, PINNED, TEXT, FILE, MIME_TYPE) VALUES (4000, 0, 'image', 'abc.png', 'image/png')")
+            // the text of a file is only its label
+            old.execSQL("INSERT INTO CLIPBOARD (TIMESTAMP, PINNED, TEXT, FILE, MIME_TYPE) VALUES (4100, 0, 'image', 'def.png', 'image/png')")
+            old.execSQL("INSERT INTO CLIPBOARD (TIMESTAMP, PINNED, TEXT, FILE, MIME_TYPE) VALUES (4200, 0, 'in both', 'ghi.png', 'image/png')")
             old.version = 3
         }
 
@@ -44,18 +47,18 @@ class ClipboardRestoreTest {
 
         val texts = dao.getAll().map { it.text }
         assertEquals(setOf("already here", "in both", "pinned on main keyboard", "recent on main keyboard", "image"), texts.toSet())
-        assertEquals(5, texts.size) // "in both" is not added twice
+        assertEquals(7, texts.size) // "in both" is not added twice
         val pinned = dao.getAll().single { it.text == "pinned on main keyboard" }
         assertTrue(pinned.isPinned)
         assertEquals(1000, pinned.timeStamp)
         assertNull(pinned.folderId)
-        assertEquals("abc.png", dao.getAll().single { it.text == "image" }.filename)
+        assertEquals(listOf("def.png", "abc.png"), dao.getAll().filter { it.text == "image" }.map { it.filename })
         // what was here before is not changed
-        assertFalse(dao.getAll().single { it.text == "in both" }.isPinned)
+        assertFalse(dao.getAll().single { it.text == "in both" && it.filename == null }.isPinned)
         assertEquals(folder.id, dao.getAll().single { it.text == "already here" }.folderId)
         assertFalse(backup.exists())
 
         Database.copyFromDb(backup, context) // no file, nothing happens
-        assertEquals(5, dao.getAll().size)
+        assertEquals(7, dao.getAll().size)
     }
 }

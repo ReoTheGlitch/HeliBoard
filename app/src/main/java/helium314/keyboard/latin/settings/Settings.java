@@ -213,6 +213,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_GALACTIC_TEXT_RECENTS = "galactic_text_recents";
     public static final String PREF_TEXT_STYLE = "text_style";
     public static final String PREF_CLIPBOARD_SCREENSHOTS = "clipboard_screenshots";
+    public static final String PREF_CLIPBOARD_AUTO_BACKUP = "clipboard_auto_backup";
     public static final String PREF_VOICE_MODE = "voice_mode";
     public static final String PREF_VOICE_LANGUAGE = "voice_language";
     public static final String PREF_VOICE_MODEL = "voice_model";
@@ -249,7 +250,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
             case PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID, PREF_LAST_SHOWN_EMOJI_CATEGORY_ID, PREF_RECENT_EMOJIS, PREF_FAVORITE_EMOJIS, PREF_EMOJI_USAGE_COUNTS, PREF_BIG_LETTERS_RECENTS,
                  PREF_RUNES_TEXT_RECENTS, PREF_GALACTIC_TEXT_RECENTS, PREF_TEXT_STYLE,
                  PREF_GIF_KLIPY_KEY, PREF_GIF_GIPHY_KEY, PREF_GIF_TAB, PREF_GIF_PROVIDER, PREF_GIF_CUSTOMER_ID, PREF_GIF_LIBRARY_SAVE, PREF_GIF_LIBRARY_WIFI_ONLY,
-                 PREF_CLIPBOARD_SCREENSHOTS, PREF_VOICE_LANGUAGE, PREF_VOICE_MODEL, PREF_VOICE_CHAT_WORDS,
+                 PREF_CLIPBOARD_SCREENSHOTS, PREF_CLIPBOARD_AUTO_BACKUP, PREF_VOICE_LANGUAGE, PREF_VOICE_MODEL, PREF_VOICE_CHAT_WORDS,
                  "writing_voice", "writing_spicy_off_apps", "writing_drafts",
                  PREF_DONT_SHOW_MISSING_DICTIONARY_DIALOG, PREF_SELECTED_SUBTYPE -> false;
             default -> !key.startsWith(PREF_SAVED_APP_SUBTYPE_PREFIX) && !key.startsWith("floating_pos");

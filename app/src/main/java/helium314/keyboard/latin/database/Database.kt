@@ -57,8 +57,10 @@ class Database private constructor(context: Context, name: String = NAME) : SQLi
                     } else {
                         // merge into the current history, nothing is removed: folders are matched by name,
                         // and a clip is skipped if the same text (or file) is already in the history
-                        val knownTexts = clipDao.getAll().mapNotNullTo(HashSet()) { it.text }
-                        val knownFiles = clipDao.getAll().mapNotNullTo(HashSet()) { it.filename }
+                        val current = clipDao.snapshot()
+                        // the text of a file is only its label, many files can have the same (e.g. "Screenshot")
+                        val knownTexts = current.mapNotNullTo(HashSet()) { clip -> clip.text.takeIf { clip.filename == null } }
+                        val knownFiles = current.mapNotNullTo(HashSet()) { it.filename }
                         val folderIds = HashMap<Long, Long>() // folder id in the backup -> folder id here
                         otherDb.readableDatabase.rawQuery("SELECT ID, NAME FROM FOLDER", null).use {
                             while (it.moveToNext()) {
@@ -70,7 +72,7 @@ class Database private constructor(context: Context, name: String = NAME) : SQLi
                                 while (it.moveToNext()) {
                                     val text = it.getStringOrNull(2)
                                     val file = it.getStringOrNull(3)
-                                    val duplicate = (text != null && text in knownTexts) || (file != null && file in knownFiles)
+                                    val duplicate = if (file != null) file in knownFiles else text != null && text in knownTexts
                                     if (!duplicate) {
                                         val folderId = it.getLongOrNull(5)?.let { backupId -> folderIds[backupId] }
                                         clipDao.insertNewEntry(
@@ -82,8 +84,7 @@ class Database private constructor(context: Context, name: String = NAME) : SQLi
                                             null,
                                             folderId
                                         )
-                                        text?.let { knownTexts.add(it) }
-                                        file?.let { knownFiles.add(it) }
+                                        if (file != null) knownFiles.add(file) else text?.let { knownTexts.add(it) }
                                     }
                                 }
                             }
