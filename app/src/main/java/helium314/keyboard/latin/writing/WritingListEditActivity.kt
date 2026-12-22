@@ -42,8 +42,9 @@ class WritingListEditActivity : Activity() {
             EditorAction(getString(R.string.writing_add_defaults)) { addDefaults() },
             EditorAction(getString(R.string.writing_restore_previous)) { restorePrevious() }
                 .takeIf { WritingLists.backup(this).isFile },
-            EditorAction(getString(R.string.writing_save), primary = true) { finish() },
+            EditorAction(getString(R.string.writing_save), primary = true) { leave() },
         ).toTypedArray())
+        onEditorBack { leave() }
         title = getString(R.string.writing_edit_lists)
     }
 
@@ -59,22 +60,35 @@ class WritingListEditActivity : Activity() {
         Toast.makeText(this, R.string.writing_restored_previous, Toast.LENGTH_SHORT).show()
     }
 
-    // leaving also keeps the changes
+    /** leaving also keeps the changes; asks when they can't be saved */
+    private fun leave() {
+        if (save()) finish() else confirmDiscard { discarded = true; finish() }
+    }
+    private var discarded = false
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() = leave()
+
     override fun onPause() {
         super.onPause()
-        if (!::field.isInitialized) return // locked
+        if (::field.isInitialized && !discarded) save() // else locked
+    }
+
+    /** false when there is no space for it */
+    private fun save(): Boolean {
         val text = field.text.toString()
-        if (text == opened) return // changes made elsewhere stay
+        if (text == opened) return true // changes made elsewhere stay
         val saved = WritingLists.text(this)
         // an empty field never replaces the lists (e.g. if the text got lost)
-        if (text.isBlank() && saved.isNotBlank()) return
+        if (text.isBlank() && saved.isNotBlank()) return true
         if (text != saved) {
             // lines added in the panel while this was open
             val merged = WritingLists.withAdded(text, opened, saved)
-            WritingLists.save(this, merged)
+            if (!WritingFiles.saved { WritingLists.save(this, merged) }) return false
             if (merged != text) field.setText(merged)
         }
         opened = field.text.toString()
+        return true
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

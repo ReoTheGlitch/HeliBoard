@@ -89,7 +89,7 @@ object Partners {
 
     private fun write(context: Context, partners: List<Partner>) {
         val json = JSONObject().put("version", 1).put("partners", JSONArray(partners.map { toJson(it) }))
-        WritingFiles.write(file(context), json.toString(1))
+        WritingFiles.save(context, file(context), json.toString(1))
     }
 
     /** the partners in [app] first, then by name */

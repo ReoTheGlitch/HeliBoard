@@ -381,7 +381,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         post { showTab(tab) }
     }
 
-    internal fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+    internal fun toast(text: String) {
+        if (!WritingFiles.failedNow()) Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+    }
 
     // ---------- edit ----------
     private fun showEdit() {

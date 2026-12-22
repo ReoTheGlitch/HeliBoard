@@ -39,13 +39,11 @@ object WritingLists {
     /** saves the lists; the ones before stay in sounds.txt.bak, to get them back */
     fun save(context: Context, text: String) {
         val f = file(context)
-        if (f.isFile) runCatching { f.copyTo(backup(context), overwrite = true) }
-        write(f, text)
+        if (f.isFile) runCatching { WritingFiles.write(backup(context), f.readText()) }
+        WritingFiles.save(context, f, text)
     }
 
     fun backup(context: Context) = File(file(context).parentFile, "$FILE.bak")
-
-    private fun write(target: File, text: String) = WritingFiles.write(target, text)
 
     /** the last inserted entries, newest first */
     fun recent(context: Context): List<String> = File(file(context).parentFile, RECENT).let { f ->
@@ -54,7 +52,8 @@ object WritingLists {
 
     fun addRecent(context: Context, entry: String) {
         val list = (listOf(entry) + recent(context).filter { it != entry }).take(MAX_RECENT)
-        write(File(file(context).parentFile, RECENT), list.joinToString("\n"))
+        // not worth a message when there is no space
+        runCatching { WritingFiles.write(File(file(context).parentFile, RECENT), list.joinToString("\n")) }
     }
 
     /** the lines the user starred, newest first */
@@ -66,7 +65,7 @@ object WritingLists {
     fun toggleFavorite(context: Context, entry: String) {
         val now = favorites(context)
         val list = if (entry in now) now - entry else listOf(entry) + now
-        write(File(file(context).parentFile, FAVORITES), list.joinToString("\n"))
+        WritingFiles.save(context, File(file(context).parentFile, FAVORITES), list.joinToString("\n"))
     }
 
     /** [text] with the lines [saved] has more than [opened], for an editor that was open while lines were added elsewhere */
@@ -83,7 +82,7 @@ object WritingLists {
     /** after a line was changed in its list: it stays a favorite, and in the recent list */
     fun lineChanged(context: Context, old: String, new: String) {
         fun change(name: String, lines: List<String>) {
-            if (old in lines) write(File(file(context).parentFile, name), lines.map { if (it == old) new else it }.distinct().joinToString("\n"))
+            if (old in lines) WritingFiles.save(context, File(file(context).parentFile, name), lines.map { if (it == old) new else it }.distinct().joinToString("\n"))
         }
         change(FAVORITES, favorites(context))
         change(RECENT, recent(context))

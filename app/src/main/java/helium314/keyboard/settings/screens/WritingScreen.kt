@@ -51,6 +51,7 @@ import helium314.keyboard.latin.writing.CardsText
 import helium314.keyboard.latin.writing.CharacterMaker
 import helium314.keyboard.latin.writing.Names
 import helium314.keyboard.latin.writing.WritingFileProvider
+import helium314.keyboard.latin.writing.WritingFiles
 import helium314.keyboard.latin.writing.BeatSuggestions
 import helium314.keyboard.latin.writing.Drafts
 import helium314.keyboard.latin.writing.Ledger
@@ -137,7 +138,7 @@ fun WritingScreen(
                 val text = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.reader().readText() } }.getOrNull().orEmpty()
                 CardsText.parse(text, CharacterMaker.fields(ctx), Cards.load(ctx), BibleMaker.fields(ctx))
             }
-            Cards.addAll(ctx, result.cards)
+            if (!WritingFiles.saved { Cards.addAll(ctx, result.cards) }) return@launch
             Names.learn(ctx, result.cards.filter { it.kind == CardKind.CHARACTER }.map { it.title })
             Toast.makeText(ctx, if (result.cards.isEmpty() && result.skipped == 0) ctx.getString(R.string.writing_cards_import_nothing)
                 else ctx.getString(R.string.writing_cards_imported, result.cards.size, result.skipped), Toast.LENGTH_LONG).show()

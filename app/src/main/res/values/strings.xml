@@ -1663,6 +1663,7 @@ New dictionary:
     <string name="writing_edit_lists_help">"## Name" starts a list, one entry per line. Tags after the name: [nsfw] spicy (hidden where spicy is off), [her] or [him] for the Her/His filter, [beat], [moan] or [talk] for 🔀 Combo. Names in lines: {me}, {her}, {other}, {her1}…{her5}, {them}.</string>
     <string name="writing_save">Save</string>
     <string name="writing_saved">Saved</string>
+    <string name="writing_not_saved">Not saved: the storage is full</string>
     <string name="writing_checking">Checking…</string>
     <string name="writing_check_fine">No mistakes found</string>
     <string name="writing_check_unavailable">The grammar check is not available on this device</string>

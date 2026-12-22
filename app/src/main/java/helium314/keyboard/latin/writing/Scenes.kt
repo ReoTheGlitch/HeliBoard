@@ -82,7 +82,7 @@ object Scenes {
                         if (scene.fromName.isNotEmpty()) put("fromName", scene.fromName)
                     }
             }))
-        WritingFiles.write(file(context), json.toString(2))
+        WritingFiles.save(context, file(context), json.toString(2))
     }
 
     /** how hot the active scene is for the chosen partner: 0 to [Story.MAX_HEAT], see [SceneStory.heat] */

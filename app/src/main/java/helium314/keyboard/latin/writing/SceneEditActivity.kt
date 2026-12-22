@@ -44,7 +44,8 @@ class SceneEditActivity : Activity() {
         }
         setEditorContent(ScrollView(this).apply { addView(form) },
             EditorAction(getString(R.string.writing_scene_delete)) { confirmDelete() },
-            EditorAction(getString(R.string.writing_save), primary = true) { finish() })
+            EditorAction(getString(R.string.writing_save), primary = true) { leave() })
+        onEditorBack { leave() }
         title = getString(R.string.writing_scenes)
         read()
     }
@@ -63,7 +64,7 @@ class SceneEditActivity : Activity() {
     // changed elsewhere while this was in the background
     override fun onRestart() {
         super.onRestart()
-        read()
+        if (!unsaved) read()
     }
 
     private fun withId(scene: Scene) = if (scene.id.isEmpty()) scene.copy(id = UUID.randomUUID().toString()) else scene
@@ -101,20 +102,42 @@ class SceneEditActivity : Activity() {
         // the partners of the partners tab know their scenes by name
         val name = scenes[active].name
         if (name != old.name && name.isNotEmpty() && old.name.isNotEmpty() && scenes.none { it.name == old.name })
-            Partners.load(this).filter { old.name in it.scenes }.forEach { p ->
-                Partners.save(this, p.copy(scenes = p.scenes.map { if (it == old.name) name else it }.distinct()))
+            renames.add {
+                Partners.load(this).filter { old.name in it.scenes }.forEach { p ->
+                    Partners.save(this, p.copy(scenes = p.scenes.map { if (it == old.name) name else it }.distinct()))
+                }
             }
-        if (names.isNotEmpty() && old.id in Story.loadAll(this)) Story.update(this, old.id) { Story.withNames(it, names) }
+        if (names.isNotEmpty() && old.id in Story.loadAll(this)) renames.add { Story.update(this, old.id) { Story.withNames(it, names) } }
+        // in their order, the rest is tried again when there is space
+        while (renames.isNotEmpty() && WritingFiles.saved(renames[0])) renames.removeAt(0)
     }
 
-    private fun save() {
+    /** the new names that the partners and stories don't have yet */
+    private val renames = mutableListOf<() -> Unit>()
+
+    /** going back keeps the changes; asks when they can't be saved */
+    private fun leave() {
+        keep()
+        if (save()) finish() else confirmDiscard { discarded = true; finish() }
+    }
+    private var discarded = false
+    private var unsaved = false
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() = leave()
+
+    /** false when there is no space for it */
+    private fun save(): Boolean {
+        unsaved = true
         val id = scenes[active].id
         val merged = Scenes.merge(base, scenes, Scenes.load(this).scenes.map { withId(it) })
         val index = merged.indexOfFirst { it.id == id }.coerceAtLeast(0)
-        Scenes.save(this, Scenes.State(merged, index, focus.coerceIn(0, maxOf(0, merged[index].partners.lastIndex))))
+        if (!WritingFiles.saved { Scenes.save(this, Scenes.State(merged, index, focus.coerceIn(0, maxOf(0, merged[index].partners.lastIndex)))) }) return false
         scenes = merged.toMutableList()
         base = merged
         active = index
+        unsaved = renames.isNotEmpty()
+        return !unsaved
     }
 
     private fun confirmDelete() {
@@ -134,7 +157,7 @@ class SceneEditActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
-        if (scenes.isEmpty()) return // locked, nothing was shown
+        if (scenes.isEmpty() || discarded) return // or locked, nothing was shown
         keep()
         save()
         Names.learn(this, scenes[active].partners + scenes[active].me)

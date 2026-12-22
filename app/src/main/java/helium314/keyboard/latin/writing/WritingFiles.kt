@@ -1,8 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.writing
 
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.widget.Toast
+import helium314.keyboard.latin.R
+import helium314.keyboard.latin.utils.Log
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -33,6 +41,36 @@ internal object WritingFiles {
             allWrites.incrementAndGet()
         }
     }
+
+    /** [write] for what the user does: when it's not possible, e.g. without space, it says so and the old file stays, see [saved] */
+    fun save(context: Context, target: File, text: String) {
+        try {
+            write(target, text)
+        } catch (e: IOException) {
+            Log.w("WritingFiles", "could not write ${target.name}", e)
+            failures.incrementAndGet()
+            if (!failedNow()) { // several files can be written at once
+                val app = context.applicationContext
+                val show = { Toast.makeText(app, R.string.writing_not_saved, Toast.LENGTH_LONG).show() }
+                if (Looper.myLooper() == Looper.getMainLooper()) show() else Handler(Looper.getMainLooper()).post(show)
+            }
+            failedAt = SystemClock.elapsedRealtime()
+        }
+    }
+    private val failures = AtomicInteger()
+    @Volatile private var failedAt: Long? = null
+    private const val MESSAGE_MILLIS = 1000
+
+    /** whether all that [action] did with [save] is in the files; if not, an editor stays open */
+    inline fun saved(action: () -> Unit): Boolean {
+        val before = failureCount()
+        action()
+        return failureCount() == before
+    }
+    fun failureCount() = failures.get()
+
+    /** the message of [save] was shown just now, one that says that something was done would be wrong */
+    fun failedNow() = failedAt?.let { SystemClock.elapsedRealtime() - it in 0..MESSAGE_MILLIS } == true
 
     /**
      * Keeps a copy of a file that could not be read (completely), next to it as name.broken-…, before it is

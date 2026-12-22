@@ -33,6 +33,7 @@ class WritingLineEditActivity : Activity() {
         setEditorContent(ScrollView(this).apply { addView(form) },
             EditorAction(getString(android.R.string.cancel)) { done = true; finish() },
             EditorAction(getString(R.string.writing_save), primary = true) { save(list, old) })
+        onEditorBack { leave() }
         field.requestFocus()
     }
 
@@ -43,11 +44,12 @@ class WritingLineEditActivity : Activity() {
             return
         }
         val text = WritingLists.text(this)
-        if (old == null) WritingLists.save(this, WritingLists.withLine(text, list, line))
-        else if (old != line) {
-            WritingLists.save(this, WritingLists.withChangedLine(text, list, old, line))
-            WritingLists.lineChanged(this, old, line)
+        val saved = WritingFiles.saved {
+            if (old == null) WritingLists.save(this, WritingLists.withLine(text, list, line))
+            else if (old != line) WritingLists.save(this, WritingLists.withChangedLine(text, list, old, line))
         }
+        if (!saved) return
+        if (old != null && old != line) WritingLists.lineChanged(this, old, line)
         done = true
         Toast.makeText(this, R.string.writing_saved, Toast.LENGTH_SHORT).show()
         finish()
@@ -56,12 +58,25 @@ class WritingLineEditActivity : Activity() {
     private var done = false
 
     // going back keeps the line, like in the other editors
-    override fun onPause() {
-        super.onPause()
-        if (!isFinishing || done || !::field.isInitialized) return
+    private fun saveChanged() {
         val old = intent.getStringExtra(EXTRA_LINE)
         val text = field.text.toString().trim()
         if (text.isNotEmpty() && text != old.orEmpty()) save(intent.getStringExtra(EXTRA_LIST) ?: return, old)
+        else done = true
+    }
+
+    /** asks when the line can't be saved */
+    private fun leave() {
+        saveChanged()
+        if (done) finish() else confirmDiscard { done = true; finish() }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() = leave()
+
+    override fun onPause() {
+        super.onPause()
+        if (isFinishing && !done && ::field.isInitialized) saveChanged()
     }
 
     companion object {

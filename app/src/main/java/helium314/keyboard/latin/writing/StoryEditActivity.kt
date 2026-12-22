@@ -242,8 +242,9 @@ class StoryEditActivity : Activity() {
 
     private fun now() = SimpleDateFormat("EEE HH:mm", Locale.getDefault()).format(Date())
 
-    /** puts the form into the story; false when something needed is empty */
+    /** puts the form into the story; false when something needed is empty, or without space */
     private fun save(): Boolean {
+        val failures = WritingFiles.failureCount()
         findItem()
         val first = text(0)
         when (kind) {
@@ -319,7 +320,7 @@ class StoryEditActivity : Activity() {
                 }
             }
         }
-        return true
+        return WritingFiles.failureCount() == failures
     }
 
     /** the box for done or paid; [now], how it is by now, when it was not changed here */

@@ -327,7 +327,7 @@ class CardEditActivity : Activity() {
                 val values = roster[i].values + (CharacterMaker.FORMAT to CharacterMaker.Format.LIST.name)
                 val card = Card(kind = CardKind.CHARACTER, title = values[CharacterMaker.NAME] ?: roster[i].name,
                     text = CharacterMaker.render(values, makerFields, CharacterMaker.Format.LIST), fields = values)
-                Cards.save(this, card)
+                if (!WritingFiles.saved { Cards.save(this, card) }) return@setItems
                 Toast.makeText(this, getString(R.string.writing_card_roster_added, card.title), Toast.LENGTH_SHORT).show()
                 startActivity(Intent(this, CardEditActivity::class.java).putExtra(EXTRA_ID, card.id))
                 finish()
@@ -369,7 +369,7 @@ class CardEditActivity : Activity() {
         if (!save(fromButton = true)) return
         if (id == null) { // an empty bible is saved to hold its parts
             val card = Card(kind = CardKind.BIBLE, title = getString(R.string.writing_card_untitled), text = "")
-            Cards.save(this, card)
+            if (!WritingFiles.saved { Cards.save(this, card) }) return
             id = card.id
         }
         val bible = id ?: return
@@ -525,8 +525,8 @@ class CardEditActivity : Activity() {
             tags = Cards.parseTags(tagsField.text.toString()),
             lastUsed = old?.lastUsed ?: 0,
         )
+        if (!WritingFiles.saved { Cards.save(this, card) }) return false
         id = card.id
-        Cards.save(this, card)
         shown = card
         clean = content()
         when (kind) {
@@ -541,7 +541,8 @@ class CardEditActivity : Activity() {
     private fun duplicate() {
         if (!save(fromButton = true)) return
         val card = id?.let { Cards.get(this, it) } ?: return
-        val copy = Cards.duplicate(this, card, getString(R.string.writing_card_copy_title, card.title))
+        lateinit var copy: Card
+        if (!WritingFiles.saved { copy = Cards.duplicate(this, card, getString(R.string.writing_card_copy_title, card.title)) }) return
         startActivity(Intent(this, CardEditActivity::class.java).putExtra(EXTRA_ID, copy.id).putExtra(EXTRA_KIND, kind.name))
         finish()
     }
@@ -561,7 +562,7 @@ class CardEditActivity : Activity() {
         val state = Scenes.load(this)
         val scene = Scene(titleField.text.toString().trim().ifEmpty { Scenes.uniqueName(state, getString(R.string.writing_scene_default)) },
             fieldViews["me"]?.text?.toString()?.trim().orEmpty(), names)
-        Scenes.save(this, Scenes.withScene(state, scene))
+        if (!WritingFiles.saved { Scenes.save(this, Scenes.withScene(state, scene)) }) return
         Toast.makeText(this, getString(R.string.writing_card_scene_made, scene.name), Toast.LENGTH_SHORT).show()
     }
 

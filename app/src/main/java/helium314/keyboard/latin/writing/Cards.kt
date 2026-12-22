@@ -134,7 +134,7 @@ object Cards {
     }
 
     private fun write(context: Context, cards: List<Card>) {
-        WritingFiles.write(file(context), JSONArray(cards.map { toJson(it) }).toString(1))
+        WritingFiles.save(context, file(context), JSONArray(cards.map { toJson(it) }).toString(1))
     }
 
     /** the text to paste; a story bible brings the text of its characters and its open chapters and subplots */

@@ -75,7 +75,8 @@ class PartnerEditActivity : Activity() {
 
         setEditorContent(ScrollView(this).apply { addView(form) },
             EditorAction(getString(R.string.writing_partner_delete)) { confirmDelete() },
-            EditorAction(getString(R.string.writing_save), primary = true) { save(); finish() })
+            EditorAction(getString(R.string.writing_save), primary = true) { if (save()) finish() })
+        onEditorBack { leave() }
         title = getString(R.string.writing_partners)
     }
 
@@ -227,20 +228,30 @@ class PartnerEditActivity : Activity() {
         callsMe = callsMeField.text.toString().trim(),
     )
 
-    private fun save() {
-        if (deleted || !::notesField.isInitialized) return // or locked, nothing was shown
+    /** going back keeps the changes; asks when they can't be saved */
+    private fun leave() {
+        if (save()) finish() else confirmDiscard { deleted = true; finish() }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() = leave()
+
+    /** false when there is no space for it */
+    private fun save(): Boolean {
+        if (deleted || !::notesField.isInitialized) return true // or locked, nothing was shown
         val p = current()
-        if (p == base) return
+        if (p == base) return true
         val empty = p.name.isEmpty() && p.likes.isEmpty() && p.limits.isEmpty() && p.recap.isEmpty() && p.notes.isEmpty() &&
             p.petNames.isEmpty() && p.callsMe.isEmpty() && p.kinks.isEmpty() && p.style.isEmpty() && p.scenes.isEmpty()
-        if (empty && isNew) return // nothing to keep
+        if (empty && isNew) return true // nothing to keep
         val stored = if (isNew) null else Partners.get(this, p.id)
-        if (stored != null && stored == p.copy(updated = stored.updated)) return // unchanged
+        if (stored != null && stored == p.copy(updated = stored.updated)) return true // unchanged
         partner = p.copy(name = p.name.ifEmpty { getString(R.string.writing_partner_new) }, updated = System.currentTimeMillis())
-        Partners.save(this, partner)
+        if (!WritingFiles.saved { Partners.save(this, partner) }) return false
         base = partner
         isNew = false
         Names.learn(this, listOf(partner.name))
+        return true
     }
 
     private fun confirmDelete() {

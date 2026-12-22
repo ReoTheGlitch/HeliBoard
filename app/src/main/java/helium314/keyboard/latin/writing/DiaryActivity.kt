@@ -219,7 +219,8 @@ class DiaryActivity : Activity() {
     private fun edit(id: String) = startActivity(Intent(this, ChapterEditActivity::class.java).putExtra(ChapterEditActivity.EXTRA_ID, id))
 
     private fun continueFrom(chapter: Chapter) {
-        val scene = Diary.continueFrom(this, chapter, intent.getStringExtra(EXTRA_APP))
+        lateinit var scene: Scene
+        if (!WritingFiles.saved { scene = Diary.continueFrom(this, chapter, intent.getStringExtra(EXTRA_APP)) }) return
         Toast.makeText(this, getString(R.string.writing_diary_continued, scene.name), Toast.LENGTH_SHORT).show()
         finish()
     }

@@ -84,6 +84,24 @@ class RestoreFilesTest {
         assertEquals(listOf("wt"), modes) // "w" alone does not cut the old file since Android 10
     }
 
+    /** a card made while the backup was read can't be added to the restored ones: all is as before */
+    @Test
+    fun noSpaceWhileRestoring() {
+        Cards.load(context).forEach { Cards.remove(context, it.id) }
+        Cards.save(context, card("from the backup"))
+        val zip = backup()
+        val inTheWay = File(filesDir, "writing/cards.json.part")
+        try {
+            assertFailsWith<Exception> {
+                restore(whileUnpacking(zip) {
+                    Cards.save(context, card("made meanwhile", updated = System.currentTimeMillis()))
+                    inTheWay.mkdirs()
+                })
+            }
+            assertEquals(setOf("from the backup", "made meanwhile"), titles())
+        } finally { inTheWay.deleteRecursively() }
+    }
+
     @Test
     fun backupAndRestore() {
         Cards.save(context, card("old"))
