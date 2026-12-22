@@ -124,8 +124,13 @@ object HerPhone {
 
     private val WEEKDAY = Regex("\\b(mon|tues|wednes|thurs|fri|satur|sun)day")
 
+    /** names that are words too, "will" is not Will: only found as they are written */
+    private val WORD_NAMES = setOf("will", "hope", "joy", "grace", "faith", "mark", "rose", "may", "dawn", "sue", "drew", "chase", "frank", "rich", "grant",
+        "bill", "pat", "rob", "guy", "art", "angel", "honey", "candy", "star", "summer")
+    internal fun isWord(name: String) = name.trim().lowercase() in WORD_NAMES
+
     private fun names(name: String, text: String) = name.isNotBlank() &&
-        Regex("(?<![\\p{L}\\d])" + Regex.escape(name.trim()) + "(?![\\p{L}\\d])", RegexOption.IGNORE_CASE).containsMatchIn(text)
+        Regex("(?<![\\p{L}\\d])" + Regex.escape(name.trim()) + "(?![\\p{L}\\d])", if (isWord(name)) emptySet() else setOf(RegexOption.IGNORE_CASE)).containsMatchIn(text)
 
     /** "tonight", "tomorrow" or "Friday" in the next days, null for what can't be said like that */
     private fun day(due: DueWhen?, said: String, now: Long): String? {

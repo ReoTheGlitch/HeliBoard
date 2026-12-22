@@ -189,4 +189,19 @@ class GroupChatTest {
         assertEquals(" *nods* ", BeatSuggestions.textToInsert(context, "*nods*", "Dana: \"hi\""))
         assertEquals("*nods* ", BeatSuggestions.textToInsert(context, "*nods*", "\"hi\" "))
     }
+
+    /** "hope you like it" is no line that starts with Hope's name */
+    @Test
+    fun namesThatAreWords() {
+        val names = listOf("Hope", "Will Smith", "Will", "Mia")
+        fun put(text: String, speaker: String?, before: String = "") = GroupChat.compose(text, speaker, names, NameFormat.COLON, before)
+        assertEquals("Hope: hope you like it", put("hope you like it", "Hope"))
+        assertEquals("Hope: Hope you like it", put("Hope you like it", "Hope"))
+        assertEquals("Will: *will he?*", put("*will he?*", "Will"))
+        assertEquals("*Hope smiles*", put("*Hope smiles*", "Hope"))
+        assertEquals("\nMia: hi", put("hi", "Mia", "*Hope smiles*"))
+        // typed by the user, it goes on
+        assertEquals("hi", put("hi", "Mia", "will you come"))
+        assertEquals("Hope: yes", put("hope: yes", "Hope"))
+    }
 }

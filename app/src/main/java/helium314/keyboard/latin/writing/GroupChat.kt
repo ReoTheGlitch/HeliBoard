@@ -128,8 +128,8 @@ object GroupChat {
         return "\n" + if (rest.first().isWhitespace()) name.trimEnd() else name
     }
 
-    /** "*Mia bites her lip*" says who it is already */
-    private fun startsWith(text: String, name: String) =
+    /** "*Mia bites her lip*" says who it is already; "Hope you like it" does not, only "*Hope smiles*" */
+    private fun startsWith(text: String, name: String) = if (HerPhone.isWord(name)) Regex("^\\s*\\*+" + Regex.escape(name.trim()) + "(?![\\p{L}\\p{N}])").containsMatchIn(text) else
         Regex("^[^\\p{L}\\p{N}]*" + Regex.escape(name.trim()) + "(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE).containsMatchIn(text)
 
     /** [change] for what is said in [text], the names in front of the lines stay as they are in a group chat */

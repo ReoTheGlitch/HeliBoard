@@ -307,4 +307,16 @@ class HerPhoneTest {
         assertEquals("It was so hard today.", text("with lots of emojis"))
         assertEquals("Miss 🥺 you", text("with lots of emojis", "Miss you"))
     }
+
+    /** "will" and "hope" are not Will and Hope */
+    @Test
+    fun namesThatAreWords() {
+        fun soon(text: String, me: String, vararg partners: String) = texts(situation(SceneStory(timeline = listOf(Plan("Friday", text))), scene = Scene("Rent", me, partners.toList(), id = "s")))
+        assertTrue(soon("the party will be loud", "Will", "Mia").any { "The party will be loud" in it })
+        assertEquals(emptyList(), soon("party with Will", "Will", "Mia").filter { "with Will" in it })
+        assertTrue(soon("a day full of hope", "Jake", "Hope").any { "full of hope" in it.lowercase() })
+        assertEquals(emptyList(), soon("dinner with Hope", "Jake", "Hope").filter { "with Hope" in it })
+        // other names in any case
+        assertEquals(emptyList(), soon("dinner with dana", "Jake", "Dana").filter { "dana" in it })
+    }
 }
