@@ -269,9 +269,6 @@ object Meters {
     private const val NOBODY = "(?!)"
     /** a first name is not one of these: "The Boss", "Aunt Lisa" */
     private val TITLES = setOf("the", "my", "our", "his", "her", "a", "an", "mr", "mrs", "ms", "miss", "dr", "sir", "lady", "madam", "aunt", "uncle", "big", "old")
-    /** names that are words too, only found with a capital */
-    private val WORD_NAMES = setOf("will", "hope", "joy", "grace", "faith", "mark", "rose", "may", "dawn", "sue", "drew", "chase", "frank", "rich", "grant",
-        "bill", "pat", "rob", "guy", "art", "angel", "honey", "candy", "star", "summer")
     /** in a phrase: made for him and her */
     private val HE_AND_SHE = setOf("he", "him", "his", "she", "her", "she's", "husband", "woman", "waitress")
 
@@ -283,7 +280,7 @@ object Meters {
         // the first name alone only when it is clear who that is
         fun names(name: String): List<String> = listOfNotNull(name.trim(), name.trim().substringBefore(' ')
             .takeIf { first -> first.lowercase().let { it.trimEnd('.') !in TITLES && firstNames.count { f -> f == it } == 1 } }).filter { it.length > 1 }.distinct()
-        fun pattern(name: String) = Regex.escape(name).let { if (name.lowercase() in WORD_NAMES) "(?-i:$it)" else it }
+        fun pattern(name: String) = Regex.escape(name).let { if (HerPhone.isWord(name)) "(?-i:$it)" else it }
         fun anyOf(names: List<String>) = if (names.isEmpty()) NOBODY else "(?:" + names.joinToString("|") { pattern(it) } + ")"
         fun named(ignoreCase: Boolean) = partners.filter { name ->
             names(name).isNotEmpty() && Regex(FROM + anyOf(names(name)) + TO, if (ignoreCase) setOf(RegexOption.IGNORE_CASE) else emptySet()).containsMatchIn(text)
