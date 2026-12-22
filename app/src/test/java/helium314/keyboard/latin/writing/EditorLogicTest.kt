@@ -75,4 +75,11 @@ class EditorLogicTest {
         assertEquals(1, Scenes.cleaned(state).focus)
         assertEquals(Scenes.State(emptyList(), 0, 0), Scenes.cleaned(Scenes.State(emptyList(), 3, 3)))
     }
+
+    @Test
+    fun onlyOneSceneIsReplaced() {
+        val scenes = listOf(Scene("Beach", "Jake", listOf("Mia"), "1"), Scene("Beach", "Jake", listOf("Eve"), "2"))
+        val state = Scenes.withScene(Scenes.State(scenes, 0, 0), Scene("Beach", partners = listOf("Dana")))
+        assertEquals(listOf(scenes[1], Scene("Beach", "Jake", listOf("Dana"), "1")), state.scenes)
+    }
 }
