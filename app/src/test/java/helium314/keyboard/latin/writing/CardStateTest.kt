@@ -77,6 +77,11 @@ class CardStateTest {
         editor.get().tap(R.string.writing_save)
         assertFalse(editor.get().isFinishing || inFiles("16 years old"))
         tags.setText("60 years old")
+        val name = editor.get().texts.first { it.text.toString() == "Mia" }
+        name.setText("Mia 16")
+        editor.get().tap(R.string.writing_save)
+        assertFalse(editor.get().isFinishing || inFiles("Mia 16"))
+        name.setText("Mia")
         editor.get().tap(R.string.writing_save)
         assertEquals(listOf("60 years old"), Cards.get(context, card.id)!!.tags)
     }

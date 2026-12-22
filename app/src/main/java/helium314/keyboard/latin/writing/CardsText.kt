@@ -223,7 +223,7 @@ object CardsText {
         val label = key.lowercase()
         val isAge = Regex("\\bage\\b").containsMatchIn(label) && "gap" !in label && "difference" !in label
         return isAge && (AgeCheck.hasYoungNumber(text) || CharacterMaker.saysUnderage("age: $text")) ||
-            CharacterMaker.saysUnderage(text) || CharacterMaker.saysUnderage("$key: $text")
+            label in setOf(CharacterMaker.NAME, "title") && AgeCheck.nameSaysUnderage(text) || CharacterMaker.saysUnderage(text) || CharacterMaker.saysUnderage("$key: $text")
     }
 
     /** a read story bible, with the names of its characters and the story it is a part of */

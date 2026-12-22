@@ -272,7 +272,7 @@ class SceneBuildActivity : Activity() {
         val draft = SceneBuilder.Draft(opening, beatsField.text.toString().lines().map { it.trim() }.filter { it.isNotEmpty() },
             SceneBuilder.parsePlans(plansField.text.toString()))
         val texts = listOf(meField, partnersField, placeField, nameField, kinkField, openingField, beatsField, plansField).joinToString("\n") { it.text }
-        if (CharacterMaker.saysUnderage(texts) || AdultsOnly.involvesMinors(texts)) {
+        if (CharacterMaker.saysUnderage(texts) || AdultsOnly.involvesMinors(texts) || (partners + me()).any { AgeCheck.nameSaysUnderage(it.name) }) {
             Toast.makeText(this, R.string.writing_card_adults, Toast.LENGTH_LONG).show()
             return
         }

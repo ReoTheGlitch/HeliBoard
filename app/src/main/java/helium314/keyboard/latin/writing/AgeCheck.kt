@@ -51,6 +51,10 @@ internal object AgeCheck {
         "\\b(?<!ty[-\\s])(?:1[0-7]|[1-9]|$WORDS)[-\\s]+(?:years?\\s+young|(?:summers|winters|springs)\\s+(?:old|young))\\b",
         "\\b$CHILD_AGE\\s+going\\s+on\\b",
         "\\bborn\\s+$ONLY$N\\s+(?:years?|yrs?)\\s+ago\\b",
+        // s i x t e e n; somewhere between 15 and 17; (I was) 17 last week
+        "\\b(?:t[ .-]h[ .-]i[ .-]r|f[ .-]o[ .-]u[ .-]r|f[ .-]i[ .-]f|s[ .-]i[ .-]x|s[ .-]e[ .-]v[ .-]e[ .-]n)[ .-]?t[ .-]e[ .-]e[ .-]n\\b",
+        "\\bbetween\\s+(?:1[3-7]|$TEENS)\\s+and\\s+(?:1[4-8]|$TEENS|eighteen)(?=\\s*(?:$|[.;!?)]))",
+        "(?:^|[.,;!?(]\\s*|\\bwas\\s+)$ONLY(?:1[3-7]|$TEENS)\\s+(?:until\\s+|till\\s+)?last\\s+(?:week|month)\\b",
         // she looks 14, she just hit 16, she's 16yrs
         "$PERSON\\s+looks?\\s+(?:like\\s+)?$ONLY(?:1[1-7]|eleven|twelve|$TEENS)$END",
         "$PERSON(?:\\s+has|['’]s)?\\s+(?:(?:just|only|finally|now)\\s+)*(?:hit|became|becomes?|reached)\\s+$ONLY$CHILD_AGE$END",

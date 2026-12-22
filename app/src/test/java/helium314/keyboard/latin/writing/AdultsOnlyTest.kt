@@ -144,4 +144,11 @@ class AdultsOnlyTest {
         // the start of a word is not the word
         assertEquals(null, stoppedAt("she was just kidding with him", 1))
     }
+
+    @Test fun spelledAndBetween() {
+        listOf("she's s i x t e e n", "s-e-v-e-n-t-e-e-n and wet", "somewhere between 15 and 17", "17 last week", "i was 16 till last month")
+            .forEach { assertTrue(AdultsOnly.saysUnderage(it), it) }
+        listOf("s i x t y", "come between 3 and 4", "between 20 and 25", "between 15 and 17 euros", "I saw you last week", "between you and me", "e i g h t e e n",
+            "she was 47 last month", "room 16, last week it was free").forEach { assertFalse(AdultsOnly.saysUnderage(it), it) }
+    }
 }
