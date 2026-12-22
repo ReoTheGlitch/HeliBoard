@@ -212,7 +212,7 @@ class ChapterEditActivity : Activity() {
                 // what is not asked about has nothing to clear, or came in only now
                 val kept = Diary.Keep.entries.filter { checks[it]?.isChecked != false }
                 // what happened is only moved to the chapter, so the plans that wait for events don't wait longer
-                Story.update(this, sceneId, count = false) { Diary.next(it, chapter.story, kept) }
+                if (!WritingFiles.saved { Story.update(this, sceneId, count = false) { Diary.next(it, chapter.story, kept) } }) return@EditorAction
                 Toast.makeText(this, R.string.writing_diary_next_started, Toast.LENGTH_SHORT).show()
                 finish()
             })

@@ -49,9 +49,10 @@ object Drafts {
         }
     }
 
-    private fun write(context: Context, drafts: List<Draft>) {
-        WritingFiles.write(file(context), JSONArray(drafts.map { JSONObject().put("app", it.app).put("text", it.text).put("time", it.time) }).toString())
-    }
+    private fun toJson(drafts: List<Draft>) =
+        JSONArray(drafts.map { JSONObject().put("app", it.app).put("text", it.text).put("time", it.time) }).toString()
+
+    private fun write(context: Context, drafts: List<Draft>) = WritingFiles.save(context, file(context), toJson(drafts))
 
     /** the drafts with [text]: the same text moves to the top, a draft of the app that grew is updated, else it's added */
     fun with(drafts: List<Draft>, app: String, text: String, time: Long): List<Draft> {
@@ -65,7 +66,9 @@ object Drafts {
     }
 
     fun keep(context: Context, app: String, text: String) = synchronized(lock) {
-        write(context, with(load(context), app, text, System.currentTimeMillis()))
+        // by itself, so without a message when there is no space
+        runCatching { WritingFiles.write(file(context), toJson(with(load(context), app, text, System.currentTimeMillis()))) }
+        Unit
     }
 
     fun remove(context: Context, draft: Draft) = synchronized(lock) {

@@ -84,4 +84,17 @@ class WritingListEditTest {
         // a renamed list stays as it is
         assertEquals("## My moans\na\nx\n\n## Kisses\nk\n\n## Moans [nsfw]\na\nb\nc\n", WritingLists.mergeDefaults("## My moans\na\nx\n\n## Kisses\nk\n", defaults))
     }
+
+    @Test fun addMissingWithOddFiles() {
+        val defaults = "# help\nlost\n## Moans [nsfw]\na\n\n## Kisses\nk\n"
+        listOf("", "\n", "line before\n", "##", "##\nx", "## \nx", "## [nsfw]\nx\n## [her]\ny", "[nsfw]\n[her]", "##Moans\na", "### Moans\na", "  ## MOANS  \n b ",
+            "## Moans [HIM]\r\na\r\n", "## [nsfw] Moans", "x\n## Moans\n## Kisses\n## moans\n#a", "\u00a0## Moans\na", "\uFEFF## Moans\nz", "## \u0130\nz").forEach { odd ->
+            val merged = WritingLists.mergeDefaults(odd, defaults)
+            // nothing of the user is gone, all of the defaults is there, and a second time adds nothing
+            assertTrue(merged.lines().map { it.trim() }.containsAll(odd.lines().map { it.trim() }.filter { it.isNotEmpty() }), odd)
+            val lines = WritingLists.parse(merged).flatMap { l -> l.entries.map { l.name.lowercase() to it } }
+            assertTrue(lines.containsAll(listOf("moans" to "a", "kisses" to "k")), merged)
+            assertEquals(merged.trim(), WritingLists.mergeDefaults(merged, defaults).trim(), odd)
+        }
+    }
 }

@@ -33,7 +33,7 @@ object SceneCopy {
         val scene = original.copy(name = name, id = UUID.randomUUID().toString(), from = original.id,
             fromName = original.fromName.ifEmpty { original.name })
         // the story first: a scene without its story would be worse than a story without its scene
-        Story.update(context, scene.id) { story }
+        if (!WritingFiles.saved { Story.update(context, scene.id) { story } }) return scene
         // next to the original in the list
         val place = if (index >= 0) index + 1 else state.scenes.size
         Scenes.save(context, Scenes.cleaned(Scenes.State(state.scenes.toMutableList().also { it.add(place, scene) }, place, focus)))

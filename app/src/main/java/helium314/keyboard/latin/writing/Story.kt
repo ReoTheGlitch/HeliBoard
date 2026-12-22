@@ -86,7 +86,7 @@ object Story {
         val all = loadAll(context)
         val old = all[id] ?: SceneStory()
         val new = change(old)
-        WritingFiles.write(file(context), toJson(all + (id to if (count) Consequences.counted(old, new) else new)).toString(2))
+        WritingFiles.save(context, file(context), toJson(all + (id to if (count) Consequences.counted(old, new) else new)).toString(2))
     }
 
     /** changes the story of the active scene */

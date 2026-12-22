@@ -9,6 +9,7 @@ import helium314.keyboard.latin.writing.Drafts
 import helium314.keyboard.latin.writing.Partners
 import helium314.keyboard.latin.writing.WritingFiles
 import java.io.File
+import java.io.IOException
 
 // The files side of restoring a backup. The backup is unpacked next to the files folder, which stays in use meanwhile,
 // and only then put into place. That is only renaming, so it takes a moment.
@@ -80,8 +81,11 @@ internal class WritingChanges(private val context: Context) {
         files().filter { restored.has(WRITING_DIR + File.separator + it.name) && WritingFiles.writeCount(it) != (counts[it.name] ?: 0) }
             .forEach { WritingFiles.keepCopy(it, "before-restore") }
         restored.place(::isWritingFile)
-        cards.forEach { Cards.save(context, it) }
-        partners.forEach { Partners.save(context, it) }
+        val saved = WritingFiles.saved {
+            cards.forEach { Cards.save(context, it) }
+            partners.forEach { Partners.save(context, it) }
+        }
+        if (!saved) throw IOException("no space") // everything is put back then
     }
 }
 

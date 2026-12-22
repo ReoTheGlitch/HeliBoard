@@ -15,6 +15,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import androidx.annotation.VisibleForTesting
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
@@ -38,6 +39,7 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.ToolbarKey
 import helium314.keyboard.latin.utils.prefs
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -77,22 +79,10 @@ class ClipboardHistoryManager(
 
     // todo for later
     //  setting whether to store sensitive clip data?
-    //  care about other clip items than first?
     private fun fetchPrimaryClip() {
         if (tempPrimaryClip) return // avoid updating history
         val clipData = clipboardManager.primaryClip ?: return
-        if (clipData.itemCount == 0) return
-        val clipItem = clipData.getItemAt(0) ?: return
-        val description = clipData.description ?: return
-        val timeStamp = ClipboardManagerCompat.getClipTimestamp(clipData)
-
-        if (description.hasMimeType("text/*")) {
-            val content = clipItem.coerceToText(latinIME)
-            if (TextUtils.isEmpty(content)) return
-            clipboardDao?.addClip(timeStamp, false, content.toString())
-        } else if (maySaveFromUri(clipItem.uri, latinIME)) {
-            clipboardDao?.addClipUri(timeStamp, false, clipItem.uri, description, latinIME)
-        }
+        clipboardDao?.let { addItems(it, clipData, ClipboardManagerCompat.getClipTimestamp(clipData), latinIME) }
     }
 
     fun getPrimaryClipIfText(): String? {
@@ -332,20 +322,46 @@ class ClipboardHistoryManager(
 
         const val RECENT_TIME_MILLIS = 3 * 60 * 1000L // 3 minutes (for clipboard suggestions)
 
-        private fun maySaveFromUri(uri: Uri?, context: Context): Boolean {
+        /** adds all items of [clipData] as clips, the first one on top; gives the jobs that copy the files */
+        @VisibleForTesting
+        internal fun addItems(dao: ClipboardDao, clipData: ClipData, timestamp: Long, context: Context): List<Job> {
+            val description = clipData.description ?: return emptyList()
+            val hasText = description.hasMimeType("text/*")
+            return (0 until clipData.itemCount).mapNotNull { i ->
+                val item = clipData.getItemAt(i)
+                val uri = item.uri
+                // the description is about all items: with only one file it is that of the file
+                val type = if (uri == null || !hasText && clipData.itemCount == 1) null
+                    else runCatching { context.contentResolver.getType(uri) }.getOrNull()
+                val isFile = uri != null && if (hasText) type?.startsWith("text/") == false else type?.startsWith("text/") != true
+                val time = timestamp - i // so the order stays, and the first one has the time of the clip
+                val content = if (isFile) item.text else item.coerceToText(context)
+                if (!TextUtils.isEmpty(content)) dao.addClip(time, false, content.toString())
+                val maxSize = maxFileSize(context)
+                if (!isFile || !maySaveFromUri(uri, maxSize, context)) return@mapNotNull null
+                dao.addClipUri(time, false, uri, if (type == null) description else ClipDescription(description.label, arrayOf(type)), context, maxSize)
+            }
+        }
+
+        /** in bytes; the setting is megabytes per file, above 1000 means no limit. Files are never removed later. */
+        private fun maxFileSize(context: Context): Long {
             val maxSize = context.prefs().getInt(Settings.PREF_CLIPBOARD_FILES_SIZE_LIMIT, Defaults.PREF_CLIPBOARD_FILES_SIZE_LIMIT)
+            return if (maxSize > 1000) Long.MAX_VALUE else maxSize * 1_000_000L
+        }
+
+        /** false when the file is known to be too large; many apps don't tell the size, then it's looked at while copying */
+        private fun maySaveFromUri(uri: Uri, maxSize: Long, context: Context): Boolean {
             val saveUriData = context.prefs().getBoolean(Settings.PREF_CLIPBOARD_USE_FILES, Defaults.PREF_CLIPBOARD_USE_FILES)
-            if (uri == null || !saveUriData) return false
+            if (!saveUriData) return false
             try {
                 context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null).use {
-                    if (it?.moveToFirst() != true) return false
-                    val size = it.getLong(0)
-                    // maxSize is megabytes per file, above 1000 means no limit. Files are never removed later.
-                    return maxSize > 1000 || size <= maxSize * 1000000
+                    if (it?.moveToFirst() != true) return true
+                    val column = it.getColumnIndex(OpenableColumns.SIZE)
+                    return column < 0 || it.getLong(column) <= maxSize
                 }
             } catch (e: Exception) {
-                Log.w(TAG, "error checking clip size", e) // happens with SecurityException: Permission Denial
-                return false
+                Log.w(TAG, "error checking clip size", e) // happens with SecurityException: Permission Denial, copying fails too then
+                return true
             }
         }
     }
