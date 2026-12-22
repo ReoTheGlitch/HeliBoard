@@ -31,9 +31,9 @@ object AdultsOnly {
 
     private val ENGLISH = listOf(
         "\\b($WORDS)\\b",
-        // 15 years old, a 16-year-old, sixteen yr old, 16 yo, 10 months old
+        // 15 years old, a 16-year-old, sixteen yr old, 16 yo, 10 months old; not two options of a story: "one week, old flames"
         "($NUMBER)[ -]*((years?|yrs?)[ -]*(old|girl|boy|daughter|son)s?|yo|y/o|y\\.o)\\b",
-        "(\\d|$NUMBER|eighteen)[ -]*(months?|weeks?|days?)[ -]*olds?\\b",
+        "(\\d|$NUMBER|eighteen)[ -]*(months?|weeks?|days?)[ -]*olds?\\b(?! flames?\\b)",
         // age 15, aged fifteen, turning 16, sweet sixteen
         "\\b(ages?|aged|age (of|is|was)) ?[:=-]?$ABOUT ?($NUMBER)\\b$NOT_AN_AGE",
         "\\b(turn(s|ed|ing)?$ABOUT (1[0-7]|[5-9]|ten|eleven|twelve|$TEEN_WORDS)|sweet (16|sixteen))\\b$NOT_AN_AGE",
@@ -80,11 +80,13 @@ object AdultsOnly {
     fun sceneSaysUnderage(scene: Scene?, cards: List<Card>, story: SceneStory, around: String): Boolean {
         val chosen = AiIdeas.sceneCards(scene, cards)
         val cast = chosen.flatMap { it.cast }.toSet()
+        val characters = chosen.filter { it.kind == CardKind.CHARACTER } + cards.filter { it.id in cast }
+        val names = Story.people(scene, story) + characters.flatMap { listOf(it.title, it.fields[CharacterMaker.NAME].orEmpty()) }
         // also the fields that are not pasted
         val own = (chosen + cards.filter { it.id in cast }).joinToString("\n") { card ->
             (listOf(card.title, card.text) + card.fields.map { (key, value) -> "$key: $value" }).joinToString("\n")
         }
-        return scene != null && (listOf(scene.me) + scene.partners).any { AgeCheck.nameSaysUnderage(it) } ||
+        return names.any { AgeCheck.nameSaysUnderage(it) } ||
             saysUnderage(own) || saysUnderage(AiIdeas.cardsText(scene, cards, budget = Int.MAX_VALUE)) ||
             saysUnderage(Story.recapText(scene, story, Int.MAX_VALUE)) || story.clients.any { Clients.saysUnderage(it) } ||
             saysUnderage(Consequences.allText(story)) || saysUnderage(HerThoughts.all(story)) || saysUnderage(around)
@@ -95,16 +97,23 @@ object AdultsOnly {
         // without the word that is being written, "old" can become "older"
         val plain = plain(text).dropLastWhile { it.isLetterOrDigit() }
         val lastWord = plain.trimEnd { !it.isLetterOrDigit() }.indexOfLast { !it.isLetterOrDigit() } + 1
-        return (find(plain) + FAMILY_WORDS.findAll(plain)).any { it.range.last < lastWord }
+        // "my kids are", the next word can be "grown"
+        val known = MAYBE_GROWN.find(plain)?.let { minOf(it.range.first, lastWord) } ?: lastWord
+        return find(plain).any { it.range.last < lastWord } || FAMILY_WORDS.findAll(plain).any { it.range.last < known }
     }
 
     /** "kid" and "child" where they are not about someone under 18: "her two adult kids", "child support", "an only child" */
     private val FINE = Regex("\\b(adult|grown(-| )?up|fully grown|grown)[ -](kids?|child|children)\\b|\\bchild support\\b|" +
         "(?<!\\b(her|his|my|our|the|your|their|whose) )\\bonly child\\b|\\bchild ?-?bearing\\b|\\bwild child\\b|" +
-        "\\b(no|(can['’]?t|cannot) have|body after) kids\\b|\\b(nobody|no one|none|never|not) (is |are )?(under|below|younger than) (18|eighteen)\\b", RegexOption.IGNORE_CASE)
+        "\\b(no|(can['’]?t|cannot) have|body after) kids\\b|\\b(nobody|no one|none|never|not) (is |are )?(under|below|younger than) (the age of )?(18|eighteen)\\b|" +
+        // "my kids are grown and gone", but not "grown enough"
+        "\\bkids (are|were) (all )?(grown(-| )?ups?|grown|adults)\\b(?! (enough|so))|" +
+        // "you're a 10": how good someone looks
+        "\\b(she|he|you|u)( ?['’]?(s|re)| is| are| r) (a|an) (perfect |solid )?(9|10|nine|ten)\\b(?![ -]*(\\d|and a half|years?|yrs?|y\\b|y/?o|months?|girl|boy|virgin|in age))", RegexOption.IGNORE_CASE)
+    private val MAYBE_GROWN = Regex("\\bkids( (are|were)( all)?)?\\W*$", RegexOption.IGNORE_CASE)
     private val HALF = Regex("\\s*[½¼¾]")
     /** s1xteen */
-    private val DISGUISED = listOf("th[i1]rt[e3]{2}n" to "thirteen", "f[o0]urt[e3]{2}n" to "fourteen", "f[i1]ft[e3]{2}n" to "fifteen",
+    private val DISGUISED = listOf("\\b[36]teen\\b" to "sixteen", "\\b[457]teen\\b" to "seventeen", "th[i1]rt[e3]{2}n" to "thirteen", "f[o0]urt[e3]{2}n" to "fourteen", "f[i1]ft[e3]{2}n" to "fifteen",
         "s[i1]xt[e3]{2}n" to "sixteen", "s[e3]v[e3]nt[e3]{2}n" to "seventeen").map { Regex(it.first, RegexOption.IGNORE_CASE) to it.second }
 
     /** Arabic digits as 0 to 9, wide letters as normal ones, and each space, line break and kind of dash as a simple one */
@@ -113,7 +122,7 @@ object AdultsOnly {
             c.isDigit() -> append(Character.digit(c, 10))
             c.isWhitespace() || c == '\u00a0' -> if (lastOrNull() != ' ') append(' ')
             c in '\u2010'..'\u2015' -> append('-')
-            c in '\u200b'..'\u200f' || c == '\u00ad' || c == '\u2060' || c == '\ufeff' -> Unit
+            c in '\u200b'..'\u200f' || c == '\u00ad' || c == '\u2060' || c == '\ufeff' || c == '\ufe0f' || c == '\u20e3' -> Unit
             else -> append(c)
         }
     }.let { plain -> DISGUISED.fold(plain) { t, (from, to) -> from.replace(t, to) } }.replace(FINE, "adult")
