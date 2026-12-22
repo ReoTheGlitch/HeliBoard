@@ -133,7 +133,8 @@ private fun backupLauncher(onError: (String) -> Unit): ManagedActivityResultLaun
 internal fun writeBackup(ctx: Context, uri: Uri) {
     // zip all files matching the backup patterns
     // essentially this is the typed words information, and user-added dictionaries
-    val outputStream = ctx.contentResolver.openOutputStream(uri) ?: throw IOException("can't write to the file")
+    // "t": an older, larger file is replaced completely, "w" alone leaves its end behind the new one since Android 10
+    val outputStream = ctx.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("can't write to the file")
     ZipOutputStream(outputStream).use { zipStream ->
         fun addFiles(dir: File, prefix: String) = dir.walk().forEach { file ->
             val path = file.relativeTo(dir).path

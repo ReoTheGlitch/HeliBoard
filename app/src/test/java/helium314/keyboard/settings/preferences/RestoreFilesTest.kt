@@ -62,6 +62,28 @@ class RestoreFilesTest {
         assertFalse(asideDir(it).exists() || unpackedDir(it).exists())
     }
 
+    /** a new backup over an older, larger one: nothing of that stays behind the new one */
+    @Test
+    fun backupReplacesTheOldFile() {
+        val modes = mutableListOf<String>()
+        val provider = object : android.content.ContentProvider() {
+            override fun onCreate() = true
+            override fun openFile(uri: Uri, mode: String): android.os.ParcelFileDescriptor {
+                modes.add(mode)
+                return android.os.ParcelFileDescriptor.open(File(filesDir.parentFile, "over.zip"), android.os.ParcelFileDescriptor.parseMode(mode))
+            }
+            override fun query(uri: Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?) = null
+            override fun getType(uri: Uri) = null
+            override fun insert(uri: Uri, v: android.content.ContentValues?) = null
+            override fun delete(uri: Uri, s: String?, a: Array<String>?) = 0
+            override fun update(uri: Uri, v: android.content.ContentValues?, s: String?, a: Array<String>?) = 0
+        }
+        provider.attachInfo(context, android.content.pm.ProviderInfo().apply { authority = "over" })
+        org.robolectric.shadows.ShadowContentResolver.registerProviderInternal("over", provider)
+        writeBackup(context, Uri.parse("content://over/over.zip"))
+        assertEquals(listOf("wt"), modes) // "w" alone does not cut the old file since Android 10
+    }
+
     @Test
     fun backupAndRestore() {
         Cards.save(context, card("old"))
