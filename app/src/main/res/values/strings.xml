@@ -1532,6 +1532,56 @@ New dictionary:
     <string name="writing_slow_burn_more">slow burn: more from %s · show all</string>
     <string name="writing_slow_burn_ai">slow burn: the AI only teases until %s · lift</string>
     <string name="writing_slow_burn_lifted">slow burn off for now · back on</string>
+    <!-- writing tools: the meters, how much a partner trusts the user's character, is jealous or feels guilty -->
+    <string name="writing_meter">Trust, jealousy, guilt</string>
+    <string name="writing_meter_trust">Trust</string>
+    <string name="writing_meter_jealousy">Jealousy</string>
+    <string name="writing_meter_guilt">Guilt</string>
+    <!-- after the name of a partner, from 0 to 5: "Mia trusts you · a bit jealous" -->
+    <string-array name="writing_meter_trust_levels">
+        <item>doesn\'t trust you</item>
+        <item>barely trusts you</item>
+        <item>isn\'t sure about you</item>
+        <item>trusts you</item>
+        <item>trusts you a lot</item>
+        <item>trusts you blindly</item>
+    </string-array>
+    <string-array name="writing_meter_jealousy_levels">
+        <item>not jealous</item>
+        <item>a bit jealous</item>
+        <item>keeps an eye on you</item>
+        <item>jealous</item>
+        <item>very jealous</item>
+        <item>mad with jealousy</item>
+    </string-array>
+    <string-array name="writing_meter_guilt_levels">
+        <item>no guilt</item>
+        <item>a little guilty</item>
+        <item>feels bad</item>
+        <item>guilty</item>
+        <item>very guilty</item>
+        <item>eaten up by guilt</item>
+    </string-array>
+    <!-- for screen readers, %1$s is a partner, %2$s a meter -->
+    <string name="writing_meter_less">%1$s, %2$s: less</string>
+    <string name="writing_meter_more">%1$s, %2$s: more</string>
+    <string name="writing_meter_value">%1$s, %2$s %3$d of 5: what she could say</string>
+    <string name="writing_meter_help">Tap a number for lines she could say then.</string>
+    <string name="writing_meter_no_lines">No lines that fit now (heat, spicy or her limits)</string>
+    <string name="writing_meter_auto_on">Moves by itself: on</string>
+    <string name="writing_meter_auto_off">Moves by itself: off</string>
+    <string name="writing_meter_undo">↩ %s</string>
+    <!-- why a meter moved by itself, %s is a secret, a name or an event -->
+    <string name="writing_meter_told">was told a secret (%s)</string>
+    <string name="writing_meter_kept">a secret is kept (%s)</string>
+    <string name="writing_meter_own_secret">keeps a secret (%s)</string>
+    <string name="writing_meter_told_him">shared the secret (%s)</string>
+    <string name="writing_meter_again">%s has the turn again and again</string>
+    <string name="writing_meter_waiting">was left out</string>
+    <string name="writing_meter_her_turn">has the turn again</string>
+    <string name="writing_meter_client">%s paid</string>
+    <string name="writing_meter_debt">you paid it off (%s)</string>
+    <string name="writing_meter_event">%s</string>
     <string name="writing_story_secret_title">Secret</string>
     <string name="writing_story_secret">The secret</string>
     <string name="writing_story_secret_known">Who knows it</string>
@@ -2224,6 +2274,17 @@ New dictionary:
     <string name="writing_diary_keep_places">Places</string>
     <string name="writing_diary_keep_heat">Heat</string>
     <string name="writing_diary_keep_plans">Coming up</string>
+    <string name="writing_diary_keep_feelings">Trust, jealousy and guilt</string>
+    <!-- the chapters, "What if?" copies and scenes that go on from a chapter, as a tree -->
+    <string name="writing_paths">🌳 Story paths</string>
+    <string name="writing_paths_help">Tap a scene to go on in it, a chapter to read it.</string>
+    <string name="writing_paths_none">Nothing yet. Save a chapter or use \"What if?\" in the story tab.</string>
+    <string name="writing_paths_now">Now in \"%s\"</string>
+    <string name="writing_paths_here">you are here</string>
+    <string name="writing_paths_gone">deleted</string>
+    <string name="writing_paths_gone_scene">Deleted scene</string>
+    <!-- %s is a chapter or scene -->
+    <string name="writing_paths_from">from %s</string>
     <string name="writing_diary_not_now">Not now</string>
     <string name="writing_diary_next_start">Next chapter</string>
     <string name="writing_diary_next_started">Next chapter started</string>

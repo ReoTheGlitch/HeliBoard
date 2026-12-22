@@ -1122,6 +1122,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             StorySection("turns", R.string.writing_section_turns, { StorySections.turns(context, scene, story) }) { showTurns(state, story) },
             builder.takeIf { isNew },
             StorySection("heat", R.string.writing_story_heat, { StorySections.heat(context, story) }) { showStoryHeat(scene, story) },
+            StorySection("meters", R.string.writing_meter, { meterSummary(state, story) }, folded = true) { showMeters(state, story) },
             StorySection("recap", R.string.writing_story_recap, { StorySections.recap(story) }) { showStoryRecap(scene, story) },
             StorySection("diary", R.string.writing_section_diary) { addDiaryRow(state) },
             StorySection("timeline", R.string.writing_story_plan_title, { StorySections.timeline(story) }, folded = true) { showStoryTimeline(story) },
@@ -1240,6 +1241,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         flow.addView(chip("+ " + context.getString(R.string.writing_story_secret_add), false) { editStory(StoryEditActivity.Kind.SECRET) }, flowParams())
         content.addView(flow)
     }
+
+    /** what is open of the meters, see [showMeters] */
+    internal val meterPanel = MeterPanel()
 
     /** the app the panel was opened in, its scene is remembered when the panel closes */
     private var storyApp: String? = null

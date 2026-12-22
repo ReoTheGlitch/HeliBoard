@@ -107,7 +107,7 @@ class SceneEditActivity : Activity() {
                     Partners.save(this, p.copy(scenes = p.scenes.map { if (it == old.name) name else it }.distinct()))
                 }
             }
-        if (names.isNotEmpty() && old.id in Story.loadAll(this)) renames.add { Story.update(this, old.id) { Story.withNames(it, names) } }
+        if (names.isNotEmpty() && old.id in Story.loadAll(this)) renames.add { Story.update(this, old.id, count = false) { Story.withNames(it, names) } }
         // in their order, the rest is tried again when there is space
         while (renames.isNotEmpty() && WritingFiles.saved(renames[0])) renames.removeAt(0)
     }

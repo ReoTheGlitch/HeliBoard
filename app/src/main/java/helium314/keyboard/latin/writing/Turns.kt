@@ -15,7 +15,8 @@ object Turns {
 
     /** [name] has the attention now */
     fun take(story: SceneStory, name: String): SceneStory =
-        if (story.turns.lastOrNull() == name) story else story.copy(turns = (story.turns + name).takeLast(KEPT))
+        if (story.turns.lastOrNull() == name) story.copy(feelings = story.feelings.copy(turnRun = story.feelings.turnRun + 1))
+        else story.copy(turns = (story.turns + name).takeLast(KEPT), feelings = story.feelings.copy(turnRun = 0))
 
     /** how many turns ago [name] had hers, 0 is now; null when she had none */
     fun ago(story: SceneStory, name: String): Int? = story.turns.lastIndexOf(name).takeIf { it >= 0 }?.let { story.turns.lastIndex - it }
@@ -55,7 +56,7 @@ internal fun WritingToolsView.showTurns(state: Scenes.State, story: SceneStory) 
     }
     Turns.next(scene, story)?.let { next -> row.addView(chip(context.getString(R.string.writing_turns_next), false) { take(next) }, rowParams()) }
     if (story.turns.isNotEmpty()) row.addView(chip(context.getString(R.string.writing_turns_reset), false) {
-        Story.change(context) { it.copy(turns = emptyList()) }
+        Story.change(context) { it.copy(turns = emptyList(), feelings = it.feelings.copy(turnRun = 0)) }
         showTab(WritingToolsView.Tab.STORY)
     }, rowParams())
     addRow(row)

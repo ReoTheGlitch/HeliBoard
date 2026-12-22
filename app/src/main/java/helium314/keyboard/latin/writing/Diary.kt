@@ -40,7 +40,8 @@ object Diary {
     /** what can stay when the next chapter starts */
     enum class Keep(val labelId: Int) {
         MONEY(R.string.writing_diary_keep_money), SECRETS(R.string.writing_diary_keep_secrets), CLOTHES(R.string.writing_diary_keep_clothes),
-        PLACES(R.string.writing_diary_keep_places), HEAT(R.string.writing_diary_keep_heat), PLANS(R.string.writing_diary_keep_plans)
+        PLACES(R.string.writing_diary_keep_places), HEAT(R.string.writing_diary_keep_heat), PLANS(R.string.writing_diary_keep_plans),
+        FEELINGS(R.string.writing_diary_keep_feelings)
     }
 
     private fun dir(context: Context) = File(context.filesDir, "writing")
@@ -153,11 +154,12 @@ object Diary {
         Keep.PLACES -> story.copy(places = emptyMap())
         Keep.HEAT -> story.copy(heat = 0, partnerHeat = emptyMap())
         Keep.PLANS -> story.copy(timeline = emptyList())
+        Keep.FEELINGS -> story.copy(feelings = story.feelings.copy(meters = emptyMap(), steps = emptyList()))
     }
 
     /** makes a new scene of [chapter] as it was then and goes on there in [app]; the current one stays as it is */
     fun continueFrom(context: Context, chapter: Chapter, app: String?): Scene =
-        SceneCopy.add(context, chapter.info.scene, chapter.story, context.getString(R.string.writing_continued_name), 0, app)
+        SceneCopy.add(context, chapter.info.scene, chapter.story, context.getString(R.string.writing_continued_name), 0, app, chapter.info.id)
 
     /** the lines of [text] for a list, which only makes the views on the screen; very long lines in parts */
     fun paragraphs(text: String): List<String> = text.lines().flatMap { line ->
@@ -184,7 +186,8 @@ object Diary {
             .put("date", info.date)
             .put("people", JSONArray(info.people))
             .put("scene", JSONObject().put("id", info.scene.id).put("name", info.scene.name).put("me", info.scene.me)
-                .put("partners", JSONArray(info.scene.partners)).put("from", info.scene.from).put("fromName", info.scene.fromName))
+                .put("partners", JSONArray(info.scene.partners)).put("from", info.scene.from).put("fromName", info.scene.fromName)
+                .put("fromChapter", info.scene.fromChapter))
             .put("story", Story.toJson(mapOf(STORY to chapter.story)))
             .put("text", chapter.text)
         WritingFiles.write(file(context, info.id), json.toString())
@@ -211,7 +214,7 @@ object Diary {
         fun list(o: JSONObject, key: String) = o.optJSONArray(key)?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
         val scene = json.optJSONObject("scene") ?: JSONObject()
         return ChapterInfo(id(f), text(json, "title"), json.optLong("date"), Scene(text(scene, "name"), text(scene, "me"),
-            list(scene, "partners"), text(scene, "id"), text(scene, "from"), text(scene, "fromName")), list(json, "people"))
+            list(scene, "partners"), text(scene, "id"), text(scene, "from"), text(scene, "fromName"), text(scene, "fromChapter")), list(json, "people"))
     }
 
     /** reads until the parts for the list are there, not the long ones after them; a file changed by hand is read completely */

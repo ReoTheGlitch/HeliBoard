@@ -47,6 +47,7 @@ internal fun WritingToolsView.addDiaryRow(state: Scenes.State) {
     }
     row.addView(chip(context.getString(R.string.writing_diary), false) { showDiary() }, rowParams())
     addWhatIfChips(row, state)
+    row.addView(chip(context.getString(R.string.writing_paths), false) { openDiary(paths = true) }, rowParams())
     addRow(row)
 }
 
@@ -71,9 +72,10 @@ private fun WritingToolsView.editChapter(id: String, isNew: Boolean = false) = c
         .putExtra(ChapterEditActivity.EXTRA_NEW, isNew)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
-private fun WritingToolsView.openDiary(id: String? = null) = context.startActivity(
+private fun WritingToolsView.openDiary(id: String? = null, paths: Boolean = false) = context.startActivity(
     Intent(context, DiaryActivity::class.java)
         .putExtra(DiaryActivity.EXTRA_ID, id)
+        .putExtra(DiaryActivity.EXTRA_PATHS, paths)
         .putExtra(DiaryActivity.EXTRA_APP, packageName())
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
