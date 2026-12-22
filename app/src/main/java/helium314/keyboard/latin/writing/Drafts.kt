@@ -22,7 +22,6 @@ object Drafts {
     const val PREF = "writing_drafts"
     const val MIN_LENGTH = 30
     private const val MAX_LENGTH = 20000
-    private const val SAME_START = 20
     private const val FILE = "drafts.json"
     private val lock = Any()
     private val cache = FileCache<List<Draft>>()
@@ -56,10 +55,9 @@ object Drafts {
     fun with(drafts: List<Draft>, app: String, text: String, time: Long): List<Draft> {
         val same = drafts.indexOfFirst { it.text == text }
         if (same >= 0) return listOf(drafts[same].copy(time = time)) + drafts.filterIndexed { i, _ -> i != same }
-        val start = text.take(SAME_START)
-        // only a longer text replaces a draft: retyping the start of a lost text must not remove it
+        // only a text that goes on replaces a draft: another one that starts the same must not remove it
         val growing = drafts.indexOfFirst { it.app == app }
-            .takeIf { it >= 0 && drafts[it].text.take(SAME_START) == start && text.length >= drafts[it].text.length }
+            .takeIf { it >= 0 && text.startsWith(drafts[it].text) }
         val rest = if (growing != null) drafts.filterIndexed { i, _ -> i != growing } else drafts
         return listOf(Draft(app, text, time)) + rest
     }
