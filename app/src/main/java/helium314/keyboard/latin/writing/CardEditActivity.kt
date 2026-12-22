@@ -5,7 +5,6 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
@@ -14,8 +13,6 @@ import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
-import android.widget.Button
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -68,21 +65,17 @@ class CardEditActivity : Activity() {
         // after a restart, the card saved when leaving
         val card = (savedInstanceState?.getString(EXTRA_ID) ?: intent.getStringExtra(EXTRA_ID))?.let { Cards.get(this, it) }
         id = card?.id
+        shown = card
         parentId = card?.fields?.get(BibleMaker.PARENT)?.takeIf { it.isNotEmpty() } ?: intent.getStringExtra(EXTRA_PARENT)
         partOrder = card?.fields?.get(BibleMaker.ORDER)
         kind = card?.kind ?: CardKind.entries.firstOrNull { it.name == intent.getStringExtra(EXTRA_KIND) } ?: CardKind.SNIPPET
-        val pad = (16 * density).toInt()
-        form = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, pad * 2) }
-        form.addView(TextView(this).apply {
-            text = kind.icon + " " + getString(when {
-                kind == CardKind.CHARACTER -> R.string.writing_card_character
-                kind == CardKind.BIBLE && parentId != null -> R.string.writing_card_part
-                kind == CardKind.BIBLE -> R.string.writing_card_bible
-                else -> R.string.writing_card_snippet
-            })
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
-            setPadding(0, 0, 0, pad / 2)
-        })
+        form = editorForm()
+        form.addView(editorTitle(kind.icon + " " + getString(when {
+            kind == CardKind.CHARACTER -> R.string.writing_card_character
+            kind == CardKind.BIBLE && parentId != null -> R.string.writing_card_part
+            kind == CardKind.BIBLE -> R.string.writing_card_bible
+            else -> R.string.writing_card_snippet
+        })))
         when (kind) {
             CardKind.CHARACTER -> characterForm(card)
             CardKind.BIBLE -> bibleForm(card)
@@ -91,32 +84,30 @@ class CardEditActivity : Activity() {
         // tags for every kind, to find the card in the cards tab; the tags of the other cards to tap
         tagsField = field(getString(R.string.writing_card_tags), card?.tags?.joinToString(", ") ?: intent.getStringExtra(EXTRA_TAG), 0)
         Cards.allTags(Cards.load(this)).takeIf { it.isNotEmpty() }?.let { form.addView(options(it, tagsField, single = false)) }
-        form.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(0, pad, 0, 0)
-            addView(Button(this@CardEditActivity).apply {
-                setText(R.string.writing_save)
-                setOnClickListener { if (save(fromButton = true)) finish() }
-            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            addView(Button(this@CardEditActivity).apply {
-                setText(R.string.writing_card_delete)
-                setOnClickListener { confirmDelete() }
-            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        })
-        form.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            addView(Button(this@CardEditActivity).apply {
-                setText(R.string.writing_card_duplicate)
-                setOnClickListener { duplicate() }
-            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            addView(Button(this@CardEditActivity).apply {
-                setText(R.string.writing_card_share)
-                setOnClickListener { share() }
-            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        })
-        setEditorContent(ScrollView(this).apply { addView(form) })
+        // always visible, the form is long
+        setEditorContent(ScrollView(this).apply { addView(form) },
+            EditorAction(getString(R.string.writing_card_delete)) { confirmDelete() },
+            EditorAction(getString(R.string.writing_card_duplicate)) { duplicate() },
+            EditorAction(getString(R.string.writing_card_share)) { share() },
+            EditorAction(getString(R.string.writing_save), primary = true) { if (save(fromButton = true)) finish() })
         refresh()
+        clean = content()
     }
+
+    /** what is in the form; when it is still [clean], nothing is saved, so changes made elsewhere stay */
+    private fun content(): Any = listOf(values(), textField?.text?.toString(), triggerField?.text?.toString(), cast.toList(), tagsField.text.toString())
+    private var clean: Any? = null
+
+    // the card may have been changed in the panel meanwhile
+    override fun onRestart() {
+        super.onRestart()
+        val card = id?.let { Cards.get(this, it) }
+        if (id == null || content() != clean) return
+        if (card == null) { deleted = true; finish() }
+        else if (card.copy(lastUsed = 0) != shown?.copy(lastUsed = 0)) recreate()
+    }
+    /** the card as it was opened or saved last */
+    private var shown: Card? = null
 
     // ---------- forms ----------
     private fun characterForm(card: Card?) {
@@ -171,10 +162,7 @@ class CardEditActivity : Activity() {
         }
         showCast()
         form.addView(castRow)
-        if (characters.isNotEmpty()) form.addView(Button(this).apply {
-            setText(R.string.writing_card_make_scene)
-            setOnClickListener { makeScene(characters) }
-        })
+        if (characters.isNotEmpty()) form.addView(editorFormButton(getString(R.string.writing_card_make_scene)) { makeScene(characters) })
         form.addView(label(getString(R.string.writing_card_parts)))
         partsList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         form.addView(partsList)
@@ -187,14 +175,13 @@ class CardEditActivity : Activity() {
         if (presets.isNotEmpty() || roster) {
             form.addView(label(getString(R.string.writing_card_start_from)))
             form.addView(WrapLayout(this).apply {
+                undoChip = chip(getString(R.string.writing_card_undo_fill), false) { undoFill() }.apply { visibility = View.GONE }
+                addView(undoChip)
                 presets.forEach { p -> addView(chip(p.name, false) { applyValues(p.values, overwrite = true) }) }
                 if (roster) addView(chip(getString(R.string.writing_card_roster), false) { pickFromRoster() })
             })
         }
-        form.addView(Button(this).apply {
-            setText(R.string.writing_card_random_all)
-            setOnClickListener { randomAll() }
-        })
+        form.addView(editorFormButton(getString(R.string.writing_card_random_all)) { randomAll() })
         var parent: LinearLayout = form
         var sectionName = ""
         makerFields.forEach { f ->
@@ -207,7 +194,7 @@ class CardEditActivity : Activity() {
             val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             row.addView(label(if (age) getString(R.string.writing_card_age) else f.label))
             val multiLine = !age && f.key != BibleMaker.ME && (f.options.isEmpty() || kind == CardKind.BIBLE && "one" !in f.tags)
-            val edit = edit(values[f.key], if (age) InputType.TYPE_CLASS_NUMBER else InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, multiLine)
+            val edit = edit(values[f.key], if (age) InputType.TYPE_CLASS_NUMBER else InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, multiLine) { fieldChanged(f) }
             if (age) edit.hint = "${CharacterMaker.MIN_AGE}+"
             row.addView(edit)
             if (f.options.isNotEmpty() || age) WrapLayout(this).also { chipRows[f.key] = it; row.addView(it) }
@@ -221,12 +208,16 @@ class CardEditActivity : Activity() {
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
         val header = TextView(this).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
-            setPadding(0, (18 * density).toInt(), 0, (4 * density).toInt())
+            setTextColor(editorTextColor())
+            gravity = Gravity.CENTER_VERTICAL
+            minHeight = dp(52)
         }
         val section = Section(name, header, body, mutableListOf(), false)
         header.setOnClickListener {
             section.open = !section.open
             body.visibility = if (section.open) View.VISIBLE else View.GONE
+            // the quick options of a section are made when it is opened, there are thousands
+            if (section.open) makerFields.filter { it.key in section.keys }.forEach { fillChips(it) }
             refresh()
         }
         sections.add(section)
@@ -237,35 +228,77 @@ class CardEditActivity : Activity() {
 
     private fun gender() = if (kind == CardKind.CHARACTER) fieldViews[CharacterMaker.GENDER]?.text?.toString()?.trim().orEmpty() else ""
 
-    /** the dice and the quick options for the gender */
+    /** fields of which all quick options are shown, not only the first ones */
+    private val expanded = mutableSetOf<String>()
+
+    private fun isOpen(f: CharacterMaker.Field) = sections.firstOrNull { f.key in it.keys }?.open ?: true
+
+    /** after typing in a field: its options show what is chosen, or what fits the word being typed */
+    private fun fieldChanged(f: CharacterMaker.Field) {
+        if (busy) return
+        if (f.key != CharacterMaker.GENDER || kind != CardKind.CHARACTER) fillChips(f) // else refresh fills all
+        refresh()
+    }
+
+    /**
+     * the dice and the quick options for the gender: the first ones and the chosen ones, all after a tap on "more", or
+     * those with the word that is being typed
+     */
     private fun fillChips(f: CharacterMaker.Field) {
         val chips = chipRows[f.key] ?: return
         val edit = fieldViews[f.key] ?: return
-        chips.removeAllViews()
-        chips.addView(chip(getString(R.string.writing_card_random), false) {
+        if (!isOpen(f)) return
+        val dice = chip(getString(R.string.writing_card_random), false) {
             edit.setText(if (f.key == CharacterMaker.AGE && kind == CardKind.CHARACTER)
                 (CharacterMaker.MIN_AGE..CharacterMaker.MAX_RANDOM_AGE).random().toString()
                 else CharacterMaker.randomValue(f, gender(), Random.Default))
-        })
-        val single = "one" in f.tags
-        CharacterMaker.options(f, gender()).forEach { option ->
-            chips.addView(chip(option, false) {
-                val items = edit.text.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()
-                if (single) { items.clear(); items.add(option) }
-                else if (!items.removeAll { it.equals(option, true) }) items.add(option)
-                edit.setText(items.joinToString(", "))
-                edit.setSelection(edit.text.length)
-            }.apply { tag = OPTION })
+        }.apply { contentDescription = getString(R.string.writing_card_random_field, f.label) }
+        fillOptionChips(chips, edit, CharacterMaker.options(f, gender()), "one" in f.tags, f.key in expanded, listOf(dice)) { all ->
+            if (all) expanded.add(f.key) else expanded.remove(f.key)
+            fillChips(f)
         }
     }
 
+    /** while many fields are filled at once, the form is refreshed once after it */
+    private var busy = false
+
     /** puts values in the fields: a starter replaces, the dice only fill empty ones */
     private fun applyValues(values: Map<String, String>, overwrite: Boolean) {
+        busy = true
+        beforeFill = fieldViews.mapValues { it.value.text.toString() } + (CharacterMaker.NAME to titleField.text.toString())
+        undoChip?.visibility = View.VISIBLE
+        if (overwrite) { // what is left of the starter before it doesn't mix with this one
+            lastStarter.forEach { (key, value) -> fieldViews[key]?.takeIf { it.text.toString() == value }?.setText("") }
+            lastStarter = values
+        }
         values.forEach { (key, value) ->
             if (key == CharacterMaker.NAME) { if (titleField.text.isBlank()) titleField.setText(value); return@forEach }
             val edit = fieldViews[key] ?: return@forEach
             if (overwrite || edit.text.isBlank()) edit.setText(value)
         }
+        busy = false
+        chipsGender = null // all options again
+        refresh()
+    }
+
+    /** the fields before a starter or the dice filled them */
+    private var beforeFill: Map<String, String>? = null
+    private var lastStarter = emptyMap<String, String>()
+    private var undoChip: TextView? = null
+
+    private fun undoFill() {
+        val before = beforeFill ?: return
+        busy = true
+        before.forEach { (key, value) ->
+            val edit = if (key == CharacterMaker.NAME) titleField else fieldViews[key]
+            if (edit?.text?.toString() != value) edit?.setText(value)
+        }
+        busy = false
+        beforeFill = null
+        lastStarter = emptyMap()
+        undoChip?.visibility = View.GONE
+        chipsGender = null
+        refresh()
     }
 
     private fun randomAll() {
@@ -341,7 +374,7 @@ class CardEditActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        showParts()
+        if (!isFinishing) showParts()
     }
 
     private fun snippetForm(card: Card?) {
@@ -351,14 +384,9 @@ class CardEditActivity : Activity() {
     }
 
     // ---------- views ----------
-    private fun label(text: String) = TextView(this).apply {
-        this.text = text
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-        alpha = 0.75f
-        setPadding(0, (14 * density).toInt(), 0, 0)
-    }
+    private fun label(text: String) = editorLabel(text)
 
-    private fun edit(value: String?, type: Int, multiLine: Boolean = false) = EditText(this).apply {
+    private fun edit(value: String?, type: Int, multiLine: Boolean = false, changed: () -> Unit = { if (!busy) refresh() }) = EditText(this).apply {
         inputType = (if (type == InputType.TYPE_CLASS_NUMBER) type else InputType.TYPE_CLASS_TEXT or type) or
             (if (multiLine) InputType.TYPE_TEXT_FLAG_MULTI_LINE else 0)
         if (!multiLine) isSingleLine = true else minLines = 2
@@ -366,7 +394,7 @@ class CardEditActivity : Activity() {
         addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) = refresh()
+            override fun afterTextChanged(s: Editable?) = changed()
         })
     }
 
@@ -380,7 +408,7 @@ class CardEditActivity : Activity() {
         val row = WrapLayout(this)
         optionMarkers.add {
             val chosen = edit.text.split(',').map { it.trim().lowercase() }.toSet()
-            for (i in 0 until row.childCount) (row.getChildAt(i) as TextView).let { mark(it, it.text.toString().lowercase() in chosen) }
+            for (i in 0 until row.childCount) (row.getChildAt(i) as TextView).let { markChip(it, it.text.toString().lowercase() in chosen) }
         }
         options.forEach { option ->
             row.addView(chip(option, false) {
@@ -394,26 +422,7 @@ class CardEditActivity : Activity() {
         return row
     }
 
-    private fun chip(text: String, selected: Boolean, onClick: () -> Unit) = TextView(this).apply {
-        this.text = text
-        gravity = Gravity.CENTER
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-        val pad = (12 * density).toInt()
-        setPadding(pad, 0, pad, 0)
-        mark(this, selected)
-        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (36 * density).toInt())
-            .apply { setMargins((4 * density).toInt(), (6 * density).toInt(), (4 * density).toInt(), 0) }
-        setOnClickListener { onClick() }
-    }
-
-    private fun mark(chip: TextView, selected: Boolean) {
-        val color = chip.currentTextColor
-        chip.background = GradientDrawable().apply {
-            cornerRadius = 8 * density
-            setColor(if (selected) ColorUtils.setAlphaComponent(color, 60) else Color.TRANSPARENT)
-            setStroke(maxOf(1, density.toInt()), ColorUtils.setAlphaComponent(color, if (selected) 160 else 70))
-        }
-    }
+    private fun chip(text: String, selected: Boolean, onClick: () -> Unit) = editorChip(text, selected) { onClick() }
 
     // ---------- content ----------
     private fun values(): Map<String, String> = fieldViews.mapValues { it.value.text.toString().trim() } +
@@ -428,11 +437,6 @@ class CardEditActivity : Activity() {
                 makerFields.forEach { fillChips(it) }
             }
             makerFields.forEach { f -> fieldRows[f.key]?.visibility = if (CharacterMaker.shows(f, gender)) View.VISIBLE else View.GONE }
-            chipRows.forEach { (key, chips) ->
-                val chosen = fieldViews[key]?.text.toString().split(',').map { it.trim().lowercase() }.toSet()
-                for (i in 0 until chips.childCount) (chips.getChildAt(i) as TextView).takeIf { it.tag == OPTION }
-                    ?.let { mark(it, it.text.toString().lowercase() in chosen) }
-            }
             sections.forEach { s ->
                 val count = makerFields.filter { it.key in s.keys && CharacterMaker.shows(it, gender) }
                     .sumOf { f -> fieldViews[f.key]?.text.toString().split(',').count { it.isNotBlank() } }
@@ -461,40 +465,53 @@ class CardEditActivity : Activity() {
 
     /** saves the card, returns false if it can't be saved like this */
     private fun save(fromButton: Boolean): Boolean {
-        if (deleted) return true
+        if (deleted || !::tagsField.isInitialized) return true // or locked, nothing was shown
+        if (id != null && content() == clean) return true
         var values = values()
-        if (kind == CardKind.CHARACTER) {
-            val age = values[CharacterMaker.AGE].orEmpty()
-            if (age.isNotEmpty() && CharacterMaker.adultAge(age) == null) {
-                if (fromButton) {
-                    fieldViews[CharacterMaker.AGE]?.requestFocus()
-                    Toast.makeText(this, R.string.writing_card_adults, Toast.LENGTH_LONG).show()
-                    return false
-                }
-                values = values - CharacterMaker.AGE // only adults are kept
-            }
-        }
         val title = titleField.text.toString().trim()
-        val text = text(values)
         val empty = title.isEmpty() && values.filterKeys { it !in setOf(CharacterMaker.FORMAT, CharacterMaker.NAME, BibleMaker.PARENT, BibleMaker.ORDER) }
             .values.all { it.isEmpty() } &&
-            (kind != CardKind.SNIPPET || text.isBlank())
+            (kind != CardKind.SNIPPET || textField?.text.isNullOrBlank())
         if (empty && id == null) return true
         val old = id?.let { Cards.get(this, it) } // pin, tags and last use are kept
+        if (kind == CardKind.CHARACTER && CharacterMaker.adultAge(values[CharacterMaker.AGE].orEmpty()) == null) {
+            Toast.makeText(this, R.string.writing_card_adults, Toast.LENGTH_LONG).show()
+            if (fromButton) {
+                fieldViews[CharacterMaker.AGE]?.requestFocus()
+                return false
+            }
+            // everyone is an adult: the age it had, or the lowest there is, so leaving doesn't lose the card
+            val age = old?.fields?.get(CharacterMaker.AGE)?.takeIf { CharacterMaker.adultAge(it) != null } ?: CharacterMaker.MIN_AGE.toString()
+            values = values + (CharacterMaker.AGE to age)
+        }
+        val trigger = triggerField?.text?.toString()?.trim().orEmpty()
+        if (fromButton && trigger.isNotEmpty()) {
+            val other = Cards.load(this).firstOrNull { it.id != id && it.trigger.equals(trigger, true) }
+            val problem = if (trigger.any { it.isWhitespace() }) getString(R.string.writing_card_trigger_space)
+                else other?.let { getString(R.string.writing_card_trigger_used, it.title) }
+            if (problem != null) {
+                triggerField?.error = problem
+                triggerField?.requestFocus()
+                return false
+            }
+        }
+        val text = text(values)
         val card = Card(
             id = id ?: java.util.UUID.randomUUID().toString(),
             kind = kind,
             title = title.ifEmpty { getString(R.string.writing_card_untitled) },
             text = text,
-            fields = if (kind == CardKind.SNIPPET) emptyMap() else values,
+            fields = if (kind == CardKind.SNIPPET) emptyMap() else old?.fields.orEmpty() + values,
             cast = cast.toList(),
-            trigger = triggerField?.text?.toString()?.trim().orEmpty(),
+            trigger = trigger,
             pinned = old?.pinned ?: false,
             tags = Cards.parseTags(tagsField.text.toString()),
             lastUsed = old?.lastUsed ?: 0,
         )
         id = card.id
         Cards.save(this, card)
+        shown = card
+        clean = content()
         when (kind) {
             CardKind.CHARACTER -> Names.learn(this, listOf(card.title))
             CardKind.BIBLE -> Names.learn(this, listOfNotNull(values["me"]))
@@ -527,8 +544,7 @@ class CardEditActivity : Activity() {
         val state = Scenes.load(this)
         val scene = Scene(titleField.text.toString().trim().ifEmpty { getString(R.string.writing_scene_default) },
             fieldViews["me"]?.text?.toString()?.trim().orEmpty(), names)
-        val scenes = state.scenes.filter { it.name != scene.name } + scene
-        Scenes.save(this, Scenes.State(scenes, scenes.lastIndex, 0))
+        Scenes.save(this, Scenes.withScene(state, scene))
         Toast.makeText(this, getString(R.string.writing_card_scene_made, scene.name), Toast.LENGTH_SHORT).show()
     }
 
@@ -567,7 +583,6 @@ class CardEditActivity : Activity() {
 
         const val EXTRA_PARENT = "card_parent"
         const val EXTRA_ORDER = "card_order"
-        private const val OPTION = "option"
 
         /** the fields of old story bibles (BibleMaker.fields has these and more) */
         val BIBLE_FIELDS = listOf(
@@ -591,50 +606,4 @@ class CardEditActivity : Activity() {
                 "actions in *asterisks*", "consent is checked", "no limits", "fade to black"),
         )
     }
-}
-
-/** puts the children in rows, a new row when one is full */
-private class WrapLayout(context: Context) : ViewGroup(context) {
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val width = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
-        var x = 0
-        var y = 0
-        var rowHeight = 0
-        for (i in 0 until childCount) {
-            val child = getChildAt(i)
-            if (child.visibility == GONE) continue
-            val lp = child.layoutParams as MarginLayoutParams
-            val height = if (lp.height >= 0) MeasureSpec.makeMeasureSpec(lp.height, MeasureSpec.EXACTLY)
-                else MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-            child.measure(MeasureSpec.makeMeasureSpec(maxOf(0, width - lp.leftMargin - lp.rightMargin), MeasureSpec.AT_MOST), height)
-            val w = child.measuredWidth + lp.leftMargin + lp.rightMargin
-            if (x > 0 && x + w > width) { x = 0; y += rowHeight; rowHeight = 0 }
-            x += w
-            rowHeight = maxOf(rowHeight, child.measuredHeight + lp.topMargin + lp.bottomMargin)
-        }
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), y + rowHeight + paddingTop + paddingBottom)
-    }
-
-    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-        val width = r - l - paddingLeft - paddingRight
-        var x = 0
-        var y = paddingTop
-        var rowHeight = 0
-        for (i in 0 until childCount) {
-            val child = getChildAt(i)
-            if (child.visibility == GONE) continue
-            val lp = child.layoutParams as MarginLayoutParams
-            val w = child.measuredWidth + lp.leftMargin + lp.rightMargin
-            if (x > 0 && x + w > width) { x = 0; y += rowHeight; rowHeight = 0 }
-            val left = paddingLeft + x + lp.leftMargin
-            child.layout(left, y + lp.topMargin, left + child.measuredWidth, y + lp.topMargin + child.measuredHeight)
-            x += w
-            rowHeight = maxOf(rowHeight, child.measuredHeight + lp.topMargin + lp.bottomMargin)
-        }
-    }
-
-    override fun checkLayoutParams(p: LayoutParams?) = p is MarginLayoutParams
-    override fun generateDefaultLayoutParams() = MarginLayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
-    override fun generateLayoutParams(p: LayoutParams?) = MarginLayoutParams(p)
-    override fun generateLayoutParams(attrs: android.util.AttributeSet?) = MarginLayoutParams(context, attrs)
 }

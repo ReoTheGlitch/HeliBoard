@@ -174,6 +174,7 @@ class WritingCardsTabTest {
         val clipboard = latinIME.getSystemService(android.content.ClipboardManager::class.java)
         clipboard.setPrimaryClip(android.content.ClipData.newPlainText("ai", "Here you go!\n\n**Character 1**\n- **Name:** Lexi\n" +
             "- **Age:** 25\n- **Hair:** pink bob\n\n**Character 2**\nName: Kim\nAge: 17\n"))
+        tap("＋ New ▾")
         tap("📋 Import from clipboard")
         val lexi = Cards.load(latinIME).single { it.title == "Lexi" }
         assertEquals(listOf("imported"), lexi.tags)

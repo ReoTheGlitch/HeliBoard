@@ -144,6 +144,15 @@ class CardsTest {
         assertEquals("Story: Night out\n\nCharacters:\nMia — Female, 23", Cards.pasteText(bible, Cards.load(context)))
     }
 
+    /** the chip [text]; folded sections and long option lists are opened to find it */
+    private fun View.option(text: String): View? {
+        fun find(matches: (String) -> Boolean) = all().firstOrNull { it is TextView && it !is EditText && matches(it.text.toString()) }
+        while (true) {
+            find { it == text }?.let { return it }
+            (find { it.startsWith("▸") } ?: find { it.startsWith("⋯") && it.endsWith("more") } ?: return null).performClick()
+        }
+    }
+
     @Test
     fun maker() {
         val intent = Intent(context, CardEditActivity::class.java).putExtra(CardEditActivity.EXTRA_KIND, CardKind.CHARACTER.name)
@@ -152,8 +161,7 @@ class CardsTest {
         val root = activity.window.decorView
         val edits = root.all().filterIsInstance<EditText>()
         edits[0].setText("Mia")
-        fun tap(text: String) = assertNotNull(root.all().firstOrNull { it is TextView && it !is EditText && it.text.toString() == text },
-            "no $text").performClick()
+        fun tap(text: String) = assertNotNull(root.option(text), "no $text").performClick()
         tap("Female")
         tap("hourglass figure")
         tap("thick thighs")
@@ -185,8 +193,7 @@ class CardsTest {
         val activity = Robolectric.buildActivity(CardEditActivity::class.java,
             Intent(context, CardEditActivity::class.java).putExtra(CardEditActivity.EXTRA_KIND, CardKind.BIBLE.name)).setup().get()
         val root = activity.window.decorView
-        fun tap(text: String) = assertNotNull(root.all().firstOrNull { it is TextView && it !is EditText && it.text.toString() == text },
-            "no $text").performClick()
+        fun tap(text: String) = assertNotNull(root.option(text), "no $text").performClick()
         root.edit("Title").setText("Night out")
         root.edit("Setting and world").setText("A club in Miami")
         root.edit("Your character").setText("Jake")

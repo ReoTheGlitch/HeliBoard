@@ -62,7 +62,7 @@ class PartnersPanelTest {
         fun tap(label: String) { assertNotNull(panel.findText(label), "no $label in ${panel.allText()}").performClick(); idle() }
 
         // in her app, Bea is shown first
-        tap("💬 Partners")
+        tap("Partners")
         assertNotNull(panel.findText("2 yes · 1 maybe · 1 no"), panel.allText())
         assertNotNull(panel.findText("✓ Yes: oral, spanking"))
         assertNotNull(panel.findText("Last scene recap: Bea on the office desk"))

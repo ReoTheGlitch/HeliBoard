@@ -100,13 +100,26 @@ object Story {
         return story.copy(partnerHeat = story.partnerHeat + (partner to (old + by).coerceIn(0, MAX_HEAT)))
     }
 
+    /** the story after people got other names ([names], old to new) */
+    fun withNames(story: SceneStory, names: Map<String, String>): SceneStory {
+        if (names.isEmpty()) return story
+        fun name(old: String) = names[old] ?: old
+        return story.copy(
+            wearing = story.wearing.mapKeys { name(it.key) },
+            places = story.places.mapKeys { name(it.key) },
+            partnerHeat = story.partnerHeat.mapKeys { name(it.key) },
+            secrets = story.secrets.map { s -> s.copy(knownBy = s.knownBy.map { name(it) }.distinct()) },
+            payments = story.payments.map { it.copy(who = name(it.who)) },
+        )
+    }
+
     /** the timeline with its index, what is still to come first, then what is done */
     fun upcoming(story: SceneStory): List<IndexedValue<Plan>> =
         story.timeline.withIndex().sortedBy { it.value.done }
 
     /** the people of the scene, and others the story still has something of (e.g. after a name was changed) */
     fun people(scene: Scene?, story: SceneStory): List<String> =
-        (listOfNotNull(scene?.me) + scene?.partners.orEmpty() + story.wearing.keys + story.places.keys)
+        (listOfNotNull(scene?.me) + scene?.partners.orEmpty() + story.wearing.filterValues { it.isNotEmpty() }.keys + story.places.keys)
             .filter { it.isNotBlank() }.distinct()
 
     /**

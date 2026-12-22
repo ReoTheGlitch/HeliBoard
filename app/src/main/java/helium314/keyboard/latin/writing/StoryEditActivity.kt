@@ -6,12 +6,10 @@ import android.app.AlertDialog
 import android.os.Bundle
 import android.text.InputType
 import android.util.TypedValue
-import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.TextView
 import android.widget.Toast
 import helium314.keyboard.latin.R
 import java.text.SimpleDateFormat
@@ -41,11 +39,7 @@ class StoryEditActivity : Activity() {
         val story = Story.loadAll(this)[sceneId] ?: SceneStory()
         val scene = Scenes.load(this).scenes.firstOrNull { it.id == sceneId }
         val restore = savedInstanceState == null
-        val padding = (16 * resources.displayMetrics.density).toInt()
-        form = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(padding, padding, padding, padding)
-        }
+        form = editorForm()
         val exists: Boolean
         when (kind) {
             Kind.EVENT -> {
@@ -110,18 +104,12 @@ class StoryEditActivity : Activity() {
                 check(getString(R.string.writing_story_plan_done), old?.done ?: false)
             }
         }
-        form.addView(Button(this).apply {
-            setText(R.string.writing_save)
-            setOnClickListener { if (save()) {
-                Toast.makeText(this@StoryEditActivity, R.string.writing_saved, Toast.LENGTH_SHORT).show()
-                finish()
-            } }
-        })
-        if (exists) form.addView(Button(this).apply {
-            setText(R.string.writing_card_delete)
-            setOnClickListener { confirmDelete() }
-        })
-        setEditorContent(ScrollView(this).apply { addView(form) })
+        val save = EditorAction(getString(R.string.writing_save), primary = true) { if (save()) { cancelled = true; finish() } }
+        val scroll = ScrollView(this).apply { addView(form) }
+        if (exists) setEditorContent(scroll, EditorAction(getString(R.string.writing_card_delete)) { confirmDelete() }, save)
+        else setEditorContent(scroll, EditorAction(getString(android.R.string.cancel)) { cancelled = true; finish() }, save)
+        opened = item(story)
+        if (savedInstanceState == null) clean = content()
         fields.firstOrNull()?.requestFocus()
     }
 
@@ -129,11 +117,7 @@ class StoryEditActivity : Activity() {
         form.addView(editorTitle(getString(id)))
     }
 
-    private fun label(text: String) = TextView(this).apply {
-        this.text = text
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-        setPadding(0, (12 * resources.displayMetrics.density).toInt(), 0, 0)
-    }
+    private fun label(text: String) = editorLabel(text)
 
     private fun field(label: String, value: String?, multiLine: Boolean = false, number: Boolean = false) {
         form.addView(label(label))
@@ -165,20 +149,28 @@ class StoryEditActivity : Activity() {
         if (it == null) Toast.makeText(this, R.string.writing_story_no_amount, Toast.LENGTH_SHORT).show()
     }
 
+    /** false, and the needed field [i] says that it is empty */
+    private fun missing(i: Int): Boolean {
+        fields[i].error = getString(R.string.writing_field_needed)
+        fields[i].requestFocus()
+        return false
+    }
+
     private fun amountText(amount: Double) = Ledger.format(amount, "")
 
     private fun now() = SimpleDateFormat("EEE HH:mm", Locale.getDefault()).format(Date())
 
     /** puts the form into the story; false when something needed is empty */
     private fun save(): Boolean {
+        findItem()
         val first = text(0)
         when (kind) {
             Kind.EVENT -> {
-                if (first.isEmpty()) return false
+                if (first.isEmpty()) return missing(0)
                 Story.update(this, sceneId) { it.copy(recap = it.recap.with(index, first)) }
             }
             Kind.CLOTHING -> {
-                if (first.isEmpty()) return false
+                if (first.isEmpty()) return missing(0)
                 val item = Clothing(first, checks[0].isChecked)
                 Story.update(this, sceneId) { s -> s.copy(wearing = s.wearing + (person to s.wearing[person].orEmpty().with(index, item))) }
             }
@@ -186,13 +178,13 @@ class StoryEditActivity : Activity() {
                 s.copy(places = if (first.isEmpty()) s.places - person else s.places + (person to first))
             }
             Kind.SECRET -> {
-                if (first.isEmpty()) return false
+                if (first.isEmpty()) return missing(0)
                 val secret = Secret(first, checks.filter { it.isChecked }.map { it.text.toString() })
                 Story.update(this, sceneId) { it.copy(secrets = it.secrets.with(index, secret)) }
             }
             Kind.PRICE -> {
                 val amount = amount(1) ?: return false
-                if (first.isEmpty()) return false
+                if (first.isEmpty()) return missing(0)
                 Story.update(this, sceneId) { it.copy(prices = it.prices.with(index, Price(first, amount))) }
             }
             Kind.PAYMENT -> {
@@ -206,7 +198,7 @@ class StoryEditActivity : Activity() {
                 Story.update(this, sceneId) { it.copy(debts = it.debts.with(index, debt)) }
             }
             Kind.PLAN -> {
-                if (first.isEmpty() && text(1).isEmpty()) return false
+                if (first.isEmpty() && text(1).isEmpty()) return missing(1)
                 val plan = Plan(first, text(1), checks[0].isChecked)
                 Story.update(this, sceneId) { it.copy(timeline = it.timeline.with(index, plan)) }
             }
@@ -214,11 +206,41 @@ class StoryEditActivity : Activity() {
         return true
     }
 
+    private fun item(story: SceneStory): Any? = when (kind) {
+        Kind.EVENT -> story.recap
+        Kind.CLOTHING -> story.wearing[person].orEmpty()
+        Kind.PLACE -> emptyList()
+        Kind.SECRET -> story.secrets
+        Kind.PRICE -> story.prices
+        Kind.PAYMENT -> story.payments
+        Kind.DEBT -> story.debts
+        Kind.PLAN -> story.timeline
+    }.also { items = it }.getOrNull(index)
+    private var items = emptyList<Any>()
+
+    /** the list may have been changed in the panel meanwhile: the place of the opened item now, -1 when it is gone */
+    private fun findItem() {
+        val opened = opened ?: return
+        if (item(Story.loadAll(this)[sceneId] ?: SceneStory()) != opened) index = items.indexOf(opened)
+    }
+    private var opened: Any? = null
+
+    private fun content() = fields.map { it.text.toString() } + checks.map { it.isChecked.toString() }
+    private var clean = emptyList<String>()
+    private var cancelled = false
+
+    // going back keeps the changes, like in the other editors
+    override fun onPause() {
+        super.onPause()
+        if (isFinishing && !cancelled && fields.isNotEmpty() && content() != clean && fields.any { it.text.isNotBlank() }) save()
+    }
+
     private fun confirmDelete() {
         AlertDialog.Builder(this)
             .setMessage(getString(R.string.writing_card_delete_confirm, text(0)))
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.writing_card_delete) { _, _ ->
+                findItem()
                 Story.update(this, sceneId) { s ->
                     when (kind) {
                         Kind.EVENT -> s.copy(recap = s.recap.without(index))
@@ -231,6 +253,7 @@ class StoryEditActivity : Activity() {
                         Kind.PLAN -> s.copy(timeline = s.timeline.without(index))
                     }
                 }
+                cancelled = true
                 finish()
             }
             .show()

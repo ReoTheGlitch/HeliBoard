@@ -4,21 +4,20 @@ package helium314.keyboard.latin.writing
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
-import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
+import android.content.Intent
 import android.os.Bundle
+import android.text.Editable
 import android.text.InputType
+import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
-import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.core.graphics.ColorUtils
 import helium314.keyboard.latin.R
+import kotlin.concurrent.thread
 
 /**
  * Makes and edits a partner: her apps, likes, limits, scenes, last recap, pet names, notes and the kink checklist
@@ -26,11 +25,14 @@ import helium314.keyboard.latin.R
  */
 class PartnerEditActivity : Activity() {
     private var partner = Partner(name = "")
+    /** as she was opened or saved last: without changes here nothing is saved, so changes made elsewhere stay */
+    private var base: Partner? = null
     private var isNew = true
     private var deleted = false
     private lateinit var form: LinearLayout
     private lateinit var nameField: EditText
-    private lateinit var appsField: EditText
+    private lateinit var appChips: WrapLayout
+    private val apps = mutableListOf<String>()
     private lateinit var likesField: EditText
     private lateinit var limitsField: EditText
     private lateinit var recapField: EditText
@@ -39,7 +41,8 @@ class PartnerEditActivity : Activity() {
     private lateinit var notesField: EditText
     private lateinit var countsView: TextView
     private val scenes = mutableListOf<String>()
-    private val density get() = resources.displayMetrics.density
+    private val openGroups = mutableSetOf<String>()
+    private var allLimits = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,14 +52,16 @@ class PartnerEditActivity : Activity() {
         if (saved != null) { partner = saved; isNew = false }
         else intent.getStringExtra(EXTRA_APP)?.takeIf { it.isNotBlank() }?.let { partner = partner.copy(apps = listOf(it)) }
         scenes.addAll(partner.scenes)
-        val pad = (16 * density).toInt()
-        form = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, pad * 2) }
+        if (!isNew) base = partner
+        apps.addAll(partner.apps)
+        form = editorForm()
         form.addView(editorTitle(getString(R.string.writing_partners)))
-        form.addView(TextView(this).apply { setText(R.string.writing_partner_help); alpha = 0.75f })
+        form.addView(editorHelp(getString(R.string.writing_partner_help)))
 
         nameField = field(R.string.writing_partner_name, partner.name, InputType.TYPE_TEXT_FLAG_CAP_WORDS)
-        appsField = field(R.string.writing_partner_apps, partner.apps.joinToString(", "), InputType.TYPE_TEXT_VARIATION_URI)
-        appOptions()
+        form.addView(editorLabel(getString(R.string.writing_partner_apps)))
+        appChips = WrapLayout(this).also { form.addView(it) }
+        fillApps()
         petNamesField = field(R.string.writing_partner_pet_names, partner.petNames, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
         callsMeField = field(R.string.writing_partner_calls_me, partner.callsMe, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
         likesField = field(R.string.writing_partner_likes, partner.likes, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, multiLine = true)
@@ -67,32 +72,15 @@ class PartnerEditActivity : Activity() {
         notesField = field(R.string.writing_partner_notes, partner.notes, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, multiLine = true)
         checklist()
 
-        form.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(0, pad, 0, 0)
-            addView(Button(this@PartnerEditActivity).apply {
-                setText(R.string.writing_save)
-                setOnClickListener { save(); finish() }
-            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            addView(Button(this@PartnerEditActivity).apply {
-                setText(R.string.writing_partner_delete)
-                setOnClickListener { confirmDelete() }
-            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        })
-        setEditorContent(ScrollView(this).apply { addView(form) })
+        setEditorContent(ScrollView(this).apply { addView(form) },
+            EditorAction(getString(R.string.writing_partner_delete)) { confirmDelete() },
+            EditorAction(getString(R.string.writing_save), primary = true) { save(); finish() })
         title = getString(R.string.writing_partners)
     }
 
     // ---------- views ----------
-    private fun label(text: String) = TextView(this).apply {
-        this.text = text
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-        alpha = 0.75f
-        setPadding(0, (14 * density).toInt(), 0, 0)
-    }
-
     private fun field(labelId: Int, value: String, type: Int, multiLine: Boolean = false): EditText {
-        form.addView(label(getString(labelId)))
+        form.addView(editorLabel(getString(labelId)))
         return EditText(this).apply {
             inputType = InputType.TYPE_CLASS_TEXT or type or (if (multiLine) InputType.TYPE_TEXT_FLAG_MULTI_LINE else 0)
             if (!multiLine) isSingleLine = true else minLines = 2
@@ -100,88 +88,120 @@ class PartnerEditActivity : Activity() {
         }.also { form.addView(it) }
     }
 
-    private fun chip(text: String, selected: Boolean, onClick: (TextView) -> Unit) = TextView(this).apply {
-        this.text = text
-        gravity = Gravity.CENTER
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-        val pad = (12 * density).toInt()
-        setPadding(pad, 0, pad, 0)
-        mark(this, selected)
-        layoutParams = ViewGroup.MarginLayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (36 * density).toInt())
-        setOnClickListener { onClick(this) }
-    }
-
-    private fun mark(chip: TextView, selected: Boolean) {
-        val color = chip.currentTextColor
-        chip.background = GradientDrawable().apply {
-            cornerRadius = 8 * density
-            setColor(if (selected) ColorUtils.setAlphaComponent(color, 60) else Color.TRANSPARENT)
-            setStroke(maxOf(1, density.toInt()), ColorUtils.setAlphaComponent(color, if (selected) 160 else 70))
-        }
-    }
-
-    /** a tap adds the option to the comma list of the field, or takes it out again */
-    private fun toggleOptions(options: List<Pair<String, String>>, edit: EditText) {
-        val flow = PartnerWrapLayout(this, (4 * density).toInt())
-        fun chosen() = edit.text.split(',').map { it.trim() }.filter { it.isNotEmpty() }
-        options.forEach { (value, text) ->
-            flow.addView(chip(text, chosen().any { it.equals(value, true) }) { chip ->
-                val items = chosen().toMutableList()
-                val on = !items.removeAll { it.equals(value, true) }
-                if (on) items.add(value)
-                edit.setText(items.joinToString(", "))
-                mark(chip, on)
+    /** her apps and those the keyboard kept drafts in (likely ones), and a chip to choose from all apps */
+    private fun fillApps() {
+        appChips.removeAllViews()
+        val drafts = Drafts.load(this).map { it.app }.filter { it.isNotBlank() }.distinct().take(8)
+        (apps + drafts).distinct().forEach { app ->
+            appChips.addView(editorChip(appLabel(this, app), app in apps) { chip ->
+                val on = !apps.remove(app)
+                if (on) apps.add(app)
+                markChip(chip, on)
             })
         }
-        form.addView(flow)
+        appChips.addView(editorChip(getString(R.string.writing_partner_app_add), false) { chooseApps() })
     }
 
-    /** the apps the keyboard kept drafts in (and the one it was opened from) */
-    private fun appOptions() {
-        val apps = (partner.apps + Drafts.load(this).map { it.app }).filter { it.isNotBlank() }.distinct().take(12)
-        if (apps.isNotEmpty()) toggleOptions(apps.map { it to appLabel(this, it) }, appsField)
+    /** all apps with an icon on the home screen, to tick hers */
+    private fun chooseApps() {
+        thread {
+            val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val found = runCatching { packageManager.queryIntentActivities(launcher, 0) }.getOrDefault(emptyList())
+                .map { it.activityInfo.packageName }.distinct().map { it to appLabel(this, it) }.sortedBy { it.second.lowercase() }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val chosen = BooleanArray(found.size) { found[it].first in apps }
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.writing_partner_apps)
+                    .setMultiChoiceItems(found.map { it.second }.toTypedArray(), chosen) { _, i, on -> chosen[i] = on }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(android.R.string.ok) { _, _ ->
+                        // apps that are not installed any more are kept
+                        found.forEachIndexed { i, (app, _) -> if (!chosen[i]) apps.remove(app) else if (app !in apps) apps.add(app) }
+                        fillApps()
+                    }
+                    .show()
+            }
+        }
     }
 
     private fun limitOptions() {
-        val options = runCatching { CharacterMaker.fields(this) }.getOrDefault(emptyList()).firstOrNull { it.key == "limits" }?.options
-        if (!options.isNullOrEmpty()) toggleOptions(options.map { it.text to it.text }, limitsField)
+        val options = runCatching { CharacterMaker.fields(this) }.getOrDefault(emptyList()).firstOrNull { it.key == "limits" }
+            ?.options?.map { it.text }
+        if (options.isNullOrEmpty()) return
+        val flow = WrapLayout(this).also { form.addView(it) }
+        fun fill() = fillOptionChips(flow, limitsField, options, false, allLimits) { allLimits = it; refillLimits() }
+        refillLimits = { fill() }
+        fill()
+        limitsField.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) = fill()
+        })
     }
+    private var refillLimits: () -> Unit = {}
 
     /** the scenes of the sounds tab, tapped to say they run with her */
     private fun sceneOptions() {
         val names = (Scenes.load(this).scenes.map { it.name } + scenes).filter { it.isNotBlank() }.distinct()
         if (names.isEmpty()) return
-        form.addView(label(getString(R.string.writing_partner_scenes)))
-        val flow = PartnerWrapLayout(this, (4 * density).toInt())
+        form.addView(editorLabel(getString(R.string.writing_partner_scenes)))
+        val flow = WrapLayout(this)
         names.forEach { name ->
-            flow.addView(chip("👥 $name", name in scenes) { chip ->
+            flow.addView(editorChip("👥 $name", name in scenes) { chip ->
                 val on = !scenes.remove(name)
                 if (on) scenes.add(name)
-                mark(chip, on)
+                markChip(chip, on)
             })
         }
         form.addView(flow)
     }
 
-    /** the kinks in groups; a tap goes unknown → ✓ → ? → ✗ */
+    /** the kinks in groups that fold out; a tap on a kink goes unknown → ✓ → ? → ✗ */
     private fun checklist() {
-        form.addView(label(getString(R.string.writing_partner_kinks)))
-        countsView = TextView(this).apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f) }
+        form.addView(TextView(this).apply {
+            text = getString(R.string.writing_partner_kinks)
+            setTextColor(editorTextColor())
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            setPadding(0, dp(20), 0, dp(4))
+        })
+        countsView = editorHelp("")
         form.addView(countsView)
         updateCounts()
         Kinks.withOthers(Kinks.groups(this), partner, getString(R.string.writing_partner_kinks_other)).forEach { group ->
-            form.addView(label(group.label).apply { isAllCaps = true; letterSpacing = 0.06f })
-            val flow = PartnerWrapLayout(this, (4 * density).toInt())
-            group.kinks.forEach { kink ->
-                flow.addView(chip(kinkLabel(kink, partner.answer(kink)), partner.answer(kink) != KinkAnswer.UNKNOWN) { chip ->
-                    partner = partner.cycle(kink)
-                    val answer = partner.answer(kink)
-                    chip.text = kinkLabel(kink, answer)
-                    chip.alpha = if (answer == KinkAnswer.NO) 0.6f else 1f
-                    mark(chip, answer != KinkAnswer.UNKNOWN)
-                    updateCounts()
-                }.apply { alpha = if (partner.answer(kink) == KinkAnswer.NO) 0.6f else 1f })
+            val flow = WrapLayout(this).apply { visibility = View.GONE }
+            val header = TextView(this).apply {
+                setTextColor(editorTextColor())
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                gravity = Gravity.CENTER_VERTICAL
+                minHeight = dp(48)
             }
+            fun update() {
+                val open = group.label in openGroups
+                val answered = group.kinks.count { partner.answer(it) != KinkAnswer.UNKNOWN }
+                header.text = (if (open) "▾ " else "▸ ") + group.label + (if (answered > 0) "  ($answered)" else "")
+                flow.visibility = if (open) View.VISIBLE else View.GONE
+                if (open && flow.childCount == 0) group.kinks.forEach { kink ->
+                    fun show(chip: TextView) {
+                        val answer = partner.answer(kink)
+                        chip.text = kinkLabel(kink, answer)
+                        chip.alpha = if (answer == KinkAnswer.NO) 0.6f else 1f
+                        markChip(chip, answer != KinkAnswer.UNKNOWN)
+                    }
+                    flow.addView(editorChip(kink, false) { chip ->
+                        partner = partner.cycle(kink)
+                        show(chip)
+                        updateCounts()
+                        update()
+                    }.also { show(it) })
+                }
+            }
+            header.setOnClickListener {
+                if (!openGroups.remove(group.label)) openGroups.add(group.label)
+                update()
+            }
+            update()
+            form.addView(header)
             form.addView(flow)
         }
     }
@@ -196,7 +216,7 @@ class PartnerEditActivity : Activity() {
     // ---------- content ----------
     private fun current() = partner.copy(
         name = nameField.text.toString().trim(),
-        apps = appsField.text.split(',', ' ', '\n').map { it.trim() }.filter { it.isNotEmpty() }.distinct(),
+        apps = apps.distinct(),
         likes = likesField.text.toString().trim(),
         limits = limitsField.text.toString().trim(),
         scenes = scenes.toList(),
@@ -207,8 +227,9 @@ class PartnerEditActivity : Activity() {
     )
 
     private fun save() {
-        if (deleted) return
+        if (deleted || !::notesField.isInitialized) return // or locked, nothing was shown
         val p = current()
+        if (p == base) return
         val empty = p.name.isEmpty() && p.likes.isEmpty() && p.limits.isEmpty() && p.recap.isEmpty() && p.notes.isEmpty() &&
             p.petNames.isEmpty() && p.callsMe.isEmpty() && p.kinks.isEmpty() && p.scenes.isEmpty()
         if (empty && isNew) return // nothing to keep
@@ -216,6 +237,7 @@ class PartnerEditActivity : Activity() {
         if (stored != null && stored == p.copy(updated = stored.updated)) return // unchanged
         partner = p.copy(name = p.name.ifEmpty { getString(R.string.writing_partner_new) }, updated = System.currentTimeMillis())
         Partners.save(this, partner)
+        base = partner
         isNew = false
         Names.learn(this, listOf(partner.name))
     }
@@ -254,46 +276,4 @@ class PartnerEditActivity : Activity() {
             pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
         }.getOrDefault(packageName)
     }
-}
-
-/** puts the children in rows, a new row when one is full */
-private class PartnerWrapLayout(context: Context, private val gap: Int) : ViewGroup(context) {
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val width = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
-        var x = 0
-        var y = 0
-        var rowHeight = 0
-        for (i in 0 until childCount) {
-            val child = getChildAt(i)
-            val lp = child.layoutParams
-            val height = if (lp != null && lp.height >= 0) MeasureSpec.makeMeasureSpec(lp.height, MeasureSpec.EXACTLY)
-                else MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-            child.measure(MeasureSpec.makeMeasureSpec(maxOf(0, width - gap * 2), MeasureSpec.AT_MOST), height)
-            val w = child.measuredWidth + gap * 2
-            if (x > 0 && x + w > width) { x = 0; y += rowHeight; rowHeight = 0 }
-            x += w
-            rowHeight = maxOf(rowHeight, child.measuredHeight + gap * 2)
-        }
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), y + rowHeight + paddingTop + paddingBottom)
-    }
-
-    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-        val width = r - l - paddingLeft - paddingRight
-        var x = 0
-        var y = paddingTop
-        var rowHeight = 0
-        for (i in 0 until childCount) {
-            val child = getChildAt(i)
-            val w = child.measuredWidth + gap * 2
-            if (x > 0 && x + w > width) { x = 0; y += rowHeight; rowHeight = 0 }
-            child.layout(paddingLeft + x + gap, y + gap, paddingLeft + x + gap + child.measuredWidth, y + gap + child.measuredHeight)
-            x += w
-            rowHeight = maxOf(rowHeight, child.measuredHeight + gap * 2)
-        }
-    }
-
-    override fun generateDefaultLayoutParams() = MarginLayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
-    override fun generateLayoutParams(attrs: android.util.AttributeSet?) = MarginLayoutParams(context, attrs)
-    override fun generateLayoutParams(p: LayoutParams?) = MarginLayoutParams(p)
-    override fun checkLayoutParams(p: LayoutParams?) = p is MarginLayoutParams
 }

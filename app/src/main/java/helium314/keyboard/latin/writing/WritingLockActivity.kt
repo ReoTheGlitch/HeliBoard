@@ -7,7 +7,6 @@ import android.os.Build
 import android.os.Bundle
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
-import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -35,11 +34,8 @@ class WritingLockActivity : Activity() {
             addView(editorTitle("🔒 " + getString(R.string.writing_lock_title)))
             addView(info)
             addView(field)
-            addView(Button(this@WritingLockActivity).apply {
-                setText(android.R.string.ok)
-                setOnClickListener { check() }
-            })
-        })
+        }, EditorAction(getString(android.R.string.cancel)) { finish() },
+            EditorAction(getString(android.R.string.ok), primary = true) { check() })
         title = getString(R.string.writing_lock_title)
         field.requestFocus()
     }

@@ -6,16 +6,16 @@ import android.os.Bundle
 import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
-import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import helium314.keyboard.latin.R
 
 /** edits the lists of the sounds tab as text: "## Name" starts a list, one entry per line */
 class WritingListEditActivity : Activity() {
     private lateinit var field: EditText
+    /** the text as it was opened or saved last */
+    private var opened = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,53 +26,58 @@ class WritingListEditActivity : Activity() {
             gravity = Gravity.TOP
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             id = android.R.id.edit // so the text is kept when the screen turns
-            if (savedInstanceState == null) setText(WritingLists.text(this@WritingListEditActivity))
+            opened = WritingLists.text(this@WritingListEditActivity)
+            if (savedInstanceState == null) setText(opened)
         }
         setEditorContent(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(padding, padding, padding, padding)
             addView(editorTitle("✎ " + getString(R.string.writing_edit_lists)))
-            addView(TextView(this@WritingListEditActivity).apply {
-                setText(R.string.writing_edit_lists_help)
-                setPadding(0, 0, 0, padding / 2)
-            })
+            addView(editorHelp(getString(R.string.writing_edit_lists_help)))
             addView(field, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-            addView(Button(this@WritingListEditActivity).apply {
-                setText(R.string.writing_add_defaults)
-                setOnClickListener {
-                    val merged = WritingLists.mergeDefaults(field.text.toString(), WritingLists.defaults(this@WritingListEditActivity))
-                    val added = merged.lines().count { it.isNotBlank() } - field.text.toString().lines().count { it.isNotBlank() }
-                    field.setText(merged)
-                    Toast.makeText(this@WritingListEditActivity, getString(R.string.writing_added_defaults, added), Toast.LENGTH_SHORT).show()
-                }
-            })
-            if (WritingLists.backup(this@WritingListEditActivity).isFile) addView(Button(this@WritingListEditActivity).apply {
-                setText(R.string.writing_restore_previous)
-                setOnClickListener {
-                    val previous = runCatching { WritingLists.backup(this@WritingListEditActivity).readText() }.getOrNull()
-                        ?: return@setOnClickListener
-                    field.setText(previous)
-                    Toast.makeText(this@WritingListEditActivity, R.string.writing_restored_previous, Toast.LENGTH_SHORT).show()
-                }
-            })
-            addView(Button(this@WritingListEditActivity).apply {
-                setText(R.string.writing_save)
-                setOnClickListener {
-                    Toast.makeText(this@WritingListEditActivity, R.string.writing_saved, Toast.LENGTH_SHORT).show()
-                    finish()
-                }
-            })
-        })
+        }, *listOfNotNull(
+            EditorAction(getString(R.string.writing_add_defaults)) { addDefaults() },
+            EditorAction(getString(R.string.writing_restore_previous)) { restorePrevious() }
+                .takeIf { WritingLists.backup(this).isFile },
+            EditorAction(getString(R.string.writing_save), primary = true) { finish() },
+        ).toTypedArray())
         title = getString(R.string.writing_edit_lists)
+    }
+
+    private fun addDefaults() {
+        val merged = WritingLists.mergeDefaults(field.text.toString(), WritingLists.defaults(this))
+        val added = merged.lines().count { it.isNotBlank() } - field.text.toString().lines().count { it.isNotBlank() }
+        field.setText(merged)
+        Toast.makeText(this, getString(R.string.writing_added_defaults, added), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun restorePrevious() {
+        field.setText(runCatching { WritingLists.backup(this).readText() }.getOrNull() ?: return)
+        Toast.makeText(this, R.string.writing_restored_previous, Toast.LENGTH_SHORT).show()
     }
 
     // leaving also keeps the changes
     override fun onPause() {
         super.onPause()
+        if (!::field.isInitialized) return // locked
         val text = field.text.toString()
+        if (text == opened) return // changes made elsewhere stay
         val saved = WritingLists.text(this)
         // an empty field never replaces the lists (e.g. if the text got lost)
         if (text.isBlank() && saved.isNotBlank()) return
-        if (text != saved) WritingLists.save(this, text)
+        if (text != saved) {
+            // lines added in the panel while this was open
+            val merged = WritingLists.withAdded(text, opened, saved)
+            WritingLists.save(this, merged)
+            if (merged != text) field.setText(merged)
+        }
+        opened = field.text.toString()
+    }
+
+    override fun onRestart() {
+        super.onRestart()
+        if (field.text.toString() != opened) return
+        val saved = WritingLists.text(this)
+        if (saved != opened) { opened = saved; field.setText(saved) }
     }
 }

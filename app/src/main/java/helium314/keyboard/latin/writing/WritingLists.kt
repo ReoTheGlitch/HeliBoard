@@ -69,6 +69,26 @@ object WritingLists {
         write(File(file(context).parentFile, FAVORITES), list.joinToString("\n"))
     }
 
+    /** [text] with the lines [saved] has more than [opened], for an editor that was open while lines were added elsewhere */
+    fun withAdded(text: String, opened: String, saved: String): String {
+        if (saved == opened) return text
+        val before = parse(opened).associate { it.name to it.entries.toSet() }
+        var result = text
+        parse(saved).forEach { list ->
+            list.entries.filter { it !in before[list.name].orEmpty() }.forEach { result = withLine(result, list.name, it) }
+        }
+        return result
+    }
+
+    /** after a line was changed in its list: it stays a favorite, and in the recent list */
+    fun lineChanged(context: Context, old: String, new: String) {
+        fun change(name: String, lines: List<String>) {
+            if (old in lines) write(File(file(context).parentFile, name), lines.map { if (it == old) new else it }.distinct().joinToString("\n"))
+        }
+        change(FAVORITES, favorites(context))
+        change(RECENT, recent(context))
+    }
+
     /** [text] with [line] at the end of the list [listName] */
     fun withLine(text: String, listName: String, line: String): String {
         val lines = text.lines().toMutableList()
@@ -137,6 +157,21 @@ object WritingLists {
 
     private fun headerName(header: String) = header.removePrefix("## ").replace(TAG, "").trim()
     private val TAG = Regex("\\[(nsfw|her|him|beat|moan|talk)]", RegexOption.IGNORE_CASE)
+
+    /** the lists in the groups of the chooser (writing/sound_groups.txt); the ones in no group, like the user's own, first as "" */
+    fun grouped(context: Context, lists: List<WritingList>): List<Pair<String, List<WritingList>>> {
+        val groups = groups ?: context.assets.open("writing/$GROUPS").bufferedReader().useLines { lines ->
+            lines.filter { !it.startsWith("#") && ':' in it }.map { line ->
+                line.substringBefore(':').trim() to line.substringAfter(':').split(';').map { it.trim().lowercase() }
+            }.toList()
+        }.also { groups = it }
+        val byName = lists.associateBy { it.name.lowercase() }
+        val known = groups.flatMapTo(HashSet()) { it.second }
+        return (listOf("" to lists.filter { it.name.lowercase() !in known }) + groups.map { (name, names) -> name to names.mapNotNull { byName[it] } })
+            .filter { it.second.isNotEmpty() }
+    }
+    private const val GROUPS = "sound_groups.txt"
+    private var groups: List<Pair<String, List<String>>>? = null
 
     /** read and parsed again only when the user's file changed (or was added) */
     fun load(context: Context): List<WritingList> = listsCache.get(file(context)) { parse(text(context)) }

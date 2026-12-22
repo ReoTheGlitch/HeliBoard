@@ -56,7 +56,12 @@ class WritingToolsViewTest {
 
         fun type(text: String) { field.setText(text); field.setSelection(text.length) }
         fun tap(label: String) { assertNotNull(panel.findText(label), "no $label in ${panel.allText()}").performClick(); idle() }
+        // the chooser with all lists, behind the chip of the shown list
+        fun toggleLists() { assertNotNull(panel.findChip("📂 "), "no lists in ${panel.allText()}").performClick(); idle() }
+        fun pick(list: String) { toggleLists(); tap(list) }
+        fun hasList(list: String): Boolean { toggleLists(); return (panel.findText(list) != null).also { toggleLists() } }
 
+        panel.showTab(WritingToolsView.Tab.EDIT)
         type("I want it please")
         tap("Stretch")
         assertEquals("I want it pleeease", field.text.toString())
@@ -94,7 +99,7 @@ class WritingToolsViewTest {
         type("hey")
         panel.showTab(WritingToolsView.Tab.SOUNDS)
         idle()
-        tap("Rough")
+        pick("Rough")
         tap("fuuuck")
         assertEquals("hey fuuuck", field.text.toString())
         screenshot(inputView, "writing-sounds")
@@ -106,17 +111,17 @@ class WritingToolsViewTest {
         // the filter: her lines, his lines, all
         tap("All lines")
         assertNotNull(panel.findText("Her lines"))
-        assertNotNull(panel.findText("Rough"))
-        assertTrue(panel.findText("Dom (him)") == null)
+        assertTrue(hasList("Rough"))
+        assertTrue(!hasList("Dom (him)"))
         tap("Her lines")
-        assertNotNull(panel.findText("Dom (him)"))
-        assertTrue(panel.findText("Rough") == null)
+        assertTrue(hasList("Dom (him)"))
+        assertTrue(!hasList("Rough"))
         tap("His lines")
 
         // names of the scene fill the lines, the chosen partner is {her}
         Scenes.save(latinIME, Scenes.State(listOf(Scene("Night out", "Jake", listOf("Mia", "Sara", "Lexi"))), 0, 0))
         soundsTab(panel)
-        tap("Group (him)")
+        pick("Group (him)")
         assertNotNull(panel.findText("Mia, kiss Sara"))
         assertNotNull(panel.findText("look at me, Mia, Sara and Lexi"))
         tap("Sara")
@@ -124,7 +129,7 @@ class WritingToolsViewTest {
         type("")
         tap("Sara, kiss Lexi")
         assertEquals("Sara, kiss Lexi", field.text.toString())
-        assertNotNull(panel.findText("👥 Night out"))
+        assertNotNull(panel.findText("👥 Night out ▾"))
         screenshot(inputView, "writing-scene")
 
         // a combo is an action, a sound and a line
@@ -151,12 +156,12 @@ class WritingToolsViewTest {
         panel.packageName = { "com.example.work" }
         panel.spicyAllowed = { SpicyApps.allowed(prefs, "com.example.work") }
         soundsTab(panel)
-        assertNotNull(panel.findText("Rough"), panel.allText())
+        assertTrue(hasList("Rough"), panel.allText())
         tap("🌶 Spicy here")
-        assertTrue(panel.findText("Rough") == null, "no spicy lists where they are not wanted")
+        assertTrue(!hasList("Rough"), "no spicy lists where they are not wanted")
         assertTrue(!SpicyApps.allowed(prefs, "com.example.work") && SpicyApps.allowed(prefs, "com.example.chat"))
         tap("🌶 Spicy off here")
-        assertNotNull(panel.findText("Rough"))
+        assertTrue(hasList("Rough"))
 
         // closing gives the keyboard back
         tap("Edit")
@@ -180,6 +185,30 @@ class WritingToolsViewTest {
         assertEquals(listOf(Kind.TALK, Kind.BEAT), tagged.map { it.kind })
         WritingLists.save(latinIME, "## Mine\nhehe")
         assertEquals(listOf("Mine"), WritingLists.load(latinIME).map { it.name })
+    }
+
+    /** every list of the app has its place in the chooser, the user's own come first */
+    @Test
+    fun groups() {
+        val lists = WritingLists.parse(WritingLists.defaults(latinIME))
+        val groups = WritingLists.grouped(latinIME, lists)
+        assertEquals(lists.map { it.name }.sorted(), groups.flatMap { g -> g.second.map { it.name } }.sorted())
+        assertTrue(groups.none { it.first.isEmpty() })
+        val own = WritingLists.grouped(latinIME, lists + WritingLists.parse("## My stuff\nhey"))
+        assertEquals(listOf("My stuff"), own.first().second.map { it.name })
+        assertEquals("", own.first().first)
+    }
+
+    @Test
+    fun changedLines() {
+        WritingLists.save(latinIME, "## Mine\nold\nother")
+        WritingLists.toggleFavorite(latinIME, "old")
+        WritingLists.addRecent(latinIME, "old")
+        WritingLists.lineChanged(latinIME, "old", "new")
+        assertEquals(listOf("new"), WritingLists.favorites(latinIME))
+        assertEquals(listOf("new"), WritingLists.recent(latinIME))
+        // an editor opened before a line was added in the panel keeps that line
+        assertEquals("## Mine\nmine changed\nadded", WritingLists.withAdded("## Mine\nmine changed", "## Mine\nold", "## Mine\nold\nadded"))
     }
 
     @Test
@@ -224,6 +253,12 @@ class WritingToolsViewTest {
     private fun View.findText(text: String): View? {
         if (this is TextView && this.text.toString() == text && isShown) return this
         if (this is ViewGroup) for (i in 0 until childCount) getChildAt(i).findText(text)?.let { return it }
+        return null
+    }
+
+    private fun View.findChip(start: String): View? {
+        if (this is TextView && this.text.startsWith(start) && isShown) return this
+        if (this is ViewGroup) for (i in 0 until childCount) getChildAt(i).findChip(start)?.let { return it }
         return null
     }
 

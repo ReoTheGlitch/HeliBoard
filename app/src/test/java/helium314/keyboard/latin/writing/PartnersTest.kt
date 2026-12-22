@@ -126,7 +126,12 @@ class PartnersTest {
             "no $text") as TextView
         // a new partner from the keyboard starts in its app
         val edits = root.all().filterIsInstance<EditText>()
-        assertEquals("com.whatsapp", edits[1].text.toString())
+        assertTrue(find("com.whatsapp").isSelected)
+        // the kinks are in groups that fold out
+        fun unfold(view: View) {
+            while (true) (view.all().firstOrNull { it is TextView && it.text.startsWith("▸") } ?: return).performClick()
+        }
+        unfold(root)
         edits[0].setText("Anna")
         val spanking = find("spanking")
         spanking.performClick()
@@ -144,6 +149,7 @@ class PartnersTest {
         // opened again, the answers are shown
         val again = Robolectric.buildActivity(PartnerEditActivity::class.java,
             Intent(context, PartnerEditActivity::class.java).putExtra(PartnerEditActivity.EXTRA_ID, anna.id)).setup().get()
+        unfold(again.window.decorView)
         assertTrue(again.window.decorView.all().any { it is TextView && it.text.toString() == "? anal" })
     }
 

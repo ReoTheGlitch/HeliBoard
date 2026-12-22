@@ -5,11 +5,8 @@ import android.app.Activity
 import android.os.Bundle
 import android.text.InputType
 import android.util.TypedValue
-import android.widget.Button
 import android.widget.EditText
-import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.TextView
 import android.widget.Toast
 import helium314.keyboard.latin.R
 
@@ -22,7 +19,6 @@ class WritingLineEditActivity : Activity() {
         if (WritingLockActivity.guard(this)) return
         val list = intent.getStringExtra(EXTRA_LIST) ?: return finish()
         val old = intent.getStringExtra(EXTRA_LINE)
-        val padding = (16 * resources.displayMetrics.density).toInt()
         field = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
@@ -30,28 +26,30 @@ class WritingLineEditActivity : Activity() {
             if (savedInstanceState == null && old != null) setText(old)
             setSelection(text.length)
         }
-        setEditorContent(ScrollView(this).apply {
-            addView(LinearLayout(this@WritingLineEditActivity).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(padding, padding, padding, padding)
-                addView(editorTitle(getString(if (old == null) R.string.writing_line_add else R.string.writing_line_edit, list)))
-                addView(TextView(this@WritingLineEditActivity).apply { setText(R.string.writing_line_help) })
-                addView(field)
-                addView(Button(this@WritingLineEditActivity).apply {
-                    setText(R.string.writing_save)
-                    setOnClickListener {
-                        val line = field.text.toString().replace('\n', ' ').trim()
-                        if (line.isEmpty() || line.startsWith("#")) return@setOnClickListener
-                        val text = WritingLists.text(this@WritingLineEditActivity)
-                        WritingLists.save(this@WritingLineEditActivity,
-                            if (old == null) WritingLists.withLine(text, list, line) else WritingLists.withChangedLine(text, list, old, line))
-                        Toast.makeText(this@WritingLineEditActivity, R.string.writing_saved, Toast.LENGTH_SHORT).show()
-                        finish()
-                    }
-                })
-            })
-        })
+        val form = editorForm()
+        form.addView(editorTitle(getString(if (old == null) R.string.writing_line_add else R.string.writing_line_edit, list)))
+        form.addView(editorHelp(getString(R.string.writing_line_help)))
+        form.addView(field)
+        setEditorContent(ScrollView(this).apply { addView(form) },
+            EditorAction(getString(android.R.string.cancel)) { finish() },
+            EditorAction(getString(R.string.writing_save), primary = true) { save(list, old) })
         field.requestFocus()
+    }
+
+    private fun save(list: String, old: String?) {
+        val line = field.text.toString().replace('\n', ' ').trim()
+        if (line.isEmpty() || line.startsWith("#")) { // lines with # are not shown, and headers
+            field.error = getString(if (line.isEmpty()) R.string.writing_field_needed else R.string.writing_line_no_hash)
+            return
+        }
+        val text = WritingLists.text(this)
+        if (old == null) WritingLists.save(this, WritingLists.withLine(text, list, line))
+        else if (old != line) {
+            WritingLists.save(this, WritingLists.withChangedLine(text, list, old, line))
+            WritingLists.lineChanged(this, old, line)
+        }
+        Toast.makeText(this, R.string.writing_saved, Toast.LENGTH_SHORT).show()
+        finish()
     }
 
     companion object {

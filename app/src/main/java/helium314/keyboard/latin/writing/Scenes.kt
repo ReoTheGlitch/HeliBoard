@@ -40,10 +40,10 @@ object Scenes {
         return try {
             val json = JSONObject(f.readText())
             val array = json.optJSONArray("scenes") ?: JSONArray()
-            val scenes = (0 until array.length()).map { i ->
-                val o = array.getJSONObject(i)
+            val scenes = (0 until array.length()).mapNotNull { i ->
+                val o = array.optJSONObject(i) ?: return@mapNotNull null
                 val partners = o.optJSONArray("partners") ?: JSONArray()
-                Scene(o.optString("name"), o.optString("me"), (0 until partners.length()).map { partners.getString(it) }, o.optString("id"))
+                Scene(o.optString("name"), o.optString("me"), (0 until partners.length()).map { partners.optString(it) }, o.optString("id"))
             }
             State(scenes, json.optInt("active"), json.optInt("focus"))
         } catch (e: Exception) {
@@ -80,11 +80,30 @@ object Scenes {
         return state.copy(scenes = state.scenes.toMutableList().also { it[state.active] = scene.copy(partners = partners + name) })
     }
 
-    /** [state] with [scene] added (replacing one of the same name) and chosen */
+    /** [state] with [scene] added (replacing one of the same name, whose story it keeps) and chosen */
     fun withScene(state: State, scene: Scene): State {
-        val scenes = state.scenes.filter { it.name != scene.name } + scene
+        val old = state.scenes.firstOrNull { it.name == scene.name }
+        val scenes = state.scenes.filter { it.name != scene.name } +
+            scene.copy(id = scene.id.ifEmpty { old?.id.orEmpty() }, me = scene.me.ifEmpty { old?.me.orEmpty() })
         return State(scenes, scenes.lastIndex, 0)
     }
+
+    /**
+     * The scenes of an editor ([mine], opened with [base]) and what else was saved in the meantime ([saved], e.g. a
+     * partner added in the panel while the editor was open): a scene that was not changed in the editor is taken as it is
+     * saved, and a new one is added. All scenes have an id.
+     */
+    fun merge(base: List<Scene>, mine: List<Scene>, saved: List<Scene>): List<Scene> {
+        val before = base.associateBy { it.id }
+        val now = saved.associateBy { it.id }
+        val merged = mine.map { scene -> if (scene == before[scene.id]) now[scene.id] ?: scene else scene }
+        val known = before.keys + mine.map { it.id }
+        return merged + saved.filter { it.id !in known }
+    }
+
+    /** names changed in a scene, old to new: only where the old name is gone and the new one was not there */
+    fun renamed(old: List<String>, new: List<String>): Map<String, String> = old.zip(new)
+        .filter { (o, n) -> o.isNotBlank() && n.isNotBlank() && o != n && o !in new && n !in old }.toMap()
 
     /** [name], or with a number when a scene has that name already: "Mia 2" */
     fun uniqueName(state: State, name: String): String {

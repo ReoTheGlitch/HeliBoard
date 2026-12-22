@@ -5,22 +5,19 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.os.Bundle
 import android.text.InputType
-import android.util.TypedValue
-import android.widget.Button
 import android.widget.EditText
-import android.widget.HorizontalScrollView
-import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.TextView
-import android.widget.Toast
 import helium314.keyboard.latin.R
+import java.util.UUID
 
-/** edits the scenes: the names that fill {me}, {her}, {other} and {them} in the sounds */
+/** edits the scenes: the names that fill {me}, {her}, {other} and {them} in the sounds. Leaving keeps the changes. */
 class SceneEditActivity : Activity() {
+    /** the scenes as they were read or saved last, to see what was changed here and what elsewhere */
+    private var base = listOf<Scene>()
     private var scenes = mutableListOf<Scene>()
     private var active = 0
     private var focus = 0
-    private lateinit var sceneRow: LinearLayout
+    private lateinit var sceneChips: WrapLayout
     private lateinit var nameField: EditText
     private lateinit var meField: EditText
     private val partnerFields = mutableListOf<EditText>()
@@ -28,79 +25,63 @@ class SceneEditActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (WritingLockActivity.guard(this)) return
+        val form = editorForm()
+        form.addView(editorTitle("👥 " + getString(R.string.writing_scenes)))
+        form.addView(editorHelp(getString(R.string.writing_scene_help)))
+        sceneChips = WrapLayout(this).also { form.addView(it) }
+        fun field(label: String, capitalize: Int): EditText {
+            form.addView(editorLabel(label))
+            return EditText(this).apply {
+                inputType = InputType.TYPE_CLASS_TEXT or capitalize
+                isSingleLine = true
+                isSaveEnabled = false // the scenes are saved when leaving
+            }.also { form.addView(it) }
+        }
+        nameField = field(getString(R.string.writing_scene_name), InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
+        meField = field(getString(R.string.writing_scene_me), InputType.TYPE_TEXT_FLAG_CAP_WORDS)
+        repeat(Scene.MAX_PARTNERS) {
+            partnerFields.add(field(getString(R.string.writing_scene_partner, it + 1), InputType.TYPE_TEXT_FLAG_CAP_WORDS))
+        }
+        setEditorContent(ScrollView(this).apply { addView(form) },
+            EditorAction(getString(R.string.writing_scene_delete)) { confirmDelete() },
+            EditorAction(getString(R.string.writing_save), primary = true) { finish() })
+        title = getString(R.string.writing_scenes)
+        read()
+    }
+
+    /** the saved scenes; all get an id, which links them to their story and tells them apart here */
+    private fun read() {
         val state = Scenes.load(this)
-        scenes = state.scenes.toMutableList()
-        if (scenes.isEmpty()) scenes.add(Scene(getString(R.string.writing_scene_default)))
+        scenes = state.scenes.ifEmpty { listOf(Scene(getString(R.string.writing_scene_default))) }.map { withId(it) }.toMutableList()
         active = state.active.coerceIn(0, scenes.lastIndex)
         focus = state.focus
-        val padding = (16 * resources.displayMetrics.density).toInt()
-
-        sceneRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        nameField = field(InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-        meField = field(InputType.TYPE_TEXT_FLAG_CAP_WORDS)
-        repeat(Scene.MAX_PARTNERS) { partnerFields.add(field(InputType.TYPE_TEXT_FLAG_CAP_WORDS)) }
-
-        val form = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(padding, padding, padding, padding)
-            addView(editorTitle("👥 " + getString(R.string.writing_scenes)))
-            addView(TextView(this@SceneEditActivity).apply {
-                setText(R.string.writing_scene_help)
-                setPadding(0, 0, 0, padding / 2)
-            })
-            addView(HorizontalScrollView(this@SceneEditActivity).apply { addView(sceneRow) })
-            addView(label(R.string.writing_scene_name)); addView(nameField)
-            addView(label(R.string.writing_scene_me)); addView(meField)
-            partnerFields.forEachIndexed { i, f ->
-                addView(label(getString(R.string.writing_scene_partner, i + 1))); addView(f)
-            }
-            addView(Button(this@SceneEditActivity).apply {
-                setText(R.string.writing_scene_delete)
-                setOnClickListener { confirmDelete() }
-            })
-            addView(Button(this@SceneEditActivity).apply {
-                setText(R.string.writing_save)
-                setOnClickListener {
-                    Toast.makeText(this@SceneEditActivity, R.string.writing_saved, Toast.LENGTH_SHORT).show()
-                    finish()
-                }
-            })
-        }
-        setEditorContent(ScrollView(this).apply { addView(form) })
-        title = getString(R.string.writing_scenes)
+        base = scenes.toList()
+        if (scenes != state.scenes) Scenes.save(this, Scenes.State(scenes, active, focus))
         show()
     }
 
-    private fun field(capitalize: Int) = EditText(this).apply {
-        inputType = InputType.TYPE_CLASS_TEXT or capitalize
-        isSingleLine = true
+    // changed elsewhere while this was in the background
+    override fun onRestart() {
+        super.onRestart()
+        read()
     }
 
-    private fun label(text: String) = TextView(this).apply {
-        this.text = text
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-        setPadding(0, (12 * resources.displayMetrics.density).toInt(), 0, 0)
-    }
-
-    private fun label(id: Int) = label(getString(id))
+    private fun withId(scene: Scene) = if (scene.id.isEmpty()) scene.copy(id = UUID.randomUUID().toString()) else scene
 
     private fun show() {
-        sceneRow.removeAllViews()
+        sceneChips.removeAllViews()
         scenes.forEachIndexed { i, scene ->
-            sceneRow.addView(Button(this).apply {
-                text = scene.name.ifBlank { getString(R.string.writing_scene_default) }
-                isEnabled = i != active
-                setOnClickListener { keep(); active = i; show() }
+            sceneChips.addView(editorChip(scene.name.ifBlank { getString(R.string.writing_scene_default) }, i == active) {
+                keep(); active = i; focus = 0; show()
             })
         }
-        sceneRow.addView(Button(this).apply {
-            text = getString(R.string.writing_scene_new)
-            setOnClickListener {
-                keep()
-                scenes.add(Scene(getString(R.string.writing_scene_default) + " " + (scenes.size + 1), scenes[active].me))
-                active = scenes.lastIndex
-                show()
-            }
+        sceneChips.addView(editorChip(getString(R.string.writing_scene_new), false) {
+            keep()
+            val name = Scenes.uniqueName(Scenes.State(scenes, active, focus), getString(R.string.writing_scene_default))
+            scenes.add(withId(Scene(name, scenes[active].me)))
+            active = scenes.lastIndex
+            focus = 0
+            show()
         })
         val scene = scenes[active]
         nameField.setText(scene.name)
@@ -108,14 +89,31 @@ class SceneEditActivity : Activity() {
         partnerFields.forEachIndexed { i, f -> f.setText(scene.partners.getOrElse(i) { "" }) }
     }
 
-    /** takes the fields into the scene */
+    /** takes the fields into the scene; its story gets the new names */
     private fun keep() {
+        val old = scenes[active]
+        val me = meField.text.toString().trim()
+        val partners = partnerFields.map { it.text.toString().trim() }
         // copy, so the id that links the story stays
-        scenes[active] = scenes[active].copy(
-            name = nameField.text.toString().trim(),
-            me = meField.text.toString().trim(),
-            partners = partnerFields.map { it.text.toString().trim() }.filter { it.isNotEmpty() }
-        )
+        scenes[active] = old.copy(name = nameField.text.toString().trim(), me = me, partners = partners.filter { it.isNotEmpty() }.distinct())
+        val names = Scenes.renamed(listOf(old.me) + List(Scene.MAX_PARTNERS) { old.partners.getOrElse(it) { "" } }, listOf(me) + partners)
+        // the partners of the partners tab know their scenes by name
+        val name = scenes[active].name
+        if (name != old.name && name.isNotEmpty() && old.name.isNotEmpty() && scenes.none { it.name == old.name })
+            Partners.load(this).filter { old.name in it.scenes }.forEach { p ->
+                Partners.save(this, p.copy(scenes = p.scenes.map { if (it == old.name) name else it }.distinct()))
+            }
+        if (names.isNotEmpty() && old.id in Story.loadAll(this)) Story.update(this, old.id) { Story.withNames(it, names) }
+    }
+
+    private fun save() {
+        val id = scenes[active].id
+        val merged = Scenes.merge(base, scenes, Scenes.load(this).scenes.map { withId(it) })
+        val index = merged.indexOfFirst { it.id == id }.coerceAtLeast(0)
+        Scenes.save(this, Scenes.State(merged, index, focus.coerceIn(0, maxOf(0, merged[index].partners.lastIndex))))
+        scenes = merged.toMutableList()
+        base = merged
+        active = index
     }
 
     private fun confirmDelete() {
@@ -124,18 +122,20 @@ class SceneEditActivity : Activity() {
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.writing_scene_delete) { _, _ ->
                 scenes.removeAt(active)
-                if (scenes.isEmpty()) scenes.add(Scene(getString(R.string.writing_scene_default)))
+                if (scenes.isEmpty()) scenes.add(withId(Scene(getString(R.string.writing_scene_default))))
                 active = active.coerceAtMost(scenes.lastIndex)
+                focus = 0
+                save()
                 show()
-                Scenes.save(this, Scenes.State(scenes, active, 0))
             }
             .show()
     }
 
     override fun onPause() {
         super.onPause()
+        if (scenes.isEmpty()) return // locked, nothing was shown
         keep()
-        Scenes.save(this, Scenes.State(scenes, active, focus.coerceIn(0, maxOf(0, scenes[active].partners.lastIndex))))
+        save()
         Names.learn(this, scenes[active].partners + scenes[active].me)
     }
 }

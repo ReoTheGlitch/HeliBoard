@@ -1483,6 +1483,8 @@ New dictionary:
     <string name="writing_story_secret">The secret</string>
     <string name="writing_story_secret_known">Who knows it</string>
     <string name="writing_story_heat">Heat</string>
+    <!-- shows the heat of each partner, not only of the scene -->
+    <string name="writing_story_heat_each">Each partner</string>
     <string name="writing_story_heat_scene">Scene</string>
     <string-array name="writing_heat_stages">
         <item>says no</item>
@@ -1547,7 +1549,7 @@ New dictionary:
     <string name="writing_check_unavailable">The grammar check is not available on this device</string>
     <string name="writing_fix_spelling">Fix all spelling (%d)</string>
     <!-- Writing tools: undo the last change of the tools -->
-    <string name="writing_restore_previous">Restore the lists before the last save</string>
+    <string name="writing_restore_previous">Undo last save</string>
     <string name="writing_restored_previous">Restored, leave or save to keep them</string>
     <string name="writing_card_duplicate">Duplicate</string>
     <string name="writing_card_share">Share</string>
@@ -1566,6 +1568,9 @@ New dictionary:
     <string name="writing_line_add">Add to %s</string>
     <!-- Writing tools: title of the screen to change a line, %s is the list -->
     <string name="writing_line_edit">Change in %s</string>
+    <string name="writing_line_no_hash">A line can\'t start with #</string>
+    <!-- error at an empty field that has to be filled in -->
+    <string name="writing_field_needed">Write something here</string>
     <string name="writing_line_help">Names: {me}, {her}, {other}, {her1}…{her5}, {them}.</string>
     <string name="writing_undo">Undo the last change</string>
     <string name="writing_undo_gone">The text changed since, nothing to undo</string>
@@ -1600,9 +1605,14 @@ New dictionary:
     <!-- Sounds tab: the last used entries -->
     <string name="writing_recent">🕘 Recent</string>
     <!-- Sounds tab: opens the names of the scene -->
+    <!-- opens the editor of the scenes -->
+    <string name="writing_scene_edit">✎ Edit scenes</string>
+    <!-- heading of the user's own lists when choosing one -->
+    <string name="writing_lists_own">Your lists</string>
+    <string name="writing_lists_all">All lists</string>
     <string name="writing_scene_names">👥 Names</string>
     <!-- List editor: adds lists and lines of the app that are missing -->
-    <string name="writing_add_defaults">Add new lines from the app</string>
+    <string name="writing_add_defaults">Add missing</string>
     <string name="writing_added_defaults">%d lines added</string>
     <string name="writing_scenes">Scenes and names</string>
     <string name="writing_scene_help">The names fill the sounds: {me} is you, {her} the partner picked in the sounds tab, {other} the next one, {her1}…{her5} each partner and {them} all of them. Make a scene for each roleplay and switch between them in the sounds tab.</string>
@@ -1611,16 +1621,17 @@ New dictionary:
     <string name="writing_scene_name">Scene name</string>
     <string name="writing_scene_me">Your character ({me})</string>
     <string name="writing_scene_partner">Partner %d</string>
-    <string name="writing_scene_delete">Delete scene</string>
+    <string name="writing_scene_delete">Delete</string>
     <string name="writing_scene_delete_confirm">Delete the scene \"%s\"?</string>
     <!-- Partners: private notes about each real partner -->
     <string name="writing_partners">💬 Partners</string>
-    <string name="writing_tab_partners">💬 Partners</string>
+    <string name="writing_tab_partners">Partners</string>
     <string name="writing_partner_add">+ Add</string>
     <string name="writing_partner_new">New partner</string>
     <string name="writing_partner_help">Private notes about each partner, so you never mix them up. Only on this phone (and in your backups).</string>
     <string name="writing_partner_name">Name or nickname</string>
-    <string name="writing_partner_apps">Her apps (package names, comma separated)</string>
+    <string name="writing_partner_app_add">＋ Choose apps</string>
+    <string name="writing_partner_apps">Her apps</string>
     <string name="writing_partner_likes">What she likes</string>
     <string name="writing_partner_limits">Her limits</string>
     <string name="writing_partner_scenes">Stories and scenes with her</string>
@@ -1631,7 +1642,7 @@ New dictionary:
     <string name="writing_partner_kinks">Kinks: tap for ✓ yes, ? maybe, ✗ no</string>
     <string name="writing_partner_kinks_other">Other</string>
     <string name="writing_partner_counts">%1$d yes · %2$d maybe · %3$d no</string>
-    <string name="writing_partner_delete">Delete partner</string>
+    <string name="writing_partner_delete">Delete</string>
     <string name="writing_partner_delete_confirm">Delete everything about \"%s\"?</string>
     <string name="writing_partner_edit">✏ Edit</string>
     <string name="writing_partner_none">No partners yet. Add one to keep her likes, limits and the last scene.</string>
@@ -1761,6 +1772,8 @@ New dictionary:
     <string name="writing_cards_characters">Characters</string>
     <string name="writing_cards_bibles">Story bibles</string>
     <string name="writing_cards_snippets">Snippets</string>
+    <!-- shows the kinds of cards that can be made -->
+    <string name="writing_cards_new">＋ New</string>
     <string name="writing_cards_help">Tap to paste, hold to edit, pin, add to a scene or delete. Story bibles paste their characters too.</string>
     <string name="writing_card_name">Name</string>
     <string name="writing_card_age">Age (18 or older)</string>
@@ -1778,6 +1791,16 @@ New dictionary:
     <string name="writing_card_delete">Delete</string>
     <string name="writing_card_start_from">Start from</string>
     <string name="writing_card_random">🎲</string>
+    <!-- for screen readers, %s is the name of a field -->
+    <string name="writing_card_random_field">Random: %s</string>
+    <!-- shows the other quick options of a field, %d is how many -->
+    <string name="writing_card_more_options">⋯ %d more</string>
+    <!-- brings back what was in the form before a starter or the dice filled it -->
+    <string name="writing_card_undo_fill">↶ Undo</string>
+    <string name="writing_card_trigger_space">One word without spaces</string>
+    <!-- %s is the title of the card that has the same short word -->
+    <string name="writing_card_trigger_used">“%s” has this word already</string>
+    <string name="writing_card_less_options">⋯ less</string>
     <string name="writing_card_random_all">🎲 Random (fills the empty fields)</string>
     <string name="writing_card_section">%1$s (%2$d)</string>
     <string name="writing_card_roster">+ From roster</string>
