@@ -282,6 +282,17 @@ object CardsText {
     private fun tags(values: Map<String, String>) =
         Cards.parseTags(values[TAGS].orEmpty() + "," + IMPORTED_TAG)
 
+    /** "Male (he/him)" as the maker knows it, else it would show the options of both; other genders stay as they are */
+    private fun gender(text: String): String {
+        val words = text.lowercase().split(Regex("[^\\p{L}]+")).filter { it.isNotEmpty() && it != "cis" }.toSet()
+        return when {
+            words.isEmpty() || text.trim().lowercase() in setOf("male", "man", "female", "woman") -> text
+            words.all { it in setOf("male", "man", "m", "he", "him", "his") } -> "Male"
+            words.all { it in setOf("female", "woman", "f", "she", "her", "hers") } -> "Female"
+            else -> text
+        }
+    }
+
     private fun character(list: List<Pair<String, String>>, fields: List<CharacterMaker.Field>): Card? {
         val rest = mutableListOf<String>()
         val single = fields.filter { "one" in it.tags }.map { it.key }.toSet() + setOf(CharacterMaker.NAME, CharacterMaker.AGE, CharacterMaker.FORMAT)
@@ -291,7 +302,8 @@ object CardsText {
         if (format == null) values[CharacterMaker.FORMAT]?.let { rest.add("Format: $it") }
         val notes = (listOfNotNull(values[CharacterMaker.NOTES]) + rest).joinToString("\n")
         val name = values[CharacterMaker.NAME].orEmpty().ifEmpty { "Character" }
-        val maker = values - TAGS - CharacterMaker.NOTES + (CharacterMaker.NAME to name) + (CharacterMaker.AGE to age.toString()) +
+        val gender = values[CharacterMaker.GENDER]?.let { mapOf(CharacterMaker.GENDER to gender(it)) }.orEmpty()
+        val maker = values + gender - TAGS - CharacterMaker.NOTES + (CharacterMaker.NAME to name) + (CharacterMaker.AGE to age.toString()) +
             (CharacterMaker.FORMAT to (format ?: CharacterMaker.Format.LIST).name) +
             (if (notes.isNotEmpty()) mapOf(CharacterMaker.NOTES to notes) else emptyMap())
         return Card(id = UUID.randomUUID().toString(), kind = CardKind.CHARACTER, title = name,
@@ -368,8 +380,8 @@ object CardsText {
     private val ALIASES = mapOf(
         "fullname" to CharacterMaker.NAME, "charactername" to CharacterMaker.NAME, "sex" to CharacterMaker.GENDER,
         "notes" to CharacterMaker.NOTES, "other" to CharacterMaker.NOTES, "extra" to CharacterMaker.NOTES, "more" to CharacterMaker.NOTES,
-        "kinks" to "likes", "likes" to "likes", "clothes" to "outfit", "clothing" to "outfit", "voice" to "speech", "nicknames" to "pet_names", "calls you" to "pet_names", "calls him" to "pet_names",
-        "catchphrases" to "slang", "favorite words" to "slang", "sounds" to "moans", "texts" to "texting",
+        "kinks" to "likes", "likes" to "likes", "clothes" to "outfit", "clothing" to "outfit", "voice" to "speech", "nicknames" to "pet_names", "callsyou" to "pet_names", "callshim" to "pet_names",
+        "catchphrases" to "slang", "favoritewords" to "slang", "sounds" to "moans", "texts" to "texting",
         "relationship" to "relationship", "background" to "backstory", "history" to "backstory", "tag" to TAGS,
         "story" to TITLE, "name" to TITLE, "characters" to CAST, "cast" to CAST, "content" to TEXT, "snippet" to TEXT,
         "shortword" to TRIGGER, "trigger" to TRIGGER,

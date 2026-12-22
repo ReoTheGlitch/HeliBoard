@@ -14,6 +14,11 @@ class WritingTextTest {
         assertEquals("hElLo", WritingText.alternating("hello"))
         assertEquals("h e y  y o u", WritingText.spaced("hey you"))
         assertEquals("hey you", WritingText.spaced("h e y  y o u"))
+        // emojis stay whole, also those of several characters
+        listOf("so 🥵", "ok ❤️\u200D🔥 👋🏽 🇪🇬", "hey\nyou").forEach { assertEquals(it, WritingText.spaced(WritingText.spaced(it))) }
+        assertEquals("s o  🥵", WritingText.spaced("so 🥵"))
+        assertEquals("a ".repeat(20_000).trim(), WritingText.spaced("a".repeat(20_000))) // applied again on a long text
+        assertEquals("a".repeat(20_000), WritingText.spaced("a ".repeat(20_000).trim()))
         assertEquals("Hello", WritingText.cycleCase("hello"))
         assertEquals("HELLO", WritingText.cycleCase("Hello"))
         assertEquals("hello", WritingText.cycleCase("HELLO"))

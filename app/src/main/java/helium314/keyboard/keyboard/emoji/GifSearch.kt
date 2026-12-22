@@ -361,7 +361,7 @@ internal class GifFolder(private val name: String) {
 
     fun add(context: Context, bytes: ByteArray, extension: String): File {
         val file = File(dir(context), "${System.currentTimeMillis()}-${UUID.randomUUID().toString().take(8)}.$extension")
-        file.writeBytes(bytes)
+        GifDownloader.writeAtomically(file, bytes) // or a part of it would stay when the storage is full
         return file
     }
 

@@ -33,10 +33,15 @@ object WritingText {
 
     /** s p a c e d  o u t, applied again it's undone */
     fun spaced(text: String): String {
-        if (Regex("^(\\S )+\\S$").matches(text) || text.contains("  ") && Regex("^(\\S ?)+$").matches(text.replace("  ", " "))) {
-            return text.split("  ").joinToString(" ") { it.replace(" ", "") }
+        // by what is seen as one character, an emoji can have several
+        fun characters(word: String) = Regex("\\X").findAll(word).map { it.value }
+        val lines = text.lines()
+        val isSpaced = lines.any { " " in it } && lines.filter { it.isNotEmpty() }
+            .all { line -> line.split("  ").all { word -> word.split(" ").all { it.isNotEmpty() && characters(it).count() == 1 } } }
+        return lines.joinToString("\n") { line ->
+            if (isSpaced) line.split("  ").joinToString(" ") { it.replace(" ", "") }
+            else line.split(" ").joinToString("  ") { characters(it).joinToString(" ") }
         }
-        return text.split(" ").joinToString("  ") { it.toList().joinToString(" ") }
     }
 
     /** lower → Title → UPPER → lower */

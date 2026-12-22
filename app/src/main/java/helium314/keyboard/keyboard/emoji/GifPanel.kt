@@ -346,6 +346,8 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
         headerTerms = emptyList()
         headerNote = null
         loading = false
+        packToRemove = null
+        fileToRemove = null // held in another tab or before the panel was closed: it has to be held twice again
         items.clear()
         page = 0
         hasMore = false
@@ -363,8 +365,6 @@ internal class GifPanel(context: Context, attrs: AttributeSet?) : LinearLayout(c
                 items.add(pack)
                 items.addAll(stickers)
             }
-            packToRemove = null
-            fileToRemove = null
             adapter.notifyDataSetChanged()
             setStatus(if (items.size == 1) context.getString(R.string.gif_saved_empty) else "")
             return

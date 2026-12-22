@@ -251,6 +251,11 @@ class CardsTest {
         val man = CharacterMaker.randomCharacter(fields, mapOf("gender" to "Male", "age" to "30"), Random(1))
         assertEquals("30", man["age"])
         assertEquals("women", man["into"])
+        // the relatives and the roles of the other gender
+        fun options(key: String, gender: String) = CharacterMaker.options(fields.first { it.key == key }, gender)
+        assertTrue("twin sister" in options("relationship", "Female") && "twin sister" !in options("relationship", "Male"))
+        assertTrue("bull" in options("archetype", "Male") && "bull" !in options("archetype", "Female"))
+        CharacterMaker.roster(context).filter { it.values["gender"] == "Male" }.forEach { assertTrue("her" !in it.values["living"].orEmpty().split(' '), it.name) }
         // presets and the roster are adults and use the fields of the maker
         val keys = fields.map { it.key }.toSet() + "name"
         val presets = CharacterMaker.presets(context)

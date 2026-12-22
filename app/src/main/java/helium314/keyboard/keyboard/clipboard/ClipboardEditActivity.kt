@@ -3,6 +3,7 @@ package helium314.keyboard.keyboard.clipboard
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.database.sqlite.SQLiteException
 import android.os.Build
 import android.os.Bundle
 import android.text.InputFilter
@@ -77,7 +78,12 @@ class ClipboardEditActivity : Activity() {
         fillFolders(dao)
 
         fun save(asNew: Boolean) {
-            val message = when (dao.saveEditedClip(id, field.text.toString(), folderId, asNew)) {
+            val result = try {
+                dao.saveEditedClip(id, field.text.toString(), folderId, asNew)
+            } catch (e: SQLiteException) { // the editor stays open with the text
+                return Toast.makeText(this, R.string.writing_not_saved, Toast.LENGTH_LONG).show()
+            }
+            val message = when (result) {
                 ClipboardDao.EditResult.SAVED -> null
                 ClipboardDao.EditResult.EXISTS -> R.string.clipboard_edit_exists
                 ClipboardDao.EditResult.GONE -> R.string.clipboard_edit_gone
@@ -175,7 +181,12 @@ class ClipboardEditActivity : Activity() {
             .setTitle(R.string.clipboard_folder_new)
             .setView(container)
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                val folder = dao.getOrCreateFolder(input.text.toString())
+                val folder = try {
+                    dao.getOrCreateFolder(input.text.toString())
+                } catch (e: SQLiteException) {
+                    Toast.makeText(this, R.string.writing_not_saved, Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
                 if (folder == null) Toast.makeText(this, R.string.clipboard_folder_name_invalid, Toast.LENGTH_LONG).show()
                 else folderId = folder.id
                 fillFolders(dao)
