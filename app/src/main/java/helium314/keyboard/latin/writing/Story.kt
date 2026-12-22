@@ -62,6 +62,8 @@ data class SceneStory(
     val thoughts: Map<String, String> = emptyMap(),
     /** what is offered stays teasing while the heat is low, see [SlowBurn] */
     val slowBurn: Boolean = false,
+    /** how much each partner trusts the user's character, is jealous or feels guilty, see [Meters] */
+    val feelings: Feelings = Feelings(),
 )
 
 /**
@@ -81,12 +83,17 @@ object Story {
     fun of(context: Context, scene: Scene?): SceneStory =
         scene?.id?.takeIf { it.isNotEmpty() }?.let { loadAll(context)[it] } ?: SceneStory()
 
-    /** changes the story of the scene with [id]; [count]: a new or removed event counts for what is due after some events */
+    /**
+     * changes the story of the scene with [id]; [count]: something happens in it, so a new or removed event counts for what is
+     * due after some events and the [Meters] follow; not when a story is made, copied or put in order
+     */
     fun update(context: Context, id: String, count: Boolean = true, change: (SceneStory) -> SceneStory) {
         val all = loadAll(context)
         val old = all[id] ?: SceneStory()
         val new = change(old)
-        WritingFiles.save(context, file(context), toJson(all + (id to if (count) Consequences.counted(old, new) else new)).toString(2))
+        val counted = if (count) Meters.follow(context, id, old, Consequences.counted(old, new)) else new
+        WritingFiles.save(context, file(context), toJson(all + (id to counted)).toString(2))
+        Meters.tell(context, new, counted)
     }
 
     /** changes the story of the active scene */
@@ -135,6 +142,7 @@ object Story {
             turns = story.turns.map { name(it) },
             clients = story.clients.map { it.copy(name = name(it.name)) },
             thoughts = moved(story.thoughts) { hers, other -> hers.ifBlank { other } },
+            feelings = Meters.renamed(story.feelings, ::name) { meters -> moved(meters) { hers, _ -> hers } },
         )
         // what a client paid stays his, also when his name is written otherwise there ("mike")
         return renamed.copy(payments = renamed.payments.zip(story.payments) { new, old ->
@@ -225,6 +233,7 @@ object Story {
         }))
         .put("thoughts", JSONObject(story.thoughts as Map<*, *>))
         .put("slowBurn", story.slowBurn)
+        .put("feelings", Meters.toJson(story.feelings))
 
     /** null is left out of the file */
     private fun dueWhenJson(due: DueWhen?): JSONObject? =
@@ -255,6 +264,7 @@ object Story {
             },
             thoughts = map(o, "thoughts") { t, name -> text(t, name) },
             slowBurn = o.optBoolean("slowBurn"),
+            feelings = Meters.fromJson(o.opt("feelings"), broken),
         )
 
         private fun dueWhen(o: JSONObject): DueWhen? {

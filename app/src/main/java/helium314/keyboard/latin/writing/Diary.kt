@@ -40,7 +40,8 @@ object Diary {
     /** what can stay when the next chapter starts */
     enum class Keep(val labelId: Int) {
         MONEY(R.string.writing_diary_keep_money), SECRETS(R.string.writing_diary_keep_secrets), CLOTHES(R.string.writing_diary_keep_clothes),
-        PLACES(R.string.writing_diary_keep_places), HEAT(R.string.writing_diary_keep_heat), PLANS(R.string.writing_diary_keep_plans)
+        PLACES(R.string.writing_diary_keep_places), HEAT(R.string.writing_diary_keep_heat), PLANS(R.string.writing_diary_keep_plans),
+        FEELINGS(R.string.writing_diary_keep_feelings)
     }
 
     private fun dir(context: Context) = File(context.filesDir, "writing")
@@ -153,6 +154,7 @@ object Diary {
         Keep.PLACES -> story.copy(places = emptyMap())
         Keep.HEAT -> story.copy(heat = 0, partnerHeat = emptyMap())
         Keep.PLANS -> story.copy(timeline = emptyList())
+        Keep.FEELINGS -> story.copy(feelings = story.feelings.copy(meters = emptyMap(), steps = emptyList()))
     }
 
     /** makes a new scene of [chapter] as it was then and goes on there in [app]; the current one stays as it is */

@@ -280,7 +280,7 @@ class SceneBuildActivity : Activity() {
         val name = Scenes.uniqueName(state, nameField.text.toString().trim().ifEmpty { getString(R.string.writing_scene_default) })
         val scene = SceneBuilder.scene(name, me(), partners).copy(id = UUID.randomUUID().toString())
         // the story first: a scene without its story would be worse than a story without its scene
-        if (!WritingFiles.saved { Story.update(this, scene.id) { SceneBuilder.story(scene, draft, placeField.text.toString()) } }) return
+        if (!WritingFiles.saved { Story.update(this, scene.id, count = false) { SceneBuilder.story(scene, draft, placeField.text.toString()) } }) return
         if (!WritingFiles.saved { Scenes.save(this, Scenes.withScene(state, scene)) }) return
         Names.learn(this, scene.partners + scene.me)
         if (copyOpening && opening.isNotEmpty())

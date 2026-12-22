@@ -40,6 +40,7 @@ internal fun WritingToolsView.addWhereWereWeBox() {
     if (summary.people.isNotEmpty()) line(summary.people)
     if (summary.heat > 0)
         line("🔥".repeat(summary.heat) + " " + resources.getStringArray(R.array.writing_heat_stages).getOrElse(summary.heat) { "" })
+    scene?.partners?.getOrNull(state.focus)?.let { her -> story.feelings.meters[her]?.takeIf { !Meters.isUsual(it) }?.let { line("💞 $her " + Meters.words(context, it)) } }
     summary.plan?.let { p -> line("🕘 " + listOf(p.time, p.text).filter { it.isNotBlank() }.joinToString(" · ") + Consequences.suffix(context, p.dueWhen)) }
     if (summary.owed > 0) line(context.getString(R.string.writing_where_owed, Ledger.format(summary.owed, Ledger.currency(context))))
     if (summary.note.isNotEmpty()) line("📝 " + summary.note)

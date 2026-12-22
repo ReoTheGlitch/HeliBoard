@@ -25,7 +25,7 @@ class AiNotes(val text: String = "", val style: Set<WriteStyle> = emptySet(), va
             val style = partner?.style.orEmpty()
             val her = scene?.partners?.getOrNull(state.focus)?.takeIf { it.isNotBlank() } ?: partner?.name.orEmpty()
             val burn = SlowBurn.of(context, state, story)?.takeIf { it.teasing }
-            val parts = listOf(HerThoughts.forAi(state, story), PartnerStyle.forAi(style, scene?.me.orEmpty(), her, spicy && burn == null),
+            val parts = listOf(HerThoughts.forAi(state, story), Meters.forAi(state, story), PartnerStyle.forAi(style, scene?.me.orEmpty(), her, spicy && burn == null),
                 burn?.let { SlowBurn.forAi(it.heat) }.orEmpty())
             return AiNotes(parts.filter { it.isNotEmpty() }.joinToString("\n\n"), style, burn != null, her)
         }

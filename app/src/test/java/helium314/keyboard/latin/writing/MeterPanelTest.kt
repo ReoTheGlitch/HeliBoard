@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.writing
+
+import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.ScrollView
+import android.widget.TextView
+import helium314.keyboard.ShadowInputMethodService
+import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
+import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.R
+import helium314.keyboard.latin.utils.prefs
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowToast
+import java.io.File
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** the meters in the story tab */
+@RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowInputMethodService::class], qualifiers = "w360dp-h760dp-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class MeterPanelTest {
+    private val latinIME = Robolectric.setupService(LatinIME::class.java)
+
+    @After fun auto() { latinIME.prefs().edit().remove(Meters.PREF_AUTO).commit() }
+
+    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+    private val story get() = Story.of(latinIME, Scenes.load(latinIME).scene)
+
+    private fun openPanel(): WritingToolsView {
+        val inputView = KeyboardSwitcher.getInstance().onCreateInputView(latinIME, false)
+        KeyboardSwitcher.getInstance().reloadMainKeyboard()
+        Robolectric.buildActivity(Activity::class.java).setup().get().setContentView(inputView)
+        idle()
+        latinIME.mKeyboardActionListener.onCodeInput(KeyCode.WRITING_TOOLS, -1, -1, false)
+        idle()
+        return inputView.findViewById<WritingToolsView>(R.id.writing_tools_view).apply { showTab(WritingToolsView.Tab.STORY); idle() }
+    }
+
+    private fun views(view: View): List<TextView> = if (view is TextView) listOf(view)
+        else (view as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { views(g.getChildAt(it)) } }.orEmpty()
+    private fun View.find(label: String) = views(this).firstOrNull { it.text.toString() == label || it.contentDescription == label }
+    private fun View.tap(label: String) {
+        assertNotNull(find(label), "no $label in ${views(this).map { it.text }}").performClick()
+        idle()
+    }
+    private fun screenshot(panel: View, label: String, name: String) {
+        idle()
+        var scroll = panel.find(label)!! as View
+        val at = IntArray(2).also { scroll.getLocationInWindow(it) }[1]
+        while (scroll !is ScrollView) scroll = scroll.parent as View
+        scroll.scrollBy(0, at - IntArray(2).also { scroll.getLocationInWindow(it) }[1] - 40)
+        val bitmap = Bitmap.createBitmap(panel.width, panel.height, Bitmap.Config.ARGB_8888)
+        panel.draw(Canvas(bitmap))
+        File("build/reports/clipboard-ui").apply { mkdirs() }.let { File(it, "$name.png").outputStream().use { out -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, out) } }
+    }
+
+    private fun byTaps(name: String) {
+        Scenes.save(latinIME, Scenes.State(listOf(Scene("Rent", "Jake", listOf("Mia", "Dana"))), 0, 0))
+        val panel = openPanel()
+        // one row until it is used
+        assertNull(panel.find("Mia, Trust: more"))
+        panel.tap("💞 Trust, jealousy, guilt")
+        assertNotNull(panel.find("Dana · trusts you"))
+        repeat(2) { panel.tap("Mia, Jealousy: more") }
+        assertEquals(listOf(3, 2, 0), Meters.of(story, "Mia").let { listOf(it.trust, it.jealousy, it.guilt) })
+        assertEquals(0, story.heat)
+        assertNotNull(panel.find("Mia · trusts you · keeps an eye on you"))
+        assertTrue(!panel.find("Mia, Guilt: less")!!.isEnabled)
+        // everything is wide enough to read and tap
+        listOf("Mia, Trust: less", "Mia, Trust 3 of 5: what she could say", "Dana, Guilt: more").forEach {
+            val view = panel.find(it)!!
+            assertTrue(view.width >= 24 * panel.density && view.layout.getEllipsisCount(0) == 0 && view.lineCount == 1, "$it ${view.width}")
+        }
+
+        // by itself, with the reason, and back
+        Story.change(latinIME) { it.copy(recap = listOf("Jake kissed Mia")) }
+        assertEquals("💚 Dana 0 → 1: Jake kissed Mia", ShadowToast.getTextOfLatestToast())
+        panel.showTab(WritingToolsView.Tab.STORY)
+        screenshot(panel, "↩ 💚 Dana 0 → 1: Jake kissed Mia", name)
+        panel.tap("↩ 💚 Dana 0 → 1: Jake kissed Mia")
+        assertEquals(0, Meters.of(story, "Dana").jealousy)
+        assertNull(panel.find("↩ 💚 Dana 0 → 1: Jake kissed Mia"))
+
+        // what she could say
+        val field = EditText(latinIME)
+        val ic = field.onCreateInputConnection(EditorInfo())
+        panel.inputConnection = { ic }
+        panel.tap("Mia, Jealousy 2 of 5: what she could say")
+        screenshot(panel, "three times. you've said her name three times", name + "_lines")
+        panel.tap("what does Dana have that I don't? careful")
+        assertEquals("what does Dana have that I don't? careful", field.text.toString().trim())
+        assertEquals("Mia", story.turns.last())
+        panel.tap("Moves by itself: on")
+        assertEquals(false, Meters.isAuto(latinIME))
+        assertNotNull(panel.find("Moves by itself: off"))
+    }
+
+    @Test fun meters() = byTaps("meters")
+
+    @Test @Config(qualifiers = "w320dp-h560dp-night-xhdpi") fun metersSmall() = byTaps("meters_small")
+
+    @Test fun nobodyThere() {
+        Scenes.save(latinIME, Scenes.State(emptyList(), 0, 0))
+        assertNull(openPanel().find("💞 Trust, jealousy, guilt"))
+    }
+}

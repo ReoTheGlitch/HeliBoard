@@ -1115,6 +1115,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         // first where nothing happened yet
         if (story == SceneStory()) addSceneBuilder()
         showStoryHeat(scene, story)
+        showMeters(state, story)
         showStoryRecap(scene, story)
         addDiaryRow(state)
         showStoryTimeline(story)
@@ -1231,6 +1232,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         flow.addView(chip("+ " + context.getString(R.string.writing_story_secret_add), false) { editStory(StoryEditActivity.Kind.SECRET) }, flowParams())
         content.addView(flow)
     }
+
+    /** what is open of the meters, see [showMeters] */
+    internal val meterPanel = MeterPanel()
 
     /** the app the panel was opened in, its scene is remembered when the panel closes */
     private var storyApp: String? = null
