@@ -99,7 +99,7 @@ class AdultsOnlyTest {
     fun ownListsAndScenesAreFine() {
         val dir = java.io.File("src/main/assets/writing").takeIf { it.isDirectory } ?: java.io.File("app/src/main/assets/writing")
         fun text(name: String) = java.io.File(dir, name).readText()
-        val lines = listOf("sounds.txt", "scene_templates.txt", "bible_options.txt").flatMap { text(it).lines() }.filter { !it.startsWith("#") }
+        val lines = listOf("sounds.txt", "scene_templates.txt", "bible_options.txt", "her_texts.txt").flatMap { text(it).lines() }.filter { !it.startsWith("#") }
         assertEquals(emptyList(), lines.filter { AdultsOnly.involvesMinors(it) })
         val random = kotlin.random.Random(7)
         val fields = CharacterMaker.parse(text("bible_options.txt")).filter { "part" !in it.tags }

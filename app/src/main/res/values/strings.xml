@@ -1579,6 +1579,10 @@ New dictionary:
         <item>with a girlfriend = 300</item>
         <item>all night = 500</item>
     </string-array>
+    <!-- a ready message of the partner in the story tab, see HerPhone -->
+    <string name="writing_her_phone">Her phone</string>
+    <string name="writing_her_phone_another">Another message</string>
+    <string name="writing_her_phone_reply">↩ Reply ideas</string>
     <string name="writing_turns">Whose turn (tap when she has it)</string>
     <string name="writing_turns_now">%s · now</string>
     <!-- how many turns ago she had hers -->

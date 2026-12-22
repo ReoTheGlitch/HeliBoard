@@ -1112,6 +1112,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         addWhereWereWeBox()
         sceneRow(state)
         showTurns(state, story)
+        showHerPhone(state, story)
         // first where nothing happened yet
         if (story == SceneStory()) addSceneBuilder()
         showStoryHeat(scene, story)

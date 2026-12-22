@@ -28,6 +28,9 @@ object WhereWereWe {
         return used.takeIf { now - it >= AFTER_MILLIS && hasStory(scene, Story.of(context, scene)) }
     }
 
+    /** when the scene with [id] was used last before the panel was opened, null when it never was */
+    fun usedAt(context: Context, id: String): Long? = used(context.prefs())[id]
+
     /** the scenes with [ids] are used now */
     fun setUsed(context: Context, ids: Collection<String>, now: Long = System.currentTimeMillis()) {
         val prefs = context.prefs()
