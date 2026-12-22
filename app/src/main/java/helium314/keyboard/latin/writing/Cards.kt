@@ -73,6 +73,13 @@ object Cards {
 
     fun remove(context: Context, id: String) = write(context, load(context).filter { it.id != id })
 
+    /** removes a story bible, and its chapters and subplots too ([withParts]) or they stay as stories of their own */
+    fun removeBible(context: Context, id: String, withParts: Boolean) {
+        fun isPartOfIt(card: Card) = card.kind == CardKind.BIBLE && card.fields[BibleMaker.PARENT] == id
+        val rest = load(context).filter { it.id != id && !(withParts && isPartOfIt(it)) }
+        write(context, rest.map { if (isPartOfIt(it)) it.copy(fields = it.fields - BibleMaker.PARENT - BibleMaker.ORDER) else it })
+    }
+
     /** remembers that the card was pasted now, for sorting by recent use */
     fun markUsed(context: Context, id: String, time: Long = System.currentTimeMillis()) {
         get(context, id)?.let { save(context, it.copy(lastUsed = time)) }
@@ -84,7 +91,12 @@ object Cards {
 
     /** a copy to start a new card from (without the short word, it would expand twice), and saves it */
     fun duplicate(context: Context, card: Card, title: String): Card {
-        val copy = card.copy(id = UUID.randomUUID().toString(), title = title, trigger = "", pinned = false, lastUsed = 0,
+        // the name of a character is also in its fields and its text
+        val named = if (card.kind != CardKind.CHARACTER || card.fields.isEmpty()) card
+            else (card.fields + (CharacterMaker.NAME to title)).let { fields ->
+                card.copy(fields = fields, text = CharacterMaker.render(fields, CharacterMaker.fields(context), CharacterMaker.format(fields)))
+            }
+        val copy = named.copy(id = UUID.randomUUID().toString(), title = title, trigger = "", pinned = false, lastUsed = 0,
             updated = System.currentTimeMillis())
         save(context, copy)
         return copy
@@ -117,7 +129,7 @@ object Cards {
         val parts = sorted.filter { BibleMaker.isPart(it) }.groupBy { it.fields[BibleMaker.PARENT] }
         val shownIds = sorted.mapTo(HashSet()) { it.id }
         return sorted.filter { !BibleMaker.isPart(it) }.flatMap { card ->
-            listOf(card) + parts[card.id].orEmpty().sortedBy { it.fields[BibleMaker.ORDER]?.toIntOrNull() ?: 0 }
+            listOf(card) + parts[card.id].orEmpty().sortedWith(BibleMaker.inOrder)
         } + sorted.filter { BibleMaker.isPart(it) && it.fields[BibleMaker.PARENT] !in shownIds }
     }
 
@@ -198,7 +210,10 @@ object CharacterMaker {
 
     private const val FILE = "writing/character_options.txt"
 
-    fun fields(context: Context): List<Field> = parse(asset(context))
+    @Volatile private var fields: List<Field>? = null
+
+    /** the fields with their thousands of options are read once */
+    fun fields(context: Context): List<Field> = fields ?: parse(asset(context)).also { fields = it }
 
     fun presets(context: Context): List<Preset> = parsePresets(asset(context))
 
@@ -280,6 +295,16 @@ object CharacterMaker {
 
     /** the age if it's a number of an adult, else null: no younger characters */
     fun adultAge(text: String?): Int? = text?.trim()?.toIntOrNull()?.takeIf { it >= MIN_AGE }
+
+    /** whether [text] says that someone is under 18, see [AgeCheck] */
+    fun saysUnderage(text: String): Boolean = AgeCheck.saysUnderage(text)
+
+    /** the format kept in the fields of a character */
+    fun format(values: Map<String, String>): Format = format(values[FORMAT]) ?: Format.LIST
+
+    /** the format by its name or label, null if it is none */
+    fun format(text: String?): Format? =
+        Format.entries.firstOrNull { it.name.equals(text?.trim(), true) || it.label.equals(text?.trim(), true) }
 
     private val MEN = setOf("male", "man")
     private val WOMEN = setOf("female", "woman")
@@ -437,7 +462,7 @@ object CharacterMaker {
             else -> Triple("They", "Their", "person")
         }
         val sb = StringBuilder(name).append(" is ")
-        sb.append(if (age != null) "a $age-year-old $noun" else article(noun) + " " + noun)
+        sb.append(if (age != null) article(age.toString()) + " $age-year-old $noun" else article(noun) + " " + noun)
         val with = looks.filter { !it.sentence }
         if (with.isNotEmpty()) sb.append(" with ").append(join(with.map { it.prose }))
         sb.append('.')
@@ -469,7 +494,8 @@ object CharacterMaker {
                 else -> word
             }
         }
-        text = text.replace("%a", join(items.map { withArticle(it) })).replace("%", join(items))
+        // one of them: an item can have a % too ("100% wife")
+        text = if ("%a" in text) text.replace("%a", join(items.map { withArticle(it) })) else text.replace("%", join(items))
         return text.replaceFirstChar(Char::uppercaseChar).removeSuffix(".") + "."
     }
 
