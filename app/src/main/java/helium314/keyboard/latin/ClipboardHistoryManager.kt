@@ -337,25 +337,31 @@ class ClipboardHistoryManager(
                 val time = timestamp - i // so the order stays, and the first one has the time of the clip
                 val content = if (isFile) item.text else item.coerceToText(context)
                 if (!TextUtils.isEmpty(content)) dao.addClip(time, false, content.toString())
-                if (!isFile || !maySaveFromUri(uri, context)) return@mapNotNull null
-                dao.addClipUri(time, false, uri, if (type == null) description else ClipDescription(description.label, arrayOf(type)), context)
+                val maxSize = maxFileSize(context)
+                if (!isFile || !maySaveFromUri(uri, maxSize, context)) return@mapNotNull null
+                dao.addClipUri(time, false, uri, if (type == null) description else ClipDescription(description.label, arrayOf(type)), context, maxSize)
             }
         }
 
-        private fun maySaveFromUri(uri: Uri?, context: Context): Boolean {
+        /** in bytes; the setting is megabytes per file, above 1000 means no limit. Files are never removed later. */
+        private fun maxFileSize(context: Context): Long {
             val maxSize = context.prefs().getInt(Settings.PREF_CLIPBOARD_FILES_SIZE_LIMIT, Defaults.PREF_CLIPBOARD_FILES_SIZE_LIMIT)
+            return if (maxSize > 1000) Long.MAX_VALUE else maxSize * 1_000_000L
+        }
+
+        /** false when the file is known to be too large; many apps don't tell the size, then it's looked at while copying */
+        private fun maySaveFromUri(uri: Uri, maxSize: Long, context: Context): Boolean {
             val saveUriData = context.prefs().getBoolean(Settings.PREF_CLIPBOARD_USE_FILES, Defaults.PREF_CLIPBOARD_USE_FILES)
-            if (uri == null || !saveUriData) return false
+            if (!saveUriData) return false
             try {
                 context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null).use {
-                    if (it?.moveToFirst() != true) return false
-                    val size = it.getLong(0)
-                    // maxSize is megabytes per file, above 1000 means no limit. Files are never removed later.
-                    return maxSize > 1000 || size <= maxSize * 1000000
+                    if (it?.moveToFirst() != true) return true
+                    val column = it.getColumnIndex(OpenableColumns.SIZE)
+                    return column < 0 || it.getLong(column) <= maxSize
                 }
             } catch (e: Exception) {
-                Log.w(TAG, "error checking clip size", e) // happens with SecurityException: Permission Denial
-                return false
+                Log.w(TAG, "error checking clip size", e) // happens with SecurityException: Permission Denial, copying fails too then
+                return true
             }
         }
     }

@@ -65,9 +65,9 @@ public class FileUtils {
         if (parentFile == null || (!parentFile.exists() && !parentFile.mkdirs())) {
             throw new IOException("could not create parent folder");
         }
-        FileOutputStream out = new FileOutputStream(outfile);
-        copyStreamToOtherStream(in, out);
-        out.close();
+        try (FileOutputStream out = new FileOutputStream(outfile)) { // closed also when it breaks off, else the space stays used
+            copyStreamToOtherStream(in, out);
+        }
     }
 
     public static void copyStreamToOtherStream(final InputStream in, final OutputStream out) throws IOException {

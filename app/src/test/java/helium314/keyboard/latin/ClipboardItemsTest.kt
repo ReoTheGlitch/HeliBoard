@@ -93,4 +93,35 @@ class ClipboardItemsTest {
         copied(listOf("image/png"), item("1.png"), ClipData.Item("caption"))
         assertEquals(listOf("content of 1.png", "caption"), shown)
     }
+
+    @Test fun unknownSize() {
+        context.prefs().edit().putInt(Settings.PREF_CLIPBOARD_FILES_SIZE_LIMIT, 1).apply()
+        val answers = listOf<(Uri) -> MatrixCursor?>({ null }, { MatrixCursor(arrayOf("_size")) }, { throw UnsupportedOperationException() },
+            { MatrixCursor(arrayOf("_size")).apply { addRow(arrayOf<Any?>(null)) } }, { MatrixCursor(arrayOf("other")).apply { addRow(arrayOf("a")) } })
+        answers.forEachIndexed { i, answer ->
+            size = answer
+            copied(listOf("image/png"), item("$i.png"), time = 1000L + i)
+            assertEquals(i + 1, dao.count(), "answer $i")
+            // too large is found out while it is copied
+            copied(listOf("image/png"), item("big$i.png"), time = 1000L + i)
+            assertEquals(i + 1, dao.count(), "answer $i")
+        }
+        assertEquals(emptyList(), tempFiles)
+        assertEquals(answers.size, ClipboardDao.clipFilesDir.list()!!.size)
+    }
+
+    @Test fun brokenOff() {
+        size = { null }
+        val broken = object : java.io.InputStream() {
+            private var left = 5000
+            override fun read() = if (left-- > 0) 1 else throw java.io.IOException("gone")
+        }
+        shadowOf(context.contentResolver).registerInputStream(uri("broken.png"), broken)
+        shadowOf(context.contentResolver).registerInputStream(uri("empty.png"), java.io.ByteArrayInputStream(ByteArray(0)))
+        val before = ClipboardDao.clipFilesDir.list()!!.size
+        copied(listOf("image/png"), item("broken.png"), item("empty.png"), item("whole.png"))
+        assertEquals(listOf("content of whole.png"), shown)
+        assertEquals(emptyList(), tempFiles)
+        assertEquals(before + 1, ClipboardDao.clipFilesDir.list()!!.size)
+    }
 }

@@ -26,10 +26,20 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FilterInputStream
 import java.io.IOException
+import java.io.InputStream
 import kotlin.collections.joinToString
 
 class ClipboardFolder(val id: Long, var name: String)
+
+/** fails when there are more than [left] bytes */
+private class LimitedInput(input: InputStream, private var left: Long) : FilterInputStream(input) {
+    override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, len).also {
+        if (it > left) throw IOException("the file is too large")
+        if (it > 0) left -= it
+    }
+}
 
 /** Class providing cached access to the clipboard table */
 // changes are synchronized, because files are added and clips are imported or restored on background threads
@@ -108,16 +118,17 @@ class ClipboardDao private constructor(private val db: Database) {
 
     /**
      * Adds a file. It can be large, so it is copied and its checksum is calculated in the background,
-     * the clip is added on the main thread after that.
+     * the clip is added on the main thread after that. Nothing is added if it has more than [maxSize] bytes.
      */
-    fun addClipUri(timestamp: Long, pinned: Boolean, uri: Uri, description: ClipDescription, context: Context): Job =
+    fun addClipUri(timestamp: Long, pinned: Boolean, uri: Uri, description: ClipDescription, context: Context, maxSize: Long = Long.MAX_VALUE): Job =
         CoroutineScope(Dispatchers.IO).launch {
             val extension = if (description.mimeTypeCount == 0) ""
                 else ".${MimeTypeMap.getSingleton().getExtensionFromMimeType(description.getMimeType(0))}"
             var tempFile: File? = null // several files can be copied at the same time
             try {
                 tempFile = File.createTempFile("clip", null, context.cacheDir)
-                context.contentResolver.openInputStream(uri)!!.use { FileUtils.copyStreamToNewFile(it, tempFile) }
+                context.contentResolver.openInputStream(uri)!!.use { FileUtils.copyStreamToNewFile(LimitedInput(it, maxSize), tempFile) }
+                if (tempFile.length() == 0L) throw IOException("nothing was given")
                 // we set the file name to the sha256 of the content to have virtually unique names and an easy way to find duplicates
                 val fileName = ChecksumCalculator.checksum(tempFile)!! + extension
                 withContext(Dispatchers.Main) { addFile(timestamp, pinned, tempFile, fileName, description) }
