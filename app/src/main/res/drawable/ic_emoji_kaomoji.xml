@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    a kaomoji face (^‿^)
+    SPDX-License-Identifier: GPL-3.0-only
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:strokeColor="#FFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4,5 Q1,12 4,19 M20,5 Q23,12 20,19 M6.5,11 L8.5,8.5 L10.5,11 M13.5,11 L15.5,8.5 L17.5,11 M9,14.5 Q12,17.5 15,14.5" />
+</vector>

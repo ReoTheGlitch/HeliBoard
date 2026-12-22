@@ -25,6 +25,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InlineSuggestion;
 import android.view.inputmethod.InlineSuggestionsRequest;
 import android.view.inputmethod.InlineSuggestionsResponse;
+import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodSubtype;
 
 import helium314.keyboard.accessibility.AccessibilityUtils;
@@ -44,6 +45,7 @@ import helium314.keyboard.event.InputTransaction;
 import helium314.keyboard.keyboard.KeyboardId;
 import helium314.keyboard.keyboard.KeyboardLayoutSet;
 import helium314.keyboard.keyboard.KeyboardSwitcher;
+import helium314.keyboard.keyboard.emoji.GifDownloader;
 import helium314.keyboard.keyboard.MainKeyboardView;
 import helium314.keyboard.latin.common.ColorType;
 import helium314.keyboard.latin.common.Constants;
@@ -77,6 +79,12 @@ import helium314.keyboard.latin.utils.SubtypeLocaleUtils;
 import helium314.keyboard.latin.utils.SubtypeSettings;
 import helium314.keyboard.latin.utils.SubtypeState;
 import helium314.keyboard.latin.utils.ToolbarMode;
+import helium314.keyboard.latin.writing.Drafts;
+import helium314.keyboard.latin.writing.SnippetTriggers;
+import helium314.keyboard.latin.voice.VoiceSettings;
+import helium314.keyboard.latin.writing.WritingAi;
+import helium314.keyboard.latin.writing.LimitWarning;
+import helium314.keyboard.latin.writing.WritingLock;
 import helium314.keyboard.settings.SettingsActivity2;
 import kotlin.Unit;
 
@@ -504,6 +512,15 @@ public class LatinIME extends InputMethodService implements
         StatsUtils.onCreate(mSettings.getCurrent(), mRichImm);
     }
 
+    /** for settings changed from the keyboard itself, like spicy per app in the writing tools */
+    public void reloadSettings() {
+        loadSettings();
+        // crude words and beats that are on the strip now go too
+        if (!WritingLock.INSTANCE.isPanic(KtxKt.prefs(this))) return;
+        setNeutralSuggestionStrip();
+        if (mLimitWarning != null) mLimitWarning.reset();
+    }
+
     private void loadSettings() {
         final Locale locale = mRichImm.getCurrentSubtypeLocale();
         final EditorInfo editorInfo = getCurrentInputEditorInfo();
@@ -619,6 +636,7 @@ public class LatinIME extends InputMethodService implements
         mSettings.onDestroy();
         mReceiver.unregisterAll(this);
         mStatsUtilsManager.onDestroy(this /* context */);
+        WritingAi.INSTANCE.free();
         super.onDestroy();
         mHandler.removeCallbacksAndMessages(null);
         deallocateMemory();
@@ -771,6 +789,10 @@ public class LatinIME extends InputMethodService implements
     }
 
     void onStartInputViewInternal(EditorInfo editorInfo, boolean restarting) {
+        mClipboardHistoryManager.updateScreenshotWatcher();
+        if (!restarting) mKeyboardSwitcher.hideWritingTools(); // the tools are for the text field they were opened in
+        if (!restarting) GifDownloader.INSTANCE.start(this); // finish saving the GIFs and stickers that were not downloaded yet
+        if (!restarting) mKeyboardSwitcher.hideVoiceInput();
         super.onStartInputView(editorInfo, restarting);
 
         setGestureDataGatheringMode(editorInfo, restarting);
@@ -919,6 +941,7 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void onWindowShown() {
         super.onWindowShown();
+        WritingAi.INSTANCE.onKeyboardShown();
         if (isInputViewShown()) {
             mKeyboardSwitcher.onWindowShown();
             setNavigationBarColor();
@@ -930,6 +953,7 @@ public class LatinIME extends InputMethodService implements
     public void onWindowHidden() {
         super.onWindowHidden();
         Log.i(TAG, "onWindowHidden");
+        WritingAi.INSTANCE.onKeyboardHidden(); // the AI model is freed if the keyboard stays hidden
         closeMainKeyboard();
         clearNavigationBarColor();
     }
@@ -942,9 +966,71 @@ public class LatinIME extends InputMethodService implements
         closeMainKeyboard();
     }
 
+    private LimitWarning mLimitWarning;
+
+    /** tells when the text names a limit of the partner, see {@link LimitWarning} */
+    private void updateLimitWarning() {
+        // in number and search fields, with incognito mode and on the lock screen nothing is looked at
+        final SettingsValues settingsValues = mSettings.getCurrent();
+        final EditorInfo editorInfo = getCurrentInputEditorInfo();
+        if (editorInfo == null || settingsValues.mIsLocked || settingsValues.mIncognitoModeEnabled || settingsValues.mInputAttributes.mIsPasswordField
+                || !settingsValues.mInputAttributes.mIsGeneralTextInput) return;
+        if (mLimitWarning == null) mLimitWarning = new LimitWarning(this);
+        mLimitWarning.textChanged(editorInfo.packageName,
+                () -> mInputLogic.mConnection.getTextBeforeCursor(LimitWarning.TEXT_LENGTH, 0), () -> mSuggestionStripView);
+    }
+
+    /** replaces a snippet's short word before the cursor with the snippet, returns whether it did */
+    public boolean expandSnippet() {
+        final InputConnection ic = getCurrentInputConnection();
+        if (mSettings.getCurrent().mIsLocked) return false; // the cards are private, not for the lock screen
+        final InputAttributes attributes = mSettings.getCurrent().mInputAttributes;
+        // not in passwords, addresses, numbers or searches, and not when text is selected (it would be replaced)
+        if (ic == null || attributes.mIsPasswordField || !attributes.mIsGeneralTextInput) return false;
+        // this runs on every space: ask the app for its text only if there are short words, and for the selection only on a match
+        if (!SnippetTriggers.hasAny(this)) return false;
+        final kotlin.Pair<String, String> found = SnippetTriggers.find(this, ic.getTextBeforeCursor(40, 0));
+        if (found == null) return false;
+        // the cards are hidden while the writing tools are locked or after panic
+        if (WritingLock.INSTANCE.isLocked(KtxKt.prefs(this), System.currentTimeMillis()) || WritingLock.INSTANCE.isPanic(KtxKt.prefs(this))) return false;
+        final CharSequence selected = ic.getSelectedText(0);
+        if (selected != null && selected.length() > 0) return false;
+        replaceTextBeforeCursor(found.getFirst().length(), found.getSecond() + " ");
+        mLastSnippet = found;
+        return true;
+    }
+
+    /** the short word and text of the snippet that was just expanded, null after any other key */
+    private kotlin.Pair<String, String> mLastSnippet;
+
+    public void forgetSnippet() {
+        mLastSnippet = null;
+    }
+
+    /** puts the short word back instead of the snippet, if it is right before the cursor */
+    public boolean revertSnippet() {
+        final kotlin.Pair<String, String> last = mLastSnippet;
+        mLastSnippet = null;
+        if (last == null) return false;
+        final InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return false;
+        final String expanded = last.getSecond() + " ";
+        final CharSequence before = ic.getTextBeforeCursor(expanded.length(), 0);
+        if (before == null || !before.toString().equals(expanded)) return false;
+        replaceTextBeforeCursor(expanded.length(), last.getFirst());
+        return true;
+    }
+
+    private void replaceTextBeforeCursor(final int length, final String text) {
+        mInputLogic.replaceTextBeforeCursor(length, text);
+        mHandler.postUpdateSuggestionStrip(InputStyle.NONE);
+        mKeyboardSwitcher.updateShiftState(getCurrentAutoCapsState(), getCurrentRecapitalizeState());
+    }
+
     void onFinishInputViewInternal(final boolean finishingInput) {
         super.onFinishInputView(finishingInput);
         Log.i(TAG, "onFinishInputView");
+        Drafts.capture(this, getCurrentInputConnection(), getCurrentInputEditorInfo(), mSettings.getCurrent());
         cleanupInternalStateForFinishInput();
     }
 
@@ -953,6 +1039,7 @@ public class LatinIME extends InputMethodService implements
         mHandler.cancelUpdateSuggestionStrip();
         // Should do the following in onFinishInputInternal but until JB MR2 it's not called :(
         mInputLogic.finishInput();
+        if (mLimitWarning != null) mLimitWarning.reset();
         mKeyboardActionListener.resetMetaState();
     }
 
@@ -969,6 +1056,8 @@ public class LatinIME extends InputMethodService implements
                     + ", nss=" + newSelStart + ", nse=" + newSelEnd
                     + ", cs=" + composingSpanStart + ", ce=" + composingSpanEnd);
         }
+
+        if (isInputViewShown()) updateLimitWarning();
 
         // This call happens whether our view is displayed or not, but if it's not then we should
         // not attempt recorrection. This is true even with a hardware keyboard connected: if the
@@ -1243,7 +1332,7 @@ public class LatinIME extends InputMethodService implements
     // This method is public for testability of LatinIME, but also in the future it should
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
-        if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
+        if (KeyCode.VOICE_INPUT == event.getKeyCode() && !VoiceSettings.INSTANCE.isBuiltIn(KtxKt.prefs(this))) {
             mRichImm.switchToShortcutIme(this);
         }
         InputTransaction completeInputTransaction =
@@ -1610,6 +1699,7 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
+        WritingAi.INSTANCE.onTrimMemory(level);
         // deallocateMemory already always called on hiding (with a short delay)
         if (level > TRIM_MEMORY_BACKGROUND) {
             KeyboardLayoutSet.Companion.onSystemLocaleChanged(); // clears caches, nothing else

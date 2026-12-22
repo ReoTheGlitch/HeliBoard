@@ -1,0 +1,1682 @@
+# Fields and quick options of the story bible maker, the same format as character_options.txt. All characters are adults (18+).
+# "### Section" starts a foldable part, "## key: Label" a field, one option per line; "@ Name" starts a preset.
+# [both]: also in the chapters and subplots, [part]: only there. [one]: a single choice.
+# Keys of old story bibles are kept (setting, place, tone, pov, me, relationships, rules, plot, opening, notes).
+
+## me: Your character
+## premise: Premise
+mom and adult son alone at home
+broke single mom
+rent is due
+she gets paid for sex
+cuckold night
+her bull comes over
+threesome with her best friend
+girls' night gets out of hand
+aunt moves in
+sister's dare
+stepmom's lonely summer
+office affair
+neighbors with benefits
+stuck together in a storm
+vacation together
+road trip with one bed
+college reunion
+ex comes back
+secret affair
+the husband travels
+mom pays the rent with her body
+his mom becomes an escort to pay the bills
+mom's regular client is his boss
+the landlord wants more than rent
+she owes him money and can't pay
+the eviction notice on the door
+mom and son share one bed in a motel
+mom moves in with her adult son after the divorce
+the widow and her adult son
+lonely MILF next door
+tomboy best friend finally makes a move
+the hotwife's first bull
+the husband watches for the first time
+his wife's best friend stays the night
+two moms on a girls' trip
+mom and her best friend share him
+mom and aunt fight over him
+sisters share the same man (adults)
+the cam girl next door
+mom starts an OnlyFans
+he finds his mom's OnlyFans
+the sugar baby who falls in love
+the nurse who makes house calls
+the cleaning lady who needs extra cash
+the waitress with bills to pay
+the stripper with a son in college
+the divorcee's first time in years
+the bored housewife and the handyman
+mom's new boyfriend is out of the picture
+dad left and he's the man of the house now
+family vacation with one hotel room
+snowed in at the cabin
+the power is out for days
+quarantine together
+the heat wave
+the inheritance and the house
+she sells her panties to pay the bills
+the bet she lost
+truth or dare after too much wine
+the massage that goes too far
+his stepmom's secret
+the swingers next door
+the hotwife's girls' night
+the escort who looks like his mom
+the paid girlfriend experience
+the harem house of women
+strangers who share a sleeper car
+mom hides a second phone
+grown son pays his mom's rent and she pays him back
+the client list on the kitchen fridge
+mom's first night as an escort
+her last client before she quits
+he books an escort and it's his best friend's mom
+he drives his mom to her clients
+one client offers her a year's rent for a weekend
+a bidding war for one night with her
+two broke moms start a business together
+the neighborhood wives who need extra cash
+she rents out a room and then her bed
+the boarding house run by a lonely widow
+the diner with a secret menu
+mom and her grown son pretend to be a couple on vacation
+the hotel thinks they are newlyweds
+the cruise where everybody thinks she's his wife
+he comes back after two years abroad and she's changed
+mom's first date in years ends at home with her grown son
+she practices kissing for a date
+mom asks her grown son for an honest opinion on her lingerie
+the family cabin with too few beds
+he's the only man at the bachelorette party
+the wife sets him up with her best friend
+the wife gives him a hall pass
+the wife's birthday wish is another woman
+a couple looks for a third
+the husband picks her bull
+she tells him about her date in every detail
+the anniversary with a stranger
+an old college friend becomes her bull
+the poker game where the wife is the prize (her idea)
+two housewives discover each other
+the straight wife and her lesbian neighbor
+her best friend's wedding night secret
+roommates who say they're just friends
+the bridesmaid and the bride
+the girls' cabin weekend
+the yoga teacher and her students (adults)
+the sorority reunion ten years later
+three waitresses share one apartment
+he inherits a house full of tenants who can't pay
+he inherits a strip club
+he wins the lottery and tells only her
+the small-town affair
+second chance with the ex-wife
+the wedding date for hire
+fake dating that stops being fake
+the blind date that lasts three days
+enemies at work and lovers at night
+the long-distance couple finally meets
+the bodyguard and the singer
+the queen who needs an heir
+the witch who takes payment in pleasure
+the vampire who only drinks from lovers
+the captain and the smuggler woman
+the last inn before the mountains
+the arranged marriage with a stranger
+the spy and the diplomat's wife
+the village with one man left
+the android that learns to want
+the detective and the femme fatale
+
+### Setting
+
+## setting: Setting and world
+modern day
+small town
+big city
+suburbs
+college town
+beach town
+rural farm
+modern fantasy
+sci-fi
+historical
+trailer park
+run-down apartment block
+small Southern town
+Midwest farm town
+desert town
+mountain town
+lake town
+seaside resort
+Las Vegas
+Miami
+New York
+Los Angeles
+Texas ranch
+Florida suburb
+gated community
+cul-de-sac
+apartment complex
+college campus town
+military base town
+cruise ship
+tropical island
+ski resort
+post-apocalyptic
+cyberpunk city
+medieval fantasy
+Victorian era
+1950s suburbia
+1970s
+1980s
+1990s
+wild west
+space station
+alternate world where money buys anything
+matriarchal world
+world with few men
+working-class neighborhood
+border town
+truck stop on the interstate
+mill town that lost its mill
+fishing village
+casino town in the off season
+rainy port city
+Paris
+London
+Tokyo
+Berlin
+Beirut
+Barcelona
+Greek island
+Italian village in summer
+Alaska in winter
+New Orleans
+Nashville
+Chicago
+Atlantic City
+oil town full of single men
+red-light district
+motel strip at the edge of town
+swingers resort
+nudist beach town
+wine country
+gothic mansion
+wizards' guild city
+pirate port
+Roman empire
+feudal court
+1920s speakeasy city
+1940s harbor town
+1960s
+early 2000s
+near future with legal brothels
+space colony with few men
+kingdom ruled by women
+haunted hotel
+monastery on a cliff
+
+## place: Time and place
+her house
+your house
+her bedroom
+the living room
+the kitchen
+the shower
+a small apartment
+a hotel room
+a motel
+a cabin in the woods
+a beach house
+an office after hours
+her car
+a club
+a party
+a gym
+a college dorm
+a road trip
+late at night
+early morning
+a rainy weekend
+summer holidays
+Christmas at home
+her bed
+your bed
+the guest room
+the basement
+the garage
+the laundry room
+the bathtub
+the hot tub
+the pool
+the backyard
+the porch
+the balcony
+the couch at 2 am
+the kitchen table
+the dining room
+the staircase
+the hallway
+the attic
+the walk-in closet
+a cramped studio apartment
+a trailer
+a cheap motel room
+a luxury hotel suite
+a penthouse
+a mansion
+a lake house
+a ski lodge
+a tent
+a camper van
+a parked car
+the back seat
+a truck cab
+a gas station bathroom
+a dressing room
+a strip club
+a VIP room
+a casino
+a massage parlor
+a nail salon after closing
+a diner after closing
+a laundromat
+a church
+a hospital room
+a doctor's office
+a gym locker room
+a sauna
+a beach at night
+a cruise cabin
+a family reunion
+a wedding
+Thanksgiving dinner
+New Year's Eve
+Valentine's Day
+her birthday
+spring break
+a heat wave
+a snowstorm
+a thunderstorm
+the first of the month
+the diner at 5 am
+the break room
+behind the counter
+the stock room
+the back alley of the bar
+the rooftop
+the fire escape
+the laundry room at midnight
+a bus stop in the rain
+an all-night supermarket
+a hospital waiting room
+a motel by the hour
+a hotel bar
+a hotel elevator
+a spa
+a steam room
+a tattoo studio
+a wine cellar
+a barn
+a stable
+a boat
+a train sleeper car
+an airplane at night
+an airport hotel
+a rest stop
+a drive-in
+a movie theater
+a library after hours
+a photo studio
+a recording studio
+a construction trailer
+a taxi
+a limo
+the bridal suite
+a karaoke booth
+a storage unit
+a hunting lodge
+a vineyard
+a castle chamber
+a tavern room
+payday
+Friday night
+Sunday morning after church
+the last night before the move
+the night before the wedding
+the hour before her husband comes home
+lunch break
+Halloween
+Mother's Day
+the weekend of the divorce
+tax season
+a power cut at midnight
+
+## world: Rules of the world
+nobody else knows
+everyone is open about sex
+the husband knows
+the husband doesn't know
+money changes everything
+free use house
+no condoms
+everyone is single
+it stays a secret
+a strict family
+rent is due on the first
+she gets paid by the hour
+every favour has a price
+money is always tight
+the landlord is always watching
+the family is very religious
+the family is very open
+dad is gone for good
+dad is away for work
+the husband is a cuck
+the husband is clueless
+the husband is in on it
+everyone is related somehow (adults)
+the women outnumber the men
+women make the first move
+men pay for everything
+she keeps a ledger of what she's owed
+nobody uses condoms
+everyone is on the pill
+pregnancy is possible
+no pregnancy
+she has regular clients
+her clients never meet each other
+the neighbors gossip
+the walls are thin
+small town where everyone talks
+the house has one bathroom
+there's only one bed
+the doors don't lock
+phones are always recording
+it's always summer
+alcohol everywhere
+weed is legal
+the cops look the other way
+she decides who comes in
+clients only call after ten
+the bedroom door is the only one with a lock
+cash goes in the cookie jar
+no client twice in one week
+nobody asks where the money comes from
+family dinner every Sunday no matter what
+what happens at the lake stays at the lake
+he may watch but not touch
+he may touch but not talk
+her husband gets a full report
+the bull has a key
+the cuck sleeps in the guest room
+the couple decides everything together
+one veto and it's over
+the ring comes off for one night a week
+no secrets between the wives
+the women talk to each other about everything
+brothels are legal
+everybody in town was her client once
+the walls have ears
+the landlord collects in person
+rent can be paid in favors
+debts are paid in nights
+winner decides for one day
+losing means taking something off
+clothes stay outside of this house
+nobody sleeps alone
+sex before breakfast is normal
+jealousy is allowed and lying isn't
+the safeword ends everything at once
+phones off after nine
+magic needs desire to work
+vampires must be invited in
+the queen takes whom she wants
+marriage is a contract for one year
+marriage to more than one woman is normal
+there is no word for shame
+
+### Story
+
+## relationships: Relationships
+mom and adult son
+stepmom and stepson
+aunt and adult nephew
+sister and brother (adults)
+stepsister and stepbrother
+mother-in-law and son-in-law
+wife and husband with her bull
+hotwife and her cuck
+two best friends
+girlfriend and her best friend
+neighbors
+boss and employee
+strangers
+exes
+roommates
+mom and adult son living alone
+widowed mom and adult son
+divorced mom and adult son
+mom and adult son with dad away
+mom and aunt with her adult son
+mom and her best friend with her adult son
+mom and adult daughter with one man
+two sisters and one man (adults)
+stepmom and stepsister with one man (adults)
+grandma and adult grandson
+cousins (adults)
+landlady and tenant
+landlord and tenant
+escort and client
+escort mom and her son as client
+sugar baby and sugar daddy
+cam girl and her biggest fan
+nurse and patient
+maid and employer
+waitress and regular customer
+neighbors' wives
+wife and husband
+husband and wife with her bull
+husband and wife and her girlfriend
+wife and her best friend
+girlfriend and her sister
+girlfriend and her mom
+mother-in-law and daughter-in-law
+best friend's mom
+best friend's wife
+best friend's sister
+tomboy best friend
+old flames
+online strangers
+a harem of women
+four moms and one man
+roommates with benefits
+coworkers with benefits
+boss and secretary
+straight wife and the woman next door
+single mom and her regular
+single mom and the kind neighbor
+single mom and her landlord
+escort and the client she falls for
+two escorts who work together
+escort and her driver
+mom and her best friend who are both paid
+mom and adult son who drives her
+mom and adult son who share the bills
+mom and her son's friend (adults)
+mom and aunt who share a client
+aunt and adult nephew who live together
+mother and grown daughter who compete (adults)
+sisters who compete (adults)
+sister-in-law and brother-in-law
+wife and husband new to sharing
+wife and her best friend and the husband
+wife and her girlfriend
+wife and her first woman
+two married couples
+two lesbian neighbors
+lesbian couple and their male friend
+landlady and her broke tenant
+boss lady and her assistant
+widow and handyman
+married coworkers
+client and his wife with one escort
+sugar mommy and her toy boy (adult)
+bodyguard and client
+nurse and night patient
+teacher and student at night school (adults)
+ex-wife and ex-husband
+bride and best man
+arranged spouses
+rivals
+captain and passenger
+queen and knight
+witch and traveler
+vampire and guest
+human and android
+long-distance lovers
+pen pals who finally meet
+strangers on a train
+single dad and the woman next door
+roommates (two women and one man)
+
+## into: Themes and kinks
+mom and son
+incest (adults)
+step-family
+slow corruption
+paid sex
+money for sex
+cuckold
+hotwife
+bull
+being watched
+lesbian
+threesome (FFM)
+sharing
+cheating
+breeding
+first time (adults)
+dominant mom
+submissive mom
+free use
+humiliation
+romance
+forbidden love
+jealousy
+blackmail fantasy
+mom and adult son
+mommy kink
+lonely MILF
+paid mom
+rent for sex
+debt paid with sex
+escort life
+sugar dating
+cam shows
+OnlyFans
+corruption
+seduction
+temptation
+guilt and lust
+first time with mom
+caught in the act
+sneaking around
+quiet sex
+morning sex
+free use mom
+breeding mom
+pregnancy
+creampies
+oral obsession
+anal
+size difference
+bull and hotwife
+husband watches
+humiliation of the cuck
+lesbian moms
+FFM threesome
+FFFM
+harem
+group of women
+swinging
+partner swap
+exhibitionism
+voyeurism
+spying
+dirty talk
+degradation
+praise
+aftercare
+tenderness
+possessiveness
+jealousy and makeup sex
+rough sex
+choking
+spanking
+bondage
+toys
+role reversal
+power exchange
+dominant woman
+submissive woman
+brat taming
+CNC (agreed)
+primal
+public sex
+risky sex
+office sex
+vacation fling
+holiday sex
+tomboy seduction
+paying a single mom
+cash on the nightstand
+GFE (girlfriend experience)
+haggling
+first client
+falling for a client
+selling panties
+sex as a favor
+mutual need
+comfort sex
+grief and closeness
+reunion sex
+loud neighbors
+older woman
+older man
+age gap (adults)
+big age gap between adults
+curvy women
+motherly care
+body worship
+lingerie
+stockings and heels
+feet
+sweat and scent
+lap dances
+strip games
+massage
+bath together
+mutual masturbation
+phone sex
+sexting
+filming together
+roleplay in the roleplay
+pretending to be strangers
+pretending to be a couple
+hall pass
+cuckold with love
+stag and vixen
+wife's stories afterwards
+reclaiming sex
+cuck cleanup
+chastity
+femdom
+pegging
+first time with a woman
+strap-on
+scissoring
+girls comparing
+two mouths
+taking turns
+orgy
+glory hole fantasy
+edging
+overstimulation
+squirting
+multiple rounds
+facials
+breast play
+milk
+pregnant woman
+wake-up sex (agreed)
+begging
+service
+uniform
+tears of pleasure
+laughing in bed
+second chance love
+slow trust
+magic and seduction
+heat and mating season (adults)
+tentacles (fantasy)
+
+## money: Money situation
+broke
+behind on rent
+about to be evicted
+single mom working two jobs
+paid by men for sex
+in debt
+comfortable
+rich
+he pays her
+she pays him
+can't afford the bills
+two months behind on rent
+power is about to be cut
+car got repossessed
+can't afford groceries
+working three jobs
+waitress living on tips
+just lost her job
+child support never comes
+alimony ran out
+in credit card debt
+owes the wrong people
+medical bills
+student loans
+the house is being foreclosed
+pays rent with sex
+he pays her rent every month
+she keeps a tab of what she owes him
+he pays per act
+he pays her an allowance
+clients pay her well
+she charges by the hour
+she charges extra for no condom
+she saves every dollar for him
+he lost his job and she pays
+inherited money
+won the lottery
+rich husband who never notices
+sugar daddy money
+money's no problem at all
+twenty dollars until Friday
+sold the car
+pawned the ring
+rent went up again
+eviction in ten days
+final notice in the mail
+paid the rent with one night
+half the rent in an envelope
+a client pays double for her silence
+a client pays for the whole weekend
+he offers to pay off all her debts
+she sets the prices with her best friend
+two women split the money
+tips in the garter
+cash in the freezer
+cash in a shoebox under the bed
+she gives refunds when she liked it too much
+she won't take money from him
+she takes his money and hides it for him
+he spends his paycheck on her
+he works overtime to pay for her hour
+the husband spends it all
+the husband pays for the bull's hotel
+the ex owes her years of support
+a loan with sexual interest
+a contract for one month
+a price list on paper
+first big payday
+from broke to spoiled
+from rich to broke overnight
+the family business is failing
+the bar will close without a miracle
+the roof leaks and nobody can pay
+a bet for real money
+an inheritance with a condition
+a prenup with a loophole
+a reward for the whole village
+paid in gold coins
+everything is paid by the crown
+
+## scene: Current scene [both]
+she just came home
+late at night on the couch
+in the shower
+in bed together
+after a fight
+after a party
+she's getting ready to go out
+a client just left
+the landlord is at the door
+the bull just arrived
+he caught her
+she caught him
+they're alone for the first time
+morning after
+she just got the eviction notice
+she's counting the rent money
+she comes home from a client
+the client is in her bedroom
+the client is late
+the client wants to meet him
+she's getting dressed for a date
+the bull is in the shower
+the husband is in the next room
+dad just called
+the family is asleep upstairs
+the family is downstairs
+the power just went out
+the storm knocked out the lights
+she's in the bath and calls for him
+she's drunk on the couch
+she's crying over the bills
+she wakes him up
+he wakes her up
+he finds her ads
+he finds her toys
+she finds his search history
+she walks in on him
+he walks in on her
+she's sunbathing in the yard
+she's doing laundry in her underwear
+they're watching a movie under one blanket
+they're sharing a bed in a motel
+the car broke down
+they're stuck in an elevator
+after the funeral
+after the divorce papers
+after the wedding
+the morning after the party
+she just lost her job
+the landlord left
+the girls just arrived
+the girls are getting drunk
+it's her birthday
+it's the first of the month
+she's waiting for a client to text back
+she's fixing her lipstick in the car mirror
+he's waiting in the car while she's upstairs
+she comes down the stairs in the dress for her date
+she's peeling off her stockings after a long night
+she counts the money twice and it's still short
+he puts an envelope on the table
+the envelope is still unopened
+dinner gets cold because nobody can wait
+the wine is empty
+the game went one round too far
+she's teaching him to dance in the kitchen
+he zips up her dress and doesn't let go
+she's on the phone with her sister while he touches her
+the hotel clerk calls them Mr. and Mrs.
+the first morning in one bed
+the bull sits at the breakfast table
+the wife shows him the pictures from last night
+the husband drives her to the hotel
+the wife comes home at 3 am with her heels in her hand
+two women are laughing in his bed
+she's kissing her best friend in the doorway
+the bath is big enough for two
+the massage oil just came out
+the neighbors knock because of the noise
+the doorbell rings at the worst moment
+they're hiding in a closet
+the train stands still in a tunnel
+the last guest is gone
+the bar has closed and she locks the door
+they're both soaked from the rain
+the taxi ride home
+the airport pickup after a year
+her fever broke and he's still there
+she's modelling lingerie before the shoot
+the live stream is still on
+the contract lies on the bed
+the candles are burning down in the throne room
+the full moon rises
+
+## plot: Plot so far [both]
+## opening: Opening scenario
+
+## goals: Goals [both]
+pay the rent
+keep it a secret
+seduce him
+get caught
+make him jealous
+share her
+get out of debt
+get closer
+admit the feelings
+try something new
+keep the lights on
+make the rent this month
+pay back what she owes
+get out of the motel
+stop seeing clients
+see more clients
+make more money
+find a rich man
+keep the family together
+keep the husband in the dark
+make the husband watch
+find a new bull
+get pregnant
+avoid getting pregnant
+make him hers
+keep him from leaving
+corrupt him slowly
+seduce his mom
+seduce her son
+make her cum
+win the bet
+get the girls together
+have a threesome
+build a harem
+start an OnlyFans
+quit the job
+fall in love
+stop feeling lonely
+feel young again
+get one night off
+find one regular who pays enough
+tell him the truth before someone else does
+keep the clients away from the family
+find out who told
+get him to ask first
+get her to stay the night
+make her quit without asking her to
+save the marriage
+open up the marriage
+close the marriage again
+find a woman for both of them
+find out if she likes women
+get her best friend into bed
+get the wives together
+keep the bull from falling in love
+keep her from falling for the bull
+win her back
+make it official
+survive the family dinner
+finish what they started
+get even
+outdo her sister
+pay for the boob job
+buy back the house
+open her own business
+run away together
+make it to the wedding
+break the curse
+earn the queen's trust
+bring everyone home alive
+stay strangers
+get through one evening without touching
+
+## hooks: Story hooks [both]
+he finds out what she does for money
+she asks him for help with the rent
+he watches through the door
+she invites him to join
+the client wants him to watch
+she walks in on him
+a dare goes too far
+they get drunk together
+one bed for one night
+a power outage
+her husband calls during it
+the bull brings a friend
+she tells him everything
+the rent money goes missing
+she offers to pay him back in kind
+the landlord makes an offer
+she asks him to drive her to a client
+the client cancels and she's all dressed up
+a client asks who the man in the photo is, her grown son
+her ad gets posted where everyone sees it
+someone from town recognizes her
+she leaves her phone unlocked
+he finds the cash and the condoms
+she gets drunk and confesses
+he gets drunk and confesses
+the hotel only has one room left
+the car breaks down at night
+the AC breaks in a heat wave
+she asks him to help with her dress
+she asks him to rub sunscreen on her
+she asks him for a massage
+she climbs into his bed after a nightmare
+she wears his shirt to breakfast
+he hears her moaning his name
+she sends him a pic by mistake
+she texts him the wrong number
+her best friend tells him a secret
+her best friend wants a turn
+her sister shows up
+the girls invite him to play a game
+the husband walks in
+the husband wants to watch
+the bull wants him to watch
+the bull doesn't show up
+she wants a baby
+the pregnancy test
+her ex comes back
+a new neighbor moves in
+the camera was recording
+the video gets out
+a family wedding with one shared room
+a holiday trip home
+truth or dare after too much wine
+a client recognizes her at the grocery store
+her regular proposes
+her regular dies and leaves her something
+the new client is a woman
+the new client is a couple
+a client wants two women
+a client forgets his wedding ring at her place
+a client's wife knocks on the door
+he finds the price list
+he finds an envelope with his name on it
+he answers her second phone
+she calls the wrong name
+she sees him with another woman
+she asks him to pretend to be her boyfriend
+they win a couples' weekend
+the only room left is the honeymoon suite
+the landlord sells the building
+the landlord's wife comes instead
+the rent is already paid and nobody says by whom
+someone leaves flowers and cash at the door
+a bet between two best friends
+the loser has to strip
+the best friend knows and wants in
+the best friend is in love with her
+the wife finds the messages and isn't angry
+the wife wants to meet the other woman
+the husband asks to be locked out
+the husband comes home a day early
+the bull is late and she can't wait
+the bull is her new boss
+the bull wants more than one night
+the video is sent to the wrong chat
+the toy is still on during dinner
+the bra behind the couch isn't hers
+a storm keeps the guest overnight
+the pill was forgotten
+two women are pregnant
+an old lover becomes the new neighbor
+the ex wants one last night
+the sister wants to know if it's true
+the grown daughter comes home without calling
+a stranger offers to pay off everything
+a fake name slips
+the love potion turns out to be plain water
+the queen chooses him at the feast
+the curse can only be broken in bed
+the ship runs out of cabins
+
+## secrets: Secrets [both]
+she has a secret job
+she sees clients
+she's in debt
+she has a crush on him
+she cheated
+he's been watching her
+nobody knows they slept together
+she wants to be shared
+she's been seeing clients for months
+she's behind on rent and hiding it
+she spent the rent money
+she has a regular who pays for everything
+her client is someone he knows
+she has an OnlyFans
+she sells her panties
+she's a cam girl
+she's pregnant
+she wants a baby from him
+she's been fantasizing about him
+she touches herself thinking of him
+she watched him through the door
+she reads his texts
+she's had other lovers in the house
+she's been with women
+the husband knows everything
+the husband has a secret too
+the bull is someone they know
+she's still in love with her ex
+she's not divorced yet
+she owes money to dangerous people
+nobody knows about the second phone
+she told him she's a night nurse
+the hotel knows her by another name
+he's been paying her rent without telling her
+he was her anonymous client all along
+her first client was her landlord
+she keeps all of his notes
+she isn't doing it for the money anymore
+she has enough money and still does it
+she faked the eviction notice
+she's saving to leave town with him
+her best friend is a client's wife
+her best friend does the same job
+her sister does the same job
+the husband set her up with the bull
+the husband watches through a camera and she knows
+the bull is paid by the husband
+the marriage has been over for years
+the wife has a girlfriend
+the two best friends were lovers once
+he quit his job weeks ago
+he won a lot of money
+he knows about the other man
+he heard everything that night
+she left the door open on purpose
+she missed the pill on purpose
+the baby could be anyone's
+she's leaving in a month
+she's the real owner of the house
+the divorce was never signed
+the ring is fake
+the ad was written by her best friend
+the stranger isn't a stranger
+the maid is a princess in hiding
+she's a spy
+she's been alive for three hundred years
+
+### Style
+
+## tone: Genre and tone
+smut
+slow burn
+filthy
+romantic
+dark
+fast burn
+fluff
+drama
+comedy
+romance
+fantasy
+sci-fi
+modern
+slice of life
+horror
+mystery
+college
+office
+erotic
+explicit
+very explicit
+crude
+playful
+teasing
+sweet
+tender
+emotional
+angsty
+guilty pleasure
+forbidden
+gritty
+realistic
+melodrama
+soap opera
+dark romance
+dramedy
+sex comedy
+porn plot
+episodic
+slice of life smut
+mommy romance
+taboo
+fantasy smut
+thriller
+noir
+holiday romance
+smutty and funny
+melancholic
+bittersweet
+cozy
+hopeful
+steamy
+wholesome but filthy
+tense
+suspense
+raunchy
+poetic
+dreamlike
+gothic
+paranormal romance
+historical romance
+western
+hardboiled crime
+telenovela
+reality show style
+diary style
+confession
+small-town drama
+kitchen-sink realism
+enemies to lovers
+friends to lovers
+second chance
+found family (adults)
+hurt and comfort
+mutual pining
+power play
+adventure
+satire
+rom-com
+lazy summer
+winter cozy
+grim but tender
+camp and over the top
+
+## pov: POV and tense
+first person
+second person
+third person
+past tense
+present tense
+one paragraph replies
+long replies
+short replies
+first person present
+second person present
+third person past
+alternating POV
+her POV
+his POV
+texting style
+script style
+short texts
+long paragraphs
+mixed actions and dialogue
+dialogue-heavy
+action-heavy
+his thoughts and her words
+her thoughts in italics
+only dialogue
+two to four paragraphs
+match my length
+one action per reply
+she speaks in first person
+the narrator knows everything
+the narrator stays neutral
+several women with their own voice
+switch POV per chapter
+diary entries
+chat messages and voice notes
+phone calls only
+flashbacks in italics
+time skips allowed
+no time skips
+slow scene by scene
+
+## rules: Rules and limits
+all characters are adults
+no godmodding
+don't speak for my character
+OOC in (( ))
+actions in *asterisks*
+consent is checked
+no limits
+fade to black
+no man-on-man
+all characters are 18+
+nobody under 18 ever
+adults only
+no man-on-man contact
+women only plus me
+consent is enthusiastic
+safewords respected
+check in before hard limits
+no real people
+no gore
+no scat
+no death
+keep it in character
+stay in the scene
+reply in under 200 words
+reply in one paragraph
+describe her body often
+describe sounds and moans
+crude language welcome
+dirty talk welcome
+use pet names
+use their names
+OOC in brackets
+no real names until the end
+end each reply with something I can answer
+don't end the scene without me
+don't repeat what I wrote
+no moral lectures
+no summary at the end
+keep her in character even in bed
+let her say no sometimes
+let her have her own wishes
+let the other characters act on their own
+several characters may speak in one reply
+remember who is in the room
+remember the money and who paid
+remember what everyone is wearing
+keep track of the time of day
+build up slowly
+don't rush to the sex
+go straight to the sex
+no sudden love confessions
+no sudden pregnancy
+no new characters without asking
+ask before big plot turns
+invent new problems
+no cheating without my say
+jealousy only as spice
+no violence
+no drugs
+no blackmail
+no humiliation of me
+kinks only after a talk
+CNC only as agreed play
+aftercare after rough scenes
+condoms in the story
+no condoms in the story
+metric units
+prices in dollars
+use emojis in her texts
+no emojis
+no purple prose
+short sentences in the hot scenes
+swear words in dialogue only
+fade out when I write a line of dashes
+the men never touch each other
+one scene per reply
+
+## notes: Notes
+
+### Chapter or subplot
+
+## part_kind: Part [one] [part]
+Chapter
+Arc
+Subplot
+Episode
+Scene
+Side story
+Flashback
+Epilogue
+Prologue
+Interlude
+Side quest
+Finale
+One-shot
+Bonus scene
+Time skip
+Dream
+
+## status: Status [one] [part]
+ongoing
+planned
+done
+next up
+on hold
+needs a rewrite
+dropped
+
+## involved: Who's involved [part]
+you
+her
+her husband
+her bull
+her client
+her best friend
+the neighbor
+everyone
+your mom
+her son
+her sister
+her mom
+her daughter (adult)
+your aunt
+your stepmom
+your stepsister
+your wife
+your girlfriend
+the girls
+all the women
+her regular client
+her landlord
+the neighbors
+her coworker
+her ex
+nobody else
+her regular and his wife
+her new client
+her old boyfriend
+the bull and the husband
+her best friend and her sister
+mom and her best friend
+mom and your aunt
+your boss
+your best friend
+your best friend's mom
+your wife's best friend
+your ex-wife
+your landlady
+the couple next door
+the barmaid
+the hotel clerk
+the driver
+the bride
+the bridesmaids
+the queen
+the witch
+a stranger
+the whole town
+only the two of you
+
+### Presets
+
+@ Broke single mom
+premise: broke single mom
+relationships: mom and adult son
+money: single mom working two jobs, behind on rent
+into: mom and son, incest (adults), slow corruption
+tone: slow burn, filthy
+place: a small apartment
+rules: all characters are adults, no man-on-man
+
+@ Mom's secret clients
+premise: she gets paid for sex
+relationships: mom and adult son
+money: paid by men for sex
+secrets: she sees clients
+hooks: he finds out what she does for money, the client wants him to watch, she invites him to join
+into: paid sex, mom and son, being watched
+tone: filthy, dark
+rules: all characters are adults, no man-on-man
+
+@ Rent is due
+premise: rent is due
+money: about to be evicted, can't afford the bills
+relationships: mom and adult son
+hooks: she asks him for help with the rent
+scene: the landlord is at the door
+into: money for sex, mom and son
+tone: slow burn
+rules: all characters are adults
+
+@ Aunt moves in
+premise: aunt moves in
+relationships: aunt and adult nephew
+place: your house
+into: incest (adults), forbidden love
+hooks: one bed for one night
+tone: slow burn, romantic
+rules: all characters are adults
+
+@ Sister's dare
+premise: sister's dare
+relationships: sister and brother (adults)
+hooks: a dare goes too far, they get drunk together
+into: incest (adults), first time (adults)
+tone: fast burn, filthy
+rules: all characters are adults
+
+@ Cuckold night
+premise: cuckold night
+relationships: wife and husband with her bull
+world: the husband knows
+into: cuckold, hotwife, bull, being watched
+scene: the bull just arrived
+tone: filthy
+rules: all characters are adults, no man-on-man
+
+@ Girls' night
+premise: girls' night gets out of hand
+relationships: two best friends
+into: lesbian, threesome (FFM)
+place: a party
+tone: fast burn, filthy
+rules: all characters are adults
+
+@ Stepmom's summer
+premise: stepmom's lonely summer
+relationships: stepmom and stepson
+world: the husband doesn't know
+place: summer holidays
+into: step-family, cheating
+tone: slow burn
+rules: all characters are adults
+
+@ Mom's OnlyFans
+premise: he finds his mom's OnlyFans
+relationships: divorced mom and adult son
+money: two months behind on rent, clients pay her well
+secrets: she has an OnlyFans, she's been fantasizing about him
+hooks: she leaves her phone unlocked, she asks him for a massage
+into: mom and adult son, OnlyFans, corruption, guilt and lust
+tone: slow burn, filthy
+rules: all characters are adults, no man-on-man
+
+@ One motel room
+premise: mom and son share one bed in a motel
+relationships: mom and adult son living alone
+place: a cheap motel room
+money: the house is being foreclosed
+scene: they're sharing a bed in a motel
+hooks: the AC breaks in a heat wave
+into: mom and adult son, first time with mom, quiet sex
+tone: slow burn, guilty pleasure
+rules: all characters are adults
+
+@ The landlord's offer
+premise: the landlord wants more than rent
+relationships: landlord and tenant
+money: pays rent with sex, she keeps a tab of what she owes him
+world: rent is due on the first
+scene: it's the first of the month
+hooks: the landlord makes an offer
+into: rent for sex, debt paid with sex, degradation
+tone: filthy, gritty
+rules: all characters are adults
+
+@ Tomboy best friend
+premise: tomboy best friend finally makes a move
+relationships: tomboy best friend
+hooks: truth or dare after too much wine, one bed for one night
+into: tomboy seduction, rough sex, praise
+tone: fast burn, playful
+rules: all characters are adults
+
+@ First bull
+premise: the hotwife's first bull
+relationships: husband and wife with her bull
+world: the husband is in on it
+scene: the bull is in the shower
+hooks: the husband wants to watch
+into: bull and hotwife, husband watches, humiliation of the cuck
+tone: filthy
+rules: all characters are adults, no man-on-man
+
+@ Moms' weekend
+premise: two moms on a girls' trip
+relationships: four moms and one man
+place: a lake house
+hooks: the girls invite him to play a game, her best friend wants a turn
+into: FFFM, lesbian moms, harem, group of women
+tone: fast burn, filthy
+rules: all characters are adults, no man-on-man
+
+@ Mom's driver
+premise: he drives his mom to her clients
+relationships: mom and adult son who drives her
+money: clients pay her well, cash in a shoebox under the bed
+world: clients only call after ten, he may watch but not touch
+scene: he's waiting in the car while she's upstairs
+hooks: a client asks who the man in the car is, she tells him everything
+into: escort life, mom and adult son, jealousy, temptation
+tone: slow burn, gritty
+rules: all characters are adults, no man-on-man
+
+@ The envelope
+premise: grown son pays his mom's rent and she pays him back
+relationships: mom and adult son who share the bills
+money: rent went up again, he works overtime to pay for her hour
+scene: he puts an envelope on the table
+hooks: she offers to pay him back in kind
+secrets: she isn't doing it for the money anymore
+into: money for sex, incest (adults), guilt and lust, tenderness
+tone: slow burn, bittersweet
+rules: all characters are adults, build up slowly
+
+@ First client
+premise: mom's first night as an escort
+relationships: escort and the client she falls for
+money: twenty dollars until Friday, half the rent in an envelope
+place: a hotel bar
+scene: she's waiting for a client to text back
+hooks: he answers her second phone, a client forgets his wedding ring at her place
+into: first client, paying a single mom, GFE (girlfriend experience)
+tone: realistic, tender
+rules: all characters are adults, remember the money and who paid
+
+@ Two broke moms
+premise: two broke moms start a business together
+relationships: mom and her best friend who are both paid
+money: she sets the prices with her best friend, two women split the money
+hooks: a client wants two women, the best friend is in love with her
+into: paid sex, two mouths, lesbian moms
+tone: smutty and funny, raunchy
+rules: all characters are adults, no man-on-man
+
+@ Newlyweds by mistake
+premise: the hotel thinks they are newlyweds
+relationships: mom and adult son living alone
+place: the bridal suite
+world: what happens at the hotel stays at the hotel
+scene: the hotel clerk calls them Mr. and Mrs.
+hooks: they win a couples' weekend, the only room left is the honeymoon suite
+into: pretending to be a couple, incest (adults), romance
+tone: rom-com, steamy
+rules: all characters are adults
+
+@ The wife's wish
+premise: the wife's birthday wish is another woman
+relationships: wife and her best friend and the husband
+world: no secrets between the wives, one veto and it's over
+goals: get her best friend into bed, find out if she likes women
+hooks: the best friend knows and wants in
+into: threesome (FFM), first time with a woman, two mouths
+tone: playful, steamy
+rules: all characters are adults, consent is enthusiastic
+
+@ The anniversary bull
+premise: the anniversary with a stranger
+relationships: wife and husband new to sharing
+world: the couple decides everything together, her husband gets a full report
+scene: the husband drives her to the hotel
+goals: keep her from falling for the bull
+hooks: the bull wants more than one night
+into: cuckold with love, wife's stories afterwards, reclaiming sex
+tone: steamy, emotional
+rules: all characters are adults, the men never touch each other
+
+@ The woman next door
+premise: the straight wife and her lesbian neighbor
+relationships: straight wife and the woman next door
+place: the hour before her husband comes home
+secrets: the marriage has been over for years
+hooks: the husband comes home a day early
+into: lesbian, first time with a woman, cheating
+tone: slow burn, romance, hopeful
+rules: all characters are adults, women only plus me
+
+@ Tenants who can't pay
+premise: he inherits a house full of tenants who can't pay
+relationships: landlord and tenant, a harem of women
+world: rent can be paid in favors, the women talk to each other about everything
+money: an inheritance with a condition
+hooks: the landlord's wife comes instead, a bet between two best friends
+into: rent for sex, harem, taking turns
+tone: sex comedy, episodic
+rules: all characters are adults, several characters may speak in one reply
+
+@ Second chance
+premise: second chance with the ex-wife
+relationships: ex-wife and ex-husband
+scene: they're both soaked from the rain
+secrets: the divorce was never signed
+hooks: a storm keeps the guest overnight
+goals: win her back, admit the feelings
+into: reunion sex, jealousy and makeup sex, tenderness
+tone: second chance, emotional
+rules: all characters are adults, build up slowly
+
+@ The queen's heir
+premise: the queen who needs an heir
+relationships: queen and knight
+setting: kingdom ruled by women
+place: a castle chamber
+world: the queen takes whom she wants
+hooks: the queen chooses him at the feast
+into: breeding, dominant woman, service
+tone: fantasy smut, slow burn
+rules: all characters are adults
+
+@ Night train
+premise: strangers who share a sleeper car
+relationships: strangers on a train
+place: a train sleeper car
+scene: the train stands still in a tunnel
+goals: stay strangers
+hooks: a fake name slips
+into: quiet sex, risky sex, dirty talk
+tone: noir, steamy
+rules: all characters are adults, no real names until the end

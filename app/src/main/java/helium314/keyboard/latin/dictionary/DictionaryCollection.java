@@ -100,6 +100,13 @@ public final class DictionaryCollection extends Dictionary {
     }
 
     @Override
+    public boolean isPossiblyOffensive(final String word) {
+        for (final Dictionary dictionary : mDictionaries)
+            if (dictionary.isPossiblyOffensive(word)) return true;
+        return false;
+    }
+
+    @Override
     public boolean isInitialized() {
         return !mDictionaries.isEmpty();
     }

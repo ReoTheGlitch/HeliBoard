@@ -4,6 +4,7 @@ package helium314.keyboard.latin
 import android.app.Application
 import android.content.Context
 import android.os.Build
+import helium314.keyboard.keyboard.KeyboardTypeface
 import helium314.keyboard.keyboard.emoji.SupportedEmojis
 import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.dictionary.ExpandableDictionaryUtils
@@ -15,6 +16,8 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.upgradeToolbarPrefs
+import helium314.keyboard.latin.writing.WritingPrivacy
+import helium314.keyboard.settings.preferences.recoverInterruptedRestore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.joinAll
@@ -26,27 +29,34 @@ class App : Application() {
         super.onCreate()
         app = this
         val ctx: Context = this
+        recoverInterruptedRestore(this) // before anything reads the files
         DebugFlags.init(this) // needed by several other inits, so do it first
+
+        // also before the others: the first use of the subtypes reads the settings, on another thread they could be missing
+        Settings.init(ctx)
+        registerActivityLifecycleCallbacks(WritingPrivacy)
 
         val scope = CoroutineScope(Dispatchers.Default)
         // other inits can be in parallel, except what depends on SubtypeSettings
-        val jobs = listOf(
-            scope.launch {
+        val inits = listOf(
+            {
                 SubtypeSettings.init(ctx)
                 RichInputMethodManager.init(ctx)
                 checkVersionUpgrade(ctx)
             },
-            scope.launch { FoldableUtils.init(ctx) },
-            scope.launch { Settings.init(ctx) },
+            { FoldableUtils.init(ctx) },
             // upgrade toolbar on every debug apk start because we may work on adding a new toolbar key
-            scope.launch { if (BuildConfig.DEBUG) upgradeToolbarPrefs(prefs()) },
-            scope.launch { transferOldPinnedClips(ctx) }, // todo: remove in a few months, maybe end 2026
-            scope.launch { Defaults.initDynamicDefaults(ctx) }
+            { if (BuildConfig.DEBUG) upgradeToolbarPrefs(prefs()) },
+            { transferOldPinnedClips(ctx) }, // todo: remove in a few months, maybe end 2026
+            { Defaults.initDynamicDefaults(ctx) }
         )
-        runBlocking { jobs.joinAll() } // word should be finished before anything else is started
+        // Robolectric tests sometimes never resume runBlocking after the jobs finish, so run them in order there
+        if (Build.FINGERPRINT == "robolectric") inits.forEach { it() }
+        else runBlocking { inits.map { scope.launch { it() } }.joinAll() } // word should be finished before anything else is started
 
         scope.launch { // do some uncritical work in background for faster startup
             SupportedEmojis.load(this@App)
+            KeyboardTypeface.emojiTypeface() // loads the emoji font now, not when the first emoji is drawn
             ExpandableDictionaryUtils.initUpToDateDicts(this@App)
             LayoutUtilsCustom.removeMissingLayouts(this@App)
             val packageInfo = packageManager.getPackageInfo(packageName, 0)

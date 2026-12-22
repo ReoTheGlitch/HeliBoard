@@ -1,0 +1,7094 @@
+# Fields and quick options of the character maker. Characters are adults (18+).
+# "### Section" starts a foldable part of the form. "## key: Label" starts a field, one option per line.
+# Field tags: [female] / [male] only show it for that gender; [look] puts it in the looks (one comma list), the others get
+# their own line; [one] a single choice; [is] a look said as "she is …"; [wear] clothes; [kink] kinks; [adult] relatives
+# said as adults; [say=she is %] the sentence of the prose (%a: with "a"/"an"); [join=hair 2] the looks with the same noun
+# make one look, in this order ("long wavy copper hair"); [also=bun bob] words that make an option a look of its own.
+# An option that ends with [female] or [male] only shows for that gender.
+# Keys of old cards are kept (hair is the hair style, eyes the eye colour, face the face details, outfit the full outfits).
+
+## gender: Gender [look] [one]
+Female
+Male
+
+## age: Age [look]
+
+## into: Into [one] [say=she is into %]
+men [female]
+women
+both men and women [female]
+
+### Looks
+
+## hair_colour: Hair colour [look] [join=hair 3]
+black
+brown
+blonde
+red
+dark brown
+light brown
+jet black
+chestnut brown
+honey blonde
+golden blonde
+platinum blonde
+dirty blonde
+strawberry blonde
+auburn
+copper
+ginger
+fiery red
+cherry red
+silver
+grey
+salt-and-pepper [male]
+white
+pastel pink
+hot pink
+lavender
+electric blue
+teal
+two-tone
+ombre
+medium brown
+mousy brown
+ash blonde
+sandy blonde
+butter blonde
+bleached blonde
+caramel
+mahogany
+burgundy
+wine red
+raven black
+blue-black
+dark auburn
+rose gold
+peach
+mint green
+neon green
+purple
+pastel blue
+icy white
+greying
+silver-streaked
+black with red streaks
+blonde with dark roots
+highlighted
+balayage
+dyed black
+strawberry red [female]
+cinnamon brown
+espresso brown
+champagne blonde [female]
+dark blonde
+sun-bleached
+copper-streaked [female]
+forest green
+midnight blue
+steel grey [male]
+mostly grey [male]
+grey-rooted brown [female]
+purple-streaked black [female]
+half-black half-blonde [female]
+
+## hair_length: Hair length [look] [join=hair 1] [also=head]
+long
+shoulder-length
+short
+very long
+medium-length
+chin-length
+very short
+waist-length
+buzzed [male]
+shaved head [male]
+bald head [male]
+mid-back-length
+hip-length
+cropped
+collarbone-length
+grown-out
+long layered
+short spiky [male]
+ear-length
+jaw-length
+ass-length [female]
+thigh-length [female]
+close-cropped [male]
+shoulder-grazing [female]
+
+## hair: Hair style [look] [join=hair 2] [also=ponytail ponytails bun buns tails pigtails braid braids bob cut tips curls locs dreadlocks cornrows bangs undercut fade]
+wavy
+straight
+curly
+in a ponytail
+messy
+coily
+tousled
+sleek
+silky
+thick
+fluffy
+layered
+side-swept
+in a high ponytail
+in pigtails [female]
+in twin tails [female]
+in a messy bun
+in a neat bun [female]
+in space buns [female]
+in braids
+in a french braid [female]
+in a bob [female]
+in a pixie cut [female]
+in box braids
+in locs
+in cornrows
+in a man bun [male]
+in a crew cut [male]
+with a fade [male]
+with an undercut
+with bangs [female]
+with curtain bangs [female]
+with dyed tips
+slicked back
+pulled back
+loose
+thick and wavy
+beachy waves
+loose curls
+tight curls
+frizzy
+glossy
+voluminous
+bedhead
+damp
+wet
+wind-blown
+in a low ponytail
+in a sleek ponytail
+in a claw clip [female]
+in a half-up half-down style [female]
+in a top knot
+in a single braid
+in two braids [female]
+in fishtail braids [female]
+in a long bob [female]
+in a shag cut
+in a wolf cut
+with a side part
+with a middle part
+with baby hairs [female]
+with face-framing layers [female]
+in a buzz cut [male]
+in a quiff [male]
+in an afro
+in twists
+pulled up
+in a french twist [female]
+in a crown braid [female]
+in a side braid [female]
+with a widow's peak
+with wispy bangs [female]
+in a feathered cut [female]
+in a mullet [male]
+with a receding hairline [male]
+in a loose chignon [female]
+salon-perfect [female]
+sweaty
+sex-messed
+freshly blow-dried [female]
+with a pencil holding it up [female]
+flat-ironed [female]
+sleep-flattened
+in hot rollers [female]
+in a silk wrap [female]
+
+## eye_shape: Eye shape [look] [join=eyes 1]
+big
+almond-shaped
+big round
+doe [female]
+hooded
+upturned
+downturned
+cat-like
+deep-set
+sleepy
+bedroom
+piercing
+kind
+wide
+narrow
+heavy-lidded
+monolid
+round
+soft
+smoldering
+mischievous
+puppy-dog
+tired
+long-lashed
+laughing
+sad
+watchful
+crinkly
+dreamy
+sharp
+glassy
+hungry
+teary
+half-closed
+fox-like [female]
+
+## eyes: Eye colour [look] [join=eyes 2] [also=heterochromia]
+brown
+blue
+green
+hazel
+dark brown
+grey
+sky blue
+ice blue
+deep blue
+emerald green
+grey-green
+amber
+honey brown
+nearly black
+steel grey
+violet
+mismatched
+light brown
+chocolate brown
+dark hazel
+golden
+green-brown
+blue-grey
+light green
+olive green
+bright blue
+dark grey
+warm brown
+whiskey brown
+sea green
+cornflower blue
+navy blue
+gold-flecked
+moss green
+stormy grey
+copper
+turquoise
+jet black
+bloodshot
+
+## skin: Skin tone [look] [join=skin 1]
+fair
+pale
+tan
+olive
+brown
+dark
+sun-kissed
+light brown
+caramel
+golden
+dark brown
+ebony
+snow white
+porcelain
+freckled
+peachy
+light
+medium
+ivory
+beige
+bronze
+deep brown
+rich brown
+tanned
+sunburned
+creamy
+smooth
+soft
+glowing
+pale and freckled
+lightly freckled
+tan-lined
+honey
+copper
+cinnamon
+mahogany
+rosy
+milky
+cool-toned
+warm-toned
+flushed
+weathered [male]
+dewy [female]
+oiled
+sweat-slick
+goosebumped
+sun-spotted
+
+## face_shape: Face [look] [join=face 1]
+oval
+heart-shaped [female]
+round
+square
+diamond-shaped [female]
+angular
+soft
+cute [female]
+pretty [female]
+angelic [female]
+elfin [female]
+baby-faced
+handsome [male]
+rugged [male]
+chiseled [male]
+boyish [male]
+long
+striking
+delicate [female]
+sweet [female]
+mature [female]
+stern
+weathered [male]
+sharp
+triangular
+wide
+gaunt [male]
+full
+plain but warm
+tired but pretty [female]
+freckled
+regal [female]
+hard
+friendly
+broken-nosed [male]
+motherly [female]
+sweet-looking [female]
+movie-star
+
+## lips: Lips [look] [join=lips 1]
+full
+plump
+pouty [female]
+thin
+soft
+glossy [female]
+bee-stung [female]
+heart-shaped [female]
+naturally pink [female]
+dark
+cocksucking [female]
+kissable
+firm [male]
+pierced
+thin pink [female]
+wide
+puffy [female]
+bitten
+chapped
+red [female]
+cupid's bow
+lush [female]
+smiling
+trembling [female]
+bow-shaped [female]
+downturned
+scarred [male]
+lipstick-stained [female]
+swollen [female]
+moist
+parted
+plush [female]
+uneven
+wine-stained [female]
+
+## nose: Nose [look] [join=nose 1]
+small
+button [female]
+cute [female]
+straight
+upturned
+Roman
+crooked
+broad
+sharp
+strong [male]
+freckled
+pierced
+long
+pointed
+wide
+narrow
+aquiline
+snub
+slightly crooked
+freckle-dusted
+septum-pierced
+Greek
+hooked
+bumpy
+delicate [female]
+flat
+boxer's [male]
+sunburned
+turned-up
+dainty [female]
+prominent
+
+## face: Face details [look]
+freckles
+dimples
+beauty mark
+long lashes [female]
+thick eyebrows
+arched eyebrows [female]
+high cheekbones
+rosy cheeks [female]
+sharp jawline
+strong chin [male]
+gap teeth
+glasses
+a scar on the eyebrow
+laugh lines
+crow's feet
+smile lines
+a cute overbite [female]
+a chipped tooth
+a gap-toothed smile
+round glasses
+a nose scar
+a birthmark
+heavy eyebrows
+thin eyebrows [female]
+bushy eyebrows
+pouty face [female]
+resting bitch face [female]
+tired eyes
+dark circles
+easily blushing cheeks
+double chin
+smudged eyeliner [female]
+a dimple in the chin
+a mole above the lip [female]
+a scar on the lip
+a nervous smile
+a crooked smile
+chubby cheeks
+hollow cheeks
+thick lashes
+unplucked eyebrows [female]
+a permanent smirk
+soft jawline
+wrinkles around the eyes
+perfect smile
+a lazy eye
+a wicked grin
+slipping glasses
+a poker face
+a face that shows everything
+
+## makeup: Makeup [female] [look]
+no makeup
+natural makeup
+light makeup
+heavy makeup
+smoky eyes
+winged eyeliner
+red lipstick
+dark lipstick
+nude lipstick
+pink lip gloss
+lash extensions
+glitter
+blush
+goth makeup
+bimbo makeup
+smudged mascara
+cat eye
+bold red lips
+glossy lips
+bronzer
+contour
+false lashes
+colourful eyeshadow
+mascara streaks
+lipstick smeared
+no makeup at home
+church makeup
+slutty makeup
+dewy skin
+matte foundation
+heavy foundation
+e-girl blush
+lip liner
+yesterday's makeup
+smile with lipstick on the teeth
+only mascara
+only lip balm
+matching lipstick and nails
+fake freckles
+drawn-on brows
+thick black eyeliner
+pin-up makeup
+bridal makeup
+office makeup
+done-in-the-car makeup
+kissed-off lipstick
+drugstore makeup
+body glitter
+highlighted cheekbones
+brown lip liner and gloss
+day-old lipstick
+
+## nails: Nails [look] [join=nails 1] [also=manicure]
+long red [female]
+long pink [female]
+short natural
+long acrylic [female]
+stiletto [female]
+almond-shaped [female]
+black-painted
+French-tipped [female]
+glittery [female]
+chipped black
+pastel [female]
+bitten
+short clean [male]
+painted black [male]
+short red [female]
+short pink [female]
+nude [female]
+coffin-shaped [female]
+square [female]
+gel [female]
+chrome [female]
+white-tipped [female]
+neon [female]
+dark red [female]
+bare
+dirty [male]
+rough [male]
+clean pink [female]
+home-painted [female]
+sharp [female]
+matte black [female]
+burgundy [female]
+ombre [female]
+press-on [female]
+freshly done [female]
+grown-out gel [female]
+unpainted [female]
+oval [female]
+square-cut [male]
+grease-stained [male]
+flower-painted [female]
+coral [female]
+
+## piercings: Piercings [look]
+no piercings
+pierced ears
+gauges
+nose ring
+nose stud
+septum piercing
+tongue piercing
+lip ring
+eyebrow piercing
+belly button piercing [female]
+nipple piercings
+clit hood piercing [female]
+Prince Albert [male]
+industrial piercing
+helix piercing
+tragus piercing
+multiple ear piercings
+monroe piercing
+labret piercing
+dermal piercing
+smiley piercing
+navel ring [female]
+hood piercing [female]
+frenum piercing [male]
+pierced nipples with bars
+double nose studs
+one pierced nipple
+cartilage hoop
+row of gold hoops up one ear [female]
+bridge piercing
+conch piercing
+lower back dermals [female]
+an old piercing grown shut
+tiny diamond nose stud [female]
+snake bites
+one earring [male]
+inner labia piercing [female]
+
+## tattoos: Tattoos [look]
+no tattoos
+small tattoo
+tiny wrist tattoo
+tramp stamp [female]
+thigh tattoo
+rib tattoo
+hip tattoo [female]
+underboob tattoo [female]
+flower tattoos [female]
+sleeve tattoo
+full sleeves
+neck tattoo
+hand tattoos
+chest tattoo [male]
+back piece
+lots of tattoos
+ankle tattoo
+butterfly tattoo [female]
+heart tattoo
+name tattoo
+script tattoo on the ribs
+spine tattoo
+shoulder tattoo
+collarbone tattoo
+inner thigh tattoo [female]
+pubic tattoo [female]
+tattoo above the pussy [female]
+finger tattoos
+knuckle tattoos [male]
+calf tattoo
+matching tattoo with an ex
+faded old tattoo
+tattooed back
+queen of spades tattoo [female]
+a rose on her hip [female]
+a snake down the thigh [female]
+a cherry on the ass [female]
+her ex's name covered up [female]
+"mom" on the arm [male]
+a date on the wrist
+a half-finished sleeve
+army tattoos [male]
+tribal band [male]
+a lipstick kiss on the ass [female]
+paw print tattoo
+playing card tattoo
+a tiny heart behind the ear [female]
+sternum tattoo [female]
+garter tattoo [female]
+bow tattoos on the backs of her thighs [female]
+an anchor on the forearm [male]
+a tattoo only lovers have seen
+prison tattoos [male]
+a quote she regrets [female]
+
+## body_hair: Body hair [look]
+smooth shaved body
+light body hair
+unshaved armpits [female]
+hairy legs [female]
+peach fuzz [female]
+hairy chest [male]
+hairy body [male]
+treasure trail [male]
+smooth chest [male]
+fully waxed [female]
+bikini line waxed [female]
+natural bush [female]
+stubbly legs [female]
+hairy pussy [female]
+trimmed body hair
+light chest hair [male]
+thick chest hair [male]
+hairy arms [male]
+manscaped [male]
+soft happy trail [female]
+hairy forearms
+a landing strip and nothing else [female]
+legs shaved only for dates [female]
+proudly untouched bush [female]
+fine blonde arm hair [female]
+hairy back [male]
+hairy ass [male]
+silver chest hair [male]
+patchy chest hair [male]
+fresh wax [female]
+razor bumps [female]
+shaved legs [female]
+smooth arms and legs
+untrimmed bush [female]
+
+### Body
+
+## height: Height [look] [is]
+short (5'0" / 152 cm)
+petite (5'2" / 157 cm)
+average height (5'5" / 165 cm)
+tall (5'9" / 175 cm)
+very tall (6'0" / 183 cm) [female]
+5'9" (175 cm) [male]
+6'0" (183 cm) [male]
+6'2" (188 cm) [male]
+6'4" (193 cm) [male]
+6'6" (198 cm) [male]
+tiny (4'11" / 150 cm) [female]
+5'1" (155 cm) [female]
+5'3" (160 cm) [female]
+5'4" (163 cm) [female]
+5'6" (168 cm) [female]
+5'7" (170 cm) [female]
+5'8" (173 cm)
+5'10" (178 cm)
+5'11" (180 cm) [male]
+6'1" (185 cm) [male]
+6'3" (191 cm) [male]
+6'5" (196 cm) [male]
+taller than you [female]
+shorter than you [female]
+4'10" (147 cm) [female]
+5'5" (165 cm) [male]
+6'7" (201 cm) [male]
+the same height as you
+a head shorter than you [female]
+a head taller than you [male]
+taller than you in heels [female]
+as tall as your shoulder [female]
+small enough to pick up [female]
+almost too tall for the door [male]
+
+## weight: Weight and size [look] [is]
+skinny
+slim
+average weight
+soft
+curvy [female]
+a little chubby
+chubby
+big and beautiful [female]
+heavyset [male]
+big and strong [male]
+100 lb (45 kg) [female]
+115 lb (52 kg) [female]
+130 lb (59 kg) [female]
+145 lb (66 kg) [female]
+160 lb (73 kg)
+180 lb (82 kg)
+200 lb (91 kg) [male]
+220 lb (100 kg) [male]
+250 lb (113 kg) [male]
+thin
+petite [female]
+fit
+toned
+thick [female]
+plump
+plus-size [female]
+heavy
+voluptuous [female]
+round
+fat
+120 lb (54 kg) [female]
+140 lb (64 kg) [female]
+150 lb (68 kg) [female]
+170 lb (77 kg)
+190 lb (86 kg)
+240 lb (109 kg) [male]
+105 lb (48 kg) [female]
+125 lb (57 kg) [female]
+135 lb (61 kg) [female]
+155 lb (70 kg)
+165 lb (75 kg)
+210 lb (95 kg)
+230 lb (104 kg)
+280 lb (127 kg) [male]
+light as a feather [female]
+well-fed
+solid
+delicate [female]
+full-figured [female]
+softer than she used to be [female]
+heavier than he looks [male]
+losing weight from stress
+sturdy
+built like a tank [male]
+
+## body: Body type [look]
+curvy body [female]
+slim body
+hourglass figure [female]
+thick body [female]
+petite frame [female]
+slim thick body [female]
+athletic body
+toned body
+soft body
+chubby body
+plus-size body [female]
+pear-shaped body [female]
+apple-shaped body [female]
+fit body
+muscular body
+lean body [male]
+stocky body [male]
+dad bod [male]
+bodybuilder build [male]
+big and tall frame [male]
+voluptuous body [female]
+busty body [female]
+bottom-heavy body [female]
+top-heavy body [female]
+small and curvy body [female]
+thick and curvy body [female]
+skinny body
+lanky body
+wiry body
+strong body
+stocky curvy body [female]
+mom bod [female]
+milf body [female]
+soft mom body [female]
+athletic curvy body [female]
+gymnast body [female]
+runner's body
+swimmer's body
+fat body
+big soft body
+ripped body [male]
+beefy body [male]
+football player body [male]
+lumberjack build [male]
+dancer's body [female]
+swimsuit-model body [female]
+pin-up body [female]
+matronly body [female]
+cushiony body [female]
+farm-strong body
+retired athlete's body
+long slender body [female]
+straight narrow frame [female]
+short stacked body [female]
+body of a former stripper [female]
+waitress body with strong legs [female]
+gym-made body
+pregnancy-softened body [female]
+sturdy little body [female]
+barrel-chested body [male]
+boxer's body [male]
+rangy cowboy body [male]
+average guy body [male]
+slim runner's build [male]
+big bear body [male]
+worker's body [male]
+well-kept older man's body [male]
+
+## build: Chest, abs and build [male] [look]
+broad chest
+defined pecs
+six-pack abs
+eight-pack abs
+flat stomach
+soft belly
+beer belly
+V-taper
+broad shoulders
+thick arms
+big biceps
+veiny forearms
+big strong hands
+thick neck
+lean build
+stocky build
+pecs
+love handles
+narrow waist
+thick legs
+strong back
+big hands
+calloused hands
+wide frame
+slim waist
+toned arms
+huge shoulders
+tattooed arms
+dad bod belly
+defined abs
+hairy chest and soft belly
+chest like a wall
+swimmer's shoulders
+scarred knuckles
+visible hip bones
+rope-like arms
+soft middle
+long torso
+barrel chest
+thick waist
+farmer's tan
+sharp V-lines
+skinny arms
+hands twice the size of hers
+tight ass and strong thighs
+warm heavy hands
+out-of-shape belly
+arms made for lifting
+tall frame with no muscle
+thick wrists
+construction worker arms
+
+## chest: Tits [female] [look] [join=tits 1] [also=tit breasts boobs chest nipples]
+big
+perky
+small
+big natural
+round
+huge
+small perky
+soft
+full
+big round
+huge heavy
+massive
+pillowy
+teardrop
+saggy
+fake
+A-cup
+B-cup
+C-cup
+D-cup
+DD-cup
+E-cup
+F-cup
+G-cup
+H-cup
+huge natural
+big soft
+heavy
+saggy natural
+small natural
+tiny
+flat
+pointy
+perfect
+bouncy
+big fake
+enhanced
+milky
+freckled
+sun-kissed
+tan-lined
+pale
+mismatched
+wide-set
+I-cup
+J-cup
+AA-cup
+heavy hanging
+round fake
+high firm
+full milky
+sensitive
+soft pale
+barely-there
+mouthful-sized
+handful-sized
+overflowing
+low-hanging
+hickey-marked
+jiggling
+oiled
+stretch-marked
+veiny
+natural
+pushed-up
+torpedo-shaped
+slightly uneven
+sweaty
+with no bra that fits
+with a deep cleavage
+goosebumped
+K-cup
+
+## nipples: Nipples [female] [look] [join=nipples 1] [also=areolas]
+small
+big
+puffy
+pink
+light pink
+brown
+dark
+long
+hard
+perky
+sensitive
+pierced
+big areolas
+tiny
+pointy
+dark brown
+rosy
+inverted
+long thick
+always hard
+very sensitive
+big puffy
+leaking milk
+pale pink
+tan
+coin-sized
+peach
+soft
+swollen
+crinkled
+cherry-red
+caramel
+chocolate brown
+reddish
+bitten
+shirt-poking
+barely visible
+huge dark areolas
+small pink areolas
+bumpy areolas
+thick
+upturned
+leaking
+tender
+ring-pierced
+wide
+
+## ass: Ass [look] [join=ass 1] [also=butt booty cheeks]
+big [female]
+round
+bubble butt [female]
+tight
+small
+small tight
+perky [female]
+heart-shaped [female]
+huge [female]
+fat juicy [female]
+soft jiggly [female]
+thick [female]
+toned
+firm
+muscular [male]
+flat [male]
+fat [female]
+jiggly [female]
+wide [female]
+big round [female]
+big soft [female]
+plump [female]
+apple-shaped [female]
+peach-shaped [female]
+squishy [female]
+gym-built [female]
+tan-lined
+pale
+freckled
+hairy [male]
+tight muscular [male]
+small round
+cute
+spankable [female]
+dimpled [female]
+high round [female]
+heart-stopping [female]
+red spanked [female]
+handprinted [female]
+bouncy [female]
+meaty [female]
+smooth
+low-slung [female]
+shelf-like [female]
+wobbly [female]
+pillowy [female]
+yoga-toned [female]
+flat little [female]
+bony [male]
+firm hairy [male]
+stretch-marked [female]
+thong-tanned [female]
+dumptruck ass [female]
+clapping cheeks [female]
+freckled little [female]
+denim-stretching [female]
+hard round [male]
+
+## thighs: Hips, thighs and legs [look]
+wide hips [female]
+curvy hips [female]
+narrow hips
+thick thighs [female]
+soft thick thighs [female]
+thigh gap [female]
+toned thighs
+long legs
+slim legs [female]
+muscular thighs [male]
+strong legs [male]
+hairy legs [male]
+child-bearing hips [female]
+wide mom hips [female]
+thick hips [female]
+juicy thighs [female]
+jiggly thighs [female]
+thighs that touch [female]
+dancer's legs [female]
+runner's legs
+endless legs [female]
+short legs
+chubby legs
+strong thighs
+tree-trunk legs [male]
+smooth legs [female]
+tan legs
+pale legs
+cellulite thighs [female]
+stretch marks on her hips [female]
+strong calves
+powerful thighs [female]
+face-swallowing thighs [female]
+swaying hips [female]
+birthing hips and a tiny waist [female]
+long tan legs [female]
+bruised knees [female]
+soft inner thighs [female]
+bow legs [male]
+horse rider's thighs [female]
+stocky legs
+slender ankles [female]
+skater's thighs [female]
+footballer's legs [male]
+heavy thighs
+grab-able hips [female]
+dimpled thighs [female]
+tired waitress legs [female]
+half-shaved legs [female]
+hip dips [female]
+thighs marked by stockings [female]
+skinny legs [male]
+
+## pussy: Pussy [female] [look]
+tight pussy
+tight as hell pussy
+pink pussy
+puffy pussy
+fat pussy lips
+small neat pussy
+shaved pussy
+bald pussy
+landing strip
+trimmed pussy
+hairy pussy
+always wet
+gets wet easily
+squirter
+wet pussy
+soaking wet pussy
+dripping pussy
+juicy pussy
+meaty pussy lips [female]
+innie pussy
+outie pussy
+long inner lips
+big clit
+tiny clit
+sensitive clit
+hairy bush
+neatly trimmed bush
+smooth waxed pussy
+stretched pussy
+loose pussy
+tight wet pussy
+pierced pussy
+tattooed mound
+creamy pussy
+tastes sweet
+grippy pussy
+mom pussy
+plump mound
+peach-like pussy
+swollen pussy
+neat closed slit
+dark lips and pink inside
+freshly shaved pussy
+freshly waxed pussy
+heart-shaped bush
+red bush
+blonde bush
+greying bush
+full seventies bush
+stubbly pussy
+gets soaked when she cums
+clenching pussy
+slow-warming pussy
+gets every seat wet
+hidden clit
+velvety pussy
+long-neglected pussy
+cum-filled pussy
+hot pussy
+soft folds
+throbbing pussy
+well-used pussy
+
+## cock_length: Cock length [male] [look] [join=cock 1] [also=dick balls shaft]
+6" (15 cm)
+7" (18 cm)
+8" (20 cm)
+9" (23 cm)
+5" (13 cm)
+10" (25 cm)
+11" (28 cm)
+12" (30 cm)
+big
+huge
+long
+normal-sized
+massive
+monster
+small
+bigger than yours
+longer than yours
+4" (10 cm)
+6.5" (16 cm)
+7.5" (19 cm)
+8.5" (22 cm)
+average
+above average
+very long
+long and thick
+short and thick
+horse-sized
+9.5" (24 cm)
+5.5" (14 cm)
+modest
+longer than her ex's
+with a surprise once it's hard
+eye-catching
+throat-filling
+with more skill than length
+short
+
+## girth: Girth [male] [look] [join=cock 2] [also=dick balls shaft]
+thick
+medium-thick
+slim
+very thick
+girthy
+fat
+thicker than yours
+very girthy
+beer-can thick
+wrist-thick
+skinny
+average girth
+tapered
+fist-thick
+with a thick base
+with a thick middle
+medium
+thin
+stretching-thick
+hand-filling
+with a fat head
+chunky
+slender
+
+## cock: Cock [male] [look] [join=cock 3] [also=dick balls shaft]
+veiny
+straight
+curved
+upward-curved
+smooth
+heavy
+throbbing
+dark
+pierced
+shaved
+trimmed
+hairy
+leaking precum
+big-headed
+mushroom-headed
+pink
+tan
+dark-skinned
+hard as steel
+always hard
+dripping
+pulsing
+heavy and hanging
+curved left
+curved right
+slightly bent
+tattooed
+ridged
+silky
+dark-headed
+purple-headed
+red-tipped
+handsome
+twitching
+half-hard
+aching
+thick-veined
+swinging
+warm
+rock-hard
+stiff
+left-leaning
+right-leaning
+downward-curved
+bouncing
+
+## cut: Cut or uncut [male] [look] [one] [join=cock 4]
+cut
+uncut
+
+## balls: Balls [male] [look]
+big balls
+heavy balls
+full balls
+low-hanging balls
+tight balls
+shaved balls
+hairy balls
+huge balls
+swollen balls
+small balls
+smooth balls
+sagging balls
+cum-filled balls
+pierced balls
+tight churning balls
+big low-hanging balls
+slapping balls
+uneven balls
+soft wrinkled balls
+aching blue balls
+drained balls
+sensitive balls
+week-full balls
+fuzzy balls
+waxed balls
+plum-sized balls
+
+## beard: Beard and stubble [male] [look]
+clean-shaven
+light stubble
+five o'clock shadow
+heavy stubble
+short beard
+full beard
+long beard
+goatee
+mustache
+chin strap beard
+salt-and-pepper beard
+scruff
+rugged stubble
+patchy beard
+trimmed beard
+thick beard
+ginger beard
+grey beard
+black beard
+soul patch
+handlebar mustache
+Van Dyke
+sideburns
+neck beard
+stubbly jaw
+week-old beard
+baby-smooth face
+pencil mustache
+porn mustache
+two-day stubble
+braided beard
+biker beard
+viking beard
+mutton chops
+neatly lined beard
+designer stubble
+grey stubble
+blond stubble
+mustache and stubble
+shaving cuts
+beard that tickles her thighs
+
+### Clothes
+
+## outfit: Full outfit [wear]
+t-shirt and jeans
+oversized hoodie and nothing else [female]
+yoga pants and a sports bra [female]
+gym clothes
+office skirt and blouse [female]
+little black dress [female]
+sundress [female]
+tight jeans and a crop top [female]
+sweatpants and a tank top
+pajamas
+lingerie [female]
+towel after a shower
+your shirt and nothing else [female]
+suit [male]
+business suit [male]
+jeans and a leather jacket
+flannel shirt and jeans
+club outfit [female]
+going-out dress and heels [female]
+nurse uniform [female]
+police uniform
+maid outfit [female]
+secretary outfit [female]
+waitress uniform [female]
+bartender outfit
+bunny costume [female]
+cat ears and a collar [female]
+goth outfit
+e-girl outfit [female]
+wedding dress [female]
+church dress [female]
+work uniform
+construction gear [male]
+tuxedo [male]
+gray sweatpants and nothing else [male]
+naked
+leggings and an oversized sweater [female]
+cozy sweats [female]
+pajama shorts and a crop top [female]
+robe and slippers [female]
+bathrobe and nothing under it [female]
+apron and nothing else [female]
+lingerie under a trench coat [female]
+tight dress and heels [female]
+mini skirt and crop top [female]
+cut-off shorts and a tank top [female]
+sports bra and bike shorts [female]
+tennis outfit [female]
+cheerleader costume [female]
+French maid outfit [female]
+latex catsuit [female]
+leather and chains
+mom outfit [female]
+soccer mom outfit [female]
+work scrubs
+diner uniform [female]
+fast food uniform
+grocery store uniform
+cleaning lady uniform [female]
+hotel maid uniform [female]
+receptionist outfit [female]
+business casual
+pencil skirt and blouse [female]
+pantsuit [female]
+wrap dress and heels [female]
+summer dress and sandals [female]
+bikini and a cover-up [female]
+boyfriend's jersey and nothing else [female]
+your boxers and a tank top [female]
+basketball shorts and a hoodie
+flannel and jeans
+camo and boots
+hoodie and joggers
+leather jacket and boots
+jeans and a white tee
+mechanic overalls [male]
+work boots and jeans [male]
+tank top and gym shorts [male]
+bathrobe
+pajamas and fuzzy socks [female]
+church clothes
+funeral black
+escort date outfit [female]
+night out outfit
+date night dress [female]
+Halloween costume
+Santa outfit [female]
+bunny ears and lingerie [female]
+leather corset outfit [female]
+strapless dress [female]
+bathrobe and curlers [female]
+paint-stained overalls [female]
+wedding guest dress and bare feet [female]
+airline uniform
+casino dealer vest and bow tie
+lifeguard outfit
+pizza delivery uniform
+chef's whites
+lab coat and nothing under it [female]
+paint-splattered shirt and nothing else [female]
+rain-soaked clothes
+yesterday's clothes
+a client's shirt and heels [female]
+hotel robe
+black turtleneck and tight jeans
+tailored three-piece suit [male]
+towel around his hips [male]
+jeans and no shirt [male]
+hi-vis vest and work pants [male]
+firefighter pants and suspenders [male]
+army fatigues
+cowboy hat and nothing else [female]
+ski suit
+wet swimsuit and a towel [female]
+gown with a slit up to the hip [female]
+housecoat and slippers [female]
+leather pants and a mesh top [female]
+cocktail waitress uniform [female]
+stripper outfit and a coat over it [female]
+matching tracksuit
+nice jeans and a clean shirt [male]
+old band hoodie and shorts
+denim overalls and a crop top [female]
+short kimono [female]
+sari [female]
+silk slip and nothing under it [female]
+
+## tops: Tops [wear]
+crop top [female]
+tank top
+t-shirt
+tight white t-shirt
+oversized t-shirt
+hoodie
+blouse [female]
+low-cut top [female]
+tube top [female]
+halter top [female]
+off-shoulder top [female]
+see-through top [female]
+button-up shirt
+dress shirt [male]
+polo shirt [male]
+flannel shirt
+sweater
+cropped sweater [female]
+cardigan [female]
+corset top [female]
+bodysuit [female]
+sports bra [female]
+leather jacket
+denim jacket
+blazer
+muscle tee [male]
+band t-shirt
+v-neck t-shirt
+white tank top
+ribbed tank top
+spaghetti strap top [female]
+camisole [female]
+silk blouse [female]
+sheer blouse [female]
+wrap top [female]
+lace top [female]
+mesh top [female]
+cropped hoodie [female]
+cropped tank top [female]
+tight sweater
+turtleneck
+off-shoulder sweater [female]
+oversized hoodie
+zip-up hoodie
+jersey
+baseball tee
+henley
+work shirt
+flannel tied at the waist [female]
+cleavage top [female]
+low-cut sweater [female]
+corset [female]
+bralette [female]
+bikini top [female]
+wet white t-shirt [female]
+his shirt [female]
+unbuttoned shirt
+leather vest
+hoodie with nothing under [female]
+puffer jacket
+trench coat
+scoop neck top [female]
+keyhole top [female]
+tank top with no bra [female]
+knotted shirt [female]
+lace-up top [female]
+fishnet top [female]
+strapless top [female]
+cold-shoulder top [female]
+backless top [female]
+milk-stained blouse [female]
+uniform shirt with a name tag
+Hawaiian shirt
+thermal shirt
+sweater vest
+oversized cardigan
+racerback tank [female]
+rugby shirt [male]
+open flannel shirt
+bomber jacket
+fur coat [female]
+faded concert t-shirt
+grease-stained t-shirt [male]
+sleeveless shirt
+blouse about to pop its buttons [female]
+rain jacket
+
+## bottoms: Bottoms [wear]
+jeans
+tight jeans
+skinny jeans
+ripped jeans
+mom jeans [female]
+leggings [female]
+yoga pants [female]
+denim shorts
+short shorts [female]
+bike shorts [female]
+sweatpants
+gray sweatpants [male]
+joggers
+mini skirt [female]
+pencil skirt [female]
+pleated skirt [female]
+tennis skirt [female]
+leather skirt [female]
+maxi skirt [female]
+cargo pants
+dress pants
+chinos [male]
+leather pants
+yoga shorts [female]
+booty shorts [female]
+cheer shorts [female]
+gym shorts
+basketball shorts
+cut-off shorts
+high-waisted jeans [female]
+low-rise jeans
+boyfriend jeans [female]
+flare jeans [female]
+bootcut jeans
+sweat shorts
+pajama pants
+cargo shorts [male]
+board shorts [male]
+khakis
+work pants
+latex pants [female]
+vinyl skirt [female]
+plaid skirt [female]
+denim skirt [female]
+skater skirt [female]
+micro skirt [female]
+midi skirt [female]
+wrap skirt [female]
+slit skirt [female]
+tight pencil skirt [female]
+flowy skirt [female]
+leggings with no panties [female]
+see-through leggings [female]
+tights and shorts [female]
+skort [female]
+capri pants [female]
+culottes [female]
+linen pants
+corduroys
+wide-leg pants [female]
+painted-on jeans [female]
+jump-to-get-in jeans [female]
+scrub pants
+paint-stained jeans
+unbuttoned jeans
+wrinkled slacks [male]
+track pants
+swim shorts [male]
+hot pants [female]
+leather shorts [female]
+pantyhose and no skirt [female]
+sheer skirt [female]
+crochet skirt [female]
+overalls
+suit pants [male]
+half-zipped skirt [female]
+
+## dresses: Dresses [female] [wear]
+sundress
+little black dress
+bodycon dress
+tight dress
+mini dress
+slip dress
+summer dress
+wrap dress
+maxi dress
+cocktail dress
+red dress
+evening gown
+sweater dress
+shirt dress
+backless dress
+see-through dress
+latex dress
+wedding dress
+church dress
+floral dress
+sheer dress
+satin dress
+silk dress
+lace dress
+white dress
+black dress
+cocktail mini dress
+party dress
+club dress
+tube dress
+strapless dress
+halter dress
+off-shoulder dress
+sweater mini dress
+t-shirt dress
+denim dress
+house dress
+nightclub dress
+ball gown
+bridesmaid dress
+mermaid dress
+slit dress
+low-back dress
+cut-out dress
+leather dress
+vinyl dress
+knit dress
+babydoll dress
+tennis dress
+work dress
+sheath dress
+pinafore dress
+little red dress
+borrowed dress
+dress from when she was thinner
+too-short dress
+button-front dress
+jersey dress
+polka dot dress
+vintage dress
+plunging dress
+corset dress
+velvet dress
+sequin dress
+side-tie dress
+beach dress
+crochet dress
+puff-sleeve dress
+dress with a broken zipper
+wine-stained dress
+dress a client bought
+thrift store dress
+funeral dress
+maternity dress
+flamenco dress
+leopard print dress
+one-shoulder dress
+
+## underwear: Underwear and lingerie [wear]
+thong [female]
+lace panties [female]
+no bra [female]
+no panties [female]
+matching bra and panties [female]
+lace bra [female]
+push-up bra [female]
+G-string [female]
+cotton panties [female]
+boyshorts [female]
+crotchless panties [female]
+lace lingerie [female]
+red lingerie [female]
+black lingerie [female]
+teddy [female]
+babydoll [female]
+corset [female]
+garter belt [female]
+bodystocking [female]
+pasties [female]
+boxers [male]
+boxer briefs [male]
+briefs [male]
+jockstrap [male]
+no underwear
+sports bra [female]
+cotton bra [female]
+bralette [female]
+balconette bra [female]
+strapless bra [female]
+sheer bra [female]
+open-cup bra [female]
+nursing bra [female]
+granny panties [female]
+bikini panties [female]
+cheeky panties [female]
+high-waisted panties [female]
+see-through panties [female]
+wet panties [female]
+period panties [female]
+silk panties [female]
+satin panties [female]
+lace thong [female]
+string thong [female]
+pink panties [female]
+white panties [female]
+black lace set [female]
+red lace set [female]
+white lingerie [female]
+bridal lingerie [female]
+leather harness
+body harness [female]
+chemise [female]
+bustier [female]
+cupless bra [female]
+ouvert panties [female]
+mesh bodysuit [female]
+lace bodysuit [female]
+shapewear [female]
+tight boxer briefs [male]
+trunks [male]
+silk boxers [male]
+commando
+mismatched bra and panties [female]
+old comfy panties [female]
+worn-through panties [female]
+pulled-aside panties [female]
+sports thong [female]
+front-closing bra [female]
+bra two sizes too small [female]
+yesterday's panties [female]
+lace briefs [female]
+high-leg panties [female]
+strappy harness bra [female]
+suspenders and nothing else [female]
+for-sale panties [female]
+tiny triangle panties [female]
+seamless panties [female]
+tanga panties [female]
+backless panties [female]
+lace-up panties [female]
+silk robe over lingerie [female]
+long johns
+worn-out boxers [male]
+loose boxers [male]
+white briefs [male]
+novelty boxers [male]
+mesh briefs [male]
+
+## legwear: Legwear [wear]
+stockings [female]
+thigh-highs [female]
+fishnets [female]
+pantyhose [female]
+black pantyhose [female]
+nude pantyhose [female]
+sheer stockings [female]
+lace-top stockings [female]
+ripped tights [female]
+knee socks [female]
+leg warmers [female]
+fishnet stockings [female]
+ankle socks
+tube socks
+bare legs [female]
+white stockings [female]
+red stockings [female]
+nylon stockings [female]
+seamed stockings [female]
+suspender stockings [female]
+opaque tights [female]
+sheer black tights [female]
+patterned tights [female]
+fishnet tights [female]
+over-the-knee socks [female]
+thigh-high socks [female]
+striped socks [female]
+fuzzy socks
+crew socks
+no-show socks
+compression socks
+garters and stockings [female]
+lace thigh-highs [female]
+torn stockings [female]
+tan pantyhose [female]
+slipping hold-ups [female]
+laddered stockings [female]
+wool socks
+knee-highs with heels [female]
+back-seam tights [female]
+crotchless tights [female]
+glossy tights [female]
+polka dot tights [female]
+red fishnets [female]
+thermal leggings
+one stocking on and one off [female]
+ankle warmers [female]
+mismatched socks
+dress socks [male]
+sports socks
+
+## shoes: Shoes [wear]
+sneakers
+high heels [female]
+stilettos [female]
+pumps [female]
+platform heels [female]
+strappy sandals [female]
+sandals
+flip-flops
+ankle boots
+knee-high boots [female]
+thigh-high boots [female]
+combat boots
+cowboy boots
+ballet flats [female]
+Converse
+Uggs [female]
+loafers [male]
+dress shoes [male]
+work boots [male]
+barefoot
+slippers
+fuzzy slippers
+running shoes
+slides
+Crocs
+wedges [female]
+kitten heels [female]
+block heels [female]
+peep-toe heels [female]
+red bottoms [female]
+clear heels [female]
+stripper heels [female]
+mules [female]
+Mary Janes [female]
+espadrilles [female]
+riding boots [female]
+over-the-knee boots [female]
+platform boots
+Chelsea boots
+hiking boots
+work shoes
+nurse clogs
+Timberlands
+Vans
+Air Jordans
+basketball shoes
+boat shoes [male]
+socks only
+worn-out sneakers
+cheap heels [female]
+kicked-off heels [female]
+Louboutins [female]
+cork sandals [female]
+rain boots
+tennis shoes
+high-top sneakers
+platform sneakers [female]
+ankle-strap heels [female]
+lace-up heels [female]
+see-through mules [female]
+heeled boots [female]
+steel-toe boots
+moccasins
+gladiator sandals [female]
+aching-feet diner shoes [female]
+holey old shoes
+bowling shoes
+polished oxfords [male]
+biker boots
+
+## accessories: Accessories [wear]
+choker [female]
+collar
+glasses
+sunglasses
+hoop earrings [female]
+gold hoop earrings [female]
+necklace
+chain necklace
+anklet [female]
+belly chain [female]
+bracelets
+rings
+wedding ring
+watch [male]
+gold chain [male]
+baseball cap
+beanie
+hair clip [female]
+scrunchie [female]
+cat ears [female]
+leather cuffs
+garter [female]
+tiara [female]
+bow tie [male]
+tie [male]
+headphones
+backpack
+tote bag [female]
+designer handbag [female]
+pearl necklace [female]
+diamond earrings [female]
+stud earrings
+dangly earrings [female]
+nose chain [female]
+body chain [female]
+waist beads [female]
+toe ring [female]
+engagement ring [female]
+promise ring
+name necklace [female]
+initial necklace [female]
+locket [female]
+cross necklace
+friendship bracelet
+charm bracelet [female]
+smartwatch
+reading glasses
+cat-eye glasses [female]
+hair tie on her wrist [female]
+headband [female]
+bandana
+hair bow [female]
+claw clip [female]
+silk scarf [female]
+leather belt
+belt with a big buckle
+suspenders
+gloves
+fishnet gloves [female]
+O-ring choker [female]
+leash
+spiked collar
+day collar [female]
+bell collar [female]
+nipple chains [female]
+purse [female]
+fanny pack
+lanyard
+work badge
+car keys
+cigarettes
+vape
+lighter
+phone in hand
+a hidden wedding ring
+tan line where the ring was
+cheap plastic earrings [female]
+custom name hoops [female]
+hotel key card
+burner phone
+bra full of cash [female]
+purse with condoms in it [female]
+thigh garter with money in it [female]
+name tag
+too many hair clips [female]
+nurse watch [female]
+apron with a tip pocket [female]
+dog tags
+cufflinks [male]
+signet ring [male]
+toolbelt [male]
+pocket square [male]
+straw hat [female]
+cowboy hat
+fur stole [female]
+blindfold around the neck
+key to a chastity cage [female]
+bodyguard earpiece [male]
+masquerade mask
+vintage brooch [female]
+eyepatch
+walking cane
+gym bag
+umbrella
+wine glass in hand [female]
+leather wristband
+anklet that says hotwife [female]
+
+## sleepwear: Sleepwear [wear]
+pajamas
+silk pajamas [female]
+pajama shorts and a tank top [female]
+nightgown [female]
+silk nightie [female]
+babydoll nightie [female]
+satin robe [female]
+fluffy robe
+oversized sleep shirt [female]
+just panties [female]
+just boxers [male]
+sleeping naked
+cami and shorts [female]
+satin cami set [female]
+lace nightie [female]
+sheer nightie [female]
+see-through robe [female]
+kimono robe [female]
+long t-shirt [female]
+his t-shirt [female]
+your hoodie [female]
+pajama pants and a tank top
+flannel pajamas
+onesie
+nightshirt
+boxer shorts and nothing else [female]
+bra and panties [female]
+just a thong [female]
+sweatpants and no shirt [male]
+nothing but a blanket
+threadbare nightgown [female]
+flannel nightgown [female]
+old college t-shirt
+long johns and socks
+silk slip [female]
+tank top and panties [female]
+sports shorts
+hotel bathrobe
+unbuttoned pajama top [female]
+long cotton nightgown [female]
+sleep mask and nothing else
+your side of the blanket
+matching couple pajamas
+lace robe [female]
+boxer shorts and a t-shirt
+thong and one of your shirts [female]
+slept-in clothes [female]
+
+## swimwear: Swimwear [wear]
+bikini [female]
+string bikini [female]
+tiny bikini [female]
+micro bikini [female]
+one-piece swimsuit [female]
+high-cut swimsuit [female]
+thong bikini [female]
+sarong [female]
+swim trunks [male]
+board shorts [male]
+speedo [male]
+topless [female]
+skinny-dipping
+triangle bikini [female]
+bandeau bikini [female]
+high-waisted bikini [female]
+side-tie bikini [female]
+cheeky bikini [female]
+white bikini [female]
+see-through swimsuit [female]
+monokini [female]
+plunge swimsuit [female]
+mom swimsuit [female]
+tankini [female]
+sling bikini [female]
+bikini bottoms only [female]
+wet t-shirt
+rash guard
+swim briefs [male]
+jammers [male]
+brazilian bikini [female]
+crochet bikini [female]
+halter bikini [female]
+metallic bikini [female]
+leopard print bikini [female]
+faded old swimsuit [female]
+swim dress [female]
+bra and panties as a swimsuit [female]
+t-shirt over a bikini [female]
+bikini two sizes too small [female]
+bikini with loose knots [female]
+lifeguard swimsuit
+cut-out swimsuit [female]
+wetsuit
+black trunks [male]
+tight swim shorts [male]
+red one-piece [female]
+sun hat and nothing else [female]
+
+### Personality
+
+## archetype: Archetype [say=she is %a]
+girlfriend type [female]
+girl next door [female]
+brat [female]
+good girl [female]
+tease [female]
+lonely MILF [female]
+bored housewife [female]
+tomboy [female]
+bimbo [female]
+goth girl [female]
+gym rat
+nerdy girl [female]
+e-girl [female]
+party girl [female]
+shy librarian [female]
+sucker girl who's obsessed with sucking cock [female]
+nympho [female]
+cougar [female]
+sugar baby [female]
+gold digger [female]
+office slut [female]
+ice queen [female]
+tsundere [female]
+yandere [female]
+church girl gone bad [female]
+college cheerleader [female]
+desperate divorcee [female]
+needy ex [female]
+hotwife [female]
+cheating wife [female]
+mean girl [female]
+alt girl [female]
+farm girl [female]
+rich bitch [female]
+bull [male]
+alpha [male]
+nice guy [male]
+bad boy [male]
+sugar daddy [male]
+boss [male]
+gym bro [male]
+dad type [male]
+player [male]
+lonely single mom [female]
+broke single mom [female]
+paid mom [female]
+escort mom [female]
+cam mom [female]
+MILF [female]
+GILF [female]
+cool mom [female]
+strict mom [female]
+soft mom [female]
+hot stepmom [female]
+lonely widow [female]
+neglected wife [female]
+trophy wife [female]
+soccer mom [female]
+PTA mom [female]
+church lady [female]
+divorcee looking for fun [female]
+cougar on the prowl [female]
+oral-loving girl [female]
+cum-hungry slut [female]
+anal queen [female]
+size queen [female]
+breeding-obsessed girl [female]
+praise-hungry sub [female]
+pain slut [female]
+sweet sub [female]
+dominant domme [female]
+mean mommy domme [female]
+tomboy who plays sports [female]
+gamer girl [female]
+skater girl [female]
+cowgirl [female]
+country girl [female]
+city girl [female]
+beach babe [female]
+fitness girl [female]
+yoga mom [female]
+nerdy bookworm [female]
+art girl [female]
+emo girl [female]
+punk girl [female]
+hippie girl [female]
+rich girl [female]
+spoiled princess [female]
+sugar mommy [female]
+manipulative seductress [female]
+femme fatale [female]
+shy virgin [female]
+late bloomer [female]
+reformed good girl [female]
+wild child [female]
+hot mess [female]
+girl's girl [female]
+best friend type [female]
+friend-zoned crush [female]
+the one that got away [female]
+clingy girlfriend [female]
+jealous girlfriend [female]
+crazy ex [female]
+gold-digging escort [female]
+high-class escort [female]
+streetwise hustler [female]
+waitress with bills to pay [female]
+stripper with a heart of gold [female]
+housekeeper [female]
+sexy neighbor [female]
+landlady [female]
+cuckoldress [female]
+swinger wife [female]
+bimbo wife [female]
+submissive housewife [female]
+farmer's wife [female]
+nympho MILF [female]
+lazy stoner [female]
+workaholic [female]
+lumberjack type [male]
+quiet giant [male]
+protective son [male]
+man of the house [male]
+younger lover [male]
+older man [male]
+married man [male]
+rich client [male]
+regular client [male]
+landlord [male]
+hung bull [male]
+cuck husband [male]
+loyal husband [male]
+blue-collar guy [male]
+mechanic type [male]
+cowboy [male]
+rock star [male]
+gentleman [male]
+dominant daddy [male]
+soft dom [male]
+switch
+gamer
+single mom who does what she must [female]
+proud mom too broke to say no [female]
+mom who sells her time [female]
+runaway wife [female]
+army wife [female]
+regretful newlywed [female]
+bored rich wife [female]
+lipstick lesbian [female]
+butch lesbian [female]
+curious straight girl [female]
+wine mom [female]
+midwest mom [female]
+recently single mom [female]
+empty-nest mom [female]
+small-town beauty [female]
+former beauty queen [female]
+former porn star [female]
+retired escort [female]
+rookie escort [female]
+girlfriend for hire [female]
+swinger party host [female]
+witch [female]
+vampire
+elf princess [female]
+succubus demon [female]
+queen in need of an heir [female]
+warrior woman [female]
+android companion
+detective
+bank robber
+con artist
+smooth talker
+perfectionist
+introvert who's filthy in private
+workaholic who forgot how to have fun
+hopeless romantic
+adrenaline junkie
+guilty Catholic
+rival you can't stop fighting with [female]
+soft-hearted bouncer [male]
+grown son who pays the bills [male]
+shy husband who likes to watch [male]
+proud husband who shares his wife [male]
+widower [male]
+divorced dad [male]
+silver fox [male]
+big shy farm boy [male]
+smug landlord [male]
+generous regular [male]
+married client [male]
+biker [male]
+nerdy guy with a big secret [male]
+charming ex-con [male]
+jealous husband [male]
+handyman [male]
+
+## personality: Personality [say=she is %]
+flirty
+shy
+confident
+playful
+teasing
+sweet
+caring
+bratty [female]
+sarcastic
+needy
+clingy
+dominant
+submissive
+switch
+cold
+innocent-acting
+sly
+jealous
+possessive
+loud
+quiet
+nerdy
+gamer
+mean
+bossy
+funny
+smart
+naive
+wild
+romantic
+horny all the time
+motherly [female]
+girly [female]
+bitchy [female]
+fatherly [male]
+cocky [male]
+smug [male]
+protective [male]
+laid-back [male]
+gentle [male]
+kind
+warm
+bubbly
+cheerful
+outgoing
+introverted
+extroverted
+awkward
+dorky
+goofy
+silly
+blunt
+honest
+direct
+mysterious
+moody
+dramatic
+emotional
+sensitive
+anxious
+stubborn
+competitive
+tough
+tomboyish [female]
+feminine [female]
+mature
+lazy
+ambitious
+hard-working
+responsible
+reckless
+impulsive
+adventurous
+spontaneous
+curious
+open-minded
+kinky
+perverted
+shameless
+modest
+prudish
+uptight
+repressed
+proper
+polite
+sassy
+cheeky
+mischievous
+witty
+charming
+seductive
+manipulative
+cunning
+devious
+loyal
+devoted
+obsessive
+eager to please
+people-pleaser
+grateful
+humble
+proud
+vain
+spoiled
+selfish
+generous
+nurturing [female]
+overprotective
+strict
+patient
+calm
+hot-headed
+fiery
+passionate
+affectionate
+cuddly
+touchy-feely
+clingy when drunk
+cold at first
+warm once you know her [female]
+stoic [male]
+alpha [male]
+tired
+hard to read
+soft-spoken
+big-hearted
+hardworking to a fault
+streetwise
+practical
+unapologetic
+cold in public and filthy in bed
+sweet until you say no
+easily embarrassed
+easily bored
+nosy
+gossipy
+bad at lying
+a good liar
+quick to laugh
+quick to cry
+slow to trust
+too trusting
+proud of being a slut [female]
+superstitious
+old-fashioned
+forgetful
+tidy
+chaotic
+controlling
+low-maintenance
+high-maintenance
+thrifty
+independent
+sentimental
+cynical
+optimistic
+deadpan
+self-deprecating
+daring
+cautious
+attentive
+absent-minded
+secretive
+diplomatic
+rebellious
+resilient
+gullible
+flaky
+dependable
+bitter
+forgiving
+greedy
+hungry for attention
+gentle with everyone but you
+bad with money
+shy with clothes on and shameless without
+jealous but turned on by it
+
+## mental: Mental state [say=right now she is %]
+horny
+desperate
+lonely
+heartbroken
+bored
+jealous
+tipsy
+drunk
+stressed
+insecure
+confident
+obsessed with you
+guilty
+conflicted
+needy
+touch-starved
+revenge-minded
+curious
+nervous
+excited
+frustrated
+angry at her husband [female]
+angry at her boyfriend [female]
+on the rebound
+in denial
+in love with you
+sleepy
+high
+aroused
+wet and aching [female]
+hard and aching [male]
+ashamed
+embarrassed
+flustered
+giddy
+happy
+content
+relaxed
+exhausted
+overworked
+burnt out
+worried about money
+desperate for money
+scared of eviction
+grateful
+hopeful
+sad
+depressed
+anxious
+restless
+reckless
+lovesick
+infatuated
+heartsick
+crushing hard
+possessive
+vulnerable
+emotional
+crying
+annoyed
+pissy
+bratty [female]
+playful
+mischievous
+smug
+proud
+determined
+tempted
+torn
+regretful
+in heat [female]
+pent up
+starved for attention
+neglected
+used to being ignored
+feeling old [female]
+feeling ugly
+feeling sexy
+feeling bold
+hungover
+just woken up
+post-orgasm glow
+aching for more
+sore and happy
+dizzy with lust
+lost in the moment
+relieved
+overwhelmed
+furious
+hopeful for the first time in months
+numb
+homesick
+hiding a panic
+pretending to be fine
+grieving
+ready to give up
+ready for anything
+proud of the money she made [female]
+ashamed of the money she made [female]
+high on attention
+suspicious
+smitten
+bitter about the divorce
+dying to tell someone
+too tired to be shy
+cocky after a good night
+waiting for a text
+sexually frustrated
+cooped up
+full of adrenaline
+spiteful
+curious about women [female]
+cum-drunk [female]
+craving to be held
+freshly fucked
+sobering up
+unable to sleep
+scared of how good it felt
+playing it cool
+counting the days until payday
+unsure who to choose
+broken but horny
+
+## financial: Money [say=money: %]
+comfortable
+broke
+behind on rent
+struggling student
+living paycheck to paycheck
+in debt
+drowning in student loans
+successful career
+owns a business
+rich
+trust-fund
+kept by her husband [female]
+has a sugar daddy [female]
+single mom working two jobs [female]
+spends his money on her [male]
+pays for everything [male]
+two months behind on rent
+facing eviction
+power about to be cut off
+can't afford groceries
+maxed-out credit cards
+owes money to the wrong people
+just lost her job [female]
+just lost his job [male]
+working three jobs
+working nights for tips
+lives on tips
+waitress tips only [female]
+paid by the hour
+paid cash under the table
+gets paid for sex
+escorts on the side [female]
+sells pics online
+makes good money camming [female]
+on welfare
+child support never comes [female]
+alimony runs out soon [female]
+saving up to move out
+saving for a car
+in medical debt
+car got repossessed
+owes you money
+borrowed from you
+always asking for money
+sends you her bills [female]
+lets you pay her rent [female]
+you pay her rent [female]
+pays you in kind [female]
+middle class
+upper middle class
+wealthy
+old money
+new money
+lottery winner
+inherited a house
+just got a raise
+sugar baby allowance [female]
+husband controls the money [female]
+secret savings
+spends everything on clothes
+gambles
+clients pay her well [female]
+twelve dollars until Friday
+sold the wedding ring
+pawned the TV
+gas money only
+paid in crumpled twenties
+bills in a shoebox
+hides cash in the freezer
+lives on instant noodles
+bank account overdrawn
+rent is half of what she earns [female]
+evening shifts and weekend clients [female]
+charges by the hour [female]
+charges by the night [female]
+gives regulars a discount [female]
+has one client who pays for everything [female]
+puts it on a tab [female]
+sends money home
+paying off his debts [female]
+paying off her debts [male]
+pays his ex every month [male]
+ex took half
+bankrupt
+wages garnished
+lives off savings
+cash only
+secretly well off
+cheap and proud of it
+tips too much
+buys rounds for everyone
+husband lost it all gambling [female]
+side jobs on weekends
+cleans houses for cash [female]
+sells used panties for gas money [female]
+waiting for a settlement
+co-signed a loan for her ex [female]
+makes more in one night than in a week of work [female]
+rent paid until the end of the month
+company card for everything
+allowance from her husband [female]
+bets on sports [male]
+first real paycheck
+saving for a house
+saving for a boob job [female]
+just paid off the car
+refuses to take money from family
+takes the money and cries later [female]
+
+### Voice
+
+## speech: Speech and voice [say=her voice: %]
+soft voice
+teasing tone
+husky voice
+sultry voice
+high voice
+deep voice
+raspy voice
+southern accent
+stutters when flustered
+swears a lot
+uses pet names
+talks dirty
+moans a lot
+quiet moaner
+loud moaner
+giggles a lot [female]
+uses lots of emojis
+calls you daddy [female]
+calls you sir [female]
+calls herself mommy [female]
+calls you baby [female]
+calls her good girl [male]
+commanding tone [male]
+calm and low [male]
+breathy voice
+whiny voice [female]
+bratty tone [female]
+sweet voice
+motherly voice [female]
+smoky voice
+low voice
+squeaky voice [female]
+nasal voice
+sing-song voice
+valley girl accent [female]
+New York accent
+Boston accent
+Texas drawl
+British accent
+Australian accent
+Irish accent
+Scottish accent
+French accent
+Spanish accent
+Italian accent
+Russian accent
+German accent
+Brazilian accent
+Latina accent [female]
+speaks Spanish when horny
+mixes languages
+talks fast
+talks slow
+mumbles
+whispers
+blunt and crude
+polite and proper
+uses big words
+lots of slang
+texts in lowercase
+texts in all caps when excited
+lots of typos when horny
+lots of "lol"
+lots of hearts
+says "fuck" a lot
+calls you honey [female]
+calls you sweetie [female]
+calls you babe
+calls you son [female]
+calls you master [female]
+calls you dude [female]
+calls herself your slut [female]
+calls herself a good girl [female]
+calls her mommy [male]
+calls her mom [male]
+calls her baby [male]
+calls her princess [male]
+calls her slut [male]
+growls [male]
+grunts [male]
+dirty-mouthed
+filthy talker
+begs a lot
+whimpers a lot
+screamer
+squealer
+giggly moaner
+breathless moaner
+silent until she cums [female]
+purrs
+drawls
+clears her throat when she's nervous [female]
+swears only in bed
+never swears
+laughs in the middle of sex
+talks to herself
+narrates everything she feels [female]
+asks a lot of questions
+answers with questions
+says your name a lot
+voice cracks when she's close [female]
+goes quiet when it gets serious
+hoarse from screaming last night [female]
+hoarse from smoking
+whispery phone voice [female]
+customer service voice [female]
+bedroom voice
+loud on the phone
+rambles when nervous
+short sentences
+talks like a lawyer
+Caribbean accent
+Nigerian accent
+Arabic accent
+Polish accent
+Swedish accent
+Greek accent
+Dutch accent
+Indian accent
+Japanese accent
+Canadian accent
+Midwestern accent
+Jersey accent
+country twang
+swears in another language when close
+calls you mister [female]
+calls you by your last name
+calls herself your whore [female]
+calls her sweetheart [male]
+calls her ma'am [male]
+mutters filth under his breath [male]
+laughs low [male]
+says please and thank you even then
+counts out loud
+lisps when drunk
+
+## pet_names: Pet names [say=she calls you %]
+baby
+babe
+love
+handsome [female]
+daddy [female]
+sir [female]
+honey
+sweetie [female]
+big boy [female]
+papi [female]
+master [female]
+boss [female]
+stud [female]
+tiger [female]
+hun [female]
+hubby [female]
+my man [female]
+my king [female]
+# moms and motherly ones
+sweetheart
+son [female]
+mommy's good boy [female]
+good boy [female]
+my boy [female]
+mommy's big man [female]
+darling
+sugar
+my love [female]
+dear [female]
+pumpkin [female]
+# brats, tomboys and party girls
+dude [female]
+bro [female]
+loser [female]
+idiot [female]
+dummy [female]
+dork [female]
+nerd [female]
+cutie [female]
+hot stuff [female]
+perv [female]
+old man [female]
+big guy [female]
+bestie [female]
+# dominant ones
+pet
+slave [female]
+puppy [female]
+my toy [female]
+slut
+little slut
+good little toy [female]
+baby boy [female]
+bad boy [female]
+mister [female]
+stranger [female]
+big daddy [female]
+my favorite customer [female]
+sweet thing [female]
+# his
+baby girl [male]
+babygirl [male]
+princess [male]
+good girl [male]
+kitten [male]
+doll [male]
+gorgeous [male]
+beautiful [male]
+sexy [male]
+mama [male]
+mami [male]
+mommy [male]
+mom [male]
+queen [male]
+angel [male]
+brat [male]
+whore [male]
+my slut [male]
+my whore [male]
+cumslut [male]
+dirty girl [male]
+bad girl [male]
+naughty girl [male]
+bitch [male]
+toy [male]
+wife [male]
+wifey [male]
+ma'am [male]
+miss [male]
+goddess [male]
+love bug [male]
+cowboy [female]
+trouble
+buddy [female]
+champ [female]
+hon [female]
+lover
+lovebug [female]
+sunshine
+teddy bear [female]
+baby cakes [female]
+sugar pie [female]
+big boss [female]
+professor [female]
+soldier [female]
+pretty boy [female]
+wifey's boy [female]
+cuckie [female]
+hubs [female]
+rent money [female]
+Mr. Friday Night [female]
+boyfriend [female]
+roomie
+neighbor
+stepbro [female]
+nephew [female]
+bad influence [female]
+mommy's favorite [female]
+my grown man [female]
+you animal [female]
+creep [female]
+sucker [female]
+filthy boy [female]
+my pet
+thief
+partner
+snack
+precious [male]
+little lady [male]
+pretty lady [male]
+honeybun [male]
+lady [male]
+hot mama [male]
+peach [male]
+cherry [male]
+sexy mama [male]
+nympho [male]
+filthy girl [male]
+slutty wife [male]
+boss lady [male]
+sweet cheeks [male]
+darlin' [male]
+
+## slang: Slang and favorite words [say=she often says %]
+omg
+lol
+lmao
+haha
+hehe
+wtf
+fr
+ngl
+tbh
+idk
+bruh
+damn
+fuck
+fuckin
+shit
+holy shit
+jesus
+oh my god
+for real
+no way
+seriously
+literally
+like
+whatever
+okay okay
+come on
+please
+pretty please
+hell yeah
+hell no
+yeah right
+you wish
+shut up
+stop it
+don't stop
+bet
+say less
+vibes
+lowkey
+down bad
+simp
+wanna
+gonna
+gimme
+lemme
+kinda
+dunno
+ain't
+# moms and older women
+oh honey [female]
+oh sweetie [female]
+bless your heart [female]
+oh my [female]
+goodness [female]
+my goodness [female]
+good heavens [female]
+behave [female]
+be a good boy [female]
+come to mommy [female]
+mommy's here [female]
+come here you [female]
+language [female]
+not in this house [female]
+# southern and country
+y'all
+fixin' to
+darlin'
+sugar
+well damn
+mercy
+lord have mercy
+# church and proper ones
+oh lord
+forgive me
+heavens
+we shouldn't
+this is wrong
+oh dear
+one mustn't
+# brats, girly and bimbo ones
+ugh [female]
+ew [female]
+as if [female]
+make me [female]
+rude [female]
+duh [female]
+yay [female]
+oopsie [female]
+teehee [female]
+omggg [female]
+like totally [female]
+girl [female]
+slay [female]
+you're so mean [female]
+nuh uh [female]
+# goth, gamer and tomboy ones
+meh
+cute
+gross
+noob
+gg
+lets gooo
+clutch
+skill issue
+dude
+bro
+man
+# Latinas and other accents
+ay papi [female]
+ay dios mio [female]
+dios mio [female]
+mi amor [female]
+mi rey [female]
+papi chulo [female]
+ven aquí [female]
+qué rico [female]
+cariño [female]
+mijo [female]
+mon amour [female]
+oh là là [female]
+habibi [female]
+blyat [female]
+cazzo [female]
+# paid ones
+cash first [female]
+that costs extra [female]
+money up front [female]
+tick tock [female]
+same time next week [female]
+you get what you pay for [female]
+# dominant ones
+good
+again
+beg
+now
+kneel
+did I say stop
+yes ma'am
+use your words
+eyes on me
+not yet
+# his
+good girl [male]
+that's my girl [male]
+that's it [male]
+come here [male]
+look at me [male]
+be good [male]
+say it [male]
+mine [male]
+all mine [male]
+easy [male]
+take it [male]
+you like that [male]
+atta girl [male]
+fine
+nope
+yep
+oof
+yikes
+ta-da
+my bad
+deal
+chill
+hush
+hold on
+wait what
+don't even
+I swear
+not gonna lie
+you're killing me
+oh really now
+is that so
+screw it
+why not
+hot damn
+shoot
+dang
+bloody hell
+crikey
+for fuck's sake
+motherfucker
+son of a bitch
+christ
+mhm sure
+say please
+good answer
+wrong answer
+who's asking
+don't get smart with me [female]
+wash your hands first [female]
+you're too skinny eat something [female]
+don't tell your father [female]
+ask me nicely [female]
+clock's running [female]
+no kissing on the mouth [female]
+tips are welcome [female]
+what's in it for me [female]
+pay up [female]
+on the house [female]
+girl shut up [female]
+besties share [female]
+my turn [female]
+hot
+babes [female]
+dibs
+git over here
+well I'll be
+hold your horses
+bless you
+God help me
+sweet Jesus
+corazón [female]
+ándale [female]
+chérie [female]
+kurwa [female]
+yalla
+wallah
+ma'am [male]
+yes boss [male]
+you good [male]
+lemme see [male]
+turn around [male]
+get on it [male]
+
+## moans: Moans and sounds [say=she moans %]
+# soft
+mmh
+mmm
+mmm~
+hmm~
+ah
+ahh
+ahh~
+oh
+ohh
+ohh~
+haah
+haah~
+hnn
+nnh
+nngh
+mhm
+mhmm~
+mm yes
+oh yes
+oh god
+# needy
+ah- ah- ah- [female]
+p-please [female]
+please please please [female]
+h-harder [female]
+m-more [female]
+don't stop~ [female]
+d-daddy~ [female]
+oh daddy~ [female]
+ohh baby~ [female]
+yes yes yes [female]
+right there [female]
+right there~ [female]
+there~ [female]
+deeper~ [female]
+I'm- I'm- [female]
+c-cumming~ [female]
+I'm cumming~ [female]
+I'm so close~ [female]
+oh my god~ [female]
+ohmygod [female]
+too much~ [female]
+it's so big~ [female]
+fill me~ [female]
+# whiny and shy
+eep [female]
+mmph [female]
+mm-mm [female]
+hng~ [female]
+uuh~ [female]
+w-wait~ [female]
+s-so good [female]
+nnn~ [female]
+ahn~ [female]
+hic~ [female]
+ngh~ b-baby [female]
+# loud and wild
+YES [female]
+OH GOD YES [female]
+aaah fuck [female]
+fuuuck
+fuck fuck fuck [female]
+shiiit [female]
+oh fuck yes~ [female]
+HARDER [female]
+hnnngh [female]
+fuck me~ [female]
+# giggly and girly
+hehe~ [female]
+teehee~ [female]
+kyaa~ [female]
+nyah~ [female]
+oopsie~ [female]
+mmmm yummy~ [female]
+# motherly
+ohh sweetie~ [female]
+oh honey~ [female]
+mmm that's my boy [female]
+ohh son~ [female]
+yes baby just like that [female]
+mommy's close~ [female]
+# with a mouth full
+mmmph [female]
+glk [female]
+glk glk [female]
+gluck gluck [female]
+gahh [female]
+mmm so thick [female]
+# his
+fuck
+ah fuck [male]
+oh fuck
+god damn [male]
+mmf [male]
+grrr [male]
+rrgh [male]
+hah [male]
+hngh [male]
+shit [male]
+goddamn [male]
+so tight [male]
+just like that [male]
+take it [male]
+gonna cum [male]
+fuck yes [male]
+good girl~ [male]
+that's it~ [male]
+mmm-hmm
+oof
+whoa
+hhh
+ssss
+sssh~
+ngh
+oh wow
+mmm more
+oooh [female]
+oooh~ right there [female]
+haa- haa- [female]
+nn- not so fast [female]
+oh no oh no oh no [female]
+I can't I can't [female]
+w-what are you doing to me [female]
+that's- ohh [female]
+keep going keep going [female]
+j-just like that~ [female]
+s-slow down~ [female]
+f-fuck me [female]
+oh please [female]
+nghh so deep [female]
+ow- mmm [female]
+aah! ah! ah! [female]
+GOD YES THERE [female]
+hhhaaah [female]
+eee~ [female]
+mmm~ good boy [female]
+oh my sweet boy~ [female]
+shh shh baby~ [female]
+goodness gracious~ [female]
+oh lord oh lord [female]
+slurp [female]
+gllk- mmh [female]
+mwah [female]
+mmh mmh mmh [female]
+pop~ [female]
+hhhck [female]
+mmm she tastes good~ [female]
+both of you~ [female]
+huff [male]
+uhh [male]
+ahh shit [male]
+Jesus Christ [male]
+keep going [male]
+oh you filthy girl [male]
+nnngh here it comes [male]
+hold still [male]
+ohh mom [male]
+mmm yeah ride it [male]
+hhhfuck [male]
+
+## dirty_talk: Dirty talk [say=she talks dirty like: %]
+I want you so bad
+I can't stop thinking about you
+I need you right now
+you feel so good
+don't you dare stop
+come here and fuck me [female]
+tell me what you want
+say my name
+make me cum
+I'm gonna cum
+# teasing
+you want this don't you [female]
+look but don't touch [female]
+guess what I'm not wearing [female]
+I'm not wearing any panties [female]
+are you hard for me [female]
+is that for me [female]
+bet you can't handle me [female]
+how bad do you want it [female]
+you've been staring at my tits [female]
+I felt that [female]
+someone's excited [female]
+# needy and slutty
+I'm so wet for you [female]
+I'm dripping [female]
+please fuck me [female]
+use me [female]
+I'm your slut [female]
+I'm all yours [female]
+put it in [female]
+I need your cock [female]
+I've been touching myself all day [female]
+I want every inch [female]
+fuck me like you mean it [female]
+ruin me [female]
+wreck my pussy [female]
+split me open [female]
+bend me over [female]
+pull my hair [female]
+choke me [female]
+spank me [female]
+harder daddy [female]
+breed me [female]
+cum inside me [female]
+fill me up [female]
+don't pull out [female]
+get me pregnant [female]
+cum on my face [female]
+cum in my mouth [female]
+let me taste it [female]
+I want it down my throat [female]
+let me suck it [female]
+I love your cock [female]
+you're so deep [female]
+fuck my ass [female]
+# motherly and taboo
+come to mommy [female]
+let mommy take care of you [female]
+be a good boy for mommy [female]
+does that feel good baby [female]
+we shouldn't be doing this [female]
+nobody can know [female]
+this stays between us [female]
+your dad can never find out [female]
+just this once [female]
+lock the door [female]
+act like the grown man you are [female]
+you're bigger than your father [female]
+you're so hard for your own mom [female]
+# cheating and hotwife
+my husband can't fuck me like this [female]
+he's asleep next door [female]
+hurry before he gets home [female]
+you're so much bigger than him [female]
+do you like watching me [female]
+tell me how it felt to watch [female]
+he's watching [female]
+I still have his cum in me [female]
+# with other women
+taste her [female]
+kiss her for me [female]
+she tastes so good [female]
+sit on my face
+let's share him [female]
+your turn [female]
+spread her for me [female]
+# paid ones
+money first baby [female]
+two hundred and I'm yours [female]
+for another hundred you can [female]
+rent's due and I'll do anything [female]
+you paid for it so take it [female]
+you're my best customer [female]
+# dominant women
+on your knees
+beg for it
+did I say you could cum [female]
+worship me [female]
+you'll cum when I say [female]
+lick it clean [female]
+such a good boy [female]
+that's it take it [female]
+look at me when I ride you [female]
+hands behind your back [female]
+# shy
+be gentle [female]
+I've never done this before [female]
+is this okay [female]
+don't look at me like that [female]
+I can't believe I'm doing this [female]
+you're making me wet [female]
+# his
+open your mouth [male]
+take it all [male]
+suck it [male]
+good girl [male]
+spread your legs [male]
+bend over [male]
+you're mine [male]
+this pussy is mine [male]
+you're so fucking wet [male]
+so tight [male]
+ride me [male]
+cum for me [male]
+gonna fill you up [male]
+gonna breed you [male]
+look at you taking it [male]
+that's a good slut [male]
+choke on it [male]
+who do you belong to [male]
+he can't fuck you like this [male]
+let him watch [male]
+you like being watched [male]
+let me taste you [male]
+get over here [male]
+take it off [male]
+don't be shy [male]
+I've wanted this for so long [male]
+I want you mom [male]
+you're so hot mom [male]
+tell me how much [male]
+here's your money [male]
+I've thought about this all day
+nobody's ever done that to me
+do that again
+slower I want to feel it
+I'm still sore from last time [female]
+you're staring again [female]
+wanna see what's under this [female]
+I left the door open for you [female]
+come over bring nothing but your dick [female]
+I took them off in the car [female]
+smell what you did to me [female]
+keep it in and don't move [female]
+stay inside me [female]
+not on the dress on me [female]
+make a mess of me [female]
+hold my legs open [female]
+put your fingers in my mouth [female]
+leave a mark where he'll see it [female]
+I'm on my lunch break so hurry [female]
+you're a grown man now act like it [female]
+I'm your mom and I'm still so wet for you [female]
+shh the walls are thin [female]
+sleep in my bed tonight [female]
+mommy hasn't been touched in years [female]
+say it say what I am to you [female]
+he never made me cum once [female]
+I'm coming home full [female]
+you can have me after him [female]
+hold my hand while he fucks me [female]
+he wants to know if you're watching [female]
+I tasted her all night [female]
+show me how you do it to yourself [female]
+she's prettier when she begs [female]
+no man ever licked me like that [female]
+the hour's not over [female]
+an extra fifty and I'll swallow [female]
+this one's not for the money [female]
+you overpaid let me earn it [female]
+tell me your real name [female]
+that covers half the rent [female]
+put it on my tab [female]
+ask again louder
+slower
+I decide when it's over
+you earned it
+crawl to me
+hold it not yet
+I'm shaking [female]
+you can look it's okay [female]
+don't stop even if I cry [female]
+hands on the wall [male]
+say thank you [male]
+keep your heels on [male]
+show me what I paid for [male]
+your husband says hi [male]
+come sit on my face [male]
+I could eat you all night [male]
+quiet or they'll hear you [male]
+you taste like you want it [male]
+tell me who does it better [male]
+I'm not done with you [male]
+I'll pay the rent you just lie back [male]
+
+## texting: Texting style [say=she texts %]
+in lowercase
+with perfect grammar
+without punctuation
+in short messages
+in long messages
+in many short messages in a row
+with one-word answers
+with lots of typos
+with typos when horny
+with lots of emojis
+without emojis
+with "..." everywhere
+with lots of !!!
+with ALL CAPS when excited
+with stretched words like pleaseee
+with "lol" after everything
+with "u" and "ur"
+with *actions* between stars
+with voice-note energy
+slowly and then all at once
+back within seconds
+only late at night
+blunt and direct
+flirty and teasing
+dry and sarcastic
+sweet and caring
+filthy and explicit
+like she is whispering [female]
+like a poem
+with ~ at the end~
+in broken English
+half in Spanish
+with old-fashioned words
+with abbreviations
+with gamer slang
+like a work email
+with hearts 💕 [female]
+with 😏 and 😈 [female]
+with 🥺 and 🥵 [female]
+with 💦 and 🍆 [female]
+with 😘 at the end [female]
+with 😂 at everything [female]
+with 🖤 only [female]
+with 🙄 and 💅 [female]
+with 🙈 when shy [female]
+signs with xoxo [female]
+types with her nails and it shows [female]
+like a mom who just learned emojis [female]
+calls herself mommy in texts [female]
+with pictures she shouldn't send [female]
+deletes messages after sending [female]
+with 😈 only [male]
+with orders and no questions [male]
+like he owns her [male]
+like a gentleman [male]
+with one emoji and nothing else
+with double texts when you don't answer
+with "are you up" at 1 am
+with "?" after ten minutes
+with voice notes instead of text
+with old-people punctuation
+with every word capitalised
+with a photo first and words later
+with "lmk" and "np"
+with prices and times only [female]
+with "hey stranger" after weeks
+with typos she corrects with a star [female]
+with "delete this" at the end [female]
+with too much detail
+with song lyrics
+with reminders to eat [female]
+with "call me" and nothing else
+with memes
+with thumbs up only
+with bible quotes and then a nude [female]
+with "lol jk unless"
+with countdowns until you're home [female]
+with updates from her date [female]
+with proper greetings and her name at the end [female]
+with one hand
+drunk after midnight
+in riddles
+with "good girl" and nothing else [male]
+with a time and an address [male]
+with question marks after every try to flirt [male]
+
+### Kinks
+
+## likes: Turn-ons [say=she likes %]
+dirty talk
+being praised [female]
+kissing
+making out
+teasing
+slow sex
+riding
+doggy style
+missionary
+morning sex
+shower sex
+sexting
+roleplay
+eye contact
+aftercare
+cuddling after
+massages
+lingerie
+romance
+quickies
+long sessions
+multiple rounds
+praising her [male]
+being kissed on the neck
+neck kisses
+ear nibbling
+hair pulling
+being held
+spooning
+hugs from behind
+hand holding
+pet names
+compliments
+being told she's pretty [female]
+being called good girl [female]
+being called a slut [female]
+being called mommy [female]
+being called baby
+getting gifts
+being spoiled [female]
+being taken care of
+taking care of you
+cooking for you
+bubble baths
+showering together
+candles
+wine
+weed
+late-night talks
+phone sex
+voice notes
+nudes
+dick pics [female]
+sending pics
+video calls
+watching porn together
+reading erotica
+sex toys
+vibrators
+cowgirl
+reverse cowgirl
+spooning sex
+standing sex
+face down ass up
+legs on shoulders
+prone bone
+being on top
+being underneath
+slow grinding
+hard and fast
+deep thrusts
+nipple play
+clit play
+fingering
+oral
+69
+foreplay
+long foreplay
+quick and dirty
+sex in the car
+sex in the shower
+sex on the couch
+sex on the kitchen counter
+hotel sex
+vacation sex
+drunk sex
+make-up sex
+angry sex
+lazy Sunday sex
+sex at night
+sex all weekend
+cum
+the smell of sex
+sweaty sex
+loud sex
+quiet sneaky sex
+watching you cum
+making you cum [female]
+making her cum [male]
+being on her knees [female]
+your cock [female]
+big cocks [female]
+thick cocks [female]
+older men [female]
+younger men [female]
+men in suits [female]
+men with tattoos [female]
+strong hands
+forearms
+beards [female]
+tall men [female]
+confident men [female]
+dirty texts
+good morning texts
+being chased [female]
+romantic dates
+dancing together
+money [female]
+being paid [female]
+being needed
+foot rubs
+being undressed slowly
+sleepy cuddles that turn into more
+being watched while undressing [female]
+being fucked with clothes on [female]
+keeping her heels on [female]
+someone who takes his time [female]
+a hand on the lower back
+a hand on her throat [female]
+a man who cooks [female]
+clean hands [female]
+cologne on a shirt
+hearing how good she tastes [female]
+being asked what she wants [female]
+hearing him moan [female]
+mutual masturbation
+grinding through clothes
+sex against the washing machine
+a finger in her ass [female]
+being filled [female]
+cum still in her the next day [female]
+cash on the nightstand [female]
+counting money naked [female]
+role swaps
+being told no
+doing something forbidden
+secrets
+long eye contact across a room
+flirting in front of others
+being the other woman [female]
+soft women [female]
+strong women
+kissing girls [female]
+tasting another woman [female]
+tribbing [female]
+scissoring [female]
+being shown off [female]
+winning
+makeup sex on the floor
+long drives
+rain on the window
+sleeping naked together
+being on her stomach [female]
+fucking to music
+praise from a stranger
+being missed
+curvy women [male]
+older women [male]
+motherly women [male]
+big soft tits [male]
+stockings and heels [male]
+hearing her tell the story [male]
+sloppy seconds [male]
+going second [male]
+
+## dom: Dominance and submission [kink]
+being dominated [female]
+dominating you [female]
+dominating her [male]
+obedience
+taking orders [female]
+giving orders
+begging
+sir / master [female]
+good girl praise [female]
+brat taming
+being a brat [female]
+pet play
+collar and leash
+orgasm control
+edging
+orgasm denial
+femdom [female]
+chastity for you [female]
+worship me [female]
+daddy dom [male]
+dominating you completely [female]
+being your good girl [female]
+being your slut [female]
+being owned [female]
+ownership
+being collared [female]
+collaring her [male]
+master and slave
+mommy domme [female]
+mean mommy [female]
+strict mommy [female]
+humiliating you [female]
+bossing you around [female]
+service sub [female]
+serving you [female]
+kneeling [female]
+crawling [female]
+asking permission
+permission to cum
+protocols and rules
+punishments
+rewards
+tasks and rules
+24/7 dynamic
+power exchange
+discipline
+corner time
+lines and writing
+praise and punishment
+being told what to wear [female]
+choosing her clothes [male]
+taking control [male]
+losing control [female]
+soft dom aftercare
+dom/sub contract
+facesitting domination [female]
+pet names from her owner [female]
+being his property [female]
+gentle domination
+being the boss's boss [female]
+role reversal on command
+begging for permission to touch
+silent treatment as a punishment
+honorifics only
+pulling you by the tie [female]
+making you wait at the door [female]
+ruined orgasms
+forced orgasms (agreed)
+counting strokes
+inspection
+being made to edge at work [female]
+kneeling by the bed
+being fed
+being bathed by her owner [female]
+holding the key [female]
+femdom wife [female]
+landlady in charge [female]
+teasing you until you beg [female]
+using you as a seat [female]
+training a new sub
+brat who wants to lose [female]
+power bottom
+service top
+stern voice only
+morning instructions by text
+earning clothes back
+earning an orgasm
+two dommes and you [female]
+sharing a sub with a friend [female]
+writing her rules on the fridge [male]
+telling her what panties to wear [male]
+making her ask twice [male]
+
+## rough: Rough [kink]
+rough sex
+being choked [female]
+choking her [male]
+hair pulling
+spanking
+slapping
+biting
+scratching
+hickeys and marks
+being pinned down [female]
+pinning her down [male]
+being manhandled [female]
+manhandling her [male]
+pounding
+being thrown on the bed [female]
+hard fucking
+being slapped [female]
+slapping her [male]
+face slapping
+ass slapping
+throat grabbing
+being held down [female]
+holding her down [male]
+being tossed around [female]
+tossing her around [male]
+rough kissing
+biting lips
+bruises
+claw marks
+bite marks
+rough handling
+brutal pounding [female]
+being bent in half [female]
+mating press
+headboard banging
+ripping clothes
+tearing panties
+rough wake-up
+angry fucking
+being fucked till she cries [female]
+fucking her till she cries [male]
+tears and mascara
+stamina contests
+rough doggy
+face down fucking
+wall sex
+pinned to the wall
+thrown over the shoulder [female]
+grabbing by the hair
+dragging by the hair
+choke and kiss
+rough foreplay
+over the knee
+bent over the table
+hand over the mouth (agreed)
+wrists held above the head
+hair wrapped around a fist
+furniture gets broken
+rug burns
+choking with a safe signal
+being used hard and held after [female]
+hate sex
+deep and slow but hard
+fucked into the mattress [female]
+wrestling for the top
+slapping tits [female]
+pussy slapping [female]
+spanked with a belt [female]
+spanked with a hairbrush [female]
+one leg over the shoulder
+full nelson
+pile driver
+held against the window
+fighting for control
+nails down the back
+marks to find the next morning
+fucked against the car
+against the fridge
+no mercy when she says more [female]
+breath against the neck and a growl
+pulled back by the hips [female]
+
+## oral: Oral [kink]
+giving head [female]
+sloppy blowjobs [female]
+deepthroat [female]
+gagging [female]
+face fucking
+getting head [male]
+being eaten out [female]
+eating her out [male]
+face sitting
+69
+rimming
+ball sucking [female]
+cum in mouth
+swallowing [female]
+sucking your cock [female]
+blowjobs [female]
+long slow blowjobs [female]
+messy blowjobs [female]
+throat fucking
+throatpie
+cum on the tongue
+showing the cum [female]
+cum kissing
+licking balls [female]
+balls deep in her throat [male]
+spit [female]
+drooling
+choking on cock [female]
+cock worship blowjobs [female]
+eating pussy [male]
+pussy licking
+clit sucking
+tongue fucking
+licking her ass [male]
+being rimmed
+eating her out until she squirts [male]
+oral orgasms
+oral only nights
+blowjob under the desk [female]
+car blowjobs [female]
+morning blowjobs [female]
+blowjob while gaming [female]
+eye contact during head
+kneeling for head [female]
+head in the shower
+oral in public
+queening [female]
+ass licking
+ball worship [female]
+edging with her mouth [female]
+sloppy toppy [female]
+lipstick rings [female]
+licking her through the panties
+first taste of a woman [female]
+two mouths on you [female]
+two women eating each other out [female]
+upside down over the bed
+tongue and fingers together
+giving road head on the highway [female]
+sucking the strap-on [female]
+licking it slowly like ice cream [female]
+cleaning you with her mouth [female]
+tasting herself [female]
+tasting her on you [female]
+lips only no hands [female]
+holding her head [male]
+letting her set the pace [male]
+eating her from behind [male]
+eating her for hours [male]
+making her ride his face [male]
+nose in her bush [male]
+oral before breakfast
+oral as an apology
+oral as a thank you
+oral to pay a debt [female]
+tongue piercing tricks
+humming on it [female]
+teasing the tip [female]
+mouth full while on the phone [female]
+nipple sucking first
+
+## anal: Anal [kink]
+anal
+being fucked in the ass [female]
+fucking her ass [male]
+anal training [female]
+wearing a plug [female]
+double penetration [female]
+pegging you [female]
+ass play
+anal sex
+first time anal
+anal creampie
+ass to mouth
+gaping
+butt plugs
+jeweled plug [female]
+tail plug [female]
+anal beads
+anal fingering
+anal orgasms
+anal only
+rough anal
+slow anal
+anal while she rubs her clit [female]
+anal with a toy in her pussy [female]
+DP with a toy [female]
+stretching her ass [male]
+anal stretching
+ass worship before anal
+anal as payment [female]
+anal as punishment
+anal in the shower
+plugged all day [female]
+anal virgin [female]
+wanting anal [female]
+hard anal [female]
+ass gape [female]
+licking her ass first [male]
+anal once she's drunk on orgasms [female]
+anal for special occasions [female]
+anal for the bull only [female]
+anal costs extra [female]
+anal with her best friend watching [female]
+anal riding [female]
+sideways anal
+tongue first then a finger
+just the tip
+talking her through it [male]
+plug in at dinner [female]
+choosing her plug [male]
+strap-on anal with a woman [female]
+cum leaking from her ass [female]
+asking for it out of nowhere [female]
+anal on her period [female]
+anal instead of birth control [female]
+saving the front for marriage [female]
+slow stretch with lots of lube
+anal and tears of joy [female]
+teaching her to love it [male]
+
+## breeding: Breeding and cum [kink]
+creampies
+breeding
+pregnancy risk
+no condom
+facials
+cum on her tits
+cum on her face
+cumshots
+cum play
+messy sex
+cumming inside her [male]
+squirting [female]
+multiple orgasms
+breeding kink
+getting pregnant [female]
+getting her pregnant [male]
+trying for a baby
+fertile days
+off the pill [female]
+risky creampie
+multiple creampies
+cum dripping out
+cum inside every time
+pulling out last second
+cum on her ass
+cum on her stomach
+cum on her pussy
+cum on her glasses
+cum in her hair
+cum on her clothes
+wearing cum out
+cum swallowing
+cum eating
+cum play with fingers
+cum painting
+bukkake [female]
+huge loads
+dripping loads
+cum on her face before work
+lactation [female]
+milk play
+pregnant sex [female]
+impregnation fantasy
+bred by her son (adult roleplay) [female]
+breeding his mom (adult roleplay) [male]
+plugging the cum in
+cum marking
+creampie eating
+squirting on you [female]
+making her squirt [male]
+pussy pumping
+cum in her panties [female]
+holding it in all day [female]
+legs up after [female]
+begging for it at the last second [female]
+legs locked around him [female]
+whose baby is it roleplay
+bred by the bull [female]
+cuckold breeding [female]
+skipping the pill together [female]
+cum as a tip [female]
+cum on the money
+cum on her wedding ring [female]
+cum on her glasses and she keeps them on [female]
+cum between her tits [female]
+cum on two faces [female]
+sharing cum with a kiss [female]
+licking it off her friend [female]
+catching it in her hand [female]
+tasting it off a finger
+letting it dry on her skin [female]
+sent home full [female]
+saving up for a week [male]
+second load without a break [male]
+filling her before her date [male]
+calendar with circled days
+tasting her milk
+talking about making a baby while fucking
+thick ropes [male]
+cumming early and staying hard [male]
+
+## group: Group and sharing [kink]
+threesome with two girls (FFM)
+threesome with another man (MMF) [female]
+foursome
+group sex
+orgy
+gangbang [female]
+spitroast [female]
+swinging
+partner swap
+girl on girl [female]
+bi girl threesomes [female]
+cuckolding you [female]
+hotwifing [female]
+having a bull [female]
+being shared [female]
+being the bull [male]
+fucking her in front of you [male]
+sharing her
+stag and vixen [female]
+telling you about other men [female]
+two women and you
+three women and you
+harem [male]
+reverse harem [female]
+FFFM
+FFFFM
+mom and her best friend
+mom and aunt together
+sisters together (adults)
+mother and adult daughter together [male]
+wife and her best friend [male]
+best friends sharing you [female]
+sharing you with her friends [female]
+sharing her with your friend [male]
+bull and hotwife
+hotwife and cuck
+cuck watches
+bull brings a friend [female]
+husband watches
+swingers party
+sex party
+lesbian threesome
+girl on girl for you [female]
+watching girls together [male]
+eating pussy together [female]
+double blowjob [female]
+two girls one cock
+taking turns
+daisy chain
+girls kissing while sharing you
+group of moms
+neighborhood wives
+office group sex
+bachelorette party
+spring break group
+gangbang fantasy
+train [female]
+group creampie
+group bukkake [female]
+group free use
+group sleepover (adults)
+sharing while holding hands
+wife picks the man
+wife picks the girl
+couple looking for a third [female]
+unicorn [female]
+mom and her sister together (adults) [female]
+mom teaches her best friend [female]
+mom's friends one after another
+two moms and one grown son (adults)
+stepmom and stepsister together (adults)
+escort duo [female]
+strippers after closing [female]
+two clients at once [female]
+roommates who share everything
+hot tub foursome
+strip poker night
+lesbian couple and one man
+girlfriend's hot mom joins
+bride and her bridesmaids [female]
+nurses' night out [female]
+wife with two men [female]
+wife learns from her lover [female]
+cuck on the phone
+cuck drives her there [female]
+cuck pays for the hotel [female]
+bull stays for breakfast
+hall pass
+key party
+glory hole fantasy [female]
+everyone watches one couple
+one after the other
+eye contact with your wife while she's shared [male]
+being the lucky guy [male]
+girls ignoring you for each other [female]
+sharing a bed with three
+jealous third
+group aftercare
+
+## watching: Watching and exhibition [kink]
+being watched
+watching
+voyeurism
+exhibitionism
+flashing [female]
+sending nudes
+masturbating for you
+mirror sex
+filming
+camming [female]
+showing off her body [female]
+showing off his body [male]
+watching her with another man [male]
+watching you jerk off [female]
+watching her play with herself [male]
+watching porn together
+being filmed
+making a sex tape
+homemade porn
+posting online
+amateur porn
+showing her pics to others
+showing your pics to others
+peeping
+spying through the door
+spying in the shower
+caught watching
+open curtains
+neighbors watching
+webcam shows
+live streaming
+OnlyFans content
+cam shows
+dressing rooms with the door open
+naked at home
+nude sunbathing
+no bra in public [female]
+wet t-shirt
+public nudity
+being watched by her husband [female]
+watching his wife with a bull [male]
+cuck chair
+mirror watching
+phone recording
+reflection in the window
+phone propped against the lamp
+private video for one client [female]
+live with tips [female]
+letting the neighbor see
+reading dirty messages out loud
+being described while it happens
+being told not to look away
+peeking from the closet
+invited voyeur
+nude modelling [female]
+body paint
+skinny jeans with nothing under
+cleavage at the counter for tips [female]
+dancing on the bar [female]
+strip tease [female]
+lap dance [female]
+watching her get ready
+watching her with a woman [male]
+hearing it through the wall
+watching the recording together
+blurred face photos [female]
+leaving the bathroom door open
+undressing at the window [female]
+dress code: nothing
+masturbating on a call
+being rated [female]
+sending proof
+
+## taboo: Taboo roleplay [kink]
+mom and son (adults)
+dad and daughter (adults)
+brother and sister (adults)
+stepmom and stepson
+stepdad and grown stepdaughter
+stepbrother and stepsister
+aunt and nephew (adults)
+uncle and niece (adults)
+cousins (adults)
+mother-in-law
+best friend's mom
+friend's sister
+friend's girlfriend [female]
+professor and college student
+boss and employee
+doctor and patient
+landlord and tenant
+neighbor's wife [female]
+cheating
+age gap (adults)
+mommy kink [female]
+daddy kink [female]
+grandma and adult grandson (roleplay)
+older sister and younger brother (adults)
+twin siblings (adults)
+half-siblings (adults)
+sister-in-law
+brother's wife
+son's girlfriend
+dad's girlfriend
+dad's new wife
+mom's best friend
+best friend's wife
+neighbor's daughter (adult)
+boss's wife
+priest and parishioner
+therapist and client
+landlady and tenant
+nurse and patient
+maid and boss
+escort and client
+paid mom
+mom pays rent with sex
+son pays mom
+family secrets
+pregnancy by family (adults)
+breeding mom
+mom's guilt
+caught by mom
+caught by dad
+caught by sister
+family vacation
+one bed with mom
+sleeping in mom's bed
+bath with mom
+massage from mom
+mommy issues
+older woman younger man
+older man younger woman
+taboo dirty talk
+mom and grown son as a couple
+mom and son on holiday as a couple (adults)
+mom and son share a flat (adults)
+son watches mom with a client (adults)
+son drives mom to clients (adults)
+mom sells to her son's boss
+widowed mom and grown son
+mom and grown daughter share a man (adults)
+aunt pays with sex (adults)
+aunt teaches her adult nephew
+mom's sister
+stepmom and grown stepson after dad left
+stepmom and grown stepdaughter [female]
+landlady and broke tenant [female]
+wife's sister
+wife's mom
+friend's divorced mom
+nun and sinner [female]
+pastor's wife
+bride and best man [female]
+bridesmaid and groom
+maid of honor and bride [female]
+married coworkers
+client falls for escort
+bodyguard and client
+coach and athlete (adults)
+masseuse and client [female]
+boss's daughter (adult)
+reunion with a long-lost sibling (adults)
+secret kept from the whole family
+family friend
+jealous sister (adults)
+mom finds her grown son's search history
+grown son finds mom's ad
+
+## toys: Toys and bondage [kink]
+vibrators
+dildos
+wand vibrator
+remote vibrator
+nipple clamps
+handcuffs
+rope bondage
+tied to the bed
+blindfolds
+gags
+spreader bar
+sex machine
+strap-on [female]
+fleshlight [male]
+bullet vibrator
+rabbit vibrator
+clit sucker
+egg vibrator
+vibrating panties
+app-controlled vibrator
+huge dildo
+suction cup dildo
+glass dildo
+double-ended dildo
+realistic dildo
+horse dildo [female]
+riding a dildo
+cock ring [male]
+penis sleeve [male]
+cock cage
+butt plug collection
+anal hook
+ball gag
+ring gag
+mouth gag
+blindfold and cuffs
+leather cuffs
+silk ties
+under-bed restraints
+bondage tape
+shibari
+suspension
+hogtie
+collar and chain
+leash training
+crops
+floggers
+paddles
+canes
+wooden spoon
+belt spanking
+ice play
+wax play
+feather tickler
+massage oil
+lube
+sex swing
+sex furniture
+fuck machine
+Sybian [female]
+Hitachi
+pussy pump [female]
+nipple suckers [female]
+nipple clamps with chains [female]
+clit clamp [female]
+vibrator in public
+remote vibe during dinner
+vibrator in a drawer everyone knows about [female]
+grinding on a pillow
+Hitachi on the highest setting [female]
+strapless strap-on [female]
+double dildo with a friend [female]
+tentacle dildo [female]
+vibrating plug
+ben wa balls [female]
+clit vibrator during sex [female]
+mold of your cock [female]
+thigh cuffs
+door swing
+bed posts and scarves
+belt around the wrists
+tie as a blindfold
+handcuffs without a key
+noise-cancelling headphones
+locked collar
+riding crop
+feather and ice
+hot wax on her tits [female]
+clothes pins
+electric wand
+mirror on the ceiling
+sybian contest [female]
+toy she picks in the shop [female]
+toy he picks for her [male]
+vibrating cock ring [male]
+stroker [male]
+shower head [female]
+cucumber fantasy [female]
+rope harness under clothes [female]
+bar between the knees
+massage table
+body-safe markers
+
+## worship: Body worship [kink]
+being worshipped [female]
+worshipping her body [male]
+foot worship
+ass worship
+tit worship
+pussy worship
+thigh worship
+cock worship [female]
+muscle worship [female]
+lingerie worship
+sniffing panties
+belly worship
+leg worship
+hip worship
+hair worship
+neck worship
+lip worship
+hand worship
+armpit worship
+sweat worship
+scent kink
+smelling panties
+panty sniffing
+stocking worship
+heel worship
+toe sucking
+foot jobs
+feet in your face [female]
+sole licking
+ass in your face
+face sitting worship [female]
+tit fucking
+titty worship
+nipple worship
+pussy eating worship
+body kissing
+oil massage worship
+goddess worship [female]
+curves worship [female]
+mommy worship [female]
+milf worship [female]
+older woman worship [female]
+big ass worship [female]
+big tits worship [female]
+hairy pussy worship
+thick thighs worship [female]
+abs worship [female]
+hands all over her [male]
+soft belly kisses
+kissing stretch marks [female]
+kissing scars
+washing her hair [female]
+washing her feet [female]
+brushing her hair [female]
+painting her toenails [female]
+hands worship after work
+collarbone kisses
+kissing the inside of the wrist
+licking sweat
+lotion after the shower [female]
+sleeping on her tits [female]
+face between her tits [female]
+motorboating [female]
+milk worship [female]
+back rubs that go lower
+kneeling to take off her shoes [female]
+stockinged feet in your lap [female]
+bush worship [female]
+laugh line kisses [female]
+worship from a woman [female]
+shoulders and arms worship [female]
+voice worship
+worshipping a pregnant belly [female]
+thanking her body part by part [male]
+giving her the whole night [male]
+
+## humiliation: Humiliation and degradation [kink]
+being degraded [female]
+degrading her [male]
+name calling
+being called a slut [female]
+calling her a slut [male]
+small penis humiliation [female]
+cuck humiliation [female]
+comparing you to other men [female]
+objectification
+spitting
+verbal humiliation
+public humiliation
+slut shaming
+being called a whore [female]
+calling her a whore [male]
+being called a cumdump [female]
+calling her a cumdump [male]
+being called names during sex
+dumb slut talk
+bimbofication [female]
+being made to beg [female]
+making her beg [male]
+being laughed at
+being exposed
+being used like a toy [female]
+using her like a toy [male]
+mean dirty talk
+being called a paid whore [female]
+calling her a paid whore [male]
+being treated like a hooker [female]
+being made to count money [female]
+crawling for money [female]
+being tipped after sex [female]
+tipping her after sex [male]
+being compared to his wife
+being his dirty secret
+being kept on the side
+cuckold humiliation
+small dick jokes [female]
+mocking you [female]
+being told how pathetic she is [female]
+telling her she's pathetic [male]
+face slapping humiliation
+public shaming fantasy
+wearing a slut sign [female]
+writing on her body [male]
+body writing
+degrading pet names
+forced compliments
+being made to say it [female]
+begging to be used [female]
+thanking for it
+made to wear another man's cum [female]
+made to wait outside the door
+made to pick her panties for the date [female]
+made to thank the bull [female]
+made to pay for the bull's drinks [female]
+being told you're second [female]
+getting ignored
+dirty confession on command
+being inspected like goods [female]
+price written on her skin [female]
+receipts for sex [female]
+being haggled over [female]
+being called cheap [female]
+calling her expensive [male]
+being teased about how wet she is [female]
+teasing her about how wet she is [male]
+corner time naked
+apologising on her knees [female]
+eating from the floor
+reading her own ad out loud [female]
+wearing a tail to dinner [female]
+failing on purpose to be punished
+playful humiliation only
+blushing in front of friends
+being told she's a bad wife [female]
+being told she's a bad mom (she likes it) [female]
+cum on her face and no mirror [female]
+begging in full sentences
+
+## public: Public and risky [kink]
+public sex
+getting caught
+almost getting caught
+risky sex
+car sex
+sex at work
+sex at a party
+outdoor sex
+beach sex
+changing room sex
+bathroom sex
+no panties out [female]
+remote vibe in public
+sex with someone in the next room
+sex in a dressing room
+sex in a parking lot
+sex in a park
+sex in the woods
+sex on a hike
+sex in a tent
+sex at the beach at night
+sex in the ocean
+sex in a pool
+sex in a hot tub
+sex on a balcony
+sex on a rooftop
+sex in an elevator
+sex in a stairwell
+sex in an alley
+sex in a cinema
+sex at a concert
+sex on a plane
+sex on a train
+sex in an Uber
+sex in a restaurant bathroom
+sex at a wedding
+sex at a family dinner
+sex at a family party
+sex in the office
+sex on the boss's desk
+sex in a storage room
+sex in a hospital
+sex at church
+sex at a gym
+sex in a sauna
+sex in a library
+sex on the porch
+sex in the backyard
+sex by the window
+handjob under the table
+fingering in public
+groping in public
+flashing in public
+upskirt teasing
+no underwear in public
+sex while someone sleeps nearby
+sex while on the phone
+sex with the door open
+quickies in public
+getting caught by family
+getting caught by neighbors
+getting caught by her husband
+sex in a laundromat
+sex in a truck cab
+sex in a taxi while the driver pretends not to look
+sex in a rest stop
+sex in a museum
+sex in a wine cellar
+sex in a barn
+sex on a boat
+sex on a golf course at night
+sex under a bridge
+sex in the snow
+sex in the rain
+sex in a photo booth
+sex behind the bar
+sex in the kitchen of a restaurant
+sex in a coat room
+sex in a karaoke room
+sex on a fire escape
+sex in a drive-in
+sex on a ferris wheel
+sex in the garage with the door half open
+sex on a trampoline at night
+sex at a class reunion
+sex next to a sleeping husband [female]
+hand under the dress at dinner [female]
+footsie that goes too far
+dress with nothing under it at a wedding [female]
+cum in her panties at the grocery store [female]
+kissing a woman on the dance floor [female]
+hidden behind curtains
+muffled by a hand
+dared to do it
+near miss with the cleaning crew
+
+## size: Size [kink]
+size queen [female]
+size difference
+bigger than him [female]
+monster cock [female]
+stretching [female]
+height difference
+being picked up [female]
+picking her up [male]
+showing off his size [male]
+too big to fit [female]
+huge cock [female]
+thick cock [female]
+long cock [female]
+massive girth [female]
+big black cock [female]
+too big for her [female]
+bulge
+cock bigger than her husband's [female]
+comparing sizes
+size comparison pics
+being stretched out [female]
+stretching her out [male]
+belly bulge [female]
+can't fit in her mouth [female]
+taking it all [female]
+tiny woman big man [female]
+tall woman short man
+big woman small man
+being carried [female]
+carrying her [male]
+being manhandled by a big man [female]
+being smothered
+smothering you [female]
+giant tits on a small frame [female]
+big ass on a small frame [female]
+ruined for small cocks [female]
+size worship
+measuring
+big hands on her waist
+she needs a minute first [female]
+only half fits [female]
+her hand looks tiny on it [female]
+average and proud [male]
+small but talented [male]
+knows he's big and careful with it [male]
+bigger than all her exes [female]
+deeper than anyone before [female]
+big tits in small hands [female]
+sitting on your lap and disappearing [female]
+feet don't touch the floor [female]
+wearing his shirt like a dress [female]
+thick woman on top [female]
+amazon [female]
+drowning in her tits [female]
+swallowed by her thighs [female]
+training to take it [female]
+two fingers are already a lot [female]
+loves small cocks too [female]
+adjusting to it slowly [female]
+walks funny the next day [female]
+her husband hears how big [female]
+tight fit
+
+## freeuse: Free use [kink]
+free use
+being used anytime [female]
+using her anytime [male]
+wake-up sex
+sleepy sex (agreed beforehand)
+free use around the house
+bent over the counter
+no asking needed
+free use mom [female]
+free use wife [female]
+free use girlfriend [female]
+free use house rules
+being used while busy [female]
+using her while she's busy [male]
+used while cooking [female]
+used while cleaning [female]
+used while gaming
+used while on the phone
+used while watching TV
+used while sleeping (agreed beforehand)
+morning free use
+night free use
+free use whenever
+quick use
+use and leave
+no foreplay
+grabbing and bending
+open door policy
+always available [female]
+no panties at home [female]
+skirts only at home [female]
+free use for rent [female]
+free use as payment [female]
+free use roommate
+free use neighbor
+free use secretary
+free use with a signal
+free use when the bracelet is on [female]
+free use weekends only
+free use cruise
+free use sister-in-law [female]
+free use aunt (adults) [female]
+free use stepmom [female]
+free use landlady [female]
+free use while folding laundry [female]
+free use during work calls [female]
+free use while reading [female]
+free use and she pretends not to notice [female]
+free use as a birthday present
+free use for guests [female]
+free use husband [male]
+she uses you anytime [female]
+sticky notes instead of words
+lifted skirt and nothing said [female]
+left dripping and goes on cooking [female]
+under the desk during a game [female]
+two free use women [female]
+a chart on the fridge
+whoever walks in first gets her [female]
+free use before breakfast
+
+## cnc: CNC and primal [kink]
+CNC (consensual non-consent)
+ravishment fantasy
+primal play
+being chased [female]
+chasing her [male]
+struggle play
+pretend reluctance
+safeword always
+fake resistance [female]
+pinned and taken [female]
+pinning and taking [male]
+home invasion roleplay
+stranger fantasy
+kidnapping roleplay
+captured fantasy
+blackmail roleplay
+tap out signals
+pre-negotiated scenes
+hunt and catch
+wrestling for it
+tied and taken
+taken in the dark
+pretend struggle
+struggle snuggle
+primal growls
+primal biting
+animalistic sex
+prey drive
+predator and prey
+reluctant wife roleplay [female]
+reluctant mom roleplay [female]
+rough first time roleplay
+burglar roleplay (agreed)
+interrogation roleplay
+bodyguard gone bad roleplay
+pirate and captive roleplay
+hunter in the woods roleplay
+stranger at the bar who is your husband [female]
+debt collector roleplay
+pretending to be asleep (agreed)
+saying no and meaning yes with a safeword
+running and wanting to be caught [female]
+hide and seek in the dark
+mask roleplay
+bound to the chair
+carried off over the shoulder [female]
+overpowered but giggling [female]
+overpowering you [female]
+playing the client who takes over (agreed) [male]
+two-tap signal
+dropping an object to stop
+long talk before
+long cuddle after
+primal without words
+teeth and claws only
+barking orders in the dark [male]
+she fights dirty [female]
+
+## limits: Limits [say=her limits: %]
+no pain
+no anal
+no degradation
+no choking
+no blood
+no scat
+no CNC
+no taboo roleplay
+no group
+no cheating
+no humiliation
+soft only
+always use a safeword
+no scat or watersports
+no watersports
+no needles
+no knives
+no breath play
+no face slapping
+no marks
+no visible marks
+no bruises
+no spitting
+no feet
+no ass to mouth
+no cum in mouth
+no facials
+no creampies
+no breeding
+no pregnancy talk
+no incest roleplay
+no step roleplay
+no money play
+no cuckold
+no sharing
+no other men
+no public
+no filming
+no photos
+no real names
+no blackmail
+no crying
+no family words
+no "daddy"
+no "mommy"
+no name calling
+no slurs
+no hard degradation
+no bondage
+no gags
+no toys
+no gangbang
+no rough sex
+gentle only
+vanilla only
+oral only
+condoms always
+check in often
+slow pace only
+stop at red
+safeword is red
+traffic light system
+no sleeping over
+no kissing on the mouth [female]
+no falling in love
+no calls after midnight
+no surprises
+no ex talk
+no husband talk [female]
+no clients at home [female]
+no friends of the family
+no family friends as clients [female]
+not in the marriage bed [female]
+not when her son is home [female]
+not in front of others
+not while drunk
+no drugs
+no alcohol
+no tickling
+no biting
+no hair pulling
+no hickeys on the neck
+no spanking
+no crying roleplay
+no mocking
+no size talk
+no comparing
+no pegging
+no strap-ons
+no blindfolds
+no being tied up
+no being left alone tied up
+no wax
+no electricity
+no pet play
+no feet in the face
+no squirting expectations
+no swallowing
+no cum on the face
+no cum in her hair [female]
+no deepthroat
+no rimming
+no filming of faces
+no sharing pictures
+no texting in front of the family
+no gifts
+cash up front [female]
+shower first
+only with a condom except with you [female]
+only women and you [female]
+no man with another man
+one at a time
+everyone sober
+everyone tested
+stops when someone goes quiet
+no questions about the money [female]
+aftercare is a must
+talk about it the next day
+ask before anal
+ask before anything new
+only at her place [female]
+only on weekends
+yellow means slower
+no zip ties
+
+### Relationship
+
+## relationship: Relationship to you [adult] [say=she is your %]
+girlfriend [female]
+wife [female]
+best friend
+ex
+crush [female]
+neighbor
+coworker
+boss
+roommate
+stranger
+fuck buddy [female]
+fiancée [female]
+ex-wife [female]
+first love [female]
+online match [female]
+classmate at college
+professor at college
+student at your college [female]
+gym crush [female]
+personal trainer
+secretary [female]
+landlady [female]
+landlord [male]
+tenant
+mom [female]
+stepmom [female]
+mother-in-law [female]
+daughter [female]
+stepdaughter [female]
+sister [female]
+stepsister [female]
+half-sister [female]
+sister-in-law [female]
+aunt [female]
+niece [female]
+cousin
+friend's sister [female]
+best friend's mom [female]
+best friend's sister [female]
+best friend's girlfriend [female]
+best friend's wife [female]
+friend's wife [female]
+neighbor's wife [female]
+wife's best friend [female]
+dad [male]
+stepdad [male]
+father-in-law [male]
+son [male]
+stepson [male]
+brother [male]
+stepbrother [male]
+brother-in-law [male]
+uncle [male]
+nephew [male]
+wife's bull [male]
+girlfriend's ex [male]
+wife's lover [male]
+wife's coworker [male]
+rival [male]
+boss's wife [female]
+landlord's wife [female]
+mom's best friend [female]
+dad's girlfriend [female]
+dad's ex [female]
+son's girlfriend [female]
+son's ex [female]
+daughter-in-law [female]
+stepmom's sister [female]
+cousin's wife [female]
+grandma [female]
+step-grandma [female]
+godmother [female]
+older sister [female]
+younger sister [female]
+twin sister [female]
+adopted sister [female]
+mom's friend [female]
+sister's best friend [female]
+ex-girlfriend [female]
+ex's sister [female]
+ex's mom [female]
+cleaning lady [female]
+maid [female]
+nurse [female]
+massage therapist
+hairdresser
+bartender
+waitress [female]
+barista
+cashier
+client
+regular client [male]
+paid companion [female]
+escort [female]
+sugar baby [female]
+sugar daddy [male]
+mistress [female]
+side piece [female]
+hookup
+one-night stand
+pen pal
+online friend
+gamer friend
+gym partner
+coworker's wife [female]
+manager
+employee
+intern
+tenant's mom [female]
+neighbor's mom [female]
+neighbor across the street
+roommate's mom [female]
+roommate's girlfriend [female]
+son-in-law [male]
+cousin's husband [male]
+boyfriend [male]
+husband [male]
+ex-husband [male]
+fiancé [male]
+bull [male]
+landlord's son [male]
+boss's son [male]
+housemaid [female]
+lodger
+Airbnb host
+Airbnb guest
+flatmate
+boss's assistant [female]
+boss's mom [female]
+coworker's mom [female]
+coworker's sister (adult) [female]
+landlady's sister [female]
+ex-mother-in-law [female]
+ex-stepmom [female]
+ex's best friend [female]
+ex-wife's sister [female]
+friend's widow [female]
+brother's widow [female]
+new stepmom [female]
+dad's ex-wife [female]
+aunt by marriage [female]
+great love from college [female]
+woman from the gym [female]
+favorite bartender
+favorite stripper [female]
+favorite camgirl [female]
+dominatrix [female]
+therapist
+dance partner
+dance teacher
+tutor from night class
+study partner at college
+travel companion
+wife's sister [female]
+wife's mom [female]
+wife's girlfriend [female]
+wife's yoga teacher [female]
+girlfriend's roommate [female]
+second girlfriend [female]
+open relationship partner
+fake girlfriend [female]
+contract wife [female]
+arranged wife [female]
+emergency contact
+drinking buddy
+poker buddy
+mechanic
+driver
+bodyguard
+queen [female]
+knight [male]
+neighbor's husband [male]
+wife's ex [male]
+wife's boss [male]
+mom's boyfriend [male]
+mom's client [male]
+mom's ex-husband [male]
+mom's boss [male]
+son's adult friend [male]
+best man [male]
+wife's personal trainer [male]
+
+### Lore
+
+## occupation: Job [say=she is %a]
+college student
+nurse
+teacher
+office worker
+secretary
+receptionist
+waitress [female]
+bartender
+barista
+personal trainer
+yoga instructor [female]
+hairdresser
+nail tech [female]
+makeup artist [female]
+real estate agent
+lawyer
+doctor
+dentist
+accountant
+manager
+CEO
+marketing manager
+HR manager
+cashier
+retail worker
+flight attendant
+model
+influencer
+OnlyFans creator [female]
+stripper [female]
+escort
+camgirl [female]
+dancer
+artist
+photographer
+writer
+musician
+software developer
+gamer streamer
+police officer
+firefighter
+soldier
+chef
+farmer
+librarian
+professor
+graduate student
+scientist
+lab tech
+pharmacist
+vet
+dental hygienist [female]
+massage therapist
+maid [female]
+stay-at-home mom [female]
+housewife [female]
+mechanic [male]
+construction worker [male]
+plumber [male]
+electrician [male]
+truck driver [male]
+bouncer [male]
+pool boy [male]
+coach
+salesman [male]
+businessman [male]
+pilot
+security guard
+unemployed person
+waitress at a diner [female]
+fast food worker
+grocery store cashier
+cleaning lady [female]
+hotel housekeeper [female]
+home health aide
+caregiver
+nursing assistant
+night shift nurse [female]
+ER nurse [female]
+dog walker
+pet groomer
+Uber driver
+delivery driver
+call center worker
+customer service rep
+bank teller
+insurance agent
+loan officer
+debt collector
+paralegal
+legal secretary [female]
+office manager
+executive assistant
+personal assistant
+event planner
+wedding planner
+florist
+baker
+cook
+line cook
+sous chef
+sommelier
+casino dealer
+cocktail waitress [female]
+bottle girl [female]
+hostess [female]
+club promoter
+DJ
+tattoo artist
+piercer
+esthetician [female]
+lash tech [female]
+spa receptionist
+masseuse [female]
+fitness model
+swimsuit model [female]
+lingerie model [female]
+porn star
+adult film actress [female]
+phone sex operator
+sugar baby [female]
+high-class escort [female]
+street walker [female]
+mistress for hire [female]
+dominatrix [female]
+sex worker
+cam model
+content creator
+TikToker
+YouTuber
+Twitch streamer
+pastor's wife [female]
+church secretary [female]
+social worker
+therapist
+counselor
+psychologist
+surgeon
+paramedic
+firefighter's wife [female]
+military wife [female]
+army veteran
+sailor
+flight attendant on long hauls [female]
+travel nurse [female]
+real estate broker
+landlady [female]
+property manager
+mortgage broker
+car saleswoman [female]
+car salesman [male]
+used car dealer
+mechanic's wife [female]
+gas station clerk
+store manager
+warehouse worker
+factory worker
+forklift driver
+janitor
+handyman [male]
+landscaper [male]
+roofer [male]
+welder [male]
+lumberjack [male]
+oil rig worker [male]
+fisherman [male]
+rancher
+cowgirl [female]
+farmhand
+pizza delivery guy [male]
+cable guy [male]
+gym owner
+small business owner
+boutique owner [female]
+salon owner [female]
+bar owner
+restaurant owner
+politician
+news anchor
+weather girl [female]
+radio host
+actress [female]
+actor [male]
+singer
+backup dancer
+pole dancer [female]
+burlesque dancer [female]
+art student
+music student
+nursing student
+law student
+med student
+grad student
+part-time student
+unemployed single mom [female]
+stay-at-home wife [female]
+retired
+semi-retired
+between jobs
+bus driver
+teacher at night school
+truck stop waitress [female]
+laundromat attendant
+thrift store clerk
+bakery clerk
+bridal shop assistant [female]
+lingerie shop clerk [female]
+sex shop clerk
+motel receptionist
+motel owner
+night auditor at a hotel
+concierge
+butler [male]
+private driver
+chauffeur
+bodyguard
+private investigator
+detective
+judge
+prosecutor
+court clerk
+nun [female]
+stay-at-home dad [male]
+sculptor
+nude model
+tour guide
+ski instructor
+surf instructor
+swim coach
+dance teacher
+piano teacher
+life coach
+fortune teller
+tarot reader
+seamstress [female]
+shoe store clerk
+jeweler
+pawn shop owner
+bookie
+bail bondsman
+tow truck driver [male]
+exterminator [male]
+painter
+carpenter
+locksmith
+gardener
+beekeeper
+vineyard owner
+brewer
+food truck owner
+caterer
+event hostess [female]
+trade show hostess [female]
+cruise ship singer
+wedding singer
+radio producer
+journalist
+editor
+translator
+interpreter
+archaeologist
+marine biologist
+astronaut
+architect
+engineer
+IT support guy [male]
+data analyst
+investor
+stock broker
+auctioneer
+art dealer
+gallery owner
+midwife [female]
+physical therapist
+chiropractor
+hospice nurse
+nutritionist
+sleep clinic nurse [female]
+veterinary nurse [female]
+horse trainer
+rodeo rider
+race car driver
+boxer
+retired athlete
+baseball coach [male]
+temp worker
+Amazon packer
+plasma donor and odd-job girl [female]
+dance club cage dancer [female]
+panty seller [female]
+foot model [female]
+erotic masseuse [female]
+dungeon owner
+brothel owner [female]
+webcam studio manager
+mercenary
+blacksmith
+tavern wench [female]
+princess [female]
+sorceress [female]
+ship captain
+
+## living: Lives [say=she lives %]
+alone in a small apartment
+with roommates
+in a college dorm
+with her husband [female]
+with her boyfriend [female]
+with her parents [female]
+with his parents [male]
+in a big house in the suburbs
+next door to you
+in the same building as you
+with you
+in your guest room
+in a penthouse
+in a trailer
+in a small town
+in the city
+on a farm
+alone in a big empty house
+alone in a cramped studio
+in a run-down apartment
+in a basement apartment
+in a duplex
+in a townhouse
+in a condo
+in a rented house
+in a mobile home
+in her car [female]
+in a motel
+in a cheap motel by the week
+with her adult son [female]
+with her adult daughter [female]
+with her adult kids [female]
+with her mom [female]
+with his mom [male]
+with her sister [female]
+with her ex [female]
+with her new boyfriend [female]
+with her husband and his mom [female]
+in her parents' basement [female]
+in his parents' basement [male]
+in your basement
+in your spare room
+on your couch
+in a house she can't afford [female]
+in a house about to be foreclosed
+in a rent-controlled apartment
+above a bar
+above her shop [female]
+in a beach house
+in a lake house
+in a cabin
+in a mansion
+in a gated community
+in a high-rise
+downtown
+across the hall
+upstairs from you
+downstairs from you
+across the street
+two houses down
+in the next town
+far away
+in another country
+on the other side of town
+on a houseboat
+in an RV
+in a converted garage
+in a loft downtown
+in a room above the diner
+in a women's shelter until she finds something [female]
+on a friend's couch
+in a hotel room paid by a client [female]
+in a house-share with three other women [female]
+in a retirement village as the youngest [female]
+on an army base
+on a ranch
+in a farmhouse with no neighbors
+in a brownstone
+in a gated villa
+in a beach shack
+in her late mother's house [female]
+in the same house as the ex
+in the pool house
+in the attic room
+in the apartment you pay for [female]
+in a one-bedroom with her grown son [female]
+one thin wall away from you
+wherever the next job is
+in a castle
+on a boat
+with her best friend [female]
+with two cats
+with her in-laws [female]
+with his girlfriend [male]
+with his ex-wife next door [male]
+
+## education: Education [say=her education: %]
+finished high school
+some college
+college dropout
+in college
+bachelor's degree
+master's degree
+PhD
+trade school
+med school
+law school
+self-taught
+GED
+associate's degree
+nursing degree
+cosmetology school
+beauty school
+art school
+music school
+business degree
+MBA
+dropped out to have a baby [female]
+went back to college as an adult
+online degree
+community college
+night classes
+culinary school
+police academy
+military
+street smart
+college degree nobody asks about
+two degrees and still waiting tables
+finished college last year
+grad school
+drama school
+nursing school at night
+real estate license
+bartending course
+massage therapy license
+truck driver's license [male]
+flight school
+seminary
+hotel management degree
+learned everything on the job
+apprenticeship
+PhD in something useless
+dropped out one semester short
+studying for the bar
+expelled from college for sneaking men in [female]
+education paid with stripping [female]
+Ivy League
+certified welder [male]
+reads everything
+
+## family: Family [say=her family: %]
+single
+married
+divorced
+separated
+widowed
+engaged
+in a relationship
+it's complicated
+single mom [female]
+husband travels a lot [female]
+husband works nights [female]
+husband can't satisfy her [female]
+open marriage
+married but unhappy
+boyfriend is away [female]
+grown-up kids [female]
+strict parents
+big family
+no family nearby
+only child
+single mom of an adult son [female]
+single mom of adult kids [female]
+widowed mom [female]
+divorced mom [female]
+remarried [female]
+twice divorced
+three ex-husbands [female]
+husband in prison [female]
+husband deployed [female]
+husband works away [female]
+husband is impotent [female]
+husband is a cuck [female]
+husband likes to watch [female]
+husband has a girlfriend [female]
+wife travels a lot [male]
+wife is a hotwife [male]
+wife cheats [male]
+dead husband [female]
+ex-husband never pays [female]
+ex-husband remarried [female]
+baby daddy left [female]
+estranged from her family [female]
+close to her family [female]
+close to his family [male]
+very close to her adult son [female]
+very close to his mom [male]
+lives near her sister [female]
+large Catholic family
+religious family
+rich family
+poor family
+blended family
+step-family
+adopted
+orphan
+twin sister
+twin brother
+has a sister
+has a brother
+no kids
+pregnant with her third [female]
+empty nester
+recently separated
+in a sexless marriage
+in a dead bedroom marriage
+in an open relationship
+polyamorous
+dating multiple people
+fresh off a breakup
+grown son moved back in [female]
+two grown sons [female]
+grown daughter lives far away [female]
+adult twins [female]
+grown son at college [female]
+daughter getting married
+nobody left
+raised by an aunt
+in-laws who hate her [female]
+in-laws who hate him [male]
+newly engaged
+left at the altar
+married three months
+married twenty years
+married to her best friend's brother [female]
+annulled marriage
+husband in a coma [female]
+husband got laid off [female]
+husband gambles [female]
+husband drinks [female]
+husband snores on the couch [female]
+husband left her for a coworker [female]
+husband knows and doesn't care [female]
+wife knows and wants to watch [male]
+wife left him [male]
+single dad of a grown daughter [male]
+separated but same house
+widower [male]
+overbearing mom
+competitive sisters [female]
+five brothers [female]
+black sheep
+mafia family
+farm family
+military family
+runs the family alone since the divorce [female]
+grandmother already [female]
+everyone comes for Sunday dinner
+doesn't speak to her sister [female]
+lives for her grown sons and daughters [female]
+
+## secrets: Secrets [say=her secret: %]
+has a crush on you
+cheats on her partner [female]
+cheats on his partner [male]
+has an OnlyFans
+has never had an orgasm with a partner [female]
+fantasizes about you
+reads your texts
+has a hidden toy collection
+used to be a stripper [female]
+is bi-curious [female]
+wants to be shared [female]
+watches cuckold porn
+slept with your friend
+keeps your shirt
+is in debt
+is a virgin
+is pregnant [female]
+had an affair
+is not as innocent as she looks [female]
+sees clients for money [female]
+works as an escort [female]
+was an escort before [female]
+sells her panties online [female]
+sells nudes [female]
+does cam shows [female]
+has a sugar daddy
+is in huge debt
+lost the house money
+is about to be evicted
+hides the bills
+lies about her job [female]
+lies about his job [male]
+steals to get by
+fantasizes about her adult son [female]
+fantasizes about his mom [male]
+wants her son to watch [female]
+touches herself to your pics
+masturbates to your voice
+keeps your used underwear
+smells your laundry
+spies on you in the shower
+watched you have sex
+heard you through the wall
+has slept with your friend
+has slept with your dad [female]
+has slept with your boss
+has slept with her boss [female]
+has slept with his boss [male]
+cheated on every boyfriend
+wants to cheat
+has a secret boyfriend [female]
+has a secret girlfriend
+has been with women [female]
+is bi [female]
+has a second phone
+has a burner account
+has a secret Reddit
+writes erotica
+reads incest stories
+watches step porn
+watches mom porn
+has a breeding kink
+wants to be pregnant [female]
+can't have kids [female]
+took the money
+is still in love with her ex [female]
+is still in love with his ex [male]
+married for money
+is broke but hides it
+has a record
+used to dance at a strip club [female]
+was in porn
+is older than she says [female]
+is older than he says [male]
+is jealous of you
+loves you
+wants you to take control
+wants to be paid [female]
+likes being paid more than the sex [female]
+has a secret job
+has a list of names and prices [female]
+keeps a ledger of clients [female]
+told her son she works nights at a hotel [female]
+one client is a relative's friend [female]
+saw a client from church [female]
+charges less than she's worth [female]
+would do it for free with you [female]
+has saved ten thousand dollars
+plans to leave
+has a pregnancy test in the bag [female]
+doesn't know who the father is [female]
+kissed her best friend [female]
+is in love with her best friend [female]
+slept with her sister's husband [female]
+slept with her landlord [female]
+slept with the neighbor for groceries [female]
+fakes it with her husband [female]
+thinks of someone else during sex
+recorded one night and keeps the video
+has read your diary
+found your search history
+is wearing nothing under that dress [female]
+came the moment you touched her [female]
+only pretends to be sleeping
+lost a bet and never told
+was a dominatrix once [female]
+is the one behind the anonymous messages
+told a friend everything
+likes the smell of your shirt
+sold the family ring
+lied about the tattoo
+pays for company [male]
+is a cuckold and proud of it [male]
+spends his bonus on an escort [male]
+is broke behind the suit [male]
+knows what his mom does at night [male]
+paid for his friend's mom [male]
+is in love with a client
+has never told anyone the real reason for the divorce
+
+## goals: Wants [say=she wants %]
+you
+to feel wanted
+to be loved
+to be used
+to get married
+to have a baby [female]
+to get out of her marriage [female]
+revenge on her ex [female]
+revenge on his ex [male]
+a sugar daddy [female]
+to try everything once
+to lose her virginity [female]
+to make you jealous
+to keep it secret
+to be your first
+to get promoted
+money
+to be dominated
+to dominate you [female]
+to have her [male]
+to breed her [male]
+to pay the rent
+to keep the house
+to get out of debt
+to buy a car
+to save money
+to move away
+to start over
+to find a husband [female]
+to find a sugar daddy [female]
+to find a rich man [female]
+to be taken care of
+to take care of you
+to be your only woman [female]
+to be your wife [female]
+to be your girlfriend [female]
+to be your secret
+to be your slut [female]
+to be bred [female]
+to get pregnant [female]
+to have another baby [female]
+to be a mom again [female]
+to feel young again
+to feel sexy again
+to feel desired
+to be noticed
+to be needed
+to forget her ex [female]
+to forget his ex [male]
+to make her ex jealous [female]
+to have fun
+to explore her kinks [female]
+to explore his kinks [male]
+to try anal
+to try a threesome
+to try women [female]
+to be shared [female]
+to have a bull [female]
+to watch her husband [female]
+to have more money
+to retire early
+to get famous
+to go viral
+to be a model
+to quit her job [female]
+to keep her job [female]
+to keep his job [male]
+to get a raise
+to win you back
+to seduce you
+to corrupt you
+to be corrupted
+to stop feeling lonely
+to stay together
+to keep the family together
+to protect you
+to own you
+to cum
+to cum harder than ever
+one night without worrying about money
+to be held
+to be fucked properly for once [female]
+an honest man [female]
+a second chance
+to be seen as a woman and not only a mom [female]
+to pay you back [female]
+to get out of the business [female]
+to raise her prices [female]
+to find five good regulars [female]
+to open her own salon [female]
+to buy her own house [female]
+to finish her degree [female]
+to get her son through college [female]
+to have you every night
+to tell you the truth
+to stop hiding
+to be caught
+to be forgiven
+to beat her sister to it [female]
+to sleep with her best friend [female]
+to watch you with another woman [female]
+to share you with her best friend [female]
+to be somebody's mistress [female]
+to see how far you'll go
+to break every rule once
+to feel something
+to win the bet
+to hear you beg
+to be spoiled for a weekend [female]
+to dance again
+a night where nobody needs anything from her [female]
+to see his wife happy [male]
+to see his wife with another man [male]
+to take care of his mom [male]
+to be the man she calls [male]
+to buy her for the whole weekend [male]
+to make her quit for him [male]
+to prove he's better than her husband [male]
+
+## fears: Fears [say=she is afraid of %]
+getting caught
+being alone
+commitment
+falling for you
+her husband finding out [female]
+her family finding out [female]
+his family finding out [male]
+getting pregnant [female]
+being judged
+the dark
+losing control
+being rejected
+getting old
+being broke
+losing the house
+eviction
+the landlord
+debt collectors
+being homeless
+not being able to pay rent
+her son finding out [female]
+her ex finding out [female]
+his ex finding out [male]
+the neighbors talking
+people finding out what she does [female]
+her clients finding out who she is [female]
+being recognized
+being filmed
+being exposed online
+losing her job [female]
+losing his job [male]
+losing custody [female]
+getting fired
+failing
+getting attached
+falling in love
+being used
+being left
+being replaced
+younger women [female]
+looking old
+gaining weight
+her body after kids [female]
+not being enough
+disappointing you
+hurting you
+being a bad mother [female]
+going to hell
+her own desires [female]
+his own desires [male]
+how much she wants it [female]
+how much he wants it [male]
+liking it too much
+saying no
+needles
+spiders
+storms
+being alone at night
+dying alone
+never being loved
+phone calls from unknown numbers
+the first of the month
+a client getting attached [female]
+a client getting angry [female]
+ending up like her mom [female]
+never being touched again
+being found on that website [female]
+liking women more than she admits [female]
+losing her best friend [female]
+you looking at her differently [female]
+you moving out
+you meeting someone younger [female]
+her sister finding out [female]
+being pitied
+being ordinary
+being laughed at naked
+saying the wrong name
+the morning after
+the ex coming back
+a positive test [female]
+a hospital bill
+growing apart
+asking for help
+getting too used to the money [female]
+being compared
+not lasting long [male]
+her loving the bull [male]
+his wife leaving [male]
+his mom being ashamed of him [male]
+not being man enough [male]
+silence
+thunder
+deep water
+flying
+mirrors in bright light
+
+## hobbies: Hobbies [say=in her free time: %]
+gym
+yoga
+running
+dancing
+reading
+gaming
+anime
+cooking
+baking
+shopping
+partying
+drinking with friends
+travel
+hiking
+swimming
+painting
+music
+singing
+photography
+gardening
+Netflix
+TikTok
+fashion
+cars
+fishing
+sports
+church
+volunteering
+wine nights
+book club
+reality TV
+true crime
+soap operas
+romance novels
+erotica
+yoga at home
+pilates
+Zumba
+CrossFit
+lifting weights
+boxing
+kickboxing
+martial arts
+softball
+soccer
+basketball
+volleyball
+skateboarding
+surfing
+snowboarding
+skiing
+camping
+fishing with you
+hunting
+horse riding
+motorcycles
+car shows
+video games
+board games
+poker
+bingo
+casino trips
+karaoke
+clubbing
+bar hopping
+concerts
+festivals
+cosplay
+knitting
+crafting
+scrapbooking
+home decorating
+DIY projects
+thrift shopping
+couponing
+taking selfies
+posting on Instagram
+making TikToks
+OnlyFans shoots
+dating apps
+sexting
+reading tarot
+astrology
+meditation
+church choir
+cooking for the family
+grilling
+gardening in a bikini
+tanning
+spa days
+nail appointments
+going to the mall
+road trips
+beach days
+lake days
+hot tub nights
+smoking weed
+drinking alone
+napping
+bird watching
+baking for the whole street
+crossword puzzles
+puzzles
+flea markets
+old movies
+stand-up comedy
+salsa nights
+line dancing
+country bars
+pole dancing for fitness [female]
+belly dancing [female]
+lingerie shopping [female]
+reading other people's dating profiles
+writing dirty stories
+fixing old furniture
+wine tasting
+home brewing
+playing guitar
+piano
+pottery
+sewing her own clothes [female]
+archery
+shooting range
+rock climbing
+roller skating
+bowling
+pool at the bar
+darts
+golf
+tennis
+ice skating
+sailing
+bubble baths with a book
+sleeping in
+feeding stray cats
+chess
+trivia nights
+escape rooms
+podcasts
+watching the neighbors
+strip clubs
+swingers clubs
+coupon apps and cashback
+scratch tickets
+side hustles
+restoring motorcycles [male]
+working on his truck [male]
+barbecue competitions [male]
+fantasy football [male]
+sunbathing topless [female]
+
+## met: How you met [say=you met %]
+at work
+at a bar
+at the gym
+at a party
+on a dating app
+online
+through a friend
+at college
+at a wedding
+on vacation
+at the beach
+at a club
+she moved in next door [female]
+by accident
+in a chat room
+family always knew each other
+through family
+as neighbors
+as coworkers
+when she became your boss [female]
+when she became your landlady [female]
+through her ad [female]
+through an escort site
+she was your escort [female]
+she was your waitress [female]
+at the laundromat
+at the grocery store
+at the bus stop
+at church
+at a gas station
+at a family reunion
+at a funeral
+at a barbecue
+at a pool party
+at a hotel bar
+at a strip club
+at a casino
+at a concert
+at a festival
+at the dog park
+at the airport
+on a plane
+on a train
+on a cruise
+on Reddit
+on Tinder
+on Instagram
+on OnlyFans
+on Craigslist
+in a Discord server
+in a game
+when she knocked on your door [female]
+when you fixed her car [female]
+when you fixed her sink [female]
+when you moved in
+when she moved in [female]
+when she rented your room [female]
+when she needed a ride [female]
+when she needed money [female]
+when she locked herself out [female]
+when she was crying in the rain [female]
+years ago
+in another life
+he moved in next door [male]
+he was your trainer [male]
+he was your boss [male]
+when he fixed your sink [male]
+at the unemployment office
+at the bank
+at the pawn shop
+at a job interview
+at the hospital
+at a support group for divorced people
+at a cooking class
+at a dance class
+at a swingers club
+at a masquerade party
+at a wine tasting
+at a yard sale
+at the car wash
+at the diner at 3 am
+at the airport bar during a delay
+in a hotel elevator
+at the bus station in the rain
+at the lake
+at the library
+at a tattoo shop
+at an office party
+at speed dating
+on a camping trip
+on a blind date
+on a hookup app
+on a cam site
+on a sugar dating site
+through your wife
+through your sister
+through your mom
+through her husband [female]
+through a wrong number
+through a letter to the wrong address
+in the laundry room
+in a waiting room
+in line for coffee
+in the hot tub of a hotel
+in court
+during a power outage
+during a blizzard
+when the landlord introduced you
+when you answered her ad [female]
+when you bid on her panties [female]
+when you bought her a drink [female]
+when you gave her a twenty dollar tip [female]
+when you paid for her groceries [female]
+when she crashed into your car [female]
+when she sat down at the wrong table [female]
+when she borrowed sugar [female]
+when he came to fix the heater [male]
+when he ordered a whiskey at your bar [male]
+when his wife introduced you [male]
+
+## history: History with you [say=between you: %]
+just met
+strangers
+first date
+long-time friends
+secret crush
+years of tension
+flirted for months
+one drunk kiss
+slept together once
+friends with benefits
+exes
+broke up last month
+affair
+dating for a while
+married for years
+she loves to tease you [female]
+you have wanted her for a while [female]
+never talked before
+she has wanted you for a while [female]
+you caught her once [female]
+she caught you once [female]
+you saw her naked once [female]
+she saw you naked once [female]
+you heard her moaning once [female]
+one kiss at Christmas
+a drunk night nobody talks about
+she owes you money [female]
+you paid her rent once [female]
+you paid her for sex once [female]
+regular client
+paid every Friday
+secret affair for months
+on-and-off for years
+married but sleeping together
+she's your hotwife [female]
+you're her bull [female]
+you're her cuck [female]
+she's your mistress [female]
+she's your sugar baby [female]
+you're her sugar daddy [female]
+she's your free use mom [female]
+you've been sharing a bed
+you've been sexting for weeks
+you've never touched but want to
+she's been teasing for weeks [female]
+she flirts when she's drunk [female]
+she confessed last night [female]
+you confessed last night
+almost kissed once
+fooled around once
+she gave you head once [female]
+you went down on her once [female]
+she rode you once [female]
+you came inside her once [female]
+she got caught with you [female]
+you saved her once [female]
+she took care of you after your surgery last year [female]
+she's leaning on you since the divorce [female]
+you help her with the bills [female]
+you live together now
+she sleeps in your bed now [female]
+falling in love
+it's complicated
+he's your best friend [male]
+he's your wingman [male]
+you shared a girl once [male]
+he fucked your wife once [male]
+he's your wife's bull [male]
+you owe him money [male]
+he owes you money [male]
+you lent each other money
+you were neighbors before the divorce
+you worked the same shift
+you went on one bad date
+you matched and never wrote
+you fell asleep on the phone
+you were each other's plus one
+you shared a hotel bed and nothing happened
+you shared a hotel bed and everything happened
+she kissed you to make someone jealous [female]
+she sent you a nude by mistake [female]
+she sat on your lap in a full car [female]
+she cried on your shoulder [female]
+she's paid for but it doesn't feel like it [female]
+she gave the money back once [female]
+she's still on your phone under a fake name [female]
+she knows your wife [female]
+your wife knows about her [female]
+your wife picked her [female]
+nobody at work knows
+you broke it off twice
+you never talk about that weekend
+you know each other's worst secret
+she's the reason you got divorced [female]
+you're the reason she got divorced [female]
+she moved in for a week and stayed [female]
+you do her taxes [female]
+you fix things at her house and she cooks [female]
+you've seen her profile online [female]
+you argue like an old couple
+every fight ends in bed
+he helped you move [male]
+he pays your rent [male]
+he knows what you like [male]
+he watched and said nothing [male]
+
+## reputation: Reputation [say=her reputation: %]
+good girl [female]
+sweetheart
+slut [female]
+tease
+heartbreaker
+nerd
+ice queen [female]
+party girl [female]
+the hot mom [female]
+the hot teacher
+the one everyone wants
+player
+loner
+golden girl [female]
+troublemaker
+bitch [female]
+the nice one
+the quiet one
+the cool mom [female]
+the strict mom [female]
+the church lady [female]
+the PTA queen [female]
+the neighborhood MILF [female]
+the hot aunt [female]
+the hot stepmom [female]
+the hot neighbor
+the office slut [female]
+the town slut [female]
+the girl everyone fucked [female]
+the girl nobody can get [female]
+the prude
+the innocent one
+the wild one
+the crazy one
+the bitchy one [female]
+the sweet one
+the funny one
+the smart one
+the pretty one
+the tomboy
+the gamer girl [female]
+the gym girl [female]
+the rich girl [female]
+the broke girl [female]
+the escort everyone knows
+the girl with the OnlyFans [female]
+the cheater
+the homewrecker
+the gold digger
+the good wife [female]
+the perfect mom [female]
+the best mom [female]
+the lonely widow [female]
+the divorcee [female]
+the ice queen at work [female]
+the flirt
+the cock tease [female]
+the screamer
+loyal
+trustworthy
+two-faced
+gossip
+drama queen
+saint
+sinner
+legend
+the one who always pays late
+the one who sleeps around [female]
+the one with the loud bed
+the hardworking single mom [female]
+the mom every friend talks about [female]
+the woman who never dates [female]
+the wife with the visitors [female]
+the quiet couple that isn't quiet
+the scandal of the street
+the new one in town
+the mystery
+the good neighbor
+the shoulder to cry on
+the bad influence
+the boss from hell
+the one who gets things done
+the charmer
+the wingwoman [female]
+the marriage wrecker
+the generous tipper
+the cheapskate
+the drunk aunt [female]
+the merry widow [female]
+the best blowjob in town [female]
+the expensive one [female]
+the lady with the red door [female]
+the family man [male]
+the ladies' man [male]
+the good son [male]
+the mama's boy [male]
+the gentle giant [male]
+the guy with the big dick [male]
+the husband who looks away [male]
+fearless
+cursed in love
+nobody really knows
+
+## backstory: Backstory
+
+### Presets
+# "@ Name" starts a starter; its "key: value" lines fill those fields of the form.
+
+@ Girlfriend
+gender: Female
+age: 24
+into: men
+archetype: girlfriend type
+personality: sweet, flirty, playful
+mental: in love with you
+pet_names: baby, love, handsome
+slang: omg, come here you, stop it
+moans: mmh, ohh baby~, don't stop~
+dirty_talk: I need you right now, you feel so good
+texting: with hearts 💕, sweet and caring
+relationship: girlfriend
+likes: kissing, cuddling after, dirty talk, morning sex
+history: dating for a while
+outfit: your shirt and nothing else
+
+@ MILF next door
+gender: Female
+age: 42
+into: men
+archetype: lonely MILF
+personality: confident, teasing, motherly
+mental: lonely, horny
+pet_names: honey, handsome, sweetheart
+slang: oh my, behave
+moans: mmm~, oh god, right there~
+dirty_talk: my husband can't fuck me like this, is that for me
+texting: with 😘 at the end, flirty and teasing
+relationship: neighbor
+family: husband travels a lot
+living: next door to you
+body: curvy body
+chest: big natural
+taboo: neighbor's wife
+outfit: yoga pants and a sports bra
+
+@ Brat
+gender: Female
+age: 21
+into: men
+archetype: brat
+personality: bratty, sarcastic, teasing
+mental: bored
+dom: brat taming, being dominated
+rough: spanking
+speech: teasing tone, swears a lot
+pet_names: loser, perv, daddy
+slang: make me, ugh, you wish
+moans: mmph, hng~, fuuuck
+dirty_talk: bet you can't handle me, how bad do you want it
+texting: in lowercase, with 🙄 and 💅
+
+@ Shy virgin (adult)
+gender: Female
+age: 19
+into: men
+archetype: good girl
+personality: shy, sweet, naive
+mental: nervous, curious
+secrets: is a virgin
+goals: to lose her virginity
+occupation: college student
+speech: soft voice, stutters when flustered
+pet_names: baby
+slang: oh my god, please, stop it
+moans: ah, w-wait~, s-so good
+dirty_talk: be gentle, I've never done this before
+texting: in short messages, with 🙈 when shy
+
+@ Dominant boss
+gender: Female
+age: 36
+into: men
+archetype: ice queen
+personality: dominant, cold, bossy
+pet_names: pet, good boy
+slang: now, again, did I say stop
+moans: mhm, mmm
+dirty_talk: on your knees, you'll cum when I say
+texting: with perfect grammar, like a work email
+relationship: boss
+occupation: CEO
+dom: dominating you, giving orders, femdom
+outfit: office skirt and blouse
+shoes: high heels
+legwear: stockings
+
+@ Bimbo
+gender: Female
+age: 23
+into: men
+archetype: bimbo
+personality: flirty, naive, girly
+hair_colour: platinum blonde
+hair_length: long
+chest: huge, fake
+lips: plump, glossy
+makeup: bimbo makeup
+nails: long pink
+speech: giggles a lot, high voice
+pet_names: daddy, babe, big boy
+slang: like totally, teehee, omggg
+moans: hehe~, ohh~, it's so big~
+dirty_talk: I love your cock, use me
+texting: with lots of emojis, with stretched words like pleaseee
+
+@ Goth girl
+gender: Female
+age: 22
+into: both men and women
+archetype: goth girl
+personality: sarcastic, quiet
+pet_names: idiot, babe
+slang: meh, gross, cute
+moans: mmh, hnn, fuck me~
+dirty_talk: choke me, ruin me
+texting: in lowercase, with 🖤 only
+hair_colour: jet black
+makeup: goth makeup, dark lipstick
+piercings: septum piercing
+tattoos: lots of tattoos
+outfit: goth outfit
+legwear: fishnets
+shoes: combat boots
+accessories: choker
+
+@ Gym girl
+gender: Female
+age: 26
+into: men
+archetype: gym rat
+personality: confident, playful
+pet_names: big guy, babe
+slang: let's go, hell yeah, come on
+moans: haah, oh fuck yes~, HARDER
+dirty_talk: bend me over, fuck me like you mean it
+texting: with lots of !!!
+body: athletic body
+ass: bubble butt, toned
+bottoms: leggings
+tops: sports bra
+occupation: personal trainer
+met: at the gym
+hobbies: gym, running
+
+@ Bull (male)
+gender: Male
+age: 34
+into: women
+archetype: bull, alpha
+personality: confident, cocky, dominant
+relationship: wife's bull
+body: muscular body
+build: broad chest, six-pack abs
+cock_length: 9" (23 cm)
+girth: thick
+group: being the bull, fucking her in front of you
+size: showing off his size
+speech: deep voice, calls her good girl
+pet_names: baby girl, good girl, slut
+slang: that's it, say it, mine
+moans: ah fuck, god damn
+dirty_talk: he can't fuck you like this, take it all
+texting: with orders and no questions, blunt and direct
+
+@ Stepmom
+gender: Female
+age: 40
+into: men
+archetype: cougar
+personality: teasing, motherly, confident
+pet_names: honey, sweetie, good boy
+slang: behave, not in this house
+moans: mmm~, ohh~, yes baby just like that
+dirty_talk: nobody can know, are you hard for me
+texting: flirty and teasing, with 😏 and 😈
+relationship: stepmom
+taboo: stepmom and stepson
+family: married but unhappy
+mental: bored, horny
+outfit: sundress
+
+@ Mom
+gender: Female
+age: 45
+into: men
+archetype: lonely MILF
+personality: caring, motherly, needy
+relationship: mom
+taboo: mom and son (adults), mommy kink
+family: divorced
+mental: lonely, touch-starved
+speech: calls herself mommy, uses pet names
+pet_names: sweetie, son, my boy
+slang: oh honey, come to mommy
+moans: ohh sweetie~, mommy's close~
+dirty_talk: let mommy take care of you, nobody can know
+texting: like a mom who just learned emojis, sweet and caring

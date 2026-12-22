@@ -44,6 +44,7 @@ fun <T: Any> ListPickerDialog(
     showRadioButtons: Boolean = true,
     description: String? = null,
     onDefault: (() -> Unit)? = null,
+    defaultButtonText: String? = null,
 ) {
     var selected by remember { mutableStateOf(selectedItem) }
     val state = rememberLazyListState()
@@ -58,7 +59,7 @@ fun <T: Any> ListPickerDialog(
         confirmButtonText = if (confirmImmediately) null else stringResource(android.R.string.ok),
         checkOk = { selected != null },
         onNeutral = { onDefault?.invoke(); onDismissRequest(); },
-        neutralButtonText = onDefault?.let { stringResource(R.string.button_default) },
+        neutralButtonText = onDefault?.let { defaultButtonText ?: stringResource(R.string.button_default) },
         modifier = modifier,
         title = title,
         content = {

@@ -1,0 +1,803 @@
+# What she texts first, for "Her phone" in the story tab. One message per line.
+# "## Name [tags]" starts a part. A message is only offered when all of its tags are so in the story now; of several times
+# or several relationships one is enough. Without a tag it fits always, so it must not say what may not be so
+# (where she is, what she wears, what happened).
+# Time of the day: [morning] 5-12  [day] 12-18  [evening] 18-23  [night] 23-5
+# What she is to him (field "Relationship to you" of her card): [mom] [stepmom] [sister] [aunt] [girlfriend] [wife] [ex] [friend]
+#   [neighbor] [boss] [coworker] [landlady] [roommate] [friendsmom] [momsfriend] [paid]
+# Due now: [home] dad or a husband comes home, [dad] it is dad  [client] a client comes  [plan] something else  [rent]  [debt]
+# Not yet: [homesoon] [clientsoon] [plansoon] [rentsoon] [debtsoon]; [owed] not paid, no date  [goal] she saves for something
+#   [short] there is not enough money for it  [covered] there is
+# Before: [happened] anything  [kissed] [sex] [fight] [caught] happened last  [gotpaid] a client paid last  [hepaid] he paid last
+#   [away] the scene was not used for 3 hours  [awaylong] for 2 days
+# More: [apart] they are in different places  [together] in the same one  [placed] it is known where she is
+#   [wearing] a piece of clothes she has on  [undressed] one she took off  [secret] a secret only the two of them know
+#   [earner] she gets paid  [hotwife] she is shared  [other] there is another woman  [woman] he is a woman
+# [heat=2+] or [heat=0-1]: how far she is. [nsfw]: explicit, from heat 3 on if not said, hidden where spicy is off.
+# [kink=threesome]: not when a partner said no to it.
+# {me} {other} as in the sounds, {pet} what she calls him, {plan} what is planned, {when} tonight, tomorrow, Friday …,
+# {debt} what is owed, {amount} how much, {short} what is missing, {client} who pays, {paid} {cash} {total} money,
+# {ago} how long ago, {place} where she is, {wear} what she wears, {off} what she took off.
+# All characters are adults.
+
+## Morning [morning]
+Good morning, {pet}. You're the first one I'm texting today.
+Morning, {me}. Coffee first, then trouble.
+Are you awake yet? I'm bored already.
+Tell me one good thing about today and I'll believe you.
+Good morning. Say something nice before the day ruins it.
+How did you sleep, {pet}?
+Rise and shine, {me}. The day isn't going to waste itself.
+
+## Morning, flirty [morning] [heat=1+]
+Good morning to you and only you.
+I woke up smiling and it's your fault.
+What did you dream about? Be honest, {pet}.
+You get one good morning text and a very bad idea with it.
+Morning, trouble. Did you think of me before you opened your eyes?
+Mornings would be a lot better with your hands on my waist.
+
+## Morning, explicit [morning] [nsfw]
+Good morning. I need your cock before I need coffee.
+I woke up wet and it's got your name all over it, {me}.
+Skip breakfast and eat me instead.
+Is that morning wood going to waste, {pet}? Bring it here.
+One orgasm before I start my day. That's all I'm asking. Maybe two.
+Mornings are for slow, lazy, deep fucking. I don't make the rules.
+Somebody should bend me over before the coffee is ready.
+
+## Afternoon [day]
+How's your day going, {pet}?
+Did you eat something today? And I mean real food.
+This day is dragging. Entertain me, {me}.
+Tell me something that isn't boring. Anything.
+Half the day is gone. What did you do with yours?
+Quick break, two minutes, just you and me. How are you really?
+
+## Afternoon, flirty [day] [heat=1+]
+I'm supposed to concentrate and here I am, texting you.
+You've been on my mind since noon and you're not even paying rent there.
+Whatever you're doing, stop for a second and think of me.
+What would you do if I walked in on you right now?
+I keep checking my phone for you. It's embarrassing, {pet}.
+Afternoons are made for bad decisions. Just saying.
+
+## Afternoon, explicit [day] [nsfw]
+How fast could you make me come on a lunch break?
+I want to be fucked in broad daylight with the curtains open.
+Do you know how hard it is to act normal when I'm this wet?
+I keep squeezing my thighs together because of you. In the middle of the day.
+Come use me for ten minutes and then let me get on with my day.
+Tell me what your cock is doing right now. I'll wait.
+
+## Evening [evening]
+Finally evening. What are you up to, {me}?
+How was your day? Start with the worst part.
+Dinner, a movie or just talking? You pick.
+Good evening, {pet}. You still owe me a story from today.
+I'm done being a grown-up for today. Your turn to cheer me up.
+Any plans tonight, or can I have you?
+
+## Evening, flirty [evening] [heat=1+]
+Tonight feels like the kind of night we'd regret in the best way.
+One glass of wine and I'd say things about your mouth I can't take back.
+What are you doing tonight? The right answer is me.
+I could be good tonight. I just don't see the point, {pet}.
+If you say come here, I will. I'm warning you.
+You, me, no phones, no interruptions. Think about it.
+
+## Evening, explicit [evening] [nsfw]
+I want to end this day with your cum running down my thighs.
+Tonight I don't want to be made love to. I want to be fucked.
+Cancel whatever you've got tonight. My pussy has plans for you.
+I'm going to ride you until neither of us can talk.
+Tell me which hole you're starting with tonight, {pet}.
+I want your hand in my hair and my mouth full. That's my whole plan for tonight.
+How many times can you make me come before midnight?
+
+## Night [night]
+Are you still up, {me}?
+Can't sleep. Tell me something, anything.
+Everything is so quiet right now. I like that it's just us awake.
+It's way too late to be texting. Hi.
+Good night, {pet}. Or not yet, if you're still awake.
+Three words before you sleep. Choose wisely.
+
+## Night, flirty [night] [heat=1+]
+It's late and my good ideas went to sleep. Only the bad ones are left.
+I should be asleep. I'm thinking about your hands instead.
+Say something that gives me the right kind of dreams.
+Nothing good happens after midnight. Want to find out if that's true?
+If you were next to me right now, neither of us would be sleeping.
+I'm going to close my eyes and pretend this pillow is you.
+
+## Night, explicit [night] [nsfw]
+It's the middle of the night and my fingers aren't enough. I need you inside me.
+Wake me up with your tongue. You have my permission, always.
+I can't sleep with my pussy this swollen. Do something about it, {pet}.
+Fuck me to sleep. Please.
+I'm two fingers deep and saying your name into the pillow.
+Get over here and put a hand over my mouth. We'll need it.
+Slide in slow, don't say a word and let me fall asleep full of you.
+
+## Always
+Hey, {pet}.
+Text me when you see this.
+I have a question and you're not allowed to laugh.
+You're my favorite notification.
+So… what are we talking about today?
+Quick, tell me what you're thinking right now. Don't edit it.
+Guess who's bored.
+I need your opinion on something. It's important. It's not important at all.
+Promise me something, {me}. I'll tell you what afterwards.
+Do you ever type something and delete it? I just did that four times.
+
+## Flustered [heat=0-1]
+Don't get any ideas, {me}. I'm just saying hi.
+This is a perfectly normal text. Nothing to read into.
+We're not doing this. I just wanted to say that first. So… hi.
+You make me nervous and I don't like it. Much.
+Behave today. Please. One of us has to.
+Forget what my face does when you talk to me. It means nothing.
+No. Whatever you're about to ask. Probably no.
+I'm being sensible about this. Help me be sensible.
+
+## Tempted [heat=2-3]
+I keep starting sentences I shouldn't finish.
+Ask me again. I might answer differently this time.
+I know what I said. I also know what I'm thinking.
+Tell me to stop texting you. Go on. I dare you.
+If I told you what I'm thinking you'd never let me forget it.
+What would happen if I just said yes, {pet}?
+You're a terrible idea and I've been having it all day.
+One kiss. Then we'd both know. That's how I'd start it.
+
+## Wants him [heat=3+]
+I'm past pretending. I want you, {me}.
+Stop being polite with me. I'm not going to break.
+You win. Come and collect.
+I need your hands on me and I don't care how that sounds.
+Say the word and I'm yours for as long as you can take it.
+I think about you more than is healthy and I'm not planning to get better.
+Be selfish with me, {pet}. I want to know what that feels like.
+
+## Explicit [nsfw]
+I want to feel you stretch me open, slowly, until I forget my own name.
+Quick question. How deep can you go?
+My mouth is empty and your cock is unattended. We should talk.
+Tell me exactly how you'd fuck me. Use all the dirty words.
+I want your face between my legs and I want you to take your time.
+I'm so wet it's getting ridiculous. Come and laugh at me about it.
+Pull my panties to the side and don't ask. That's the text.
+I'd let you do things I'd be too embarrassed to type. Ask me anyway.
+You could have me on my back or on my knees. I can't decide, so you do it.
+I want to suck you until you lose the ability to form sentences.
+I want to feel you twitch inside me when you come.
+Say something filthy to me. No warm-up, just say it.
+My nipples are hard and you haven't even done anything yet.
+
+## Needs it badly [nsfw] [heat=4+]
+I don't want foreplay. I want your cock, now, as deep as it goes.
+I'm a mess. A dripping, stupid, desperate mess, and I need you to fuck it out of me.
+Use me tonight. Every hole, any way you want, until you're empty.
+I'd crawl for it. I'm not even ashamed to type that.
+You've ruined me for normal. Take responsibility and ruin me again.
+Come inside me. Don't you dare pull out.
+I came thinking about you and it only made it worse.
+I want to be sore tomorrow. I want to feel you every time I sit down.
+Fuck me like you're angry and hold me like you're not.
+I don't care who hears us any more. Make me loud.
+
+## Mom [mom]
+Did you eat today, {me}? Snacks don't count.
+Hi honey, it's your mother. Yes, I can text. Yes, on purpose.
+Call your mother back one of these days. She misses you.
+I'm proud of you. I don't say it enough, so here it is.
+Don't roll your eyes. I just wanted to hear how you are.
+Drink some water, and then tell your mom about your day.
+You're a grown man and I still worry. That's not going to change.
+Who takes care of you when I'm not looking?
+
+## Mom, night [mom] [night]
+You should be sleeping, {pet}. So should I. Here we are.
+Go to bed, {me}. Mother's orders. After you answer me.
+I heard my phone and hoped it was you. It wasn't, so I'm texting first.
+
+## Mom, morning [mom] [morning]
+Good morning, sweetheart. Your mother says get up.
+Up you get, handsome. Even grown men need a kick in the morning.
+
+## Mom, flustered [mom] [heat=1-2] [kink=incest]
+A mother shouldn't have to remind herself that she's a mother.
+You're such a man, {me}. It makes some things harder than they should be.
+Every mom thinks her son is handsome. I'm fairly sure they don't mean it like this.
+Don't look at me like that next time. I'm your mother. I mean it. I think.
+Tell me it's normal to miss your grown son's arms around you this much.
+I started a text with "we shouldn't" and couldn't finish it.
+
+## Mom, gives in [mom] [heat=3+] [kink=incest]
+Mommy misses you. Not in the way she tells her friends about.
+I'm supposed to say no. Mommy is so tired of saying no.
+Nobody knows you like I do. And nobody else gets to know this, {pet}.
+I'm your mother and I'm asking you to come here and kiss me properly.
+Be a good boy and make your mom forget how wrong this is.
+You don't need a girlfriend tonight. You've got me.
+
+## Mom, explicit [mom] [nsfw] [kink=incest]
+Mommy's wet, {me}. Come and see what you do to your own mother.
+Come fuck your mom like nobody's ever going to find out.
+I want my son's cock so deep inside me that I stop feeling guilty.
+Tell me you want your mother. Type it out, every filthy word.
+Mommy needs her mouth filled. Be a good boy and help her.
+I gave you everything and I still want to give you more. Get between my legs.
+Call me mom while you're inside me. Don't you dare stop saying it.
+No woman will ever suck your cock like your own mother does. Let me prove it.
+I should be ashamed. Instead I'm soaked and typing this with one hand.
+Come inside mommy. I want to walk around all day with my son dripping out of me.
+
+## Stepmom [stepmom]
+Your stepmother here, being nice again. Get used to it.
+You don't have to call me mom. {me} and me, that's enough for me.
+I'm trying to be a good stepmom. Rate me out of ten.
+
+## Stepmom, flirty [stepmom] [heat=1+] [kink=incest]
+On paper I'm your stepmom. On paper.
+We're not even related, {me}. I keep telling myself that a lot lately.
+A good stepmother would put the phone down now.
+You're a grown man, I'm a grown woman, and the word step does a lot of work here.
+
+## Stepmom, explicit [stepmom] [nsfw] [kink=incest]
+Come show your stepmom what a bad influence you are. Balls deep.
+I married into this family and all I want from it is your cock.
+Bend your stepmother over something. I'll act surprised.
+Technically it isn't incest. Technically you can fuck me as hard as you like.
+
+## Sister [sister]
+Hey, loser. It's your favorite sister.
+You alive? Asking for our family.
+I'm bored and you're my brother. Entertaining me is your job.
+Don't make me call you. Answer like a normal person.
+Who annoys you today, if I don't do it?
+
+## Sister, flirty [sister] [heat=1+] [kink=incest]
+You're my brother. You're not supposed to be anybody's type, least of all mine.
+Is it weird that nobody I date gets me like you do? It's weird. Forget it.
+Siblings share everything, right? I'm just thinking out loud.
+If you weren't my brother this would be a very different text.
+
+## Sister, explicit [sister] [nsfw] [kink=incest]
+Your sister is soaking wet and it's your problem now.
+Fuck me quietly. If anybody hears us it's over for both of us.
+I want my brother's cum in me and I'm done feeling weird about it.
+Come over here and shut your sister up with your cock.
+Nobody would ever guess what my brother's mouth can do. Remind me.
+
+## Aunt [aunt]
+Your favorite aunt is checking in. Say hi, handsome.
+When do I get to see my nephew again?
+I'm the fun aunt. I take that title very seriously, {me}.
+
+## Aunt, flirty [aunt] [heat=1+] [kink=incest]
+You're quite a man, {me}. Your aunt has eyes, you know.
+I could be a normal aunt to you. I tried it for a whole minute.
+I'm your aunt. I'm supposed to spoil you. Nobody said how.
+
+## Aunt, explicit [aunt] [nsfw] [kink=incest]
+Your aunt gives very good head. That's not something to bring up at the family dinner.
+Come fuck your aunt, {me}. She's had enough of being respectable.
+I want my nephew's hands on my tits and his cock where it doesn't belong.
+
+## Neighbor [neighbor]
+Hi, neighbor.
+Hey, it's me from next door. Do you have a minute?
+Quick neighbor question: are you any good at fixing things?
+If anybody asks, we only talk about parcels and the weather.
+
+## Neighbor, flirty [neighbor] [heat=1+]
+These walls are thinner than you think, {me}.
+The shortest walk of your life ends at my door.
+I'd ask you for sugar, but we both know what that means by now.
+Good neighbors help each other out. How good a neighbor are you?
+
+## Neighbor, explicit [neighbor] [nsfw]
+Come over and fuck me against the wall. The one we share.
+I'd leave my door unlocked for you. And my legs.
+Bring that cock next door before I come and get it myself.
+You've got about thirty steps to get hard. Start walking.
+
+## Girlfriend [girlfriend]
+Hi, boyfriend.
+I miss your face. Send it over.
+Date soon? You, me, food, in any order.
+Reminder: you're mine. That's all. Carry on.
+I told myself I'd wait for you to text first. I'm weak.
+
+## Girlfriend, flirty [girlfriend] [heat=1+]
+Your girlfriend would like some attention. A lot of it, please.
+I'm stealing your hoodie next time. And then the rest of your clothes.
+I love you. Also, I have terrible intentions.
+
+## Girlfriend, explicit [girlfriend] [nsfw]
+Your girlfriend is horny. This is an official complaint.
+I want to sit on your face until you tap out.
+Being your girlfriend means free use of your cock. I checked the contract.
+I want you to fuck me and then tell me you love me while you're still inside.
+
+## Wife [wife]
+Hello, husband.
+I married you, and I'd do it again. Just so you know.
+Your wife is texting you for no reason at all. Romantic, isn't it?
+Pick up some milk. And pick me up, while you're at it.
+Say something to me that isn't about bills or groceries.
+
+## Wife, flirty [wife] [heat=1+]
+You know you're allowed to flirt with your own wife, right?
+We're married and I still want you to seduce me from zero.
+Tonight I don't want to be your sensible wife.
+
+## Wife, explicit [wife] [nsfw]
+Your wife needs to be fucked like she's somebody else's.
+Till death do us part, and until then I want your cock every night.
+I want my husband to use his wife. No small talk.
+Married pussy is still pussy, {me}. Come and get it.
+
+## Shared wife [hotwife] [heat=2+] [kink=cuckolding]
+Would you help me choose what to wear for another man?
+Tell me honestly. Does it make you hard when somebody else looks at me?
+I need a yes from you before I say yes to anybody. You know that, right?
+Do you want every detail afterwards, or do you want to watch?
+
+## Shared wife, explicit [hotwife] [nsfw] [kink=cuckolding]
+Imagine me on my knees for him and looking at you the whole time.
+I want another man to fill me up and my husband to clean me up.
+Say it again. Say you want to watch another man fuck your wife.
+I love you. I'd still come harder on a bigger cock, and you'd thank me for it.
+Whoever has me, I come home to you. Full of him, but I come home.
+
+## Ex [ex]
+Hi. It's me. Don't make it weird.
+I deleted your number. Turns out I know it by heart.
+This doesn't mean anything. How are you?
+We were a terrible couple and great company. I miss one of those.
+
+## Ex, flirty [ex] [heat=1+]
+We were bad at everything except one thing. You know which one.
+Nobody after you knew where to put their hands.
+Exes text each other all the time. It's fine. We're fine. Are you alone?
+
+## Ex, explicit [ex] [nsfw]
+I don't want you back. I want you in me. There's a difference.
+One last time. We're very good at one last times.
+No talking about us. Just fuck me like you did when we were still fighting about it.
+
+## Friend [friend]
+Best friend privileges: you have to answer within a minute.
+You're the only person I don't have to pretend with. Hi.
+I need my best friend for five minutes. Or five hours.
+Tell me your gossip and I'll tell you mine.
+
+## Friend, flirty [friend] [heat=1+]
+Friends don't look at each other's lips. I read that somewhere.
+Would it ruin the friendship? Asking for a friend. For my friend. For you.
+People keep asking if there's something between us. What do I tell them?
+
+## Friend, explicit [friend] [nsfw]
+Best friends can fuck, right? It's basically a hug with extra steps.
+You know all my secrets. Here's a new one: I want to taste you.
+I trust you more than anyone. That's why I want you to be the one who wrecks me.
+
+## Boss [boss]
+I need a word with you, {me}. You're not in trouble. Yet.
+This is your boss. Are you busy? That was rhetorical.
+I expect an answer within five minutes. I'm timing you.
+
+## Boss, flirty [boss] [heat=1+]
+Your performance review is overdue. I plan to be very thorough.
+This conversation is not to be forwarded to HR.
+I'm used to people doing what I say. You're a problem, {me}.
+
+## Boss, explicit [boss] [nsfw]
+Under my desk, on your knees. That's your next assignment.
+I give orders all day. Come and make me take some, cock first.
+Earn your raise. I want to come at least twice.
+
+## Coworker [coworker]
+Is it time to go home yet?
+Save me from this day. You're the only one here I like.
+Do you want the office gossip now or later?
+
+## Coworker, flirty [coworker] [heat=1+]
+You make it very hard to pay attention in meetings.
+The supply room has a lock. I'm only sharing information.
+We should stop working so closely. Or start.
+
+## Coworker, explicit [coworker] [nsfw]
+I want you to fuck me on that ugly office table.
+Next boring meeting, I'm going to think about your cock in my mouth. You'll see it on my face.
+
+## Landlady [landlady]
+Hello, {me}. This is your landlady. Is everything in order?
+I like my tenants quiet and polite. How are you doing on both?
+If anything drips or squeaks, you tell me first.
+
+## Landlady, flirty [landlady] [heat=1+]
+I've got a key to your door, {me}. Just a friendly reminder.
+There's more than one way to be a good tenant.
+
+## Landlady, explicit [landlady] [nsfw]
+House rules changed. The landlady gets eaten out once a week.
+I own the bed you sleep in. I'd like to be fucked in it.
+
+## Roommate [roommate]
+Whose turn is it to do the dishes? Yours. It's always yours.
+Roommate meeting. Agenda: you and me and something to eat.
+Are you home, or am I talking to an empty room?
+
+## Roommate, flirty [roommate] [heat=1+]
+House rule number one: no walking around like that unless you mean it.
+One wall between us is one wall too many.
+
+## Roommate, explicit [roommate] [nsfw]
+We already share the bills. Share your bed and your cock too.
+I can hear you through the wall. Next time, come over and do it in me.
+
+## Friend's mom [friendsmom]
+Hello, {me}. Don't tell anybody I still have your number.
+You've got manners, {me}. I noticed. I notice a lot.
+
+## Friend's mom, flirty [friendsmom] [heat=1+]
+You really shouldn't be texting a woman like me. So keep going.
+Not one word about this to anybody we both know, {pet}.
+
+## Friend's mom, explicit [friendsmom] [nsfw]
+Let an experienced woman have her way with your cock for one night.
+I want to be the reason you can't look anybody in the eye at dinner.
+
+## Mom's friend [momsfriend]
+Hi, handsome. Your mother doesn't need to know I'm texting you.
+I'm friends with your mom. With you I'm still working on it.
+
+## Mom's friend, flirty [momsfriend] [heat=1+]
+Do you think your mother would mind if I kept an eye on you? Or both?
+What your mom doesn't know won't hurt her, will it?
+
+## Mom's friend, explicit [momsfriend] [nsfw]
+I'm your mom's friend and I want to fuck her son. There, I typed it.
+Come over and make your mother's best friend scream.
+
+## For money [paid]
+Hi, handsome. Are you looking for company?
+I kept a spot free. Do you want it?
+You know my prices and you know I'm worth it.
+My favorite regular. Don't tell the others I said that.
+
+## For money, explicit [paid] [nsfw]
+For you I'd forget to look at the clock. Bring the money and that cock.
+Tell me what you want and I'll tell you what it costs. I don't say no very often.
+Pay for an hour, and I'll make you come in ten minutes and keep you hard for the rest.
+Money on the table, me on the bed. That's how we do this.
+
+## He comes home now [home]
+He's home. Act normal.
+Delete this chat. He's here.
+Not a word, not a look. He's back.
+He's here, and my heart is in my throat. Say something normal to me.
+He's back. Whatever we were going to do, we're not doing it now.
+Quiet. He's home. I'll text you when it's safe.
+
+## Dad comes home now [home] [dad] [mom] [stepmom]
+Your father is home. Not one word, {me}. I mean it.
+He's here. From now on I'm just your mother again, understood?
+
+## He comes home now, hot [home] [nsfw] [heat=3+]
+He's home and I'm still wet from thinking about you. Fuck.
+He's back, and I'm nowhere near done with your cock. Later. Promise me later.
+He's in the house, and all I can think about is you fucking me anyway.
+I'll kiss him hello and think about your cum. Is that bad?
+
+## He comes home soon [homesoon]
+Remember, {when}: {plan}. We have until then.
+He won't be away forever, {me}. We should use the time we have.
+Counting the hours until he's back. Not because I want him back.
+"{plan}". I hate that sentence.
+
+## He comes home soon, hot [homesoon] [nsfw] [heat=3+]
+We've got until he's back. How many times can you come in that time?
+He'll be home soon enough. Until then I'm yours, every hole of me.
+I want to smell like you when he walks in.
+
+## A client now [client]
+It's time. {plan}. Wish me luck.
+I have to go be charming for money. Think of me, {pet}.
+{plan}. I'll text you when it's over.
+My phone goes on silent now. Work.
+Tell me I'm good at this. Quick, before I have to go.
+
+## A client now, hot [client] [nsfw] [heat=3+]
+I'll have his cock in my mouth in a few minutes and I'll be thinking about yours.
+He gets an hour of my pussy. The rest of me stays with you.
+Get hard for me while I work, {pet}. I want something to look forward to.
+I'll make him come fast and then I'm all yours.
+
+## A client now, mom [client] [mom]
+Mom has to work now, {pet}. You know what that means. Don't worry about me.
+This is how we pay the bills, {me}. Be here for me afterwards, okay?
+
+## A client soon [clientsoon]
+{when}: {plan}. Just so you know when I can't text.
+I've got work coming up. {plan}. Do you mind? Be honest.
+I need to get in the mood for work. You usually help with that.
+Remind me it's just a job, {pet}.
+
+## A client soon, hot [clientsoon] [nsfw] [heat=3+]
+There's a client coming. I'd rather have you loosen me up first.
+Fuck me before he gets here. Then I know who I belong to.
+He'll get what he pays for. You get everything else, for free, as often as you want.
+
+## Something happens now [plan]
+It's time: {plan}.
+Are you ready? {plan}. Right now.
+So this is really happening. {plan}.
+{plan}. Tell me you didn't forget.
+Okay. Deep breath. {plan}.
+You and I both know what time it is, {me}.
+
+## Something is coming up [plansoon]
+Don't forget. {when}: {plan}.
+Still on for {when}? You know what I mean. {plan}.
+I keep thinking about {when}. {plan}. Are you nervous too?
+"{plan}". Are we really going through with it?
+There's something coming up and I want to hear that you're with me, {pet}.
+{when} is closer than it looks, {me}.
+
+## Something is coming up, hot [plansoon] [heat=3+]
+I don't want to think about {when}. Distract me with your mouth.
+Before that happens I want one night with you where nobody has to be careful.
+
+## The rent is due [rent]
+The rent is due, {me}. {amount}.
+I don't want to ruin the mood, but the rent is due and it's still {amount}.
+Hiding from the rent only works for so long. {amount}, now.
+Say something calming. The rent is due and I'm staring at the number: {amount}.
+
+## The rent is due, not enough [rent] [short]
+Rent's due and there's {short} missing. I need an idea, {pet}. Any idea.
+I counted it three times. We're {short} short for the rent.
+{short}. That's all that's missing for the rent, and it might as well be a million.
+
+## The rent is due, enough [rent] [covered]
+The rent is due and for once I'm not scared. We have it.
+I can pay the rent. Do you know how good it feels to type that?
+
+## The rent is due, hot [rent] [short] [nsfw] [heat=2+]
+There's {short} missing for the rent. What would you pay for my mouth, {me}?
+Rent's due and I've got more pussy than money. Any suggestions?
+I'm {short} short. I'd do a lot for that. I'd do everything for that.
+Help me with the rent and I'll thank you on my knees until you beg me to stop.
+
+## The rent is due, landlady [rent] [landlady]
+The rent is due, {me}. I'm a patient woman, but not a very patient one.
+{amount}. Now. Or you come over and explain it to me in person.
+
+## The rent is due, landlady, hot [rent] [landlady] [nsfw] [heat=2+]
+No money? Then we'll find another way for you to pay the rent. Start by undressing.
+I accept cash and I accept cock. You decide how you pay {amount}.
+
+## The rent is coming up [rentsoon]
+Rent's due {when}. Just saying it out loud so I'm not alone with it.
+{amount} for the rent, {when}. We'll manage. We always do. Right?
+Can we skip {when}? The rent is due and I'm not in the mood.
+
+## The rent is coming up, not enough [rentsoon] [short]
+{short} to go before the rent is due. I'm thinking, {pet}. I'm thinking.
+If I find {short} by {when}, I'm buying us dinner with what's left. So, nothing.
+
+## The rent is coming up, hot [rentsoon] [short] [nsfw] [earner]
+{short} missing for the rent. That's a few cocks away. I can do that.
+I'll fuck my way to {short} by {when} if I have to. Tell me you'd still want me.
+
+## Another bill is due [debt]
+It's due: {debt}, {amount}. I hate being an adult.
+{debt}, {amount}, now. Remind me why I open my mail.
+Somebody wants {amount} from me for {debt}. Can I pay in charm?
+
+## Another bill is coming up [debtsoon]
+Next problem in line: {debt}, {amount}, {when}.
+Don't let me forget {debt}. It's {amount}, due {when}.
+
+## Not paid yet [owed]
+We still owe {amount} for {debt}. It's following me around all day.
+I did the math again. {debt}: {amount}. It didn't get smaller.
+Can we pretend {debt} doesn't exist? Just for one evening, {pet}?
+
+## Not paid yet, hot [owed] [short] [earner] [nsfw]
+{short} missing for {debt}. How many blowjobs is that? You're better at math.
+I owe more than I have and I know exactly which part of me can fix it.
+
+## Saving [goal] [short]
+{short} to go for {debt}. I'm really going to do it, {me}.
+Every time I want to spend money I think of one thing: {debt}. {short} left.
+{debt}. That's the dream. What would you do with it? Dream with me for a second.
+
+## Saving, enough [goal] [covered]
+We've got enough for {debt}. I'm not joking. We made it, {pet}.
+
+## A client paid [gotpaid]
+{client} paid me {paid}. Not bad, right?
+{paid} from {client}. Tell me you're proud of me and not jealous.
+I've got {cash} in hand. Feels good. Feels strange. Mostly good.
+{total} so far, all of it earned by me. I still can't believe it.
+
+## A client paid, hot [gotpaid] [nsfw]
+{client} paid {paid} for something you get for free.
+I counted {client}'s money and got wet. What does that make me?
+{paid} from {client}, and all I want to spend is a night on your cock.
+Do you want to know what I did for {paid}? I'll tell you while I stroke your cock.
+
+## A client paid, mom [gotpaid] [mom]
+Your mother made {paid}. We'll be okay, {pet}. I promise.
+{client} paid {paid}. Don't ask your mom what for unless you really want to know.
+
+## He paid [hepaid]
+{paid} from you, {pet}. You pay like a gentleman.
+{paid}, {me}. Was I worth it?
+
+## He paid, hot [hepaid] [nsfw]
+{paid} got you a lot last time. Imagine what another {paid} would do.
+You paid for me like I'm a whore and I haven't been this wet in weeks.
+Next time leave the money between my tits. I liked taking it from you.
+
+## Something happened [happened]
+Do you think about it too? What happened?
+I keep going over it in my head, {me}.
+We should talk about it. Or not talk about it. You choose.
+Be honest. Are we okay after all that?
+So. That happened.
+I don't know what comes next, but I want you to be in it.
+
+## Something happened, warm [happened] [heat=2+]
+I replay it and every time I get a little further before I blush.
+If you asked me whether I regret it… ask me. I want to say it out loud.
+What happens now, {pet}? And how soon?
+
+## A kiss [kissed]
+I can still feel your mouth on mine.
+It was only a kiss. I've told myself that about forty times.
+You kiss like you mean it. Do you mean it?
+My lips are still tingling. I blame you, {me}.
+
+## A kiss, hot [kissed] [nsfw]
+That kiss went straight to my pussy. You should know that.
+If you can do that to my mouth, what are you going to do to the rest of me?
+
+## After sex [sex]
+I can still feel you. Everywhere.
+I can't stop grinning like an idiot. Your work.
+How are you feeling about it? I need to hear it from you, {pet}.
+I should be shy about it now. I'm not. I want to do it again.
+
+## After sex, hot [sex] [nsfw]
+I'm sore in all the right places. Come and make it worse.
+I can still taste you. I'm not going to brush my teeth yet.
+You fucked something loose in my head and it only says your name.
+When do I get that cock again? Give me a time, {me}. I'm serious.
+You were so deep in me that I still feel it when I sit down.
+
+## After a fight [fight]
+I don't want to fight with you. Can we start over?
+I'm still a little mad. I also miss you. It's annoying.
+You go first. No, I'll go first. I'm sorry for how I said it.
+I hate it when we argue, {me}. Talk to me.
+
+## After a fight, hot [fight] [nsfw]
+I'm still angry with you. Come over here and fuck it out of me.
+We could talk about it like adults, or you could pull my hair and we call it even.
+
+## Caught [caught]
+I can't believe we got caught. What do we say now?
+My hands are still shaking. We need the same story, {me}. Quick.
+We have to be more careful from now on. Notice that I didn't say we have to stop.
+
+## Not heard from him [away]
+You've been quiet for {ago}. Everything okay, {pet}?
+It's been {ago}. Not that I'm counting. I'm counting.
+Did you forget about me? Lie if you have to.
+There you are. Or there you will be, once you read this.
+{ago} without a word from you. I had to talk to other people. Awful.
+
+## Not heard from him, warm [away] [heat=2+]
+{ago} is too long. My body agrees with me on this.
+I had {ago} to calm down about you. It didn't work.
+You leave me alone with my thoughts for {ago} and then wonder why I text like this.
+
+## Not heard from him, hot [away] [nsfw]
+{ago} without your cock. I'm not built for that, {me}.
+I made myself come and it wasn't the same. You've been gone too long.
+You've got {ago} to make up for. Bring stamina.
+
+## Not heard from him for days [awaylong]
+Hey, stranger. Remember me?
+It's been {ago}, {me}. I'd like to be missed a little, please.
+I'm not chasing you. I'm walking behind you at a reasonable speed. Hi.
+{ago}. I started to think I made you up.
+
+## Not heard from him for days, mom [awaylong] [mom]
+{ago} and not one word to your own mother. Are you alright, {pet}?
+I'm not angry that you didn't text for {ago}. I'm your mother. I'm disappointed.
+
+## Somewhere else [apart]
+Come here. I don't want to do this over the phone.
+You're there and I'm here. Who planned this?
+How long would it take you to get to me if you left right now?
+I'd rather have you in front of me than on this screen.
+
+## Somewhere else, she is known to be somewhere [apart] [placed]
+I'm {place}. You could be too.
+Guess where I am. Fine, I'll tell you: {place}. Your move, {pet}.
+It's just me {place}, thinking about you.
+
+## Somewhere else, hot [apart] [placed] [nsfw]
+I'm {place}, and I want you to come here and bend me over.
+I'm {place} with a hand between my legs. Hurry up.
+
+## In the same place [together]
+Look up from your phone. Hi.
+I'm texting you because I don't dare to say it out loud.
+You're right here and I'm still texting you. That should tell you something.
+
+## In the same place, hot [together] [nsfw]
+Put the phone down and put your hands up my thighs.
+You're close enough to touch my pussy. What are you waiting for?
+Don't say anything. Just get hard and look at me.
+
+## What she wears [wearing] [heat=1+]
+I'm still in my {wear}. Should I stay like this?
+My {wear}, your hands. Think about that for a minute.
+What would you do about my {wear} if you had the chance?
+
+## What she wears, hot [wearing] [nsfw]
+Do you want my {wear} on the floor or pushed up while you fuck me?
+My {wear} wouldn't stop you for long. My pussy is counting on that.
+
+## What she took off [undressed] [heat=2+]
+No {off} right now. I thought you should know.
+I'm missing my {off}. I'm not looking very hard.
+
+## What she took off, hot [undressed] [nsfw]
+My {off} came off and nobody has fucked me yet. Fix that.
+
+## A secret of the two [secret]
+Our secret is still safe with me. Is it safe with you?
+I like that there's something only the two of us know.
+Not a word to anybody, {me}. You promised. Promise again.
+
+## A secret of the two, warm [secret] [heat=2+]
+It's so hard not to grin when I think about it. Our secret, {pet}.
+Having a secret with you is the most fun I've had in ages.
+
+## Another woman [other]
+{other} is a good influence on us. Or a terrible one. I can't tell.
+Should I tell {other} hi from you?
+Who's more fun to text, me or {other}? There's a right answer.
+
+## Another woman, warm [other] [heat=2+] [kink=threesome]
+Do you ever think about {other} and me at the same time? I do.
+I caught myself looking at {other} the way you look at me.
+What if {other} joined us one night? Just a thought. A very detailed thought.
+
+## Another woman, hot [other] [nsfw] [kink=threesome]
+I want {other}'s tongue on me while you fuck my mouth.
+You can have {other} first. I want to watch your face, and hers.
+Picture it: {other} on one side, me on the other, and your cock in the middle.
+I want to taste {other} on you.
+{other} and I could take turns on you until you can't stand up any more.
+
+## Two women [woman] [heat=2+]
+No man ever made me this nervous, {me}.
+You're so soft and you're so bad for me.
+I want to know if your lips are as good as they look.
+
+## Two women, hot [woman] [nsfw]
+I want your thighs around my ears, {me}.
+Grind on me until we're both a mess. I want to feel how wet you are.
+Women like us don't need a cock. We need an hour and a locked door.

@@ -184,6 +184,11 @@ object KeyCode {
     const val BACKGROUND_GATHERING =         -10052 // will be useless after removal of gesture data gathering (keep for compatibility)
     const val BACKGROUND_GATHERING_TEMP_OFF =-10053 // will be useless after removal of gesture data gathering (keep for compatibility)
     const val DPAD =                      -10054
+    /** shift like on a computer keyboard: sent with the next key, e.g. ctrl + shift + z or shift + arrow to select */
+    const val SHIFT_META =                -10055
+    const val EMOJI_FAVORITE =            -10056 // star in the long-press menu of a recent emoji
+    const val WRITING_TOOLS =             -10057 // case, moan tools, sounds and grammar check over the keyboard
+    const val WRITING_PANIC =             -10058 // closes the writing tools, spicy off everywhere and locked (long press of ✎)
 
     // Valid in popups and for toolbar key long press only
     const val KEY_REPEAT =                -11000
@@ -211,7 +216,7 @@ object KeyCode {
         MEDIA_PREVIOUS, VOL_UP, VOL_DOWN, MUTE, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, BACK,
         TIMESTAMP, CTRL_LEFT, CTRL_RIGHT, ALT_LEFT, ALT_RIGHT, META_LEFT, META_RIGHT, SEND_INTENT_ONE, SEND_INTENT_TWO,
         SEND_INTENT_THREE, EMOJI_SEARCH, INLINE_EMOJI_SEARCH_DONE, META_LOCK,
-        BACKGROUND_GATHERING, BACKGROUND_GATHERING_TEMP_OFF, DPAD,
+        BACKGROUND_GATHERING, BACKGROUND_GATHERING_TEMP_OFF, DPAD, SHIFT_META, EMOJI_FAVORITE, WRITING_TOOLS, WRITING_PANIC,
         -> this
 
         KEY_REPEAT if (longPress) -> this
@@ -227,7 +232,7 @@ object KeyCode {
 
     fun Int.isModifier() = when (this) {
         SHIFT, SYMBOL_ALPHA, ALPHA, SYMBOL, NUMPAD, DPAD, FN, CTRL, CTRL_LEFT, CTRL_RIGHT, CTRL_LOCK,
-        ALT, ALT_LEFT, ALT_RIGHT, ALT_LOCK, META, META_LEFT, META_RIGHT, META_LOCK, -> true
+        ALT, ALT_LEFT, ALT_RIGHT, ALT_LOCK, META, META_LEFT, META_RIGHT, META_LOCK, SHIFT_META -> true
         else -> false
     }
 
@@ -341,7 +346,7 @@ object KeyCode {
     }
 
     @JvmStatic fun isIsBlockedWhenLocked(keyCode: Int) = when (keyCode) {
-        SETTINGS, TOGGLE_FLOATING_WINDOW, CLIPBOARD, CLIPBOARD_PASTE -> true
+        SETTINGS, TOGGLE_FLOATING_WINDOW, CLIPBOARD, CLIPBOARD_PASTE, WRITING_TOOLS -> true
         else -> false
     }
 }
