@@ -1005,16 +1005,12 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     // ---------- partners ----------
-    private var partnerShown: String? = null
-    private var partnersApp: String? = null
-
-    /** the partners, the ones in this app first; a tap shows her notes at a glance, a long press edits her */
+    /** the partners, the ones in this app first; a tap switches to her and shows her notes at a glance, a long press edits her */
     private fun showPartners() {
         val app = packageName()
-        // in another app, the first partner of that app is shown
-        if (app != partnersApp) { partnersApp = app; partnerShown = null }
         val partners = Partners.ordered(Partners.load(context), app)
-        val shown = partners.firstOrNull { it.id == partnerShown } ?: partners.firstOrNull()
+        val shown = QuickSwitch.current(context, app) ?: partners.firstOrNull()
+        addQuickSwitch(shown)
         val tools = LinearLayout(context).apply { orientation = HORIZONTAL }
         tools.addView(chip(context.getString(R.string.writing_partner_add), false) { editPartner(null) }, rowParams())
         if (shown != null) tools.addView(chip(context.getString(R.string.writing_partner_edit), false) { editPartner(shown.id) }, rowParams())
@@ -1023,14 +1019,6 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             content.addView(message(context.getString(R.string.writing_partner_none)))
             return
         }
-        val names = FlowLayout(context)
-        partners.forEach { p ->
-            names.addView(chip("💬 " + p.name, p == shown) {
-                partnerShown = p.id
-                showTab(Tab.PARTNERS)
-            }.apply { setOnLongClickListener { editPartner(p.id); true } }, flowParams())
-        }
-        content.addView(names)
         content.addView(partnerNotes(shown))
         content.addView(hint(R.string.writing_partner_panel_help))
     }
@@ -1094,6 +1082,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val state = Scenes.load(context)
         val scene = state.scene
         val story = Story.of(context, scene)
+        addQuickSwitch()
         sceneRow(state)
         showStoryHeat(scene, story)
         showStoryRecap(scene, story)
@@ -1220,6 +1209,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     private fun closeStoryApp() {
         StoryApps.onClose(context, storyApp ?: return)
+        QuickSwitch.onClose(context, storyApp)
         storyApp = null
     }
 

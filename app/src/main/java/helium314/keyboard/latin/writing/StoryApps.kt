@@ -25,16 +25,21 @@ object StoryApps {
         prefs.edit().putString(PREF_LAST_APP, app).apply()
         // the same app as last time: a scene picked in between (like in the scene editor) stays
         if (lastApp == app) return null
-        val id = scenes(prefs)[app] ?: return null
-        val state = Scenes.load(context)
-        val index = state.scenes.indexOfFirst { it.id == id }
-        if (index < 0 || index == state.active) return null
-        Scenes.save(context, state.copy(active = index, focus = 0))
-        return state.scenes[index]
+        val old = Scenes.load(context)
+        val index = scenes(prefs)[app]?.let { id -> old.scenes.indexOfFirst { it.id == id } } ?: -1
+        val changed = index >= 0 && index != old.active
+        val state = if (changed) old.copy(active = index, focus = 0) else old
+        // and to the partner last chosen there
+        val new = state.copy(focus = QuickSwitch.focusIn(context, app, state) ?: state.focus)
+        if (new != old) Scenes.save(context, new)
+        return if (changed) new.scene else null
     }
 
     /** when the panel closes in [app]: remembers the scene used there */
-    fun onClose(context: Context, app: String?) {
+    fun onClose(context: Context, app: String?) = remember(context, app)
+
+    /** the active scene is the one of [app] from now on */
+    fun remember(context: Context, app: String?) {
         if (app == null || !enabled(context) || Scenes.load(context).scenes.isEmpty()) return
         val id = Story.sceneId(context, Scenes.load(context).active)
         val prefs = context.prefs()
