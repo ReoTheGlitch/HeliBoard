@@ -37,9 +37,14 @@ internal object WritingFiles {
      * Keeps a copy of a file that could not be read (completely), next to it as name.broken-…, before it is
      * replaced by the next save. The same content is only copied once.
      */
-    fun keepBroken(file: File) {
+    fun keepBroken(file: File) = keepCopy(file, "broken")
+
+    fun copyName(name: String, text: String, reason: String) = "$name.$reason-${text.hashCode().toUInt()}"
+
+    /** a copy of [file] next to it as name.[reason]-… */
+    fun keepCopy(file: File, reason: String) {
         runCatching {
-            val copy = File(file.parentFile, "${file.name}.broken-${file.readText().hashCode().toUInt()}")
+            val copy = File(file.parentFile, copyName(file.name, file.readText(), reason))
             if (!copy.exists()) file.copyTo(copy)
         }
     }
