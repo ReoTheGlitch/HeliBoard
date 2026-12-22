@@ -1191,6 +1191,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             flow.addView(chip("📍 $name: " + (story.places[name]?.takeIf { it.isNotBlank() } ?: "?"), false) {
                 editStory(StoryEditActivity.Kind.PLACE, person = name)
             }, flowParams())
+            if (name != scene?.me) flow.addView(thoughtChip(name, story), flowParams())
             story.wearing[name].orEmpty().forEachIndexed { i, piece ->
                 flow.addView(chip(if (piece.on) piece.item else "✕ " + piece.item, piece.on) {
                     Story.change(context) { s ->
@@ -1529,9 +1530,10 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val sceneState = Scenes.load(context)
         val scene = sceneState.scene
         val voices = if (LlmPrompts.usesVoices(action)) HerVoice.forAi(scene, Cards.load(context), sceneState.focus, spicyAllowed()) else ""
+        val notes = AiNotes.of(context, sceneState)
         // the whole text, the paragraph may not say how old someone in it is
         val around = inputConnection()?.let { "${it.getTextBeforeCursor(GUARD_CHARS, 0) ?: ""}${it.getTextAfterCursor(GUARD_CHARS, 0) ?: ""}" }.orEmpty()
-        if (LlmPrompts.involvesMinors(voices) || AdultsOnly.sceneSaysUnderage(scene, Cards.load(context), Story.of(context, scene), around)) {
+        if (LlmPrompts.involvesMinors(voices) || LlmPrompts.usesVoices(action) && LlmPrompts.involvesMinors(notes.text) || AdultsOnly.sceneSaysUnderage(scene, Cards.load(context), Story.of(context, scene), around)) {
             toast(context.getString(R.string.writing_ai_adults_only))
             return
         }
@@ -1542,7 +1544,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         aiRun = run
         aiApp = packageName()
         val path = LlmModels.file(LlmModels.dir(context), model).path
-        val prompt = LlmPrompts.build(action, source, scene?.let { listOf(it.me) + it.partners }.orEmpty(), voices)
+        val prompt = LlmPrompts.build(action, source, scene?.let { listOf(it.me) + it.partners }.orEmpty(), voices, notes)
         val params = LlmPrompts.params(action, source, LlmModels.maxTokens(context))
         showTab(Tab.AI)
         // the text is checked while it is written, to stop at once
@@ -1680,15 +1682,16 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val scene = sceneState.scene
         val allCards = Cards.load(context)
         val voices = HerVoice.forAi(scene, allCards, sceneState.focus, spicyAllowed())
-        val cards = AiIdeas.cardsText(scene, allCards, sceneState.focus, AiIdeas.CARDS_BUDGET - voices.length)
+        val notes = AiNotes.of(context, sceneState)
+        val cards = AiIdeas.cardsText(scene, allCards, sceneState.focus, AiNotes.room(AiIdeas.CARDS_BUDGET, voices, notes))
         val around = inputConnection()?.getTextBeforeCursor(GUARD_CHARS, 0)?.toString().orEmpty()
-        if (listOf(before, cards, voices).any { LlmPrompts.involvesMinors(it) } ||
+        if (listOf(before, cards, voices, notes.text).any { LlmPrompts.involvesMinors(it) } ||
             AdultsOnly.sceneSaysUnderage(scene, allCards, Story.of(context, scene), around)) {
             toast(context.getString(R.string.writing_ai_adults_only))
             return
         }
         reply = null
-        askIdeas(IdeasRun(kind), AiIdeas.build(kind, before, scene, cards, voices)) { AiIdeas.parse(it) }
+        askIdeas(IdeasRun(kind), AiIdeas.build(kind, before, scene, cards, voices, notes)) { AiIdeas.parse(it) }
     }
 
     /** gives [prompt] to the model and shows what [parse] finds in its reply */

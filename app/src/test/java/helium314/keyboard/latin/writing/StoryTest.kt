@@ -27,6 +27,7 @@ class StoryTest {
         heat = 2,
         partnerHeat = mapOf("Sara" to 4),
         timeline = listOf(Plan("Friday", "rent due", done = true), Plan("Sunday", "dad back"), Plan("at 9", "client")),
+        thoughts = mapOf("Mia" to "acts shy, but wants him badly"),
     )
 
     @Test

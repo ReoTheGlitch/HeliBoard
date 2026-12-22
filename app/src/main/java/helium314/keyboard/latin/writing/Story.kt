@@ -53,6 +53,8 @@ data class SceneStory(
     val turns: List<String> = emptyList(),
     /** what was paid for debts that were removed, it is not in hand any more */
     val spent: Double = 0.0,
+    /** what each partner really thinks, by name; only for the user and the AI, see [HerThoughts] */
+    val thoughts: Map<String, String> = emptyMap(),
 )
 
 /**
@@ -122,6 +124,7 @@ object Story {
             secrets = story.secrets.map { s -> s.copy(knownBy = s.knownBy.map { name(it) }.distinct()) },
             payments = story.payments.map { it.copy(who = name(it.who)) },
             turns = story.turns.map { name(it) },
+            thoughts = moved(story.thoughts) { hers, other -> hers.ifBlank { other } },
         )
     }
 
@@ -131,12 +134,12 @@ object Story {
 
     /** the people of the scene, and others the story still has something of (e.g. after a name was changed) */
     fun people(scene: Scene?, story: SceneStory): List<String> =
-        (listOfNotNull(scene?.me) + scene?.partners.orEmpty() + story.wearing.filterValues { it.isNotEmpty() }.keys + story.places.keys)
+        (listOfNotNull(scene?.me) + scene?.partners.orEmpty() + story.wearing.filterValues { it.isNotEmpty() }.keys + story.places.keys + story.thoughts.keys)
             .filter { it.isNotBlank() }.distinct()
 
     /**
      * a short recap to paste, e.g. "So far: she let him in → they kissed. Mia: in the kitchen, wearing robe, bra off."
-     * with the [last] events and where the people are and what they wear
+     * with the [last] events and where the people are and what they wear; it goes into the chat, so never secrets or thoughts
      */
     fun recapText(scene: Scene?, story: SceneStory, last: Int = 5): String {
         val parts = mutableListOf<String>()
@@ -197,6 +200,7 @@ object Story {
         .put("timeline", JSONArray(story.timeline.map { JSONObject().put("time", it.time).put("text", it.text).put("done", it.done) }))
         .put("turns", JSONArray(story.turns))
         .put("spent", story.spent)
+        .put("thoughts", JSONObject(story.thoughts as Map<*, *>))
 
     /** every field may be missing or odd: older files, or one changed by hand */
     private class Reader(private val broken: () -> Unit) {
@@ -218,6 +222,7 @@ object Story {
             timeline = objects(o, "timeline") { Plan(text(it, "time"), text(it, "text"), it.optBoolean("done")) },
             turns = strings(o, "turns"),
             spent = number(o, "spent").coerceAtLeast(0.0),
+            thoughts = map(o, "thoughts") { t, name -> text(t, name) },
         )
 
         /** the object [key] as a map, without what [read] gives null for */

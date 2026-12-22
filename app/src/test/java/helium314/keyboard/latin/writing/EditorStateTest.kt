@@ -130,6 +130,18 @@ class EditorStateTest {
         assertEquals(listOf("Linda", "typed"), listOf(1, 5).map { back.texts[it].text.toString() })
     }
 
+    @Test fun herThoughts() {
+        val shy = edit(StoryEditActivity.Kind.THOUGHT, person = "Mia")
+        shy.get().apply { texts[0].setText("acts shy") }
+        again(shy).get().apply { assertEquals("acts shy", texts[0].text.toString()); back(); assertTrue(isFinishing) }
+        assertEquals(mapOf("Mia" to "acts shy"), story.thoughts)
+        // everyone is an adult: it is not saved
+        edit(StoryEditActivity.Kind.THOUGHT, person = "Mia").get().apply { texts[0].setText("she is 16"); back(); assertFalse(isFinishing) }
+        assertEquals(mapOf("Mia" to "acts shy"), story.thoughts)
+        edit(StoryEditActivity.Kind.THOUGHT, person = "Mia").get().apply { texts[0].setText(""); back(); assertTrue(isFinishing) }
+        assertEquals(emptyMap(), story.thoughts)
+    }
+
     @Test fun backInTheStory() {
         Story.update(context, "s") { SceneStory(places = mapOf("Mia" to "in bed"), recap = listOf("one")) }
         // an emptied place is gone

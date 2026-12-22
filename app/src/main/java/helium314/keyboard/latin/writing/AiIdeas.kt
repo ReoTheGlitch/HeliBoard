@@ -65,8 +65,8 @@ object AiIdeas {
             "hornier, bolder and more explicit than what came before, one step further. Each at most 25 words, in the user's voice."
     }
 
-    /** the whole prompt; [before] is the text before the cursor, [cards] from [cardsText], [voices] from [HerVoice.forAi] */
-    fun build(kind: IdeaKind, before: String, scene: Scene?, cards: String, voices: String = ""): String {
+    /** the whole prompt; [before] is the text before the cursor, [cards] from [cardsText], [voices] from [HerVoice.forAi], [notes] from [AiNotes.of] */
+    fun build(kind: IdeaKind, before: String, scene: Scene?, cards: String, voices: String = "", notes: AiNotes = AiNotes()): String {
         val text = before.trim().let { if (it.length > TEXT_BUDGET) it.takeLast(TEXT_BUDGET).substringAfter(' ') else it }
         val system = buildString {
             append(LlmPrompts.SYSTEM.substringBefore(" Reply with only"))
@@ -81,6 +81,7 @@ object AiIdeas {
             if (me.isNotEmpty() || partners.isNotEmpty()) append(" Everyone is an adult, 18 or older.")
             if (cards.isNotBlank()) append("\n\nCharacters and story:\n").append(cards.trim())
             if (voices.isNotBlank()) append("\n\nHow they talk:\n").append(voices.trim())
+            if (notes.text.isNotBlank()) append("\n\n").append(notes.text.trim())
             append("\n\nThe chat so far:\n").append(text.ifEmpty { "(nothing yet: suggest opening lines)" })
         }
         return LlmPrompts.chatMl(system, user)

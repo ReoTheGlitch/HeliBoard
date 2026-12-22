@@ -50,15 +50,16 @@ object LlmPrompts {
 
     /**
      * the whole prompt for [text]; [names] are the people of the scene, so the model keeps who is who;
-     * [voices] is how they talk (see [HerVoice.forAi]), only used where [usesVoices]
+     * [voices] is how they talk (see [HerVoice.forAi]) and [notes] what else to keep in mind, only used where [usesVoices]
      */
-    fun build(action: AiAction, text: String, names: List<String> = emptyList(), voices: String = ""): String {
+    fun build(action: AiAction, text: String, names: List<String> = emptyList(), voices: String = "", notes: AiNotes = AiNotes()): String {
         val input = text.trim().let { if (it.length > MAX_INPUT_CHARS) it.takeLast(MAX_INPUT_CHARS).substringAfter(' ') else it }
         val who = names.filter { it.isNotBlank() }.takeIf { it.isNotEmpty() }
             ?.let { "\nThe characters are adults: ${it.joinToString(", ")}." } ?: ""
         val talk = if (voices.isBlank() || !usesVoices(action)) "" else
             "\nHow they talk, for what each one says (keep who is speaking, don't use all of it):\n" + voices.trim()
-        return chatMl(SYSTEM + who + talk, instruction(action) + "\n\nText:\n" + input)
+        val mind = if (notes.text.isBlank() || !usesVoices(action)) "" else "\n\n" + notes.text.trim()
+        return chatMl(SYSTEM + who + talk, instruction(action) + mind + "\n\nText:\n" + input)
     }
 
     /** whether new words are written, in the voice of the characters; the others keep the user's words */
