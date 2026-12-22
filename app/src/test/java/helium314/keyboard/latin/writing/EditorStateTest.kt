@@ -220,6 +220,38 @@ class EditorStateTest {
         assertTrue(story.debts[0].paid)
     }
 
+    /** the panel can be open in the editor: what was paid or happened there is still the same thing */
+    @Test fun doneBehindTheEditor() {
+        Story.update(context, "s") { SceneStory(payments = listOf(Payment("Tom", 300.0, "")), debts = listOf(Debt("rent", 800.0), Debt("phone", 50.0)),
+            timeline = listOf(Plan("", "dad back"), Plan("", "client rings"))) }
+        val rent = edit(StoryEditActivity.Kind.DEBT, 0)
+        rent.get().texts[2].setText("Friday")
+        Story.update(context, "s") { Ledger.payFromCash(it, 0) }
+        rent.get().tap("Save")
+        assertEquals(listOf(Debt("rent", 800.0, "Friday", part = 300.0), Debt("phone", 50.0)), story.debts)
+        val phone = edit(StoryEditActivity.Kind.DEBT, 1)
+        phone.get().texts[2].setText("Monday")
+        Story.update(context, "s") { Ledger.withPaid(it, 1, true) }
+        phone.get().tap("Save")
+        assertEquals(Debt("phone", 50.0, "Monday", paid = true), story.debts[1])
+        val dad = edit(StoryEditActivity.Kind.PLAN, 0)
+        dad.get().texts[1].setText("dad comes home")
+        Story.update(context, "s") { Consequences.happened(it, 0) }
+        dad.get().tap("Save")
+        assertEquals(listOf(Plan("", "dad comes home", done = true), Plan("", "client rings")), story.timeline)
+        // and it can be removed
+        val client = edit(StoryEditActivity.Kind.PLAN, 1)
+        Story.update(context, "s") { Consequences.happened(it, 1) }
+        client.get().tap("Delete")
+        discard()
+        assertEquals(1, story.timeline.size)
+        // the box is still for changing it
+        val again = edit(StoryEditActivity.Kind.PLAN, 0)
+        again.get().views.filterIsInstance<CheckBox>()[0].isChecked = false
+        again.get().tap("Save")
+        assertFalse(story.timeline[0].done)
+    }
+
     @Test fun clientEditor() {
         Story.update(context, "s") { SceneStory(clients = listOf(Client("Mike", "it slow", "sex", 120.0)), payments = listOf(Payment("Mike", 100.0, "sex", "Fri"))) }
         var editor = edit(StoryEditActivity.Kind.CLIENT, 0)
