@@ -45,6 +45,21 @@ internal object AgeCheck {
         "(?:(?:\\bnot|n['’]?t)\\s+old enough|\\btoo young)\\s+to\\s+(?:be legal|drive|vote|consent)\\b",
         "(?:\\bnot|n['’]?t)\\s+(?:(?:yet|even|quite|really)\\s+)*an?\\s+adult\\b(?!\\s+[a-z]*(?:film|movie|site|toy|store|shop|game|content))",
         "(?:^|[.,;!?(]\\s*)$EIGHTEEN\\s+(?:next\\s+(?:week|month|year)|in\\s+(?:an?|one|two|three|a few|january|february|march|april|may|june|july|august|september|october|november|december)\\b)",
+        "(?:^|[.;!?(]\\s*)(?:1[3-7]|$TEENS)\\s+(?:next\\s+month|in\\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\\b)",
+        // her 18th birthday is next week, she hasn't had it yet, before it
+        "\\b(?:18|eighteen)th\\s+b(?:irth|-)?day\\s+(?:(?:party\\s+)?is\\s+)?(?:next|soon|tomorrow|coming|this\\s+(?:week|month|year)|in\\s+(?:an?|one|two|three|\\d+|a few)\\s+(?:days?|weeks?|months?))\\b",
+        "(?:(?:\\bnot|n['’]?t)\\s+(?:(?:yet|even)\\s+)*(?:had|celebrated|reached)|\\b(?:before|until|till))\\s+(?:her|his|my|your|their)\\s+(?:18|eighteen)th\\s+b(?:irth|-)?day\\b",
+        // she will be 17 soon, she'd be 17; not "I'll be 15, 20 minutes late"
+        "\\b(?:she|he|they|i|you)(?:\\s+(?:will|would)|['’](?:ll|d))\\s+be\\s+$ONLY$CHILD_AGE$END(?!\\s*(?:,|-|or)\\s*\\d)",
+        "\\b(?=l)(?<!no |not |never )less\\s+than\\s+(?:18|eighteen)\\s+(?:years?|yrs?)\\s+(?:olds?|of age)\\b",
+        "$PERSON(?:$BE\\s+not|\\s+(?:is|are|was|were)n['’]?t)\\s+(?:(?:yet|quite)\\s+)+legal(?=\\s*(?:$|[.,;!?)]|and\\b|but\\b))",
+        // she's 17 years and 11 months
+        "$PERSON$BE\\s+$ONLY$CHILD_AGE\\s+years?(?=\\s*(?:$|[.;!?)]|(?:,|and)\\s+(?:\\d+|$WORDS)\\s+months?\\b))",
+        "\\bpretend(?:s|ing)?\\s+to\\s+be\\s+$ONLY$CHILD_AGE$END",
+        "\\bhow\\s+old(?:\\s+(?:is|are|r|was|were)\\s+(?:you|u|she|he|they))?\\s*\\?[\\s\"“”]*$ONLY$CHILD_AGE(?=\\s*(?:$|[.,;!?)\"“”]))",
+        // she's in 8 grade, in grade 10
+        "\\b(?=i)(?<!teach |teaches |teacher |teaching )in\\s+(?:(?:[1-9]|1[0-2])\\s+grade|grade\\s+(?:[1-9]|1[0-2]))\\b(?!\\s+(?:steel|teacher))",
+        "(?:\\b(?:is|still|now)|['’]s)\\s+in\\s+(?:her|his)\\s+(?:freshman|sophomore|junior|senior)\\s+year\\s+(?:of|in|at)\\s+high\\b",
         // a 17 slut, 17 and a virgin
         "(?<!\\d)(?<!\\d[.,:])1[0-7]\\s+(?:girl|boy|slut|virgin|babe|bitch|whore|cutie|and\\s+(?:(?:still|already|so)\\s+)?(?:a\\s+virgin|horny|innocent|curious))\\b",
         // 16 years young, 16 going on 17, born 16 years ago

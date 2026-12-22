@@ -52,7 +52,7 @@ object GroupChat {
             val parts = line.split('*')
             val said = if (pets.isEmpty() || parts.size % 2 == 0) line
                 else parts.mapIndexed { i, part -> if (i % 2 == 0) part.replace("{me}", pets[Math.floorMod(line.hashCode(), pets.size)]) else part }.joinToString("*")
-            return HerTexting.apply(card, Scenes.fill(said, scene, focus, money), locale, hot)
+            return HerTexting.apply(card, Scenes.fill(said, scene, focus, money), locale, hot, spicy)
         }
     }
 
@@ -105,7 +105,8 @@ object GroupChat {
         if (format == NameFormat.NONE) return said
         val line = before.substringAfterLast('\n')
         val label = if (speaker == null || startsWith(said, speaker)) "" else format.pattern.format(speaker.trim())
-        val there = speakerOf(line, names)
+        // "*Mia bites her lip*" is hers too; before a line of the user's character only that, "Mia, please" is his own
+        val there = speakerOf(line, names) ?: names.filter { it.isNotBlank() && (speaker != null || line.trimStart().startsWith('*')) && startsWith(line, it) }.maxByOrNull { it.length }
         return when {
             line.isBlank() -> label + said
             there != null && there != speaker -> "\n" + label + said
@@ -113,8 +114,22 @@ object GroupChat {
         }
     }
 
-    /** "*Mia bites her lip*" says who it is already */
-    private fun startsWith(text: String, name: String) =
+    /**
+     * What [composed] of [speaker] needs behind it when there is text [after] the cursor on the same line: that goes to a
+     * line of its own, with the name of who said it when her line was cut in two. Empty when nothing has to change.
+     */
+    fun behind(composed: String, speaker: String?, names: List<String>, format: NameFormat, before: String, after: String): String {
+        val rest = after.substringBefore('\n')
+        if (format == NameFormat.NONE || rest.isBlank()) return ""
+        val line = before.substringAfterLast('\n')
+        if (line.isBlank()) return if (speaker == null && speakerOf(rest, names) == null) "" else "\n"
+        if (!composed.startsWith("\n")) return ""
+        val name = if (speakerOf(line, names) == null) "" else label(names)?.find(line)?.value.orEmpty()
+        return "\n" + if (rest.first().isWhitespace()) name.trimEnd() else name
+    }
+
+    /** "*Mia bites her lip*" says who it is already; "Hope you like it" does not, only "*Hope smiles*" */
+    private fun startsWith(text: String, name: String) = if (HerPhone.isWord(name)) Regex("^\\s*\\*+" + Regex.escape(name.trim()) + "(?![\\p{L}\\p{N}])").containsMatchIn(text) else
         Regex("^[^\\p{L}\\p{N}]*" + Regex.escape(name.trim()) + "(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE).containsMatchIn(text)
 
     /** [change] for what is said in [text], the names in front of the lines stay as they are in a group chat */
@@ -132,9 +147,14 @@ object GroupChat {
 /** puts in a line: in a group chat [hers] with the name of who talks in front, and it is her turn; else just the text */
 internal fun WritingToolsView.insertSaid(text: String, hers: Boolean = true) {
     val group = GroupChat.of(context) ?: return insert(text)
-    val before = (inputConnection() ?: return).getTextBeforeCursor(1000, 0)?.toString().orEmpty()
-    val line = GroupChat.compose(text, group.speaker.takeIf { hers }, group.scene.partners, GroupChat.format(context), before)
-    insert(line, space = !line.startsWith("\n"))
+    val ic = inputConnection() ?: return
+    val before = ic.getTextBeforeCursor(1000, 0)?.toString().orEmpty()
+    val after = ic.getTextAfterCursor(1000, 0)?.toString().orEmpty()
+    val speaker = group.speaker.takeIf { hers }
+    val names = group.scene.partners
+    val format = GroupChat.format(context)
+    val line = GroupChat.compose(text, speaker, names, format, before)
+    insert(line, space = !line.startsWith("\n"), behind = GroupChat.behind(line, speaker, names, format, before, after))
     if (hers && GroupChat.said(context, group.speaker)) post { showTab(tab) }
 }
 
@@ -142,7 +162,9 @@ internal fun WritingToolsView.insertSaid(text: String, hers: Boolean = true) {
 internal fun WritingToolsView.insertSaidBy(name: String, text: String) {
     val state = Scenes.load(context)
     val focus = state.scene?.partners?.indexOf(name) ?: -1
-    if (focus < 0 || !GroupChat.isOn(state.scene, Story.of(context, state.scene))) return insert(text)
+    if (!GroupChat.isOn(state.scene, Story.of(context, state.scene))) return insert(text)
+    // the user's character, or someone who is not in the scene any more
+    if (focus < 0) return insertSaid(text, hers = false)
     if (focus != state.focus) Scenes.save(context, state.copy(focus = focus))
     insertSaid(text)
 }

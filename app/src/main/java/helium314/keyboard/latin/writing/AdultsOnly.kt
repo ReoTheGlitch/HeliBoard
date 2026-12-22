@@ -129,6 +129,8 @@ object AdultsOnly {
             c.isDigit() -> append(Character.digit(c, 10))
             c.isWhitespace() || c == '\u00a0' -> if (lastOrNull() != ' ') append(' ')
             c in '\u2010'..'\u2015' -> append('-')
+            // she‘s
+            (c == '\u2018' || c == '\u02bc' || c == '`') && lastOrNull()?.isLetter() == true -> append('\'')
             c in '\u200b'..'\u200f' || c == '\u00ad' || c == '\u2060' || c == '\ufeff' || c == '\ufe0f' || c == '\u20e3' -> Unit
             else -> append(c)
         }

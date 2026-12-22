@@ -227,9 +227,9 @@ class HerPhonePanelTest {
         assertEquals("Dana: okay, Mike", field.text.toString().trim())
         assertEquals(1, Scenes.load(latinIME).focus)
         assertEquals("Dana", Story.of(latinIME, Scenes.load(latinIME).scene).turns.last())
-        // nobody of the group: just the text
+        // nobody of the group: no name, and not on Dana's line
         panel.insertSaidBy("Eve", "hello")
-        assertEquals("Dana: okay, Mike hello", field.text.toString().trim())
+        assertEquals("Dana: okay, Mike\nhello", field.text.toString().trim())
     }
 
     /** the meters and a request don't bring another message */
@@ -239,5 +239,79 @@ class HerPhonePanelTest {
         val first = text()
         Story.change(latinIME) { Meters.changed(Turns.take(Turns.take(it, "Mia"), "Mia"), "Mia", MeterKind.TRUST, 1, 1000L) }
         assertEquals(first, text())
+    }
+
+    /** with the cursor in a text that is there already each one keeps her own words */
+    @Test fun inTheMiddleOfAText() {
+        val panel = openPanel(Scene("Party", "Jake", listOf("Mia", "Dana"), "s"), SceneStory(groupChat = true))
+        fun put(text: String, at: Int, action: () -> Unit): String {
+            field.setText(text)
+            field.setSelection(at)
+            action()
+            idle()
+            return field.text.toString()
+        }
+        assertEquals("Mia: hey\nDana: hi", put("Dana: hi", 0) { panel.insertSaid("hey") })
+        assertEquals("Dana: hi\nMia: hey\nDana: there", put("Dana: hi there", 8) { panel.insertSaid("hey") }.replace("  ", " "))
+        // the cursor stays after her words
+        assertEquals("Dana: hi\nMia: hey", field.text.substring(0, field.selectionStart))
+        assertEquals("Mia: hey\nI smile", put("I smile", 0) { panel.insertSaid("hey") })
+        // her own line goes on
+        assertEquals("Mia: hi hey there", put("Mia: hi there", 7) { panel.insertSaid("hey") })
+        // ↶ takes all of it back
+        put("Dana: hi there", 8) { panel.insertSaid("hey") }
+        assertNotNull(panel.findText("↶")).performClick()
+        idle()
+        assertEquals("Dana: hi there", field.text.toString())
+        // instead of the selection
+        field.setText("Mia: hi\nDana: old words")
+        field.setSelection(14, 23)
+        panel.insertSaidBy("Dana", "yes")
+        idle()
+        assertEquals("Mia: hi\nDana: yes", field.text.toString())
+    }
+
+    /** what nobody of the group says is not on her line: the user's character, truth or dare, a client */
+    @Test fun notHerWords() {
+        val request = ClientRequest(Client("Mike"), "Mia", "have dinner with me", "dinner date", 80.0, 100.0)
+        val panel = openPanel(Scene("Rent", "Jake", listOf("Mia", "Dana"), "s"), SceneStory(groupChat = true, request = request, recap = listOf("Mia moved in")))
+        field.setText("Mia: hi")
+        field.setSelection(7)
+        panel.insertSaidBy("Jake", "okay")
+        idle()
+        assertEquals("Mia: hi\nokay", field.text.toString())
+        field.setText("Mia: hi")
+        field.setSelection(7)
+        latinIME.prefs().edit(commit = true) { putString("writing_story_folded", "money=0,recap=0,dice=0") }
+        panel.showTab(WritingToolsView.Tab.STORY)
+        idle()
+        assertNotNull(panel.find { it.text.startsWith("📩 Mike") }, panel.allText()).performClick()
+        idle()
+        assertTrue(field.text.startsWith("Mia: hi\n*Mike"), field.text.toString())
+        field.setText("Mia: hi")
+        field.setSelection(7)
+        panel.tap(latinIME.getString(R.string.writing_dice_truth))
+        assertNotNull(panel.find { it.text.startsWith("Truth for ") }, panel.allText()).performClick()
+        idle()
+        assertTrue(field.text.startsWith("Mia: hi\nTruth for "), field.text.toString())
+        field.setText("Mia: hi")
+        field.setSelection(7)
+        panel.tap(latinIME.getString(R.string.writing_story_paste_recap))
+        assertTrue(field.text.startsWith("Mia: hi\nSo far: "), field.text.toString())
+        latinIME.prefs().edit(commit = true) { remove("writing_story_folded") }
+    }
+
+    /** a space after what is closed, none in what was just opened */
+    @Test fun spaces() {
+        openPanel(Scene("Rent", "Jake", listOf("Mia")))
+        val ic = field.onCreateInputConnection(EditorInfo())
+        fun put(before: String): String {
+            field.setText(before)
+            field.setSelection(before.length)
+            EditorText(ic).insert("mmh")
+            return field.text.toString()
+        }
+        listOf("*blushes*", "\"hey\"", "ahh~", "_really_", "**no**", "~~no~~", "hi", "*a* \"b\"").forEach { assertEquals("$it mmh", put(it)) }
+        listOf("*", "\"", "hi *", "**", "~~", "(", "*grins* \"", "", "hi ").forEach { assertEquals(it + "mmh", put(it)) }
     }
 }

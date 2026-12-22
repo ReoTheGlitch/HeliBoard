@@ -151,4 +151,16 @@ class AdultsOnlyTest {
         listOf("s i x t y", "come between 3 and 4", "between 20 and 25", "between 15 and 17 euros", "I saw you last week", "between you and me", "e i g h t e e n",
             "she was 47 last month", "room 16, last week it was free").forEach { assertFalse(AdultsOnly.saysUnderage(it), it) }
     }
+
+    /** ages that were written in other words */
+    @Test fun youngInOtherWords() {
+        listOf("she hasn't had her 18th birthday yet", "her 18th birthday is next week", "before her eighteenth birthday", "she will be 17 soon", "she'd be 17", "she'll be only sixteen",
+            "less than 18 years old", "she is not yet legal", "she isn't quite legal.", "she‘s 16", "she`s 17 and horny", "she's 17 years, 11 months", "she is 17 years and 11 months",
+            "17 in may", "seventeen next month", "she's in 8 grade", "in grade 10 with her", "she's in her sophomore year of high school", "pretend to be 15", "play like you're 14", "how old is she? 16", "how old? 17.")
+            .forEach { assertTrue(AdultsOnly.saysUnderage(it), it) }
+        listOf("her 18th birthday was years ago", "on her 38th birthday next week", "I'll be 15 minutes late", "she'd be 27", "she will be 10 inches away", "it will be 17 dollars", "less than 18 inches",
+            "it's not even legal to park there", "no less than 18 years old", "she must be not less than 18 years old", "what we do isn't quite legal", "I'll be 15, 20 minutes late", "a teacher in grade 5", "in our senior year of high school we met", "how old is the wine? 16", "Clients: 15 next week", "17 in a row", "15 inside the hour", "an egg grade 8 steel", "pretend to be 25", "how old is she? 26", "how old is the car? 16 minutes later he knew",
+            "she's 17 years older than me", "they are 17 years into the marriage", "he‘s 18 roses short", "I'd be 10/10 for you", "she will be 17th in line")
+            .forEach { assertFalse(AdultsOnly.saysUnderage(it), it) }
+    }
 }

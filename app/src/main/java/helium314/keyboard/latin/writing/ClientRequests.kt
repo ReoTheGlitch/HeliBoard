@@ -201,7 +201,7 @@ internal fun WritingToolsView.showClientRequest(story: SceneStory) {
         val head = listOf(who, request.service, request.plan, price).filter { it.isNotBlank() }.joinToString(" · ")
         val flow = FlowLayout(context)
         flow.addView(chip("📩 $head\n“$said”", false, wrap = true) {
-            insert(context.getString(R.string.writing_request_insert, who, price, said))
+            insertSaid(context.getString(R.string.writing_request_insert, who, price, said), hers = false)
         }.apply { maxLines = 6 }, flowParams())
         content.addView(flow)
         val answers = FlowLayout(context)

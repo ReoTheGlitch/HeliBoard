@@ -16,13 +16,13 @@ object TextingStyle {
     // ---------- lower case and no punctuation ----------
     fun lowercase(text: String, locale: Locale = Locale.ROOT) = text.lowercase(locale)
 
-    /** "Don't stop, please!!" → "dont stop please"; emoticons, emoji and numbers like 3.5 stay */
+    /** "Don't stop, please!!" → "dont stop please"; emoticons, emoji and numbers like 3.5 or 8:30 stay */
     fun noPunctuation(text: String): String {
         val kept = mutableListOf<String>()
         val masked = EMOTICON.replace(text) { kept.add(it.value); "\u0000${kept.size - 1}\u0000" }
         val out = StringBuilder()
         for ((i, c) in masked.withIndex()) {
-            val digits = c in ".," && masked.getOrNull(i - 1)?.isDigit() == true && masked.getOrNull(i + 1)?.isDigit() == true
+            val digits = c in ".,:" && masked.getOrNull(i - 1)?.isDigit() == true && masked.getOrNull(i + 1)?.isDigit() == true
             if (!digits && c in PUNCTUATION) continue
             out.append(c)
         }
@@ -139,13 +139,13 @@ object TextingStyle {
     }
 
     /** an emoji after each word that has one; where one is already there nothing is added, so it can be tapped again */
-    fun emojiHeavy(text: String): String {
+    fun emojiHeavy(text: String, spicy: Boolean = true): String {
         val out = StringBuilder()
         var pos = 0
         for (m in WORD.findAll(text)) {
             out.append(text, pos, m.range.last + 1)
             pos = m.range.last + 1
-            val emoji = emojiFor(m.value) ?: continue
+            val emoji = emojiFor(m.value)?.takeIf { spicy || !HerVoice.CRUDE.containsMatchIn(it) } ?: continue
             // after ! and ?, like "wet! 💦", but before a comma or full stop
             var end = pos
             while (end < text.length && text[end] in "!?~") end++

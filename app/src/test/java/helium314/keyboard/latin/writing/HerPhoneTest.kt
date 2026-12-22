@@ -258,4 +258,65 @@ class HerPhoneTest {
         assertEquals("*Bites her lip.* hey you *Smiles, slowly.*", text("in lowercase, without punctuation", "*Bites her lip.* Hey, you. *Smiles, slowly.*"))
         assertEquals("Hi.", HerTexting.apply(null, "Hi.", Locale.US))
     }
+
+    /** what is not so for a woman, a girlfriend, a fiancée or an ex-wife */
+    @Test
+    fun trueForHer() {
+        val jane = Card("j", CardKind.CHARACTER, "Jake", fields = mapOf("gender" to "Female"))
+        val women = HerPhone.RELATIONS.flatMap { r -> listOf(8, 14, 20, 2).flatMap { texts(situation(SceneStory(heat = 5, timeline = listOf(Plan("", "husband comes home", dueWhen = DueWhen(1000)))),
+            "relationship" to r, now = at(it), others = listOf(jane))) } }.toSet()
+        assertTrue(women.size > 200, "${women.size}")
+        assertEquals(emptyList(), women.filter { Regex("\\b(your cum|cum in|full of you|you hard|grown men|your cock)\\b").containsMatchIn(it) })
+        // a girlfriend is shared too, but nobody is married
+        val shared = texts(situation(SceneStory(heat = 5), "relationship" to "girlfriend", "kinks" to "hotwife"))
+        assertTrue(shared.any { "Imagine me on my knees for him" in it })
+        assertEquals(emptyList(), shared.filter { Regex("\\b(wife|husband)\\b").containsMatchIn(it) })
+        assertTrue(texts(situation(SceneStory(heat = 5), "relationship" to "wife", "kinks" to "hotwife")).any { "fuck your wife" in it })
+        assertEquals(setOf("girlfriend"), HerPhone.relations("Mia", mia("relationship" to "fiancée")))
+        assertEquals(emptyList(), texts(situation(fields = arrayOf("relationship" to "ex-wife"))).filter { "boyfriend" in it })
+    }
+
+    /** what the user wrote about them, or crude things, are not in her words; more than one piece of clothing */
+    @Test
+    fun oddValues() {
+        fun debts(what: String, spicy: Boolean = true) = texts(situation(SceneStory(debts = listOf(Debt(what, 40.0, dueWhen = DueWhen(1000)), Debt(what, 40.0))), spicy = spicy))
+        assertTrue(debts("car repair.").any { "$40 for car repair. It's" in it }, debts("car repair.").toString())
+        assertEquals(emptyList(), debts("what she owes Mike").filter { "she owes" in it })
+        assertEquals(emptyList(), debts("Jake's loan").filter { "Jake's" in it })
+        assertEquals(emptyList(), debts("slutty dress", spicy = false).filter { "slutty" in it })
+        val boss = texts(situation(SceneStory(payments = listOf(Payment("her boss", 300.0, "")))))
+        assertEquals(emptyList(), boss.filter { "her boss" in it.lowercase() })
+        assertTrue(boss.any { "$300" in it })
+        fun soon(time: String) = texts(situation(SceneStory(timeline = listOf(Plan(time, "party at Tom's")))))
+        assertTrue("Still on for Friday? You know what I mean. Party at Tom's." in soon("On friday"), soon("On friday").toString())
+        assertTrue("I keep thinking about tonight. Party at Tom's. Are you nervous too?" in soon("Tonight"))
+        val clothes = texts(situation(SceneStory(heat = 5, wearing = mapOf("Mia" to listOf(Clothing("stockings"), Clothing("panties", on = false))))))
+        assertTrue(clothes.any { "my stockings" in it.lowercase() } && clothes.any { "my panties" in it.lowercase() })
+        assertEquals(emptyList(), clothes.filter { Regex("(stockings|panties)\\b.*\\bit\\b").containsMatchIn(it) })
+        // a pet name with the name in it
+        val pets = texts(situation(SceneStory(), "pet_names" to "my {me}"))
+        assertTrue(pets.any { "my Jake" in it } && pets.none { '{' in it })
+    }
+
+    /** where spicy is off her emoji are clean too */
+    @Test
+    fun cleanEmoji() {
+        fun text(style: String, line: String = "It was so hard today.") = HerTexting.apply(mia("texting" to style), line, Locale.US, spicy = false)
+        assertEquals("It was so hard today.", text("with 💦 and 🍆"))
+        assertEquals("It was so hard today. 😏", text("with 😏 and 🍆"))
+        assertEquals("It was so hard today.", text("with lots of emojis"))
+        assertEquals("Miss 🥺 you", text("with lots of emojis", "Miss you"))
+    }
+
+    /** "will" and "hope" are not Will and Hope */
+    @Test
+    fun namesThatAreWords() {
+        fun soon(text: String, me: String, vararg partners: String) = texts(situation(SceneStory(timeline = listOf(Plan("Friday", text))), scene = Scene("Rent", me, partners.toList(), id = "s")))
+        assertTrue(soon("the party will be loud", "Will", "Mia").any { "The party will be loud" in it })
+        assertEquals(emptyList(), soon("party with Will", "Will", "Mia").filter { "with Will" in it })
+        assertTrue(soon("a day full of hope", "Jake", "Hope").any { "full of hope" in it.lowercase() })
+        assertEquals(emptyList(), soon("dinner with Hope", "Jake", "Hope").filter { "with Hope" in it })
+        // other names in any case
+        assertEquals(emptyList(), soon("dinner with dana", "Jake", "Dana").filter { "dana" in it })
+    }
 }

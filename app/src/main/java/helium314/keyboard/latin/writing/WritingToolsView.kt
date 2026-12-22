@@ -488,9 +488,13 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         transform { WritingText.wrap(it.trimEnd(), open, close) + it.substring(it.trimEnd().length) }
     }
 
-    internal fun insert(text: String, space: Boolean = true) {
+    /** puts in [text] at the cursor, and [behind] after the cursor */
+    internal fun insert(text: String, space: Boolean = true, behind: String = "") {
         val ic = inputConnection() ?: return
-        recording { if (space) EditorText(ic).insert(text) else { ic.finishComposingText(); ic.commitText(text, 1) } }
+        recording {
+            if (space) EditorText(ic).insert(text) else { ic.finishComposingText(); ic.commitText(text, 1) }
+            if (behind.isNotEmpty()) ic.commitText(behind, 0) // 0: the cursor stays before it
+        }
         post { updateCounter() }
     }
 
@@ -1193,7 +1197,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val recap = Story.recapText(scene, story)
         flow.addView(chip(context.getString(R.string.writing_story_paste_recap), false) {
             if (recap.isEmpty()) toast(context.getString(R.string.writing_story_nothing_yet))
-            else insert(recap)
+            else insertSaid(recap, hers = false)
         }.apply { setEnabledLook(recap.isNotEmpty()) }, flowParams())
         content.addView(flow)
     }

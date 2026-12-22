@@ -17,6 +17,7 @@ class TextingStyleTest {
         assertEquals("hi :) come here <3 ", TextingStyle.noPunctuation("hi :) come here, <3 "))
         assertEquals("its 3.5 inches 😏", TextingStyle.noPunctuation("it's 3.5 inches? 😏"))
         assertEquals("*kisses you*", TextingStyle.noPunctuation("*kisses you.*"))
+        assertEquals("client at 8:30 bring $1,200", TextingStyle.noPunctuation("client at 8:30: bring $1,200."))
     }
 
     @Test

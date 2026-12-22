@@ -113,7 +113,7 @@ internal fun WritingToolsView.showDice(state: Scenes.State, story: SceneStory) {
         Dice.Kind.DARE -> context.getString(R.string.writing_dice_dare_text, name(roll.pair.two), roll.text)
         Dice.Kind.TWIST -> "*${roll.text}*"
     }
-    flow.addView(chip(if (roll.kind == Dice.Kind.TWIST) roll.text else text, false, wrap = true) { insert(text) }.apply { maxLines = 5 }, flowParams())
+    flow.addView(chip(if (roll.kind == Dice.Kind.TWIST) roll.text else text, false, wrap = true) { insertSaid(text, hers = false) }.apply { maxLines = 5 }, flowParams())
     flow.addView(chip("🎲", false) { roll(roll.kind) }.apply { contentDescription = context.getString(R.string.writing_play_another) }, flowParams())
     if (roll.kind == Dice.Kind.TWIST) {
         if (Dice.canUndo(story, roll)) flow.addView(chip(context.getString(if (roll.plan) R.string.writing_dice_undo_plan else R.string.writing_dice_undo_event), true) {
