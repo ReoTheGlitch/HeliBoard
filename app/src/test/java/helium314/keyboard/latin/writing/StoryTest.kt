@@ -79,7 +79,6 @@ class StoryTest {
     fun ledger() {
         assertEquals(250.5, Ledger.total(full))
         assertEquals(800.0, Ledger.owed(full))
-        assertEquals(-549.5, Ledger.balance(full))
         assertEquals(Ledger.Amounts("$50.50", "$250.50", "$800"), Ledger.amounts(full, "$"))
         assertEquals(Ledger.Amounts(null, "€0", "€0"), Ledger.amounts(SceneStory(), "€"))
         assertEquals("-$549.50", Ledger.format(-549.5, "$"))
@@ -165,5 +164,59 @@ class StoryTest {
             assertEquals(listOf("a", "b", "x"), listOf("a", "b").with(-1, "x"))
             assertEquals(listOf("b"), listOf("a", "b").without(0))
         }
+    }
+
+    @Test
+    fun moneyGoals() {
+        val prices = listOf(Price("handjob", 40.0), Price("all night", 500.0), Price("free", 0.0), Price("sex", 120.0))
+        var story = SceneStory(prices = prices, payments = listOf(Payment("Sam", 300.0, "sex")),
+            debts = listOf(Debt("rent", 800.0, "Friday"), Debt("car", 1000.0, goal = true)))
+        assertEquals(800.0, Ledger.owed(story)) // a goal is not owed
+        assertEquals(500.0, Ledger.toEarn(story, story.debts[0]))
+        assertEquals(0.375, Ledger.progress(story, story.debts[0]))
+        assertEquals(listOf(1 to "all night", 5 to "sex", 13 to "handjob"), Ledger.howMany(prices, 500.0))
+        assertEquals(emptyList(), Ledger.howMany(prices, 0.0))
+        // a part of the rent, the money is gone then
+        story = Ledger.payFromCash(story, 0)
+        assertEquals(0.0, Ledger.cash(story))
+        assertEquals(500.0, Ledger.owed(story))
+        assertEquals(false, story.debts[0].paid)
+        assertEquals(0.375, Ledger.progress(story, story.debts[0]))
+        // the rest, and some is left
+        story = Ledger.payFromCash(story.copy(payments = story.payments + Payment("Bob", 620.0, "all night")), 0)
+        assertEquals(true, story.debts[0].paid)
+        assertEquals(120.0, Ledger.cash(story))
+        assertEquals(story.debts, Story.fromJson(Story.toJson(mapOf("a" to story)))["a"]!!.debts)
+        // opened again: the money is back
+        assertEquals(920.0, Ledger.cash(Ledger.withPaid(story, 0, false)))
+        // paid without having earned it: later money is not eaten by it
+        val gift = Ledger.withPaid(SceneStory(debts = listOf(Debt("rent", 800.0))), 0, true)
+        assertEquals(50.0, Ledger.cash(gift.copy(payments = listOf(Payment("", 50.0, "")))))
+    }
+
+    @Test
+    fun progressBars() {
+        assertEquals("▱▱▱▱", progressBar(0.0, 4))
+        assertEquals("▰▱▱▱", progressBar(0.01, 4))
+        assertEquals("▰▰▰▱", progressBar(0.99, 4))
+        assertEquals("▰▰▰▰", progressBar(1.0, 4))
+    }
+
+    @Test
+    fun turns() {
+        val scene = Scene("Party", "Jake", listOf("Mia", "Dana", "Eve"))
+        var story = SceneStory()
+        assertEquals("Mia", Turns.next(scene, story))
+        listOf("Mia", "Mia", "Dana").forEach { story = Turns.take(story, it) }
+        assertEquals(listOf("Mia", "Dana"), story.turns)
+        assertEquals(1, Turns.ago(story, "Mia"))
+        assertEquals("Eve", Turns.next(scene, story))
+        assertEquals(false, Turns.isWaiting(scene, story, "Eve"))
+        listOf("Mia", "Dana").forEach { story = Turns.take(story, it) }
+        assertEquals(true, Turns.isWaiting(scene, story, "Eve"))
+        assertEquals("Eve", Turns.next(scene, story))
+        assertEquals(listOf("Lia", "Dana", "Lia", "Dana"), Story.withNames(story, mapOf("Mia" to "Lia")).turns)
+        assertEquals(story.turns, Story.fromJson(Story.toJson(mapOf("a" to story)))["a"]!!.turns)
+        assertEquals(false, Turns.isGroup(Scene("Two", "Jake", listOf("Mia", ""))))
     }
 }

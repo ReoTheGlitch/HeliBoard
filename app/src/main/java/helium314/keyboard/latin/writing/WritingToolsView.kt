@@ -516,8 +516,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             row.addView(chip(context.getString(R.string.writing_scene_edit), false) { editScenes() }, rowParams())
         }
         val partners = state.scene?.partners.orEmpty()
+        val story = Story.of(context, state.scene)
         if (partners.size > 1) partners.forEachIndexed { i, name ->
-            row.addView(chip(name, i == state.focus) {
+            row.addView(chip((if (Turns.isWaiting(state.scene, story, name)) "⏳ " else "") + name, i == state.focus) {
                 Scenes.save(context, state.copy(focus = i))
                 showTab(tab)
             }, rowParams())
@@ -700,6 +701,10 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     internal fun insertEntry(entry: String, fill: (String) -> String) {
         insert(fill(entry))
         WritingLists.addRecent(context, entry)
+        // a line about her is her turn
+        val state = Scenes.load(context)
+        if ("{her}" in entry && Turns.isGroup(state.scene))
+            state.scene?.partners?.getOrNull(state.focus)?.takeIf { it.isNotBlank() }?.let { her -> Story.change(context) { Turns.take(it, her) } }
     }
 
     /** an action, a sound and a line, of her or him (a random one of both without the filter) */
@@ -1095,6 +1100,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val scene = state.scene
         val story = Story.of(context, scene)
         sceneRow(state)
+        showTurns(state, story)
         showStoryHeat(scene, story)
         showStoryRecap(scene, story)
         showStoryTimeline(story)
@@ -1221,54 +1227,6 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     private fun closeStoryApp() {
         StoryApps.onClose(context, storyApp ?: return)
         storyApp = null
-    }
-
-    /** the price list, payments and debts; a price taps in a payment at once */
-    private fun showStoryMoney(story: SceneStory) {
-        heading(R.string.writing_story_money)
-        val currency = Ledger.currency(context)
-        fun money(amount: Double) = Ledger.format(amount, currency)
-        content.addView(message(context.getString(R.string.writing_story_money_sum, money(Ledger.total(story)),
-            money(Ledger.owed(story)), money(Ledger.balance(story)))).apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); setPadding(gap * 2, gap, gap * 2, gap) })
-        val quick = FlowLayout(context)
-        quick.addView(chip(context.getString(R.string.writing_story_client_paid), false) { editStory(StoryEditActivity.Kind.PAYMENT) }, flowParams())
-        quick.addView(chip(context.getString(R.string.writing_story_rent_due), false) {
-            editStory(StoryEditActivity.Kind.DEBT, text = context.getString(R.string.writing_story_rent))
-        }, flowParams())
-        quick.addView(chip(context.getString(R.string.writing_story_price_add), false) { editStory(StoryEditActivity.Kind.PRICE) }, flowParams())
-        content.addView(quick)
-        if (story.prices.isNotEmpty()) {
-            val prices = FlowLayout(context)
-            story.prices.forEachIndexed { i, price ->
-                prices.addView(chip("💵 ${price.service} · ${money(price.amount)}", false) {
-                    Story.change(context) { it.copy(payments = it.payments + Payment("", price.amount, price.service, timeNow())) }
-                    toast(context.getString(R.string.writing_story_paid_added, money(price.amount), price.service))
-                    showTab(Tab.STORY)
-                }.apply { setOnLongClickListener { editStory(StoryEditActivity.Kind.PRICE, i); true } }, flowParams())
-            }
-            content.addView(prices)
-        }
-        // what is owed, a tap marks it paid (or not)
-        if (story.debts.isNotEmpty()) {
-            val debts = FlowLayout(context)
-            story.debts.forEachIndexed { i, debt ->
-                val due = debt.due.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
-                debts.addView(chip((if (debt.paid) "✓ " else "⏰ ") + "${debt.what} ${money(debt.amount)}$due", !debt.paid) {
-                    Story.change(context) { s -> s.copy(debts = s.debts.mapIndexed { j, d -> if (j == i) d.copy(paid = !d.paid) else d }) }
-                    showTab(Tab.STORY)
-                }.apply { setOnLongClickListener { editStory(StoryEditActivity.Kind.DEBT, i); true } }, flowParams())
-            }
-            content.addView(debts)
-        }
-        if (story.payments.isNotEmpty()) {
-            val payments = FlowLayout(context)
-            story.payments.withIndex().toList().takeLast(STORY_EVENTS).reversed().forEach { (i, p) ->
-                val label = listOf("+" + money(p.amount), p.who, p.what, p.time).filter { it.isNotBlank() }.joinToString(" · ")
-                payments.addView(chip(label, false) { editStory(StoryEditActivity.Kind.PAYMENT, i) }, flowParams())
-            }
-            content.addView(payments)
-        }
-        content.addView(hint(R.string.writing_story_money_help))
     }
 
     internal fun timeNow() = java.text.SimpleDateFormat("EEE HH:mm", Locale.getDefault()).format(java.util.Date())
@@ -1854,7 +1812,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         private const val PREF_CARD_TAG = "writing_card_tag"
         private const val MAX_DRAFTS = 30
         private const val MAX_REPEATS = 6
-        private const val STORY_EVENTS = 6
+        internal const val STORY_EVENTS = 6
         val WRAPS = listOf("*" to "*", "((" to "))", "\"" to "\"", "_" to "_", "**" to "**", "~~" to "~~", "(" to ")", "[" to "]")
         val PUNCTUATION = listOf("—", "–", "…", "“", "”", "‘", "’", "~", "♡", "❤")
     }

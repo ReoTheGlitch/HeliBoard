@@ -1527,8 +1527,39 @@ New dictionary:
     <string name="writing_story_plan_text">What (e.g. rent due, dad back, client)</string>
     <string name="writing_story_plan_done">Done</string>
     <string name="writing_story_money">Money</string>
-    <string name="writing_story_money_sum">Paid %1$s · owed %2$s · left after debts %3$s</string>
-    <string name="writing_story_money_help">Tap a 💵 price when it is paid, tap a ⏰ debt when it is paid off, hold to change. In lines: {paid} the last payment, {total} all paid, {owed} still owed.</string>
+    <string name="writing_story_money_sum">Earned %1$s · in hand %2$s · owed %3$s</string>
+    <!-- "$320 of $800, $480 to go" -->
+    <string name="writing_story_goal_progress">%1$s of %2$s · %3$s to go</string>
+    <!-- "≈ 5 × handjob or 2 × all night" -->
+    <string name="writing_story_goal_how_many">≈ %s</string>
+    <string name="writing_story_goal_or">" or "</string>
+    <string name="writing_story_pay_now">💸 Pay %1$s: %2$s</string>
+    <string name="writing_story_again">↻ %s again</string>
+    <string name="writing_story_goal_add">+ goal</string>
+    <string name="writing_story_goal_title">Saving for</string>
+    <string name="writing_story_goal_what">What for (e.g. a car, moving out)</string>
+    <string name="writing_story_goal_done">Reached</string>
+    <string name="writing_story_price_starter">🧾 Example prices</string>
+    <!-- service = amount -->
+    <string-array name="writing_story_prices">
+        <item>flirty chat = 10</item>
+        <item>topless pics = 20</item>
+        <item>handjob = 40</item>
+        <item>blowjob = 60</item>
+        <item>sex = 120</item>
+        <item>bareback = 180</item>
+        <item>anal = 200</item>
+        <item>with a girlfriend = 300</item>
+        <item>all night = 500</item>
+    </string-array>
+    <string name="writing_turns">Whose turn (tap when she has it)</string>
+    <string name="writing_turns_now">%s · now</string>
+    <!-- how many turns ago she had hers -->
+    <string name="writing_turns_ago">%1$s · %2$d ago</string>
+    <string name="writing_turns_none">%s · not yet</string>
+    <string name="writing_turns_next">🎲 Next</string>
+    <string name="writing_turns_reset">Start over</string>
+    <string name="writing_story_money_help">Tap a 💵 price when it is paid, tap a ⏰ debt or 🎯 goal when it is paid off, hold to change. In lines: {paid} the last payment, {total} all earned, {cash} in hand, {owed} still owed.</string>
     <string name="writing_story_client_paid">+ client paid</string>
     <string name="writing_story_rent_due">+ rent due</string>
     <string name="writing_story_price_add">+ price</string>

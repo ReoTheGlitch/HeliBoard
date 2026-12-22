@@ -66,9 +66,37 @@ class StoryPanelTest {
         assertEquals(true, Story.of(latinIME, Scenes.load(latinIME).scene).debts[0].paid)
         tap("🕘 Sunday · dad back")
         assertEquals(true, Story.of(latinIME, Scenes.load(latinIME).scene).timeline[0].done)
-        assertNotNull(panel.findText("Paid $0 · owed $0 · left after debts $0"))
+        assertNotNull(panel.findText("Earned $0 · in hand $0 · owed $0"))
+        // the rent comes back, and is worked off
+        tap("↻ rent again")
+        tap("🧾 Example prices")
+        assertNotNull(panel.findText("▱▱▱▱▱▱▱▱▱▱  $0 of $800 · $800 to go\n≈ 2 × all night or 3 × with a girlfriend or 4 × anal"), panel.allText().toString())
+        tap("💵 all night · $500")
+        tap("💸 Pay rent: $500")
+        assertNotNull(panel.findText("Earned $500 · in hand $0 · owed $300"))
         tap("📋 Paste recap")
         assertEquals("So far: she let him in. Mia: robe off.", field.text.toString().trim())
+    }
+
+    @Test
+    fun turnsInAGroup() {
+        Scenes.save(latinIME, Scenes.State(listOf(Scene("Party", "Jake", listOf("Mia", "Dana"))), 0, 0))
+        val inputView = keyboardSwitcher.onCreateInputView(latinIME, false)
+        keyboardSwitcher.reloadMainKeyboard()
+        Robolectric.buildActivity(Activity::class.java).setup().get().setContentView(inputView)
+        idle()
+        latinIME.mKeyboardActionListener.onCodeInput(KeyCode.WRITING_TOOLS, -1, -1, false)
+        idle()
+        val panel = inputView.findViewById<WritingToolsView>(helium314.keyboard.latin.R.id.writing_tools_view)
+        panel.showTab(WritingToolsView.Tab.STORY)
+        assertNotNull(panel.findText("Dana · not yet")).performClick()
+        idle()
+        assertNotNull(panel.findText("Dana · now"))
+        assertEquals(1, Scenes.load(latinIME).focus)
+        assertNotNull(panel.findText("🎲 Next")).performClick()
+        idle()
+        assertEquals(listOf("Dana", "Mia"), Story.of(latinIME, Scenes.load(latinIME).scene).turns)
+        assertEquals(0, Scenes.load(latinIME).focus)
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()

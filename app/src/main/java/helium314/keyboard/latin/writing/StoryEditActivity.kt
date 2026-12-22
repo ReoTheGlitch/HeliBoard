@@ -18,7 +18,7 @@ import java.util.Locale
 
 /** adds or changes one thing of the story of a scene: an event, a piece of clothing, a place, a secret or money */
 class StoryEditActivity : Activity() {
-    enum class Kind { EVENT, CLOTHING, PLACE, SECRET, PRICE, PAYMENT, DEBT, PLAN }
+    enum class Kind { EVENT, CLOTHING, PLACE, SECRET, PRICE, PAYMENT, DEBT, GOAL, PLAN }
 
     private lateinit var kind: Kind
     private lateinit var sceneId: String
@@ -86,14 +86,15 @@ class StoryEditActivity : Activity() {
                 field(getString(R.string.writing_story_for_what), (old?.what ?: prefill).takeIf { restore })
                 field(getString(R.string.writing_story_when), (old?.time ?: now()).takeIf { restore })
             }
-            Kind.DEBT -> {
+            Kind.DEBT, Kind.GOAL -> {
                 val old = story.debts.getOrNull(index)
                 exists = old != null
-                title(R.string.writing_story_debt_title)
-                field(getString(R.string.writing_story_debt_what), (old?.what ?: prefill).takeIf { restore })
+                val goal = kind == Kind.GOAL
+                title(if (goal) R.string.writing_story_goal_title else R.string.writing_story_debt_title)
+                field(getString(if (goal) R.string.writing_story_goal_what else R.string.writing_story_debt_what), (old?.what ?: prefill).takeIf { restore })
                 field(getString(R.string.writing_story_amount), old?.amount?.let { amountText(it) }.takeIf { restore }, number = true)
                 field(getString(R.string.writing_story_due), old?.due.takeIf { restore })
-                check(getString(R.string.writing_story_debt_paid), old?.paid ?: false)
+                check(getString(if (goal) R.string.writing_story_goal_done else R.string.writing_story_debt_paid), old?.paid ?: false)
             }
             Kind.PLAN -> {
                 val old = story.timeline.getOrNull(index)
@@ -192,10 +193,19 @@ class StoryEditActivity : Activity() {
                 val payment = Payment(first, amount, text(2), text(3))
                 Story.update(this, sceneId) { it.copy(payments = it.payments.with(index, payment)) }
             }
-            Kind.DEBT -> {
+            Kind.DEBT, Kind.GOAL -> {
                 val amount = amount(1) ?: return false
-                val debt = Debt(first.ifEmpty { getString(R.string.writing_story_rent) }, amount, text(2), checks[0].isChecked)
-                Story.update(this, sceneId) { it.copy(debts = it.debts.with(index, debt)) }
+                val goal = kind == Kind.GOAL
+                if (goal && first.isEmpty()) return missing(0)
+                val what = first.ifEmpty { getString(R.string.writing_story_rent) }
+                Story.update(this, sceneId) { s ->
+                    val old = s.debts.getOrNull(index) ?: Debt(what, amount)
+                    // what was paid in advance stays, but not more than the new amount
+                    val debt = old.copy(what = what, amount = amount, due = text(2), part = minOf(old.part, amount), goal = goal)
+                    val changed = s.copy(debts = s.debts.with(index, debt))
+                    val i = if (index in s.debts.indices) index else changed.debts.lastIndex
+                    if (checks[0].isChecked == debt.paid) changed else Ledger.withPaid(changed, i, checks[0].isChecked)
+                }
             }
             Kind.PLAN -> {
                 if (first.isEmpty() && text(1).isEmpty()) return missing(1)
@@ -213,7 +223,7 @@ class StoryEditActivity : Activity() {
         Kind.SECRET -> story.secrets
         Kind.PRICE -> story.prices
         Kind.PAYMENT -> story.payments
-        Kind.DEBT -> story.debts
+        Kind.DEBT, Kind.GOAL -> story.debts
         Kind.PLAN -> story.timeline
     }.also { items = it }.getOrNull(index)
     private var items = emptyList<Any>()
@@ -249,7 +259,7 @@ class StoryEditActivity : Activity() {
                         Kind.SECRET -> s.copy(secrets = s.secrets.without(index))
                         Kind.PRICE -> s.copy(prices = s.prices.without(index))
                         Kind.PAYMENT -> s.copy(payments = s.payments.without(index))
-                        Kind.DEBT -> s.copy(debts = s.debts.without(index))
+                        Kind.DEBT, Kind.GOAL -> s.copy(debts = s.debts.without(index))
                         Kind.PLAN -> s.copy(timeline = s.timeline.without(index))
                     }
                 }

@@ -5,23 +5,58 @@ import android.content.Context
 import helium314.keyboard.latin.utils.prefs
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.roundToLong
 
-/** the money of a scene: what was paid, what is owed, and the amounts for {paid}, {total} and {owed} */
+/** the money of a scene: what was paid, what is owed, and the amounts for {paid}, {total}, {owed} and {cash} */
 object Ledger {
     const val PREF_CURRENCY = "writing_currency"
     const val DEFAULT_CURRENCY = "$"
 
     /** the amounts for the placeholders, already written with the currency; [paid] is null before the first payment */
-    data class Amounts(val paid: String?, val total: String, val owed: String)
+    data class Amounts(val paid: String?, val total: String, val owed: String, val cash: String = total)
 
     fun total(story: SceneStory) = story.payments.sumOf { it.amount }
 
-    /** what is still owed: the debts not paid yet */
-    fun owed(story: SceneStory) = story.debts.filter { !it.paid }.sumOf { it.amount }
+    /** what is still to pay of [debt] */
+    fun remaining(debt: Debt) = if (debt.paid) 0.0 else maxOf(0.0, debt.amount - debt.part)
 
-    /** what was paid minus what is still owed */
-    fun balance(story: SceneStory) = total(story) - owed(story)
+    /** what is still owed: the debts not paid yet, without the goals */
+    fun owed(story: SceneStory) = story.debts.filter { !it.goal }.sumOf { remaining(it) }
+
+    /** the money earned that was not used for debts or goals yet */
+    fun cash(story: SceneStory) = maxOf(0.0, total(story) - story.debts.sumOf { it.part })
+
+    /** the debt at [index] paid off (from the cash as far as it goes), or open again with the money back */
+    fun withPaid(story: SceneStory, index: Int, paid: Boolean): SceneStory = change(story, index) { debt ->
+        if (paid) debt.copy(paid = true, part = debt.part + minOf(cash(story), remaining(debt)))
+        else debt.copy(paid = false, part = 0.0)
+    }
+
+    /** the cash goes to the debt at [index], which is paid off when it is enough */
+    fun payFromCash(story: SceneStory, index: Int): SceneStory = change(story, index) { debt ->
+        val rest = remaining(debt)
+        // half a cent: amounts are not exact
+        if (cash(story) + 0.005 >= rest) debt.copy(paid = true, part = debt.part + minOf(cash(story), rest))
+        else debt.copy(part = debt.part + cash(story))
+    }
+
+    private fun change(story: SceneStory, index: Int, change: (Debt) -> Debt) =
+        story.copy(debts = story.debts.mapIndexed { i, debt -> if (i == index) change(debt) else debt })
+
+    /** how much of [debt] is there, with the cash, from 0 to 1 */
+    fun progress(story: SceneStory, debt: Debt): Double =
+        if (debt.paid || debt.amount <= 0) 1.0 else ((debt.part + cash(story)) / debt.amount).coerceIn(0.0, 1.0)
+
+    /** what is still to earn for [debt] after the cash */
+    fun toEarn(story: SceneStory, debt: Debt) = maxOf(0.0, remaining(debt) - cash(story))
+
+    /** how often each service of the price list earns [amount], the fewest first: "2 × all night" */
+    fun howMany(prices: List<Price>, amount: Double, most: Int = 3): List<Pair<Int, String>> =
+        if (amount < 0.005) emptyList()
+        else prices.filter { it.amount > 0 && it.service.isNotBlank() }.sortedByDescending { it.amount }
+            .map { ceil(amount / it.amount - 0.0001).toInt().coerceAtLeast(1) to it.service }
+            .distinctBy { it.second }.take(most)
 
     fun currency(context: Context) = context.prefs().getString(PREF_CURRENCY, null)?.takeIf { it.isNotBlank() } ?: DEFAULT_CURRENCY
 
@@ -29,6 +64,7 @@ object Ledger {
         story.payments.lastOrNull()?.let { format(it.amount, currency) },
         format(total(story), currency),
         format(owed(story), currency),
+        format(cash(story), currency),
     )
 
     /** the amounts of the active scene, for [Scenes.fill] */

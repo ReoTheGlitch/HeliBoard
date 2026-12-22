@@ -20,8 +20,12 @@ data class Price(val service: String, val amount: Double)
 /** money that was paid: [who] paid [amount] for [what], [time] as the user wrote it */
 data class Payment(val who: String, val amount: Double, val what: String, val time: String = "")
 
-/** money owed, like the rent, [due] as the user wrote it */
-data class Debt(val what: String, val amount: Double, val due: String = "", val paid: Boolean = false)
+/**
+ * money owed, like the rent, [due] as the user wrote it, or a [goal] to save for. [part] is what was taken for it from
+ * the money earned in the story, see [Ledger.cash]
+ */
+data class Debt(val what: String, val amount: Double, val due: String = "", val paid: Boolean = false,
+                val part: Double = 0.0, val goal: Boolean = false)
 
 /** something that will happen, [time] as the user wrote it ("Friday", "at 9") */
 data class Plan(val time: String, val text: String, val done: Boolean = false)
@@ -45,6 +49,8 @@ data class SceneStory(
     val partnerHeat: Map<String, Int> = emptyMap(),
     /** what will happen, in the order it was added */
     val timeline: List<Plan> = emptyList(),
+    /** the partners who had the attention, newest last, see [Turns] */
+    val turns: List<String> = emptyList(),
 )
 
 /**
@@ -110,6 +116,7 @@ object Story {
             partnerHeat = story.partnerHeat.mapKeys { name(it.key) },
             secrets = story.secrets.map { s -> s.copy(knownBy = s.knownBy.map { name(it) }.distinct()) },
             payments = story.payments.map { it.copy(who = name(it.who)) },
+            turns = story.turns.map { name(it) },
         )
     }
 
@@ -177,10 +184,12 @@ object Story {
         }))
         .put("debts", JSONArray(story.debts.map {
             JSONObject().put("what", it.what).put("amount", it.amount).put("due", it.due).put("paid", it.paid)
+                .put("part", it.part).put("goal", it.goal)
         }))
         .put("heat", story.heat)
         .put("partnerHeat", JSONObject(story.partnerHeat as Map<*, *>))
         .put("timeline", JSONArray(story.timeline.map { JSONObject().put("time", it.time).put("text", it.text).put("done", it.done) }))
+        .put("turns", JSONArray(story.turns))
 
     // every field may be missing: older files, or one changed by hand
     private fun story(o: JSONObject) = SceneStory(
@@ -197,11 +206,13 @@ object Story {
             Payment(it.optString("who"), it.optDouble("amount", 0.0), it.optString("what"), it.optString("time"))
         },
         debts = objects(o.optJSONArray("debts")).map {
-            Debt(it.optString("what"), it.optDouble("amount", 0.0), it.optString("due"), it.optBoolean("paid"))
+            Debt(it.optString("what"), it.optDouble("amount", 0.0), it.optString("due"), it.optBoolean("paid"),
+                it.optDouble("part", 0.0), it.optBoolean("goal"))
         },
         heat = o.optInt("heat"),
         partnerHeat = o.optJSONObject("partnerHeat")?.let { h -> h.keys().asSequence().associateWith { h.optInt(it) } }.orEmpty(),
         timeline = objects(o.optJSONArray("timeline")).map { Plan(it.optString("time"), it.optString("text"), it.optBoolean("done")) },
+        turns = strings(o.optJSONArray("turns")),
     )
 
     private fun strings(array: JSONArray?) = array?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()

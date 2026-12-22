@@ -118,11 +118,11 @@ object Scenes {
         bible.cast.mapNotNull { id -> all.firstOrNull { it.id == id }?.title }.take(Scene.MAX_PARTNERS),
     )
 
-    private val PLACEHOLDER = Regex("\\{(me|her|other|them|her[1-5]|paid|total|owed)\\}")
+    private val PLACEHOLDER = Regex("\\{(me|her|other|them|her[1-5]|paid|total|owed|cash)\\}")
 
     /**
      * puts the names of the scene into [text]; without a name, a word that fits in its place. [money] fills {paid}
-     * (the last payment), {total} (all paid) and {owed} (debts not paid), see [Ledger]
+     * (the last payment), {total} (all paid), {owed} (debts not paid) and {cash} (not spent yet), see [Ledger]
      */
     fun fill(text: String, scene: Scene?, focus: Int, money: Ledger.Amounts? = null): String {
         if (!text.contains('{')) return text
@@ -134,6 +134,7 @@ object Scenes {
                 "paid" -> money?.paid ?: "the money"
                 "total" -> money?.total ?: "all the money"
                 "owed" -> money?.owed ?: "the rent"
+                "cash" -> money?.cash ?: "what she has"
                 "me" -> scene?.me?.takeIf { it.isNotBlank() } ?: "baby"
                 "her" -> her ?: "baby"
                 "other" -> other ?: "her"
