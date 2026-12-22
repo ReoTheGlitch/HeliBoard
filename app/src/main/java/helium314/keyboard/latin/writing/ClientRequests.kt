@@ -179,7 +179,7 @@ internal fun WritingToolsView.showClientRequest(story: SceneStory) {
     fun addLine(flow: WritingToolsView.FlowLayout, answer: RequestAnswer) {
         if (answer.line.isEmpty()) return
         val line = ClientRequests.fill(answer.line, answer.request, currency)
-        flow.addView(chip("💬 $line", false, wrap = true) { insert(line) }, flowParams())
+        flow.addView(chip("💬 $line", false, wrap = true) { insertSaidBy(answer.request.her, line) }, flowParams())
         flow.addView(chip("🎲", false) {
             requestAnswer = RequestAnswer(answer.sceneId, answer.request, answer.kind,
                 ClientRequests.line(answer.kind, answer.request, lists, cast(), context.prefs()), answer.payment, answer.plan)

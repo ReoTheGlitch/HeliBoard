@@ -19,8 +19,11 @@ object ReplyIdeas {
     /** as set by password managers, ClipDescription.EXTRA_IS_SENSITIVE needs Android 13 */
     private const val SENSITIVE = "android.content.extra.IS_SENSITIVE"
 
-    /** the message to answer ([text], null when there is none) and who wrote it, null without a scene; [scene] is its name */
-    class Message(val text: String?, val from: String?, val sensitive: Boolean = false, val scene: String? = null)
+    /**
+     * the message to answer ([text], null when there is none) and who wrote it, null without a scene; [scene] is its name;
+     * [by] is the partner who answers in a [GroupChat], null for the user's character
+     */
+    class Message(val text: String?, val from: String?, val sensitive: Boolean = false, val scene: String? = null, val by: String? = null)
 
     /** what the model is told, all from the scene of the message */
     class Setting(val me: String, val cards: String, val voices: String, val story: String, val heat: String?,
@@ -28,7 +31,9 @@ object ReplyIdeas {
         val clients: String = "",
         /** what is due now, see [Consequences] */
         val now: String = "",
-        val notes: AiNotes = AiNotes())
+        val notes: AiNotes = AiNotes(),
+        /** whose [heat] it is, null for who wrote the message */
+        val heatOf: String? = null)
 
     /** the text in the clipboard as a message, without text if there is none or it is sensitive like a password */
     fun fromClipboard(context: Context, from: String?): Message {
@@ -40,21 +45,39 @@ object ReplyIdeas {
     }
 
     /** [message], or the one for the scene of [state] when another was chosen since: from {her} when who wrote it is not in it */
-    fun forScene(message: Message, state: Scenes.State): Message {
+    fun forScene(message: Message, state: Scenes.State, story: SceneStory = SceneStory()): Message {
         val partners = state.scene?.partners.orEmpty().filter { it.isNotBlank() }
+        if (GroupChat.isOn(state.scene, story)) {
+            // who talks answers, and the user's character when the message is her own
+            val speaker = partners.getOrNull(state.focus) ?: partners.first()
+            val writer = message.from?.takeIf { it in writers(state.scene) } ?: speaker
+            val by = speaker.takeIf { it != writer }
+            return if (writer == message.from && by == message.by && state.scene?.name == message.scene) message
+                else Message(message.text, writer, message.sensitive, state.scene?.name, by)
+        }
         val from = message.from?.takeIf { it in partners }
             ?: state.scene?.partners?.getOrNull(state.focus)?.takeIf { it.isNotBlank() } ?: partners.firstOrNull()
-        if (from == message.from && state.scene?.name == message.scene) return message
+        if (from == message.from && state.scene?.name == message.scene && message.by == null) return message
         return Message(message.text, from, message.sensitive, state.scene?.name)
+    }
+
+    /** who can have written a message in a group chat: the partners and the user's character */
+    fun writers(scene: Scene?): List<String> = (Turns.partners(scene) + scene?.me.orEmpty().trim()).filter { it.isNotEmpty() }.distinct()
+
+    /** who most likely wrote the message that [speaker] answers: who had the last turn before, else the user's character */
+    fun writer(scene: Scene?, story: SceneStory, speaker: String): String {
+        val others = writers(scene).filter { it != speaker }
+        return story.turns.lastOrNull { it in others } ?: others.lastOrNull() ?: speaker
     }
 
     fun setting(context: Context, message: Message, spicy: Boolean, app: String? = null): Setting {
         val state = Scenes.load(context)
         val scene = state.scene
-        val focus = scene?.partners?.indexOf(message.from)?.takeIf { it >= 0 } ?: state.focus
+        val focus = scene?.partners?.indexOf(message.by ?: message.from)?.takeIf { it >= 0 } ?: state.focus
         val cards = Cards.load(context)
         val story = Story.of(context, scene)
-        val notes = AiNotes.of(context, state.copy(focus = focus), app, spicy)
+        val group = if (message.by == null) null else GroupChat.of(context, state.copy(focus = focus), story)
+        val notes = AiNotes.of(context, state.copy(focus = focus), app, spicy, group)
         val voices = HerVoice.forAi(scene, cards, focus, spicy && !notes.teasing)
         // the clients come on their own, so they are not cut
         val recap = Story.recapText(scene, story.copy(clients = emptyList()), STORY_EVENTS)
@@ -63,7 +86,7 @@ object ReplyIdeas {
             message.text.orEmpty() + "\n" + now + "\n" + story.recap.takeLast(STORY_EVENTS).joinToString("\n"), Ledger.currency(context))
         val heat = Story.heat(scene, story, focus)
         return Setting(
-            scene?.me?.trim().orEmpty(),
+            message.by ?: scene?.me?.trim().orEmpty(),
             AiIdeas.cardsText(scene, cards, focus, AiNotes.room(CARDS_BUDGET, voices, notes)),
             voices,
             if (recap.length <= STORY_BUDGET) recap else recap.take(STORY_BUDGET - 1).substringBeforeLast(' ') + "…",
@@ -73,6 +96,7 @@ object ReplyIdeas {
             clients,
             now,
             notes,
+            message.by,
         )
     }
 
@@ -92,7 +116,7 @@ object ReplyIdeas {
             if (setting.story.isNotBlank()) append("\n\nWhat happened: ").append(setting.story.trim())
             if (setting.now.isNotBlank()) append("\n").append(setting.now.trim())
             if (setting.clients.isNotBlank()) append("\n").append(setting.clients.trim())
-            setting.heat?.let { append("\nHow far $her is: ").append(it) }
+            setting.heat?.let { append("\nHow far ${setting.heatOf ?: her} is: ").append(it) }
             append("\n\nThe message of $her:\n").append(message.trim())
         }
         return LlmPrompts.chatMl(system, user)
@@ -112,7 +136,9 @@ internal fun WritingToolsView.replyChip() = chip(context.getString(R.string.writ
 private fun WritingToolsView.takeMessage() {
     val state = Scenes.load(context)
     val partners = state.scene?.partners.orEmpty()
-    val from = partners.getOrNull(state.focus)?.takeIf { it.isNotBlank() } ?: partners.firstOrNull { it.isNotBlank() }
+    val story = Story.of(context, state.scene)
+    val from = (partners.getOrNull(state.focus)?.takeIf { it.isNotBlank() } ?: partners.firstOrNull { it.isNotBlank() })
+        ?.let { her -> if (GroupChat.isOn(state.scene, story)) ReplyIdeas.writer(state.scene, story, her) else her }
     val selected = inputConnection()?.getSelectedText(0)?.toString()?.trim()?.ifEmpty { null }
     val message = if (selected != null) ReplyIdeas.Message(selected, from) else ReplyIdeas.fromClipboard(context, from)
     message.text?.let { text ->
@@ -121,13 +147,15 @@ private fun WritingToolsView.takeMessage() {
             return toast(context.getString(R.string.writing_ai_too_long, text.length, ReplyIdeas.MAX_MESSAGE))
     }
     clearAi()
-    reply = ReplyIdeas.forScene(message, state)
+    reply = ReplyIdeas.forScene(message, state, story)
     showTab(WritingToolsView.Tab.AI)
 }
 
 /** the message, who wrote it, and the button to ask for replies; the replies are shown like ideas */
 internal fun WritingToolsView.showReply() {
-    val message = ReplyIdeas.forScene(reply ?: return, Scenes.load(context))
+    val state = Scenes.load(context)
+    val story = Story.of(context, state.scene)
+    val message = ReplyIdeas.forScene(reply ?: return, state, story)
     if (message !== reply) {
         clearAi() // the replies were for the other scene
         reply = message
@@ -150,7 +178,8 @@ internal fun WritingToolsView.showReply() {
     })
     if (isWritingReplies) return
     val flow = FlowLayout(context)
-    val partners = Scenes.load(context).scene?.partners.orEmpty().filter { it.isNotBlank() }.distinct()
+    val group = GroupChat.isOn(state.scene, story)
+    val partners = if (group) ReplyIdeas.writers(state.scene) else state.scene?.partners.orEmpty().filter { it.isNotBlank() }.distinct()
     if (partners.size > 1) partners.forEach { name ->
         flow.addView(chip(name, name == message.from) {
             clearAi() // the replies were for someone else
@@ -159,7 +188,8 @@ internal fun WritingToolsView.showReply() {
         }, flowParams())
     }
     if (!hasReplies) {
-        flow.addView(chip(context.getString(R.string.writing_reply_write), true) { startReply(message) }, flowParams())
+        flow.addView(chip(if (group) context.getString(R.string.writing_group_reply, message.by ?: state.scene?.me.orEmpty().trim().ifEmpty { "…" })
+            else context.getString(R.string.writing_reply_write), true) { startReply(message) }, flowParams())
         flow.addView(chip(context.getString(R.string.writing_ai_discard), false) { reply = null; showTab(WritingToolsView.Tab.AI) }, flowParams())
     }
     if (flow.childCount > 0) content.addView(flow)
@@ -167,13 +197,13 @@ internal fun WritingToolsView.showReply() {
 
 /** asks the model for replies to [asked] */
 internal fun WritingToolsView.startReply(asked: ReplyIdeas.Message) {
-    val message = ReplyIdeas.forScene(asked, Scenes.load(context))
+    val message = Scenes.load(context).let { ReplyIdeas.forScene(asked, it, Story.of(context, it.scene)) }
     reply = message
     val text = message.text ?: return
     val spicy = spicyAllowed()
     val setting = ReplyIdeas.setting(context, message, spicy, packageName())
     if (listOf(text, setting.cards, setting.voices, setting.story, setting.clients, setting.now).any { LlmPrompts.involvesMinors(it) } || setting.notes.involvesMinors ||
-        Scenes.load(context).scene.let { AdultsOnly.sceneSaysUnderage(it, Cards.load(context), Story.of(context, it), "") })
+        Scenes.load(context).scene.let { AdultsOnly.sceneSaysUnderage(it, Cards.load(context), Story.of(context, it), text) })
         return toast(context.getString(R.string.writing_ai_adults_only))
     askIdeas(WritingToolsView.IdeasRun(null, message), ReplyIdeas.build(text, message.from, setting, spicy)) {
         ReplyIdeas.parse(it, setting.me).map { line -> setting.notes.styled(line, locale()) }

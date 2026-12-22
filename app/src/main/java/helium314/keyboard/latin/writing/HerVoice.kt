@@ -101,11 +101,16 @@ internal fun WritingToolsView.showVoice(state: Scenes.State, voice: Voice?, fill
         row.addView(chip(context.getString(R.string.writing_voice_add, speaker.name), false) { editCard(speaker.card.id, CardKind.CHARACTER) }, rowParams())
         return addRow(row)
     }
+    // in a group chat the user's character can be the one with a card
+    val group = GroupChat.of(context)
+    val hers = group == null || speaker.name == group.speaker.trim()
+    fun filled(text: String) = if (hers) fill(text) else Scenes.fill(text, state.scene, state.focus)
     val title = chip("🎙 ${speaker.name} " + if (voiceOpen) "▴" else "▾", voiceOpen) {
         voiceOpen = !voiceOpen
         showTab(WritingToolsView.Tab.SOUNDS)
     }.apply { contentDescription = context.getString(R.string.writing_voice_of, speaker.name) }
-    fun line(text: String) = chip(fill(text), false, wrap = voiceOpen) {
+    fun line(text: String) = chip(filled(text), false, wrap = voiceOpen) {
+        if (group != null) return@chip insertSaid(filled(text), hers)
         insert(fill(text))
         // a line of hers is her turn
         if (Turns.isGroup(state.scene) && speaker.name in Turns.partners(state.scene)) Story.change(context) { Turns.take(it, speaker.name) }

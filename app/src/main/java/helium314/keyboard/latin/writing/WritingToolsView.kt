@@ -216,6 +216,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         content.removeAllViews()
         Scenes.load(context).scene?.id?.let { scenesUsed.add(it) }
         if (tab != Tab.STORY) addWhereWereWeChip()
+        if (tab == Tab.SOUNDS || tab == Tab.AI) showSpeakers()
         when (tab) {
             Tab.EDIT -> showEdit()
             Tab.SOUNDS -> showSounds()
@@ -459,7 +460,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
     }
 
-    internal fun transform(paragraph: Boolean = false, change: (String) -> String) {
+    /** [keepNames]: in a group chat the names in front of the lines are not changed */
+    internal fun transform(paragraph: Boolean = false, keepNames: Boolean = true, change: (String) -> String) {
         val ic = inputConnection() ?: return
         val editor = EditorText(ic)
         val target = editor.target(paragraph)
@@ -467,7 +469,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             toast(context.getString(R.string.writing_nothing_selected))
             return
         }
-        recording { editor.replace(target, change(target.text)) }
+        recording { editor.replace(target, if (keepNames) GroupChat.keepingNames(context, target.text, change) else change(target.text)) }
         post { updateCounter() }
     }
 
@@ -528,7 +530,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         val partners = state.scene?.partners.orEmpty()
         val story = Story.of(context, state.scene)
-        if (partners.size > 1) partners.forEachIndexed { i, name ->
+        // in a group chat they are on top of the sounds
+        if (partners.size > 1 && !(tab == Tab.SOUNDS && GroupChat.isOn(state.scene, story))) partners.forEachIndexed { i, name ->
             row.addView(chip((if (Turns.isWaiting(state.scene, story, name)) "⏳ " else "") + name, i == state.focus) {
                 Scenes.save(context, state.copy(focus = i))
                 showTab(tab)
@@ -593,7 +596,10 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val sceneState = Scenes.load(context)
         val scene = sceneState.scene
         val money = Ledger.amounts(context, scene)
-        val fill = { text: String -> Scenes.fill(text, scene, sceneState.focus, money) }
+        val group = GroupChat.of(context)
+        val fill = { text: String ->
+            if (group != null && group.says(text)) group.fill(text, money, spicyAllowed(), locale()) else Scenes.fill(text, scene, sceneState.focus, money)
+        }
 
         // tools: filter, random, combo, who {her} is, names, lists
         val tools = LinearLayout(context).apply { orientation = HORIZONTAL }
@@ -717,8 +723,10 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     internal fun insertEntry(entry: String, fill: (String) -> String) {
-        insert(fill(entry))
+        val group = GroupChat.of(context)
+        if (group != null) insertSaid(fill(entry), group.says(entry)) else insert(fill(entry))
         WritingLists.addRecent(context, entry)
+        if (group != null) return
         // a line about her is her turn
         val state = Scenes.load(context)
         if ("{her}" in entry && Turns.isGroup(state.scene))
@@ -727,7 +735,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     /** an action, a sound and a line, of her or him (a random one of both without the filter) */
     private fun combo(lists: List<WritingList>, voice: Voice?, fill: (String) -> String) {
-        val who = voice ?: Voice.entries.random()
+        val group = GroupChat.of(context)
+        val who = voice ?: group?.voice ?: Voice.entries.random()
         fun pick(kind: Kind): String? {
             // spicy before clean, and hers or his before lists for both
             val candidates = lists.filter { it.kind == kind && (it.voice == null || it.voice == who) }
@@ -735,7 +744,12 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             return pool.randomOrNull()?.entries?.randomOrNull()
         }
         val parts = listOfNotNull(pick(Kind.BEAT), pick(Kind.MOAN), pick(Kind.TALK))
-        if (parts.isNotEmpty()) insertEntry(parts.joinToString(" "), fill)
+        if (parts.isEmpty()) return
+        val entry = parts.joinToString(" ")
+        if (group == null) return insertEntry(entry, fill)
+        // whose it is can't be seen in a mix of lines
+        insertSaid(parts.joinToString(" ", transform = fill), hers = who == group.voice)
+        WritingLists.addRecent(context, entry)
     }
 
     // ---------- cards ----------
@@ -1119,7 +1133,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         // a new section is one line here: id (never changed, it is saved), title, summary for when it is folded, content.
         // The user can fold (when it starts with a heading), hide and move it; until then it is shown at its place here
         showSections(listOfNotNull(
-            StorySection("turns", R.string.writing_section_turns, { StorySections.turns(context, scene, story) }) { showTurns(state, story) },
+            StorySection("turns", R.string.writing_section_turns, { StorySections.turns(context, scene, story) }) { showTurns(state, story); showGroupChat(state, story) },
+            StorySection("phone", R.string.writing_her_phone, { herPhoneText(state, story)?.let { (her, message) -> "$her: ${message.text}" } }) { showHerPhone(state, story) },
             builder.takeIf { isNew },
             StorySection("heat", R.string.writing_story_heat, { StorySections.heat(context, story) }) { showStoryHeat(scene, story) },
             StorySection("meters", R.string.writing_meter, { meterSummary(state, story) }, folded = true) { showMeters(state, story) },
@@ -1572,11 +1587,11 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         val sceneState = Scenes.load(context)
         val scene = sceneState.scene
-        val notes = AiNotes.of(context, sceneState, packageName(), spicyAllowed())
+        val notes = AiNotes.of(context, sceneState, packageName(), spicyAllowed(), GroupChat.of(context))
         val voices = if (LlmPrompts.usesVoices(action)) HerVoice.forAi(scene, Cards.load(context), sceneState.focus, spicyAllowed() && !notes.teasing) else ""
         // the whole text, the paragraph may not say how old someone in it is
         val around = inputConnection()?.let { "${it.getTextBeforeCursor(GUARD_CHARS, 0) ?: ""}${it.getTextAfterCursor(GUARD_CHARS, 0) ?: ""}" }.orEmpty()
-        if (LlmPrompts.involvesMinors(voices) || LlmPrompts.usesVoices(action) && notes.involvesMinors || AdultsOnly.sceneSaysUnderage(scene, Cards.load(context), Story.of(context, scene), around)) {
+        if (LlmPrompts.involvesMinors(voices) || LlmPrompts.usesVoices(action) && notes.involvesMinors || AdultsOnly.sceneSaysUnderage(scene, Cards.load(context), Story.of(context, scene), around + "\n" + source)) {
             toast(context.getString(R.string.writing_ai_adults_only))
             return
         }
@@ -1647,7 +1662,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     private fun applyAi(run: AiRun) {
         val result = run.result ?: return
         var changed = false
-        transform(paragraph = true) { current ->
+        transform(paragraph = true, keepNames = false) { current ->
             AiResult.replacement(run.action, run.source, current, result) ?: current.also { changed = true }
         }
         if (changed) {
@@ -1706,7 +1721,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val flow = FlowLayout(context)
         run.ideas.forEach { idea ->
             flow.addView(chip(idea, false, wrap = true) {
-                insert(idea)
+                insertSaid(idea, hers = run.reply == null || run.reply.by != null)
                 ideasRun = null
                 reply = null
                 post { showTab(Tab.AI) }
@@ -1734,7 +1749,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val sceneState = Scenes.load(context)
         val scene = sceneState.scene
         val allCards = Cards.load(context)
-        val notes = AiNotes.of(context, sceneState, packageName(), spicyAllowed())
+        val group = GroupChat.of(context)
+        val notes = AiNotes.of(context, sceneState, packageName(), spicyAllowed(), group)
         val voices = HerVoice.forAi(scene, allCards, sceneState.focus, spicyAllowed() && !notes.teasing)
         val cards = AiIdeas.cardsText(scene, allCards, sceneState.focus, AiNotes.room(AiIdeas.CARDS_BUDGET, voices, notes))
         val around = inputConnection()?.getTextBeforeCursor(GUARD_CHARS, 0)?.toString().orEmpty()
@@ -1744,7 +1760,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             return
         }
         reply = null
-        askIdeas(IdeasRun(kind, her = ideasFor(sceneState)), AiIdeas.build(kind, before, scene, cards, voices, notes)) { AiIdeas.parse(it).map { line -> notes.styled(line, locale()) } }
+        askIdeas(IdeasRun(kind, her = ideasFor(sceneState)), AiIdeas.build(kind, before, scene, cards, voices, notes, group?.speaker)) { AiIdeas.parse(it).map { line -> notes.styled(line, locale()) } }
     }
 
     /** gives [prompt] to the model and shows what [parse] finds in its reply */

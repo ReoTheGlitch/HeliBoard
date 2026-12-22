@@ -62,6 +62,8 @@ data class SceneStory(
     val thoughts: Map<String, String> = emptyMap(),
     /** what is offered stays teasing while the heat is low, see [SlowBurn] */
     val slowBurn: Boolean = false,
+    /** what is put in is said by the partner in focus, see [GroupChat] */
+    val groupChat: Boolean = false,
     /** what a client asks for now and was not answered yet, see [ClientRequests] */
     val request: ClientRequest? = null,
     /** how much each partner trusts the user's character, is jealous or feels guilty, see [Meters] */
@@ -234,6 +236,7 @@ object Story {
         .put("clients", JSONArray(story.clients.map { clientJson(it) }))
         .put("thoughts", JSONObject(story.thoughts as Map<*, *>))
         .put("slowBurn", story.slowBurn)
+        .put("groupChat", story.groupChat)
         .put("feelings", Meters.toJson(story.feelings))
         .put("request", story.request?.let {
             JSONObject().put("client", clientJson(it.client)).put("her", it.her).put("ask", it.ask).put("service", it.service).put("price", it.price)
@@ -270,6 +273,7 @@ object Story {
             clients = objects(o, "clients") { client(it) },
             thoughts = map(o, "thoughts") { t, name -> text(t, name) },
             slowBurn = o.optBoolean("slowBurn"),
+            groupChat = o.optBoolean("groupChat"),
             request = request(o),
             feelings = Meters.fromJson(o.opt("feelings"), broken),
         )

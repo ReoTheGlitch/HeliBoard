@@ -1629,6 +1629,16 @@ New dictionary:
         <item>with a girlfriend = 300</item>
         <item>all night = 500</item>
     </string-array>
+    <!-- a ready message of the partner in the story tab, see HerPhone -->
+    <string name="writing_her_phone">Her phone</string>
+    <string name="writing_her_phone_another">Another message</string>
+    <string name="writing_her_phone_reply">↩ Reply ideas</string>
+    <!-- group chat: the partner that was tapped talks, see GroupChat; the second is how her name is written, like "Mia: …" -->
+    <string name="writing_group">🗣 Group chat</string>
+    <string name="writing_group_format">Name in front: %s</string>
+    <string name="writing_group_no_name">No name</string>
+    <string name="writing_group_next">⏭ Next after each line</string>
+    <string name="writing_group_reply">✨ 3 replies from %s</string>
     <string name="writing_turns">Whose turn (tap when she has it)</string>
     <string name="writing_turns_now">%s · now</string>
     <!-- how many turns ago she had hers -->

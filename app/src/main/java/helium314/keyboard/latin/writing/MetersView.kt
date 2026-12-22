@@ -116,9 +116,9 @@ private fun WritingToolsView.showMeterLines(state: Scenes.State, story: SceneSto
     lines.forEach { line ->
         val text = Scenes.fill(line, state.scene, focus, money)
         flow.addView(chip(text, false, wrap = true) {
-            insert(text)
-            // a line of hers is her turn
-            if (Turns.isGroup(state.scene)) Story.change(context) { Turns.take(it, name) }
+            insertSaidBy(name, text)
+            // a line of hers is her turn, a group chat knows that already
+            if (!GroupChat.isOn(state.scene, story) && Turns.isGroup(state.scene)) Story.change(context) { Turns.take(it, name) }
         }, flowParams())
     }
     content.addView(flow)
