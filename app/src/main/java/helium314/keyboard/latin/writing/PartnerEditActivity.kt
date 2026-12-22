@@ -20,7 +20,7 @@ import helium314.keyboard.latin.R
 import kotlin.concurrent.thread
 
 /**
- * Makes and edits a partner: her apps, likes, limits, scenes, last recap, pet names, notes and the kink checklist
+ * Makes and edits a partner: her apps, how the user writes to her, likes, limits, scenes, last recap, pet names, notes and the kink checklist
  * (a tap cycles ✓ / ? / ✗). Leaving keeps the changes; only the delete button removes her.
  */
 class PartnerEditActivity : Activity() {
@@ -62,6 +62,7 @@ class PartnerEditActivity : Activity() {
         form.addView(editorLabel(getString(R.string.writing_partner_apps)))
         appChips = WrapLayout(this).also { form.addView(it) }
         fillApps()
+        addStyleChips(form, { partner.style }) { partner = partner.copy(style = it) }
         petNamesField = field(R.string.writing_partner_pet_names, partner.petNames, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
         callsMeField = field(R.string.writing_partner_calls_me, partner.callsMe, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
         likesField = field(R.string.writing_partner_likes, partner.likes, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, multiLine = true)
@@ -231,7 +232,7 @@ class PartnerEditActivity : Activity() {
         val p = current()
         if (p == base) return
         val empty = p.name.isEmpty() && p.likes.isEmpty() && p.limits.isEmpty() && p.recap.isEmpty() && p.notes.isEmpty() &&
-            p.petNames.isEmpty() && p.callsMe.isEmpty() && p.kinks.isEmpty() && p.scenes.isEmpty()
+            p.petNames.isEmpty() && p.callsMe.isEmpty() && p.kinks.isEmpty() && p.style.isEmpty() && p.scenes.isEmpty()
         if (empty && isNew) return // nothing to keep
         val stored = if (isNew) null else Partners.get(this, p.id)
         if (stored != null && stored == p.copy(updated = stored.updated)) return // unchanged

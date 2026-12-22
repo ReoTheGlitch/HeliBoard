@@ -403,7 +403,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             context.getString(R.string.writing_intensity) to { transform { WritingText.intensity(it) } },
             context.getString(R.string.writing_broken) to { transform(paragraph = true) { WritingText.broken(it) } },
         ))
-        section(R.string.writing_style, styleButtons())
+        section(R.string.writing_style, listOfNotNull(partnerStyleButton()) + styleButtons())
         section(R.string.writing_pov, WritingText.Person.entries.map { p ->
             "→ ${p.subject}" to { transform(paragraph = true) { text ->
                 val from = WritingText.detectPerson(text)
@@ -1062,6 +1062,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         line(context.getString(R.string.writing_partner_maybe), p.kinksWith(KinkAnswer.MAYBE).joinToString(", "))
         line(context.getString(R.string.writing_partner_no), p.kinksWith(KinkAnswer.NO).joinToString(", "))
         line(context.getString(R.string.writing_partner_limits), p.limits, strong = true)
+        line(context.getString(R.string.writing_write_style), styleText(p))
         line(context.getString(R.string.writing_partner_likes), p.likes)
         line(context.getString(R.string.writing_partner_calls_me), p.callsMe)
         line(context.getString(R.string.writing_partner_scenes), p.scenes.joinToString(", "))
@@ -1530,7 +1531,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val sceneState = Scenes.load(context)
         val scene = sceneState.scene
         val voices = if (LlmPrompts.usesVoices(action)) HerVoice.forAi(scene, Cards.load(context), sceneState.focus, spicyAllowed()) else ""
-        val notes = AiNotes.of(context, sceneState)
+        val notes = AiNotes.of(context, sceneState, packageName(), spicyAllowed())
         // the whole text, the paragraph may not say how old someone in it is
         val around = inputConnection()?.let { "${it.getTextBeforeCursor(GUARD_CHARS, 0) ?: ""}${it.getTextAfterCursor(GUARD_CHARS, 0) ?: ""}" }.orEmpty()
         if (LlmPrompts.involvesMinors(voices) || LlmPrompts.usesVoices(action) && LlmPrompts.involvesMinors(notes.text) || AdultsOnly.sceneSaysUnderage(scene, Cards.load(context), Story.of(context, scene), around)) {
@@ -1682,7 +1683,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val scene = sceneState.scene
         val allCards = Cards.load(context)
         val voices = HerVoice.forAi(scene, allCards, sceneState.focus, spicyAllowed())
-        val notes = AiNotes.of(context, sceneState)
+        val notes = AiNotes.of(context, sceneState, packageName(), spicyAllowed())
         val cards = AiIdeas.cardsText(scene, allCards, sceneState.focus, AiNotes.room(AiIdeas.CARDS_BUDGET, voices, notes))
         val around = inputConnection()?.getTextBeforeCursor(GUARD_CHARS, 0)?.toString().orEmpty()
         if (listOf(before, cards, voices, notes.text).any { LlmPrompts.involvesMinors(it) } ||
@@ -1691,7 +1692,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             return
         }
         reply = null
-        askIdeas(IdeasRun(kind), AiIdeas.build(kind, before, scene, cards, voices, notes)) { AiIdeas.parse(it) }
+        askIdeas(IdeasRun(kind), AiIdeas.build(kind, before, scene, cards, voices, notes)) { AiIdeas.parse(it).map { line -> notes.styled(line, locale()) } }
     }
 
     /** gives [prompt] to the model and shows what [parse] finds in its reply */

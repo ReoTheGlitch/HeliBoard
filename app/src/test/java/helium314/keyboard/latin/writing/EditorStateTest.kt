@@ -130,6 +130,17 @@ class EditorStateTest {
         assertEquals(listOf("Linda", "typed"), listOf(1, 5).map { back.texts[it].text.toString() })
     }
 
+    @Test fun howToWriteToHer() {
+        var editor = Robolectric.buildActivity(PartnerEditActivity::class.java).setup()
+        editor.get().apply { texts[0].setText("Mia"); tap("Short"); tap("Dirty"); tap("Long") }
+        editor = again(editor)
+        val chips = editor.get().views.filterIsInstance<TextView>().filter { it.isSelected }.map { it.text.toString() }
+        assertEquals(listOf("Long", "Dirty"), chips)
+        editor.get().finish()
+        editor.pause()
+        assertEquals(setOf(WriteStyle.LONG, WriteStyle.DIRTY), Partners.load(context).single { it.name == "Mia" }.style)
+    }
+
     @Test fun herThoughts() {
         val shy = edit(StoryEditActivity.Kind.THOUGHT, person = "Mia")
         shy.get().apply { texts[0].setText("acts shy") }

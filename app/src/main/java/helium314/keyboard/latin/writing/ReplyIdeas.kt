@@ -41,14 +41,14 @@ object ReplyIdeas {
         return Message(message.text, from, message.sensitive, state.scene?.name)
     }
 
-    fun setting(context: Context, message: Message, spicy: Boolean): Setting {
+    fun setting(context: Context, message: Message, spicy: Boolean, app: String? = null): Setting {
         val state = Scenes.load(context)
         val scene = state.scene
         val focus = scene?.partners?.indexOf(message.from)?.takeIf { it >= 0 } ?: state.focus
         val cards = Cards.load(context)
         val story = Story.of(context, scene)
         val voices = HerVoice.forAi(scene, cards, focus, spicy)
-        val notes = AiNotes.of(context, state.copy(focus = focus))
+        val notes = AiNotes.of(context, state.copy(focus = focus), app, spicy)
         val recap = Story.recapText(scene, story, STORY_EVENTS)
         val heat = Story.heat(scene, story, focus)
         return Setting(
@@ -156,9 +156,11 @@ internal fun WritingToolsView.startReply(asked: ReplyIdeas.Message) {
     reply = message
     val text = message.text ?: return
     val spicy = spicyAllowed()
-    val setting = ReplyIdeas.setting(context, message, spicy)
+    val setting = ReplyIdeas.setting(context, message, spicy, packageName())
     if (listOf(text, setting.cards, setting.voices, setting.story, setting.notes.text).any { LlmPrompts.involvesMinors(it) } ||
         Scenes.load(context).scene.let { AdultsOnly.sceneSaysUnderage(it, Cards.load(context), Story.of(context, it), "") })
         return toast(context.getString(R.string.writing_ai_adults_only))
-    askIdeas(WritingToolsView.IdeasRun(null, message), ReplyIdeas.build(text, message.from, setting, spicy)) { ReplyIdeas.parse(it, setting.me) }
+    askIdeas(WritingToolsView.IdeasRun(null, message), ReplyIdeas.build(text, message.from, setting, spicy)) {
+        ReplyIdeas.parse(it, setting.me).map { line -> setting.notes.styled(line, locale()) }
+    }
 }

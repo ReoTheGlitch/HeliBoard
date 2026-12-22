@@ -5,6 +5,8 @@ import androidx.test.core.app.ApplicationProvider
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.io.File
+import java.util.Locale
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -39,7 +41,7 @@ class AiNotesTest {
     fun inThePrompts() {
         Scenes.save(context, state())
         Story.update(context, "r") { it.copy(thoughts = mapOf("Mia" to "wants him badly")) }
-        val notes = AiNotes.of(context, state())
+        val notes = AiNotes.of(context, state(), null, true)
         assertFalse(LlmPrompts.involvesMinors(notes.text), notes.text)
         assertTrue("wants him badly" in AiIdeas.build(IdeaKind.IDEAS, "hi", scene, "", "", notes))
         assertTrue("wants him badly" in LlmPrompts.build(AiAction.REWRITE, "she nods", emptyList(), "", notes))
@@ -50,5 +52,36 @@ class AiNotesTest {
         // the cards keep half of the room
         assertEquals(500, AiNotes.room(1000, "x".repeat(400), AiNotes("y".repeat(700))))
         assertEquals(1000, AiNotes.room(1000, "", AiNotes()))
+    }
+
+    @Test
+    fun howTheUserWritesToHer() {
+        val short = PartnerStyle.toggle(PartnerStyle.toggle(emptySet(), WriteStyle.SHORT), WriteStyle.DIRTY)
+        assertEquals(setOf(WriteStyle.SHORT, WriteStyle.DIRTY), short)
+        // long instead of short, and off again
+        assertEquals(setOf(WriteStyle.DIRTY, WriteStyle.LONG), PartnerStyle.toggle(short, WriteStyle.LONG))
+        assertEquals(setOf(WriteStyle.DIRTY), PartnerStyle.toggle(short, WriteStyle.SHORT))
+        val typed = setOf(WriteStyle.LOWERCASE, WriteStyle.NO_PUNCTUATION, WriteStyle.EMOJI)
+        assertEquals("i miss you", PartnerStyle.apply(typed, "I miss you.", Locale.ENGLISH))
+        assertEquals("i miss 🥺 you", PartnerStyle.write(typed, "I miss you.", Locale.ENGLISH))
+        assertFalse(PartnerStyle.canWrite(short))
+
+        val mia = Partner(name = "Mia Rossi", apps = listOf("app"), style = short + WriteStyle.LOWERCASE)
+        Partners.save(context, mia)
+        Partners.save(context, Partner(name = "Dana"))
+        Scenes.save(context, state())
+        fun notes(focus: Int, spicy: Boolean = true) = AiNotes.of(context, state(focus), "app", spicy)
+        assertTrue("How Jake writes to Mia, " in notes(0).text && notes(0).text.endsWith(": short messages, a few words each, all in lowercase, dirty and explicit."), notes(0).text)
+        assertFalse("dirty" in notes(0, spicy = false).text)
+        assertEquals("come here", notes(0).styled("Come here", Locale.ENGLISH))
+        // Dana has none, also when Mia is the one now
+        assertEquals("", notes(1).text)
+        assertEquals("Come here", notes(1).styled("Come here", Locale.ENGLISH))
+        assertFalse(WriteStyle.entries.any { LlmPrompts.involvesMinors(it.prompt) })
+        // saved, and an older file or an unknown part
+        assertEquals(mia, Partners.get(context, mia.id))
+        val file = File(context.filesDir, "writing/partners.json")
+        file.writeText("""{"partners":[{"id":"1","name":"Old"},{"id":"2","name":"New","style":["SHORT","SOMETHING"]}]}""")
+        assertEquals(listOf(emptySet(), setOf(WriteStyle.SHORT)), Partners.load(context).map { it.style })
     }
 }

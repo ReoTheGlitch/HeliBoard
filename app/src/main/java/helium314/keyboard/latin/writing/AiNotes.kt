@@ -2,14 +2,26 @@
 package helium314.keyboard.latin.writing
 
 import android.content.Context
+import java.util.Locale
 
-/** what the AI keeps in mind when it writes something new for a scene, besides the cards and how the people talk */
-class AiNotes(val text: String = "") {
+/**
+ * What the AI keeps in mind when it writes something new for a scene, besides the cards and how the people talk;
+ * [style] is how the user writes to the partner
+ */
+class AiNotes(val text: String = "", val style: Set<WriteStyle> = emptySet()) {
+    /** an idea or reply of the AI the way the user writes to her; small models don't keep to it */
+    fun styled(line: String, locale: Locale) = PartnerStyle.apply(style, line, locale)
+
     companion object {
-        /** the notes for the scene and the partner in focus of [state] */
-        fun of(context: Context, state: Scenes.State): AiNotes {
-            val story = Story.of(context, state.scene)
-            return AiNotes(HerThoughts.forAi(state, story))
+        /** the notes for the scene and the partner in focus of [state], written in [app] */
+        fun of(context: Context, state: Scenes.State, app: String?, spicy: Boolean): AiNotes {
+            val scene = state.scene
+            val story = Story.of(context, scene)
+            val partner = PartnerStyle.partner(context, state, app)
+            val style = partner?.style.orEmpty()
+            val her = scene?.partners?.getOrNull(state.focus)?.takeIf { it.isNotBlank() } ?: partner?.name.orEmpty()
+            val parts = listOf(HerThoughts.forAi(state, story), PartnerStyle.forAi(style, scene?.me.orEmpty(), her, spicy))
+            return AiNotes(parts.filter { it.isNotEmpty() }.joinToString("\n\n"), style)
         }
 
         /** what is left of [budget] for the cards, at least half of it */
