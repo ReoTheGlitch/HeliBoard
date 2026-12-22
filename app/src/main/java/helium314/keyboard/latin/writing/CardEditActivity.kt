@@ -61,9 +61,10 @@ class CardEditActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (WritingLockActivity.guard(this)) return
+        val state = editorState(savedInstanceState)
+        if (WritingLockActivity.guard(this, state)) return
         // after a restart, the card saved when leaving
-        val card = (savedInstanceState?.getString(EXTRA_ID) ?: intent.getStringExtra(EXTRA_ID))?.let { Cards.get(this, it) }
+        val card = (state?.getString(EXTRA_ID) ?: intent.getStringExtra(EXTRA_ID))?.let { Cards.get(this, it) }
         id = card?.id
         shown = card
         parentId = card?.fields?.get(BibleMaker.PARENT)?.takeIf { it.isNotEmpty() } ?: intent.getStringExtra(EXTRA_PARENT)
@@ -92,7 +93,17 @@ class CardEditActivity : Activity() {
             EditorAction(getString(R.string.writing_save), primary = true) { if (save(fromButton = true)) finish() })
         refresh()
         clean = content()
+        state?.getBundle(STATE_UNSAVED)?.let { restore(it) }
+        onEditorBack { leave() }
     }
+
+    /** going back keeps the changes; asks when they can't be saved */
+    private fun leave() {
+        if (save(fromButton = false)) finish() else confirmDiscard { deleted = true; finish() }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() = leave()
 
     /** what is in the form; when it is still [clean], nothing is saved, so changes made elsewhere stay */
     private fun content(): Any = listOf(values(), textField?.text?.toString(), triggerField?.text?.toString(), cast.toList(), tagsField.text.toString())
@@ -104,7 +115,7 @@ class CardEditActivity : Activity() {
         val card = id?.let { Cards.get(this, it) }
         if (id == null || content() != clean) return
         if (card == null) { deleted = true; finish() }
-        else if (card.copy(lastUsed = 0) != shown?.copy(lastUsed = 0)) recreate()
+        else if (card.copy(lastUsed = 0) != shown?.copy(lastUsed = 0)) { ageReplaced = false; recreate() }
     }
     /** the card as it was opened or saved last */
     private var shown: Card? = null
@@ -488,7 +499,8 @@ class CardEditActivity : Activity() {
             // everyone is an adult: the age it had, or the lowest there is, so leaving doesn't lose the card
             val age = old?.fields?.get(CharacterMaker.AGE)?.takeIf { CharacterMaker.adultAge(it) != null } ?: CharacterMaker.MIN_AGE.toString()
             values = values + (CharacterMaker.AGE to age)
-        }
+            ageReplaced = true
+        } else ageReplaced = false
         val trigger = triggerField?.text?.toString()?.trim().orEmpty()
         if (fromButton && trigger.isNotEmpty()) {
             val other = Cards.load(this).firstOrNull { it.id != id && it.trigger.equals(trigger, true) }
@@ -571,8 +583,36 @@ class CardEditActivity : Activity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        if (!::tagsField.isInitialized) return // locked
         save(fromButton = false)
-        outState.putString(EXTRA_ID, id)
+        outState.putBundle(EDITOR_STATE, Bundle().apply {
+            putString(EXTRA_ID, id)
+            if (!deleted && (content() != clean || ageReplaced)) putBundle(STATE_UNSAVED, unsaved())
+        })
+    }
+
+    /** an age that is none was typed, the card has another one */
+    private var ageReplaced = false
+
+    /** all fields that are typed in */
+    private fun allFields() = listOfNotNull(titleField, tagsField, textField, triggerField) + fieldViews.values
+
+    /** what could not be saved, e.g. refused by the under-18 check; it goes to no file, as far as Android takes it */
+    private fun unsaved(): Bundle? = Bundle().apply {
+        putStringArrayList("texts", ArrayList(allFields().map { it.text.toString() }))
+        putStringArrayList("cast", ArrayList(cast))
+        putString("format", format.name)
+    }.takeIf { allFields().sumOf { it.length() } < MAX_STATE }
+
+    private fun restore(state: Bundle) {
+        busy = true
+        allFields().zip(state.getStringArrayList("texts").orEmpty()).forEach { (field, text) -> field.setText(text) }
+        busy = false
+        cast.clear()
+        cast.addAll(state.getStringArrayList("cast").orEmpty())
+        format = CharacterMaker.Format.entries.firstOrNull { it.name == state.getString("format") } ?: format
+        chipsGender = null // all options again
+        refresh()
     }
 
     // leaving keeps the changes
@@ -582,6 +622,9 @@ class CardEditActivity : Activity() {
     }
 
     companion object {
+        private const val STATE_UNSAVED = "unsaved"
+        /** Android closes apps that keep more than about 500000 characters */
+        private const val MAX_STATE = 100_000
         const val EXTRA_ID = "card_id"
         const val EXTRA_KIND = "card_kind"
         /** a tag for a new card */
