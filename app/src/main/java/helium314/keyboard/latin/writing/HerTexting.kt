@@ -7,8 +7,8 @@ import java.util.Locale
 object HerTexting {
     private val NO = Regex("\\b(no|without|never|not)\\b")
 
-    /** [line] as the character of [card] texts it, [hot] when she is excited; what is between stars is not said, it stays */
-    fun apply(card: Card?, line: String, locale: Locale, hot: Boolean = false): String {
+    /** [line] as the character of [card] texts it, [hot] when she is excited, with clean emoji when not [spicy]; what is between stars is not said, it stays */
+    fun apply(card: Card?, line: String, locale: Locale, hot: Boolean = false, spicy: Boolean = true): String {
         val style = card?.let { HerVoice.items(it, HerVoice.TEXTING) }.orEmpty().map { it.lowercase() }
         if (style.isEmpty()) return line
         val parts = line.split('*')
@@ -18,7 +18,7 @@ object HerTexting {
         return parts.mapIndexed { i, part ->
             if (i % 2 != 0 || part.none { it.isLetter() }) part
             // the spaces around it belong to the stars
-            else part.takeWhile { it.isWhitespace() } + say(style, part.trim(), locale, hot, i == last) + part.takeLastWhile { it.isWhitespace() }
+            else part.takeWhile { it.isWhitespace() } + say(style, part.trim(), locale, hot, i == last, spicy) + part.takeLastWhile { it.isWhitespace() }
         }.joinToString("*")
     }
 
@@ -33,7 +33,7 @@ object HerTexting {
         return found
     }
 
-    private fun say(style: List<String>, text: String, locale: Locale, hot: Boolean, atEnd: Boolean): String {
+    private fun say(style: List<String>, text: String, locale: Locale, hot: Boolean, atEnd: Boolean, spicy: Boolean): String {
         // what is only so sometimes
         val now = style.filter { ("when horny" !in it && "when excited" !in it || hot) && ("when shy" !in it || !hot) }
         fun has(word: String) = now.any { word in it && !NO.containsMatchIn(it) }
@@ -50,9 +50,9 @@ object HerTexting {
             if (has("\"lol\"")) out += " lol"
             if (has("~ at the end")) out = out.trimEnd('.') + "~"
         }
-        if (has("lots of emoji")) out = TextingStyle.emojiHeavy(out)
+        if (has("lots of emoji")) out = TextingStyle.emojiHeavy(out, spicy)
         // "with 😏 and 😈": one of them, the same one for the same text
-        else if (atEnd) now.filter { !NO.containsMatchIn(it) }.flatMap { s -> emoji(s) }.distinct()
+        else if (atEnd) now.filter { !NO.containsMatchIn(it) }.flatMap { s -> emoji(s) }.filter { spicy || !HerVoice.CRUDE.containsMatchIn(it) }.distinct()
             .takeIf { it.isNotEmpty() }?.let { own -> out += " " + own[Math.floorMod(text.hashCode(), own.size)] }
         return out
     }

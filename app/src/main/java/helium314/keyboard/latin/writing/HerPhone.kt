@@ -90,7 +90,7 @@ object HerPhone {
     private val RELATION_WORDS = mapOf(
         "mom" to "((single|divorced|widowed|hot|own|adoptive|real) )*(mom|mommy|mother|mum|mama)", "stepmom" to "((new|hot) )?step-?(mom|mother)",
         "sister" to "((older|big|twin|adopted|step|half|younger|little)[- ]?)*sister|sis", "aunt" to "(step-?)?(aunt|auntie)( by marriage)?",
-        "girlfriend" to "((second|new|secret) )?(girlfriend|gf)|lover", "wife" to "((hot|new|contract|arranged) ?)?wife|fianc[ée]e",
+        "girlfriend" to "((second|new|secret) )?(girlfriend|gf)|lover|fianc[ée]e", "wife" to "((hot|new|contract|arranged) ?)?wife",
         "ex" to "ex([- ](wife|girlfriend))?", "friend" to "((best|old|good|close|childhood) )?friend|bestie|drinking buddy|gamer friend",
         "neighbor" to "(hot )?neighbou?r( across the street| next door)?|neighbou?r's (wife|mom)|(woman|girl) next door", "boss" to "(female )?(boss|manager)",
         "coworker" to "co-?worker|colleague|secretary", "landlady" to "(female )?(landlady|landlord)", "roommate" to "roommate|flatmate|housemate",
@@ -122,12 +122,15 @@ object HerPhone {
     private val RENT = Regex("\\brent\\b", RegexOption.IGNORE_CASE)
     private val WHEN = Regex("(today|tonight|tomorrow( night| morning| evening)?|(on )?((next )?(mon|tues|wednes|thurs|fri|satur|sun)day)( night| morning| evening)?|next week|the weekend)", RegexOption.IGNORE_CASE)
 
+    private val WEEKDAY = Regex("\\b(mon|tues|wednes|thurs|fri|satur|sun)day")
+
     private fun names(name: String, text: String) = name.isNotBlank() &&
         Regex("(?<![\\p{L}\\d])" + Regex.escape(name.trim()) + "(?![\\p{L}\\d])", RegexOption.IGNORE_CASE).containsMatchIn(text)
 
     /** "tonight", "tomorrow" or "Friday" in the next days, null for what can't be said like that */
     private fun day(due: DueWhen?, said: String, now: Long): String? {
-        if (due == null) return said.trim().takeIf { WHEN.matches(it) }?.removePrefix("on ")
+        if (due == null) return said.trim().takeIf { WHEN.matches(it) }?.lowercase()?.removePrefix("on ")
+            ?.replace(WEEKDAY) { it.value.replaceFirstChar { c -> c.uppercaseChar() } }
         if (due.events != null) return null
         val at = Calendar.getInstance().apply { timeInMillis = Consequences.moment(due) }
         val day = Calendar.getInstance().apply { timeInMillis = now }
@@ -222,6 +225,10 @@ object HerPhone {
         /** said about someone else of the scene */
         fun notHers(text: String) = others.any { names(it, text) } && !names(her, text)
 
+        /** what the user wrote in a list, when she could say it like that */
+        fun inHerWords(text: String) = text.trim().trimEnd('.').takeIf { it.isNotEmpty() && it.length <= MAX_PLAN && '\n' !in it && !ABOUT_THEM.containsMatchIn(it) &&
+            !names(me, it) && !names(her, it) && (spicy || !HerVoice.CRUDE.containsMatchIn(it)) }
+
         // ---------- plans and money
         fun planItem(plan: Plan, soon: Boolean) {
             val text = plan.text.trim().trimEnd('.')
@@ -235,8 +242,7 @@ object HerPhone {
                 clear && (!group || names(her, text)) && (CLIENT.containsMatchIn(text) && !names(me, text) || clients.any { names(it.name, text) }) -> "client"
                 else -> "plan"
             }
-            val said = text.takeIf { it.isNotEmpty() && it.length <= MAX_PLAN && '\n' !in it && !ABOUT_THEM.containsMatchIn(it) && !names(me, it) && !names(her, it) &&
-                (spicy || !HerVoice.CRUDE.containsMatchIn(it)) }
+            val said = inHerWords(text)
             items.add(Item(setOfNotNull(if (soon) kind + "soon" else kind, if (dad) "dad" else null),
                 listOfNotNull(said?.let { "plan" to it }, if (soon) day(plan.dueWhen, plan.time, now)?.let { "when" to it } else null).toMap()))
         }
@@ -254,7 +260,7 @@ object HerPhone {
                 else -> (if (rent) "rent" else "debt") + if (Consequences.isDue(debt.dueWhen, now)) "" else "soon"
             }
             items.add(Item(setOf(kind, if (missing > 0) "short" else "covered"), listOfNotNull(
-                "debt" to (if (rent) "the rent" else debt.what.trim()), "amount" to Ledger.format(Ledger.remaining(debt), currency),
+                (if (rent) "the rent" else inHerWords(debt.what))?.let { "debt" to it }, "amount" to Ledger.format(Ledger.remaining(debt), currency),
                 "short" to Ledger.format(missing, currency), day(debt.dueWhen, "", now)?.let { "when" to it }).toMap()))
         }
         // who earned it is not clear in a group
@@ -262,7 +268,7 @@ object HerPhone {
         if (payment != null) {
             tags.add(if (Names.isSame(payment.who, me)) "hepaid" else "gotpaid")
             values["paid"] = Ledger.format(payment.amount, currency)
-            values["client"] = payment.who.trim()
+            inHerWords(payment.who)?.let { values["client"] = it }
             values["total"] = Ledger.format(Ledger.total(story), currency)
             Ledger.cash(story).takeIf { it > 0 }?.let { values["cash"] = Ledger.format(it, currency) }
         }
@@ -305,7 +311,7 @@ object HerPhone {
         val pets = card?.let { HerVoice.items(it, HerVoice.PET_NAMES) }.orEmpty() +
             Names.matching(her, partners) { listOf(it.name) }.flatMap { it.callsMe.split(',', '\n') }
         val limits = (SceneOfDay.limitsOf(her, cards, partners) + listOfNotNull(partner) + other?.let { SceneOfDay.limitsOf(it, cards, partners) }.orEmpty()).distinctBy { it.id }
-        pets.map { it.trim() }.filter { it.isNotEmpty() && (spicy || !HerVoice.CRUDE.containsMatchIn(it)) && Limits.find(it, limits).isEmpty() }.distinct()
+        pets.map { it.trim().replace("{me}", me) }.filter { it.isNotEmpty() && '{' !in it && (spicy || !HerVoice.CRUDE.containsMatchIn(it)) && Limits.find(it, limits).isEmpty() }.distinct()
             .ifEmpty { if (relations.any { it == "mom" || it == "stepmom" || it == "aunt" }) listOf("sweetheart", "honey", "darling") else emptyList() }
             .ifEmpty { listOf(me.ifEmpty { "you" }) }
             .let { values["pet"] = it.joinToString("\n") }
@@ -325,13 +331,17 @@ object HerPhone {
     private val STARTS = Regex("(^|[.!?…]\\s+)[\"“]?$")
     /** not for a woman */
     private val FOR_A_MAN = Regex("\\b(cocks?|balls|husband|boyfriend|son|brother|nephew|man|gentleman|handsome|boy|blowjobs?|siblings|pull out|get hard|make you hard|twitch|suck you|come inside|inside me|" +
-        "how deep|so deep|in me|loosen|empty|morning wood)\\b", RegexOption.IGNORE_CASE)
+        "how deep|so deep|in me|loosen|empty|morning wood|your cum|full of you|you hard|grown men)\\b", RegexOption.IGNORE_CASE)
+
+    private val MARRIED = Regex("\\b(husband|wife)\\b", RegexOption.IGNORE_CASE)
 
     /** [line] with the values of [situation] and [item], null when one is missing or it does not fit her, her limits or the settings */
     fun text(line: String, part: Part, situation: Situation, item: Item?): Text? {
         val explicit = part.nsfw || SlowBurn.isExplicit(line)
         if (explicit && (!situation.spicy || situation.heat.last < (if (part.nsfw) part.heat.first else SlowBurn.OPEN))) return null
         if (situation.meWoman && "woman" !in part.tags && FOR_A_MAN.containsMatchIn(line)) return null
+        // she can be shared as a girlfriend too
+        if ("hotwife" in part.tags && "wife" !in situation.relations && MARRIED.containsMatchIn(line)) return null
         var missing = false
         val text = PLACEHOLDER.replace(line) { match ->
             val value = (item?.values?.get(match.groupValues[1]) ?: situation.values[match.groupValues[1]])
@@ -452,7 +462,7 @@ object HerPhone {
 
 /** the message she could send now, null when there is none */
 internal fun WritingToolsView.herPhoneText(state: Scenes.State, story: SceneStory) = HerPhone.message(context, state, story, packageName(), spicyAllowed())
-    ?.let { (her, message) -> her to message.copy(text = HerTexting.apply(HerVoice.card(her, Cards.load(context)), message.text, locale(), message.hot)) }
+    ?.let { (her, message) -> her to message.copy(text = HerTexting.apply(HerVoice.card(her, Cards.load(context)), message.text, locale(), message.hot, spicyAllowed())) }
 
 /** the message she could send now: a tap puts it in, 🎲 gives another one, and with the AI ideas to answer it */
 internal fun WritingToolsView.showHerPhone(state: Scenes.State, story: SceneStory) {
