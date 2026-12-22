@@ -56,7 +56,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     internal val gap = (4 * density).toInt()
     internal val padding = (10 * density).toInt()
     // made once, not for each of the many chips
-    private val mediumTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    internal val mediumTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var checkJob: Job? = null
     internal var textColor = Color.BLACK
@@ -1101,6 +1101,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     /** whether all events of the recap are shown, not only the last ones */
     private var storyAllEvents = false
     private var storyHeatEach = false
+    /** whether all that is due is shown, see [showConsequences] */
+    internal var allDue = false
 
     /** how the scene stands: what happened, who is where wearing what, secrets */
     private fun showStory() {
@@ -1111,18 +1113,24 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         showConsequences(story)
         addWhereWereWeBox()
         sceneRow(state)
-        showTurns(state, story)
         // first where nothing happened yet
-        if (story == SceneStory()) addSceneBuilder()
-        showStoryHeat(scene, story)
-        showStoryRecap(scene, story)
-        addDiaryRow(state)
-        showStoryTimeline(story)
-        showStoryPeople(scene, story)
-        showStorySecrets(story)
-        showStoryMoney(story)
-        if (story != SceneStory()) addSceneBuilder()
-        addSceneOfDay()
+        val isNew = story == SceneStory()
+        val builder = StorySection("builder", R.string.writing_scene_build) { addSceneBuilder() }
+        // a new section is one line here: id (never changed, it is saved), title, summary for when it is folded, content.
+        // The user can fold (when it starts with a heading), hide and move it; until then it is shown at its place here
+        showSections(listOfNotNull(
+            StorySection("turns", R.string.writing_section_turns, { StorySections.turns(context, scene, story) }) { showTurns(state, story) },
+            builder.takeIf { isNew },
+            StorySection("heat", R.string.writing_story_heat, { StorySections.heat(context, story) }) { showStoryHeat(scene, story) },
+            StorySection("recap", R.string.writing_story_recap, { StorySections.recap(story) }) { showStoryRecap(scene, story) },
+            StorySection("diary", R.string.writing_section_diary) { addDiaryRow(state) },
+            StorySection("timeline", R.string.writing_story_plan_title, { StorySections.timeline(story) }, folded = true) { showStoryTimeline(story) },
+            StorySection("people", R.string.writing_section_people, { StorySections.people(context, scene, story) }, folded = true) { showStoryPeople(scene, story) },
+            StorySection("secrets", R.string.writing_section_secrets, { StorySections.secrets(story) }, folded = true) { showStorySecrets(story) },
+            StorySection("money", R.string.writing_story_money, { StorySections.money(context, story) }, folded = true) { showStoryMoney(story) },
+            builder.takeIf { !isNew },
+            StorySection("day_scene", R.string.writing_day_scene, { sceneOfDaySummary() }, folded = true) { addSceneOfDay() },
+        ))
     }
 
     /** the heat of the scene and of each partner, − and + change it */
@@ -1254,6 +1262,10 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
     /** the story tab from its top */
     internal fun showStoryTop() {
         showTab(Tab.STORY)
+        scrollToTop()
+    }
+
+    internal fun scrollToTop() {
         scroll.scrollTo(0, 0)
         scroll.post { scroll.scrollTo(0, 0) }
     }
@@ -1294,6 +1306,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             letterSpacing = 0.06f
             isAllCaps = true
             setPadding(gap * 2, gap * 3, 0, gap)
+            tag = HEADING
         })
     }
 
@@ -1902,6 +1915,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         private const val MAX_DRAFTS = 30
         private const val MAX_REPEATS = 6
         internal const val STORY_EVENTS = 6
+        /** the tag of the titles in a tab, those of the story tab fold their section */
+        internal const val HEADING = "writing_heading"
         val WRAPS = listOf("*" to "*", "((" to "))", "\"" to "\"", "_" to "_", "**" to "**", "~~" to "~~", "(" to ")", "[" to "]")
         val PUNCTUATION = listOf("—", "–", "…", "“", "”", "‘", "’", "~", "♡", "❤")
     }
