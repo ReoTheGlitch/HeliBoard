@@ -84,7 +84,7 @@ object Clients {
 /** the clients with what each usually pays and when he paid last, a tap adds that payment; then those who paid and are none yet */
 internal fun WritingToolsView.showStoryClients(story: SceneStory) {
     // the one who asked for something is offered there, see showClientRequest
-    val asked = requestAnswer?.offered(story)?.name
+    val asked = requestAnswer?.takeIf { it.sceneId == Scenes.load(context).scene?.id }?.offered(story)?.name
     val payers = Clients.payers(story).filter { it.name != asked }
     if (story.clients.isEmpty() && payers.isEmpty()) return
     val currency = Ledger.currency(context)

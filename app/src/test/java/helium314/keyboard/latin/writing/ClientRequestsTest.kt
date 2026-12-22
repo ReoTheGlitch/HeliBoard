@@ -182,4 +182,11 @@ class ClientRequestsTest {
         assertNull(Diary.next(story, SceneStory(), emptyList()).request)
         assertEquals(request, Diary.next(story, SceneStory(), listOf(Diary.Keep.MONEY)).request)
     }
+
+    /** also one without a card is a woman when she is in the scene, a client is a man */
+    @Test
+    fun noWomanOfTheSceneAsks() {
+        val story = SceneStory(clients = listOf(Client("Dana")))
+        repeat(30) { assertNotEquals("Dana", make(cast(story), story, it)!!.client.name) }
+    }
 }
