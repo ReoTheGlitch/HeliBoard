@@ -99,6 +99,32 @@ class StoryPanelTest {
         assertEquals(0, Scenes.load(latinIME).focus)
     }
 
+    @Test
+    fun whatIfAndBack() {
+        Scenes.save(latinIME, Scenes.State(listOf(Scene("Rent", "Jake", listOf("Mia"))), 0, 0))
+        Story.change(latinIME) { SceneStory(recap = listOf("she let him in")) }
+        val panel = openPanel()
+        panel.showTab(WritingToolsView.Tab.STORY)
+        assertNotNull(panel.findText("🔀 What if?")).performClick()
+        idle()
+        assertNotNull(panel.findText("👥 Rent (what if) ▾"))
+        assertNotNull(panel.findText("she let him in"))
+        assertNotNull(panel.findText("↩ Rent")).performClick()
+        idle()
+        assertNotNull(panel.findText("👥 Rent ▾"))
+        assertEquals(null, panel.findText("↩ Rent"))
+    }
+
+    private fun openPanel(): WritingToolsView {
+        val inputView = keyboardSwitcher.onCreateInputView(latinIME, false)
+        keyboardSwitcher.reloadMainKeyboard()
+        Robolectric.buildActivity(Activity::class.java).setup().get().setContentView(inputView)
+        idle()
+        latinIME.mKeyboardActionListener.onCodeInput(KeyCode.WRITING_TOOLS, -1, -1, false)
+        idle()
+        return inputView.findViewById(helium314.keyboard.latin.R.id.writing_tools_view)
+    }
+
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
     private fun View.findText(text: String): View? {

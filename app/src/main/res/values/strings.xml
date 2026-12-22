@@ -2054,5 +2054,10 @@ New dictionary:
     <string name="writing_scene_build_copy">📋 Copy the opening</string>
     <string name="writing_scene_build_saved">Scene saved: %s</string>
     <string name="writing_scene_build_saved_copied">Scene saved and opening copied: %s</string>
+    <!-- writing tools: copies of a scene -->
+    <string name="writing_what_if">🔀 What if?</string>
+    <string name="writing_what_if_name">%s (what if)</string>
+    <string name="writing_what_if_made">Now in \"%1$s\". \"%2$s\" stays as it was.</string>
+    <string name="writing_continued_name">%s (continued)</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

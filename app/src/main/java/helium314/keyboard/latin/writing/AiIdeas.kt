@@ -29,9 +29,10 @@ object AiIdeas {
         if (scene == null) return emptyList()
         val ids = (listOf(scene.me) + scene.partners).flatMap { cardsOf(it, cards) }.map { it.id }.toSet()
         val characters = cards.filter { it.id in ids }
-        val sceneName = scene.name.trim().lowercase()
+        // a copy of a scene still has the bible of the first one
+        val sceneNames = listOf(scene.name, scene.fromName).map { it.trim().lowercase() }.filter { it.isNotEmpty() }
         val bibles = cards.filter { card ->
-            card.kind == CardKind.BIBLE && (card.cast.any { it in ids } || sceneName.isNotEmpty() && card.title.trim().lowercase() == sceneName)
+            card.kind == CardKind.BIBLE && (card.cast.any { it in ids } || card.title.trim().lowercase() in sceneNames)
         }
         return bibles + characters
     }
