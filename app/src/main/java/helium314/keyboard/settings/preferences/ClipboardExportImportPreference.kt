@@ -2,6 +2,7 @@
 package helium314.keyboard.settings.preferences
 
 import android.content.Intent
+import android.database.sqlite.SQLiteException
 import android.text.format.Formatter
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,7 +62,7 @@ fun ClipboardExportImportPreference(setting: Setting) {
                 ctx.getString(R.string.clipboard_import_done, result.added, result.moved, result.unchanged)
             } catch (e: Throwable) {
                 Log.w("ClipboardExportImport", "could not import clipboard history", e)
-                ctx.getString(R.string.file_read_error)
+                ctx.getString(if (e is SQLiteException) R.string.writing_not_saved else R.string.file_read_error)
             }
         }
     }
@@ -135,7 +136,7 @@ fun ClipboardAutoBackupRestorePreference(setting: Setting) {
                         ctx.getString(R.string.clipboard_import_done, result.added, result.moved, result.unchanged)
                     } catch (e: Throwable) {
                         Log.w("ClipboardExportImport", "could not restore clipboard backup", e)
-                        ctx.getString(R.string.file_read_error)
+                        ctx.getString(if (e is SQLiteException) R.string.writing_not_saved else R.string.file_read_error)
                     }
                 }
             },

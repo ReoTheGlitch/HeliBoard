@@ -5,6 +5,7 @@ package helium314.keyboard.keyboard.clipboard
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
+import android.database.sqlite.SQLiteException
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.Gravity
@@ -151,7 +152,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
         inputKeyboard = ClipboardInputKeyboard(context, findViewById(R.id.clipboard_input_keyboard)).apply {
             onText = { handleInputText(it) }
             onDelete = { handleInputDelete() }
-            onEnter = { if (inputMode == InputMode.SEARCH) stopInput() else confirmInput() } // the search text stays active
+            onEnter = { if (inputMode == InputMode.SEARCH) stopInput() else safely { confirmInput() } } // the search text stays active
         }
         folderBar = findViewById<ClipboardFolderBar>(R.id.clipboard_folder_bar).apply {
             layoutParams.height = clipboardLayoutParams.headerHeight
@@ -168,7 +169,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
             }
             onSelectionPaste = { safely { pasteSelection() } }
             onSelectionEdit = { editSelection() }
-            onConfirmInput = { confirmInput() }
+            onConfirmInput = { safely { confirmInput() } }
             onCancelInput = {
                 when {
                     clearCount > 0 -> { clearCount = 0; updateInputState() }
@@ -414,7 +415,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
             action()
         } catch (e: Exception) {
             Log.e("ClipboardHistoryView", "clipboard action failed", e)
-            Toast.makeText(context, R.string.clipboard_action_failed, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, if (e is SQLiteException) R.string.writing_not_saved else R.string.clipboard_action_failed, Toast.LENGTH_SHORT).show()
             runCatching {
                 selectionActive = false
                 moveTargetMode = false
@@ -431,8 +432,10 @@ class ClipboardHistoryView @JvmOverloads constructor(
         removeCallbacks(commitDeleteRunnable)
         val entry = pendingDelete ?: return
         pendingDelete = null
-        if (::clipboardHistoryManager.isInitialized) clipboardHistoryManager.removeEntry(entry.id)
-        if (clipboardRecyclerView.adapter != null) updateInputState()
+        val removed = !::clipboardHistoryManager.isInitialized || clipboardHistoryManager.removeEntry(entry.id)
+        if (clipboardRecyclerView.adapter == null) return
+        updateInputState()
+        if (!removed) refreshList() // it is still there
     }
 
     /** the clear key deletes many clips and there is no undo, so the bar asks first */

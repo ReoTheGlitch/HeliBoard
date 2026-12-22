@@ -154,7 +154,7 @@ class ClipboardAdapter(
     fun togglePinnedAt(position: Int) {
         val entry = items.getOrNull(position) ?: return
         // the history listener updates the shown list and calls entryChanged, which brings the swiped view back
-        clipboardHistoryManager?.toggleClipPinned(entry.id)
+        if (clipboardHistoryManager?.toggleClipPinned(entry.id) == false) entryChanged(entry.id)
     }
 
     /** shows the clip again after its pin state or date changed */

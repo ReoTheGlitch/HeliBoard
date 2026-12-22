@@ -5,6 +5,7 @@ import android.content.ClipDescription
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteException
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -14,6 +15,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.content.FileProvider
 import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
+import androidx.core.database.sqlite.transaction
 import helium314.keyboard.latin.ClipboardHistoryEntry
 import helium314.keyboard.latin.common.FileUtils
 import helium314.keyboard.latin.settings.Settings
@@ -43,6 +45,7 @@ private class LimitedInput(input: InputStream, private var left: Long) : FilterI
 
 /** Class providing cached access to the clipboard table */
 // changes are synchronized, because files are added and clips are imported or restored on background threads
+// the database is always changed first: with a full storage that throws, and the cache must not show what is not saved
 class ClipboardDao private constructor(private val db: Database) {
     interface Listener {
         fun onClipInserted(position: Int)
@@ -145,9 +148,11 @@ class ClipboardDao private constructor(private val db: Database) {
     internal fun addFile(timestamp: Long, pinned: Boolean, tempFile: File, fileName: String, description: ClipDescription) = synchronized(this) {
         clearOldClips()
         val file = File(clipFilesDir, fileName)
+        var isNew = false
         if (!file.exists()) {
             clipFilesDir.mkdirs()
             if (!tempFile.renameTo(file)) throw IOException("could not move the file")
+            isNew = true
         }
         val existingIndex = cache.indexOfFirst { it.filename == fileName }
         if (existingIndex >= 0) {
@@ -157,7 +162,12 @@ class ClipboardDao private constructor(private val db: Database) {
         }
         // we could try getting a thumbnail using context.contentResolver.loadThumbnail(uri, Size(a, b), null)
         // but currently we don't cache them anyway, so no use for that
-        insertNewEntry(timestamp, pinned, description.label?.toString(), fileName, description.getMimeTypes(), null)
+        try {
+            insertNewEntry(timestamp, pinned, description.label?.toString(), fileName, description.getMimeTypes(), null)
+        } catch (e: SQLiteException) {
+            if (isNew) file.delete() // no clip shows it
+            throw e
+        }
     }
 
     /** only public for restoring backups */
@@ -171,7 +181,7 @@ class ClipboardDao private constructor(private val db: Database) {
         // § should be a safe separator, not allowed in mime types: https://datatracker.ietf.org/doc/html/rfc6838#section-4.2
         cv.put(COLUMN_MIME_TYPE, mimeTypes?.joinToString("§"))
         cv.put(COLUMN_FOLDER_ID, folderId)
-        val rowId = db.writableDatabase.insert(TABLE, null, cv)
+        val rowId = db.writableDatabase.insertOrThrow(TABLE, null, cv)
 
         val entry = ClipboardHistoryEntry(rowId, timestamp, pinned, text, filename, mimeTypes, folderId)
         cache.add(entry)
@@ -182,12 +192,12 @@ class ClipboardDao private constructor(private val db: Database) {
     private fun updateTimestampAt(index: Int, timestamp: Long) {
         changed()
         val entry = cache[index]
-        entry.timeStamp = timestamp
-        cache.sort()
-        listener?.onClipMoved(index, cache.indexOf(entry))
         val cv = ContentValues(1)
         cv.put(COLUMN_TIMESTAMP, timestamp)
         db.writableDatabase.update(TABLE, cv, "$COLUMN_ID = ${entry.id}", null)
+        entry.timeStamp = timestamp
+        cache.sort()
+        listener?.onClipMoved(index, cache.indexOf(entry))
     }
 
     fun isPinned(index: Int) = cache[index].isPinned
@@ -211,15 +221,18 @@ class ClipboardDao private constructor(private val db: Database) {
         val idSet = ids.toHashSet()
         val entries = cache.filter { it.id in idSet && it.isPinned != pinned }
         if (entries.isEmpty()) return@synchronized
-        entries.forEach { it.isPinned = pinned }
-        cache.sort()
         val cv = ContentValues(1).apply { put(COLUMN_PINNED, pinned) }
         updateRows(entries, cv)
+        entries.forEach { it.isPinned = pinned }
+        cache.sort()
     }
 
     fun togglePinned(id: Long) = synchronized(this) {
         changed()
         val entry = cache.firstOrNull { it.id == id } ?: return@synchronized
+        val cv = ContentValues(1)
+        cv.put(COLUMN_PINNED, !entry.isPinned)
+        db.writableDatabase.update(TABLE, cv, "$COLUMN_ID = ${entry.id}", null)
         // the date is kept, it shows when the clip was copied
         entry.isPinned = !entry.isPinned
         if (listener != null) {
@@ -230,9 +243,6 @@ class ClipboardDao private constructor(private val db: Database) {
         } else {
             cache.sort()
         }
-        val cv = ContentValues(1)
-        cv.put(COLUMN_PINNED, entry.isPinned)
-        db.writableDatabase.update(TABLE, cv, "$COLUMN_ID = ${entry.id}", null)
     }
 
     // RecyclerView initiates this, so we don't call listener (or we'll get an IndexOutOfRangeException from RecyclerView)
@@ -251,8 +261,7 @@ class ClipboardDao private constructor(private val db: Database) {
         val cleanName = cleanFolderName(name) ?: return@synchronized null
         if (folders.any { it.name.equals(cleanName, ignoreCase = true) }) return@synchronized null
         val cv = ContentValues(1).apply { put(COLUMN_NAME, cleanName) }
-        val id = db.writableDatabase.insert(FOLDER_TABLE, null, cv)
-        if (id == -1L) return@synchronized null
+        val id = db.writableDatabase.insertOrThrow(FOLDER_TABLE, null, cv)
         ClipboardFolder(id, cleanName).also { folders.add(it) }
     }
 
@@ -262,9 +271,9 @@ class ClipboardDao private constructor(private val db: Database) {
         val cleanName = cleanFolderName(name) ?: return@synchronized false
         val folder = folders.firstOrNull { it.id == id } ?: return@synchronized false
         if (folders.any { it.id != id && it.name.equals(cleanName, ignoreCase = true) }) return@synchronized false
-        folder.name = cleanName
         val cv = ContentValues(1).apply { put(COLUMN_NAME, cleanName) }
         db.writableDatabase.update(FOLDER_TABLE, cv, "$COLUMN_ID = $id", null)
+        folder.name = cleanName
         true
     }
 
@@ -275,9 +284,9 @@ class ClipboardDao private constructor(private val db: Database) {
         val idSet = ids.toHashSet()
         val entries = cache.filter { it.id in idSet }
         if (entries.isEmpty()) return@synchronized
-        entries.forEach { it.folderId = folderId }
         val cv = ContentValues(1).apply { put(COLUMN_FOLDER_ID, folderId) }
         updateRows(entries, cv)
+        entries.forEach { it.folderId = folderId }
     }
 
     // one transaction, so many rows are written at once
@@ -384,11 +393,11 @@ class ClipboardDao private constructor(private val db: Database) {
         val byText = HashMap<String, ClipboardHistoryEntry>()
         cache.forEach { entry -> entry.text?.let { if (entry.filename == null && it !in byText) byText[it] = entry } }
         val added = mutableListOf<ClipboardHistoryEntry>()
+        val oldFolders = folders.mapTo(HashSet()) { it.id }
         val moves = HashMap<Long, MutableList<Long>>() // folder id -> ids of the clips to move there
         var unchanged = 0
         val database = db.writableDatabase
-        database.beginTransaction()
-        try {
+        try { database.transaction {
             for (clip in export.clips) {
                 if (clip.text.isEmpty()) continue
                 val folderId = clip.folder?.let { getOrCreateFolder(it)?.id }
@@ -403,21 +412,20 @@ class ClipboardDao private constructor(private val db: Database) {
                 cv.put(COLUMN_PINNED, clip.pinned)
                 cv.put(COLUMN_TEXT, clip.text)
                 cv.put(COLUMN_FOLDER_ID, folderId)
-                val rowId = database.insert(TABLE, null, cv)
-                if (rowId == -1L) continue
+                val rowId = database.insertOrThrow(TABLE, null, cv)
                 val entry = ClipboardHistoryEntry(rowId, clip.timestamp, clip.pinned, clip.text, null, null, folderId)
                 added.add(entry)
                 byText[clip.text] = entry
             }
-            database.setTransactionSuccessful()
-        } finally {
-            database.endTransaction()
+        } } catch (e: SQLiteException) {
+            folders.retainAll { it.id in oldFolders } // the new ones are gone with the transaction
+            throw e
         }
-        moves.forEach { (folderId, ids) -> moveClipsToFolder(ids, folderId) }
         if (added.isNotEmpty()) {
             cache.addAll(added)
             cache.sort()
         }
+        moves.forEach { (folderId, ids) -> moveClipsToFolder(ids, folderId) }
         if (added.isNotEmpty() || moves.isNotEmpty()) {
             // the clipboard view reloads its list, on the main thread because import runs in the background
             Handler(Looper.getMainLooper()).post { listener?.onClipInserted(0) }
@@ -437,8 +445,8 @@ class ClipboardDao private constructor(private val db: Database) {
         changed()
         if (entries.isEmpty()) return@synchronized
         val ids = entries.mapTo(HashSet()) { it.id }
-        cache.removeAll { it.id in ids }
         db.writableDatabase.delete(TABLE, "$COLUMN_ID IN (${entries.joinToString(",") { it.id.toString() }})", null)
+        cache.removeAll { it.id in ids }
         entries.forEach { if (it.filename != null) File(clipFilesDir, it.filename).delete() }
     }
 
@@ -526,6 +534,8 @@ class ClipboardDao private constructor(private val db: Database) {
             private set
 
         /** Returns the instance or creates a new one. Returns null if instance can't be created (e.g. no access to db due to device being locked) */
+        // the keyboard and the import of the settings can ask at the same time, there must be only one cache
+        @Synchronized
         fun getInstance(context: Context): ClipboardDao? {
             if (instance == null)
                 try {

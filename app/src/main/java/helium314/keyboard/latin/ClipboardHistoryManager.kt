@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
+import android.database.sqlite.SQLiteException
 import android.net.Uri
 import android.os.SystemClock
 import android.provider.OpenableColumns
@@ -15,6 +16,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.widget.Toast
 import androidx.annotation.VisibleForTesting
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import androidx.core.view.isGone
@@ -136,9 +138,8 @@ class ClipboardHistoryManager(
         }
     }
 
-    fun toggleClipPinned(id: Long) {
-        clipboardDao?.togglePinned(id)
-    }
+    /** false when it could not be saved */
+    fun toggleClipPinned(id: Long) = saving(latinIME) { clipboardDao?.togglePinned(id) }
 
     fun setClipsPinned(ids: Collection<Long>, pinned: Boolean) {
         clipboardDao?.setPinned(ids, pinned)
@@ -178,15 +179,13 @@ class ClipboardHistoryManager(
 
     /** removes the clips that are not pinned and in no folder, and the current clip of the system */
     fun clearHistory() {
-        clipboardDao?.clearNonPinned()
+        saving(latinIME) { clipboardDao?.clearNonPinned() }
         ClipboardManagerCompat.clearPrimaryClip(clipboardManager)
         removeClipboardSuggestion()
     }
 
-    // pinned clips are not removed
-    fun removeEntry(id: Long) {
-        clipboardDao?.deleteClipById(id)
-    }
+    // pinned clips are not removed; false when it could not be saved
+    fun removeEntry(id: Long) = saving(latinIME) { clipboardDao?.deleteClipById(id) }
 
     fun getAllEntries(): List<ClipboardHistoryEntry> = clipboardDao?.snapshot() ?: emptyList()
 
@@ -208,7 +207,7 @@ class ClipboardHistoryManager(
 
     // We do not want to update history while user is visualizing it, so we check retention only
     // when history is about to be shown
-    fun prepareClipboardHistory() = clipboardDao?.clearOldClips(true)
+    fun prepareClipboardHistory() = saving(latinIME) { clipboardDao?.clearOldClips(true) }
 
     fun getHistorySize() = clipboardDao?.count() ?: 0
 
@@ -322,6 +321,16 @@ class ClipboardHistoryManager(
 
         const val RECENT_TIME_MILLIS = 3 * 60 * 1000L // 3 minutes (for clipboard suggestions)
 
+        /** a full storage must not close the keyboard: it says that nothing was saved, and gives false */
+        private inline fun saving(context: Context, action: () -> Unit): Boolean = try {
+            action()
+            true
+        } catch (e: SQLiteException) {
+            Log.w(TAG, "could not change the clipboard history", e)
+            Toast.makeText(context, R.string.writing_not_saved, Toast.LENGTH_LONG).show()
+            false
+        }
+
         /** adds all items of [clipData] as clips, the first one on top; gives the jobs that copy the files */
         @VisibleForTesting
         internal fun addItems(dao: ClipboardDao, clipData: ClipData, timestamp: Long, context: Context): List<Job> {
@@ -336,7 +345,7 @@ class ClipboardHistoryManager(
                 val isFile = uri != null && if (hasText) type?.startsWith("text/") == false else type?.startsWith("text/") != true
                 val time = timestamp - i // so the order stays, and the first one has the time of the clip
                 val content = if (isFile) item.text else item.coerceToText(context)
-                if (!TextUtils.isEmpty(content)) dao.addClip(time, false, content.toString())
+                if (!TextUtils.isEmpty(content)) saving(context) { dao.addClip(time, false, content.toString()) }
                 val maxSize = maxFileSize(context)
                 if (!isFile || !maySaveFromUri(uri, maxSize, context)) return@mapNotNull null
                 dao.addClipUri(time, false, uri, if (type == null) description else ClipDescription(description.label, arrayOf(type)), context, maxSize)
