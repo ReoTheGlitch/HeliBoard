@@ -18,8 +18,8 @@ object ReplyIdeas {
     /** as set by password managers, ClipDescription.EXTRA_IS_SENSITIVE needs Android 13 */
     private const val SENSITIVE = "android.content.extra.IS_SENSITIVE"
 
-    /** the message to answer ([text], null when there is none) and who wrote it, null without a scene */
-    class Message(val text: String?, val from: String?, val sensitive: Boolean = false)
+    /** the message to answer ([text], null when there is none) and who wrote it, null without a scene; [scene] is its name */
+    class Message(val text: String?, val from: String?, val sensitive: Boolean = false, val scene: String? = null)
 
     /** what the model is told, all from the scene of the message */
     class Setting(val me: String, val cards: String, val voices: String, val story: String, val heat: String?)
@@ -30,6 +30,15 @@ object ReplyIdeas {
         val clip = runCatching { clipboard.primaryClip }.getOrNull()?.takeIf { it.itemCount > 0 } ?: return Message(null, from)
         if (clip.description?.extras?.getBoolean(SENSITIVE) == true) return Message(null, from, sensitive = true)
         return Message(clip.getItemAt(0).text?.toString()?.trim()?.ifEmpty { null }, from)
+    }
+
+    /** [message], or the one for the scene of [state] when another was chosen since: from {her} when who wrote it is not in it */
+    fun forScene(message: Message, state: Scenes.State): Message {
+        val partners = state.scene?.partners.orEmpty().filter { it.isNotBlank() }
+        val from = message.from?.takeIf { it in partners }
+            ?: state.scene?.partners?.getOrNull(state.focus)?.takeIf { it.isNotBlank() } ?: partners.firstOrNull()
+        if (from == message.from && state.scene?.name == message.scene) return message
+        return Message(message.text, from, message.sensitive, state.scene?.name)
     }
 
     fun setting(context: Context, message: Message, spicy: Boolean): Setting {
@@ -94,13 +103,17 @@ private fun WritingToolsView.takeMessage() {
             return toast(context.getString(R.string.writing_ai_too_long, text.length, ReplyIdeas.MAX_MESSAGE))
     }
     clearAi()
-    reply = message
+    reply = ReplyIdeas.forScene(message, state)
     showTab(WritingToolsView.Tab.AI)
 }
 
 /** the message, who wrote it, and the button to ask for replies; the replies are shown like ideas */
 internal fun WritingToolsView.showReply() {
-    val message = reply ?: return
+    val message = ReplyIdeas.forScene(reply ?: return, Scenes.load(context))
+    if (message !== reply) {
+        clearAi() // the replies were for the other scene
+        reply = message
+    }
     val text = message.text
     if (text == null) {
         content.addView(message(context.getString(if (message.sensitive) R.string.writing_reply_sensitive else R.string.writing_reply_empty)))
@@ -123,7 +136,7 @@ internal fun WritingToolsView.showReply() {
     if (partners.size > 1) partners.forEach { name ->
         flow.addView(chip(name, name == message.from) {
             clearAi() // the replies were for someone else
-            reply = ReplyIdeas.Message(text, name)
+            reply = ReplyIdeas.Message(text, name, scene = message.scene)
             showTab(WritingToolsView.Tab.AI)
         }, flowParams())
     }
@@ -134,8 +147,10 @@ internal fun WritingToolsView.showReply() {
     if (flow.childCount > 0) content.addView(flow)
 }
 
-/** asks the model for replies to [message] */
-internal fun WritingToolsView.startReply(message: ReplyIdeas.Message) {
+/** asks the model for replies to [asked] */
+internal fun WritingToolsView.startReply(asked: ReplyIdeas.Message) {
+    val message = ReplyIdeas.forScene(asked, Scenes.load(context))
+    reply = message
     val text = message.text ?: return
     val spicy = spicyAllowed()
     val setting = ReplyIdeas.setting(context, message, spicy)
