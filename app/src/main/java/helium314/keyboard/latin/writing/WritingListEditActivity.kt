@@ -25,9 +25,12 @@ class WritingListEditActivity : Activity() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             gravity = Gravity.TOP
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-            id = android.R.id.edit // so the text is kept when the screen turns
+            id = android.R.id.edit
+            // the text is too long for the saved state, and is in the file whenever this was left
+            isSaveEnabled = false
             opened = WritingLists.text(this@WritingListEditActivity)
-            if (savedInstanceState == null) setText(opened)
+            setText(opened)
+            savedInstanceState?.getInt(STATE_CURSOR)?.let { setSelection(it.coerceIn(0, text.length)) }
         }
         setEditorContent(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -74,10 +77,19 @@ class WritingListEditActivity : Activity() {
         opened = field.text.toString()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (::field.isInitialized) outState.putInt(STATE_CURSOR, field.selectionStart)
+    }
+
     override fun onRestart() {
         super.onRestart()
         if (field.text.toString() != opened) return
         val saved = WritingLists.text(this)
         if (saved != opened) { opened = saved; field.setText(saved) }
+    }
+
+    private companion object {
+        const val STATE_CURSOR = "cursor"
     }
 }

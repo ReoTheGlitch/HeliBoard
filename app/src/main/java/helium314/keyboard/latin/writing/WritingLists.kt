@@ -92,28 +92,30 @@ object WritingLists {
     /** [text] with [line] at the end of the list [listName] */
     fun withLine(text: String, listName: String, line: String): String {
         val lines = text.lines().toMutableList()
-        val range = section(lines, listName) ?: return text.trimEnd() + "\n\n## $listName\n$line\n"
+        val range = sections(lines, listName).firstOrNull() ?: return text.trimEnd() + "\n\n## $listName\n$line\n"
         var last = range.first
         for (i in range) if (lines[i].isNotBlank()) last = i
         lines.add(last + 1, line)
         return lines.joinToString("\n")
     }
 
-    /** [text] with the first [old] in the list [listName] replaced by [new] (removed if [new] is null) */
+    /**
+     * [text] with the first [old] in the list [listName] replaced by [new] (removed if [new] is null). When [old] is gone,
+     * e.g. with a restored backup, [new] is added.
+     */
     fun withChangedLine(text: String, listName: String, old: String, new: String?): String {
         val lines = text.lines().toMutableList()
-        val range = section(lines, listName) ?: return text
-        val i = range.firstOrNull { it > range.first && lines[it].trim() == old } ?: return text
+        val sections = sections(lines, listName)
+        fun find(line: String) = sections.firstNotNullOfOrNull { range -> range.firstOrNull { it > range.first && lines[it].trim() == line } }
+        val i = find(old) ?: return if (new == null || find(new) != null) text else withLine(text, listName, new)
         if (new == null) lines.removeAt(i) else lines[i] = new
         return lines.joinToString("\n")
     }
 
-    /** the lines of the list [listName], from its header to the line before the next header */
-    private fun section(lines: List<String>, listName: String): IntRange? {
-        val start = lines.indexOfFirst { it.trim().startsWith("## ") && headerName(it.trim()).equals(listName, true) }
-        if (start < 0) return null
-        val next = (start + 1 until lines.size).firstOrNull { lines[it].trim().startsWith("## ") } ?: lines.size
-        return start until next
+    /** the lines of the list [listName], from its header to the line before the next header; the user can have it more than once */
+    private fun sections(lines: List<String>, listName: String): List<IntRange> {
+        val headers = lines.indices.filter { lines[it].trim().startsWith("## ") } + lines.size
+        return headers.zipWithNext { start, next -> start until next }.filter { headerName(lines[it.first].trim()).equals(listName, true) }
     }
 
     /**
@@ -121,15 +123,17 @@ object WritingLists {
      * lists at the end, missing lines at the end of their list. Nothing is removed or changed.
      */
     fun mergeDefaults(user: String, defaults: String): String {
-        val userLists = parse(user)
-        val have = userLists.associate { it.name.lowercase() to it.entries.toSet() }
+        // the user can have a list twice, or an empty one
+        val have = HashMap<String, MutableSet<String>>()
+        user.lines().map { it.trim() }.filter { it.startsWith("## ") }.forEach { have[headerName(it).lowercase()] = HashSet() }
+        parse(user).forEach { have.getValue(it.name.lowercase()).addAll(it.entries) }
         val out = StringBuilder()
         var current: String? = null
-        val missingLines = parse(defaults).associate { d -> d.name.lowercase() to d.entries.filter { it !in (have[d.name.lowercase()] ?: emptySet()) } }
+        val missingLines = parse(defaults).associate { d -> d.name.lowercase() to d.entries.filter { it !in have[d.name.lowercase()].orEmpty() } }.toMutableMap()
         fun endList() {
             val name = current ?: return
-            val lines = missingLines[name].orEmpty()
-            if (name in have && lines.isNotEmpty()) {
+            val lines = missingLines.remove(name).orEmpty()
+            if (lines.isNotEmpty()) {
                 while (out.endsWith("\n\n")) out.setLength(out.length - 1)
                 if (!out.endsWith("\n")) out.append('\n')
                 lines.forEach { out.append(it).append('\n') }
