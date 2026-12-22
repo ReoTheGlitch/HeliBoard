@@ -139,7 +139,8 @@ internal fun WritingToolsView.startReply(message: ReplyIdeas.Message) {
     val text = message.text ?: return
     val spicy = spicyAllowed()
     val setting = ReplyIdeas.setting(context, message, spicy)
-    if (listOf(text, setting.cards, setting.voices, setting.story).any { LlmPrompts.involvesMinors(it) })
+    if (listOf(text, setting.cards, setting.voices, setting.story).any { LlmPrompts.involvesMinors(it) } ||
+        Scenes.load(context).scene.let { AdultsOnly.sceneSaysUnderage(it, Cards.load(context), Story.of(context, it), "") })
         return toast(context.getString(R.string.writing_ai_adults_only))
     askIdeas(WritingToolsView.IdeasRun(null, message), ReplyIdeas.build(text, message.from, setting, spicy)) { ReplyIdeas.parse(it, setting.me) }
 }

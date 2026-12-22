@@ -1526,7 +1526,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val sceneState = Scenes.load(context)
         val scene = sceneState.scene
         val voices = if (LlmPrompts.usesVoices(action)) HerVoice.forAi(scene, Cards.load(context), sceneState.focus, spicyAllowed()) else ""
-        if (LlmPrompts.involvesMinors(voices)) {
+        // the whole text, the paragraph may not say how old someone in it is
+        val around = inputConnection()?.let { "${it.getTextBeforeCursor(GUARD_CHARS, 0) ?: ""}${it.getTextAfterCursor(GUARD_CHARS, 0) ?: ""}" }.orEmpty()
+        if (LlmPrompts.involvesMinors(voices) || AdultsOnly.sceneSaysUnderage(scene, Cards.load(context), Story.of(context, scene), around)) {
             toast(context.getString(R.string.writing_ai_adults_only))
             return
         }
@@ -1676,7 +1678,9 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         val allCards = Cards.load(context)
         val voices = HerVoice.forAi(scene, allCards, sceneState.focus, spicyAllowed())
         val cards = AiIdeas.cardsText(scene, allCards, sceneState.focus, AiIdeas.CARDS_BUDGET - voices.length)
-        if (listOf(before, cards, voices).any { LlmPrompts.involvesMinors(it) }) {
+        val around = inputConnection()?.getTextBeforeCursor(GUARD_CHARS, 0)?.toString().orEmpty()
+        if (listOf(before, cards, voices).any { LlmPrompts.involvesMinors(it) } ||
+            AdultsOnly.sceneSaysUnderage(scene, allCards, Story.of(context, scene), around)) {
             toast(context.getString(R.string.writing_ai_adults_only))
             return
         }
@@ -1850,6 +1854,8 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
 
     companion object {
         const val PREF_VOICE = "writing_voice"
+        /** how much text around the cursor is looked at for ages under 18 */
+        private const val GUARD_CHARS = 10_000
         private const val PREF_TAB = "writing_tab"
         private const val PREF_LIST = "writing_list"
         /** the names of the lists used last, newest first */

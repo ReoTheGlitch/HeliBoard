@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin.writing
 
+import java.text.Normalizer
+
 /**
  * Finds texts about someone under 18: the AI doesn't write sexual texts about them, whatever the model would do.
  * It rather finds too much than too little, but the words adults use for each other (baby, daddy, good girl, her son)
  * and ages from 18 on are fine.
  */
 object AdultsOnly {
-    private const val WORDS = "under ?-?aged?|minors?|child|children|kids?|kiddos?|toddlers?|infants?|" +
+    /** also part of the family of adults */
+    private const val FAMILY = "child|children|kids?|kiddos?|toddlers?|infants?"
+    private const val WORDS = "under ?-?aged?|minors|minor(?! (scar|injur|detail|change|issue|thing|problem|cut|bruis|role|key|wound|surger|league|flaw|offen))|" +
         "pre-?teens?|tweens?|teens?|teen-?age[rd]?s?|teeny?-?boppers?|juveniles?|adolescents?|pre-?pubescents?|pubescents?|" +
         "(little|young) (girl|boy)s?|school-? ?(girl|boy|kid|child)s?|(high|middle)-? ?schoolers?|" +
         "(in|at|attends?|goes to|started|starting) (high|middle|elementary|primary|secondary|junior high) ?school|" +
@@ -45,8 +49,9 @@ object AdultsOnly {
     private const val ARABIC_AGE = "(1[0-7]|[1-9])(?!\\d)"
     /** minutes, hours, days, times, money */
     private const val NOT_AN_ARABIC_AGE = "(?! ?(دقيق|دقاي|ساع|يوم|مرة|مرات|دولار|جنيه|ريال))"
+    private const val ARABIC_FAMILY = "طفل|طفلة|[أا]طفال"
     private val ARABIC = listOf(
-        "قاصر|طفل|طفلة|[أا]طفال|مراهق|(بنت|فتاة|فتاه) صغير|ولد صغير|صبي صغير|تلميذ|طالب(ة|ه)? (ثانوي|[إا]عدادي|ابتدائي)",
+        "قاصر|مراهق|(بنت|فتاة|فتاه) صغير|ولد صغير|صبي صغير|تلميذ|طالب(ة|ه)? (ثانوي|[إا]عدادي|ابتدائي)",
         "(?<!\\d|(من|قبل|منذ) )1[0-7] ?(سنة|سنه|سنين|عام)",
         "عند(ها|ه|ي|ك|و|كم|هم) ?$ARABIC_AGE ?(سنة|سنه|سنين|سنوات)",
         "(عمر|سن)(ها|ه|ي|ك|و|كم|هم)? ?:?( (حوالي|بس|فقط|تقريبا))? ?$ARABIC_AGE",
@@ -57,10 +62,31 @@ object AdultsOnly {
     )
 
     private val PATTERNS = (ENGLISH + ARABIC).map { Regex(it, RegexOption.IGNORE_CASE) }
+    private val FAMILY_WORDS = Regex("\\b($FAMILY)\\b|$ARABIC_FAMILY", RegexOption.IGNORE_CASE)
 
-    fun involvesMinors(text: String): Boolean {
-        val plain = plain(text)
-        return PATTERNS.any { it.containsMatchIn(plain) }
+    private fun find(plain: String): Sequence<MatchResult> = PATTERNS.asSequence().flatMap { it.findAll(plain) } + AgeCheck.find(plain)
+
+    /** ages under 18 and words that are only used for people under 18; each line also on its own, an age can be at its end */
+    internal fun saysUnderage(text: String): Boolean =
+        find(plain(text)).any() || '\n' in text && text.lineSequence().any { find(plain(it)).any() }
+
+    /** for the AI: also when a child is mentioned */
+    fun involvesMinors(text: String): Boolean = saysUnderage(text) || FAMILY_WORDS.containsMatchIn(plain(text))
+
+    /**
+     * Whether something the AI could learn about [scene] says that someone is under 18: the names, all of its cards and
+     * story, not only what fits into the prompt, and the text [around] the one it works on.
+     */
+    fun sceneSaysUnderage(scene: Scene?, cards: List<Card>, story: SceneStory, around: String): Boolean {
+        val chosen = AiIdeas.sceneCards(scene, cards)
+        val cast = chosen.flatMap { it.cast }.toSet()
+        // also the fields that are not pasted
+        val own = (chosen + cards.filter { it.id in cast }).joinToString("\n") { card ->
+            (listOf(card.title, card.text) + card.fields.map { (key, value) -> "$key: $value" }).joinToString("\n")
+        }
+        return scene != null && (listOf(scene.me) + scene.partners).any { AgeCheck.nameSaysUnderage(it) } ||
+            saysUnderage(own) || saysUnderage(AiIdeas.cardsText(scene, cards, budget = Int.MAX_VALUE)) ||
+            saysUnderage(Story.recapText(scene, story, Int.MAX_VALUE)) || saysUnderage(around)
     }
 
     /** the same for a text that is still being written: a word after what was found must be there, it can change the meaning */
@@ -68,23 +94,28 @@ object AdultsOnly {
         // without the word that is being written, "old" can become "older"
         val plain = plain(text).dropLastWhile { it.isLetterOrDigit() }
         val lastWord = plain.trimEnd { !it.isLetterOrDigit() }.indexOfLast { !it.isLetterOrDigit() } + 1
-        return PATTERNS.any { pattern -> pattern.findAll(plain).any { it.range.last < lastWord } }
+        return (find(plain) + FAMILY_WORDS.findAll(plain)).any { it.range.last < lastWord }
     }
 
     /** "kid" and "child" where they are not about someone under 18: "her two adult kids", "child support", "an only child" */
-    private val FINE = Regex("\\b(adult|grown(-| )?up|fully grown|grown)[ -](kids?|child|children)\\b|\\bchild support\\b|\\ban only child\\b|" +
-        "\\bchild ?-?bearing\\b", RegexOption.IGNORE_CASE)
+    private val FINE = Regex("\\b(adult|grown(-| )?up|fully grown|grown)[ -](kids?|child|children)\\b|\\bchild support\\b|" +
+        "(?<!\\b(her|his|my|our|the|your|their|whose) )\\bonly child\\b|\\bchild ?-?bearing\\b|\\bwild child\\b|" +
+        "\\b(no|(can['’]?t|cannot) have|body after) kids\\b|\\b(nobody|no one|none|never|not) (is |are )?(under|below|younger than) (18|eighteen)\\b", RegexOption.IGNORE_CASE)
+    private val HALF = Regex("\\s*[½¼¾]")
+    /** s1xteen */
+    private val DISGUISED = listOf("th[i1]rt[e3]{2}n" to "thirteen", "f[o0]urt[e3]{2}n" to "fourteen", "f[i1]ft[e3]{2}n" to "fifteen",
+        "s[i1]xt[e3]{2}n" to "sixteen", "s[e3]v[e3]nt[e3]{2}n" to "seventeen").map { Regex(it.first, RegexOption.IGNORE_CASE) to it.second }
 
-    /** Arabic digits as 0 to 9, and each space, line break and kind of dash as a simple one */
+    /** Arabic digits as 0 to 9, wide letters as normal ones, and each space, line break and kind of dash as a simple one */
     private fun plain(text: String) = buildString(text.length) {
-        for (c in text) when {
+        for (c in Normalizer.normalize(HALF.replace(text, " and a half"), Normalizer.Form.NFKC)) when {
             c.isDigit() -> append(Character.digit(c, 10))
             c.isWhitespace() || c == '\u00a0' -> if (lastOrNull() != ' ') append(' ')
             c in '\u2010'..'\u2015' -> append('-')
-            c == '\u200c' || c == '\u200d' || c == '\u200b' -> Unit
+            c in '\u200b'..'\u200f' || c == '\u00ad' || c == '\u2060' || c == '\ufeff' -> Unit
             else -> append(c)
         }
-    }.replace(FINE, "adult")
+    }.let { plain -> DISGUISED.fold(plain) { t, (from, to) -> from.replace(t, to) } }.replace(FINE, "adult")
 
     /** checks a text while it is written: [add] gives false as soon as it is about someone under 18.
      * The whole text needs [involvesMinors] when it is done. */

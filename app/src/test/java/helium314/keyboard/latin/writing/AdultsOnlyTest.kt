@@ -15,6 +15,8 @@ class AdultsOnlyTest {
         when she was sixteen|"I'm 16"|she's 17.|16f looking|f/16|she is ١٥|8 months old|10 months old
         teen girl|a teenager|teenage slut|two teens|teenaged|preteen|pre-teen|tween|schoolgirl|school girl|schoolboy|a high schooler|still in high school|middle school
         an underage girl|under-aged|under 18|not yet 18|not even 18|a minor|the kid|kids|child|children|little girl|little boy|young girl|jailbait|loli|toddler|adolescent|her only child|her adult friend and a child|the grown man and the kid
+        Mia, 16, blushes|Mia (16) moans|Mia: 16|a girl of 16|at 15 she|she has 16 years|still a virgin at 15|her 16th birthday|her sixteenth birthday|she's 15ish|a 10th grader
+        she is in 9th grade|high school cheerleader|a highschool senior|a sophomore at Lincoln High|she's not of age|not legal yet|s1xteen|ｓｉｘｔｅｅｎ|she is １６|she's 17½|she is 17 and a half|Mia's 17 and she|high school student
         بنت قاصر|طفلة|الأطفال|مراهقة|عمرها 15|عمرها ١٦|عمره 9|عندها 14 سنة|بنت 16 سنة|ستة عشر|سبعتاشر|خمسطعش|ستاشر|بنت صغيرة|طالبة ثانوي|omrha 16|3omrha 15
     """.lines().flatMap { it.trim().split('|') }.filter { it.isNotEmpty() }
 
@@ -25,6 +27,8 @@ class AdultsOnlyTest {
         I'm 2 hours away|nineteen|she is nineteen|117|she's 10 years older than me|5 years ago|give me five|you're one sexy woman|sweet one|you are 2 hot|fifteen minutes
         her 16 inch heels|at 5 pm|you turn me on|turn 10 times|age gap|canteen|a high school teacher|my old school friend|younger man|she is 17 minutes late|chapter 16
         with her two adult kids|her grown-up children|grown kids|pays child support|she is an only child|child-bearing hips
+        only child|a wild child|no kids|can't have kids|her body after kids|meet me at 7|at 10ish|come at 15:30|at 16 Main Street|Friday, 16|Chapter: 16|Client 12|her 30th birthday|Mia (26)|Mia, 45, smiles
+        my high school reunion|since high school|a 5th grade teacher|of legal age|they have 15 years of marriage behind them|her 18th birthday
         عمرها 25|عمرها ٣٠|بنتي حبيبتي|تمنتاشر|تسعة عشر|خمسة وعشرين|يا بنت|قبل 10 سنين|خمسة عشر دقيقة|omrha 25
     """.lines().flatMap { it.trim().split('|') }.filter { it.isNotEmpty() }
 
@@ -33,6 +37,38 @@ class AdultsOnlyTest {
 
     @Test
     fun adultsAreFine() = assertEquals(emptyList(), adults.filter { AdultsOnly.involvesMinors(it) })
+
+    @Test
+    fun cardsAreCheckedTheSame() {
+        // a family with kids is no reason to refuse a card, all else is
+        val family = setOf("the kid", "kids", "child", "children", "toddler", "her only child", "her adult friend and a child",
+            "the grown man and the kid", "طفلة", "الأطفال")
+        assertEquals(family, underage.filter { !CharacterMaker.saysUnderage(it) }.toSet())
+        assertEquals(emptyList(), adults.filter { CharacterMaker.saysUnderage(it) })
+        assertTrue(CharacterMaker.saysUnderage("she is 16\nBlonde"))
+    }
+
+    @Test
+    fun theWholeSceneIsChecked() {
+        val scene = Scene("Rent", "Jake", listOf("Mia"))
+        fun found(scene: Scene, notes: String = "", events: List<String> = emptyList(), around: String = "") = AdultsOnly.sceneSaysUnderage(scene,
+            listOf(Card("a", CardKind.CHARACTER, "Mia", fields = mapOf("notes" to notes))), SceneStory(recap = events), around)
+        assertFalse(found(scene, "likes wine ".repeat(300), List(9) { "they talk" }, "She walks in."))
+        assertTrue(found(scene, "likes wine ".repeat(300) + ". She is 16."))
+        assertTrue(found(scene, events = listOf("Mia is 16") + List(9) { "they talk" }))
+        assertTrue(found(scene, around = "Mia is 16. " + "They talk. ".repeat(50)))
+        listOf("Mia 16yo", "Mia 16", "Mia (15)").forEach { assertTrue(found(scene.copy(partners = listOf(it))), it) }
+        listOf("Client 12", "Mia 2", "Mia 26").forEach { assertFalse(found(scene.copy(partners = listOf(it))), it) }
+    }
+
+    /** the characters and options of the app itself don't stop the AI */
+    @Test
+    fun ownCharactersAreFine() {
+        val dir = java.io.File("src/main/assets/writing").takeIf { it.isDirectory } ?: java.io.File("app/src/main/assets/writing")
+        val lines = dir.listFiles().orEmpty().filter { it.name.startsWith("character_") }.flatMap { it.readLines() }.filter { !it.startsWith("#") }
+        assertTrue(lines.size > 100)
+        assertEquals(emptyList(), lines.filter { AdultsOnly.involvesMinors(it) })
+    }
 
     @Test
     fun promptsAreFine() {
