@@ -75,6 +75,31 @@ class SceneOfDayTest {
         context.prefs().edit().remove(SceneOfDay.PREF).apply()
     }
 
+    /** two cards of one name, or a longer name of the same person */
+    @Test fun nobodyTwice() {
+        val cards = listOf(card("Mia", "Female", "25"), card("Mia Rossi", "Female", "25"), card("Mia ", "Male", "30").copy(id = "x"),
+            card("Jake Smith", "Male", "25"), card("Anna Bell", "Female", "30"))
+        ideas(cards, Scenes.State(listOf(Scene("S", "Jake")), 0, 0)).forEach { idea ->
+            val all = idea.partners + idea.me
+            assertTrue(all.indices.all { i -> all.indices.none { it != i && Names.isSame(all[i], all[it]) } }, all.toString())
+        }
+        assertTrue(ideas(cards, Scenes.State(listOf(Scene("S", "Anna")), 0, 0)).none { "Anna Bell" in it.partners })
+    }
+
+    /** what is done with the scenes during the day does not make another idea */
+    @Test fun staysWhenScenesChange() {
+        val cards = listOf(card("Linda", "Female", "44"), card("Eve", "Female", "30"), card("Jake", "Male", "25"), card("Marcus", "Male", "35"))
+        val rent = Scene("Rent", "", listOf("Dana"), "r")
+        val club = Scene("Club", "", listOf("Zoe"), "c")
+        fun idea(seed: Int, vararg scenes: Scene) = SceneOfDay.make(templates, cards, Scenes.State(scenes.toList(), 0, 0), emptyList(), emptyList(), Random(seed))!!
+        for (seed in 0 until 50) {
+            val idea = idea(seed, rent, club)
+            // saved as a scene, which is the active one then
+            assertEquals(idea, idea(seed, Scene(idea.name, idea.me, idea.partners, "n"), rent, club))
+            assertEquals(idea, idea(seed, club, rent))
+        }
+    }
+
     @Test fun opensInTheBuilder() {
         val cards = listOf(card("Linda", "Female", "44"), card("Jake", "Male", "25"))
         cards.forEach { Cards.save(context, it) }
