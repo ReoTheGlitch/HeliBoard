@@ -57,6 +57,37 @@ class ClipboardAutoBackupTest {
         assertEquals(1, ClipboardJson.decode(files.first().readText()).clips.size)
     }
 
+    @Test
+    fun fullBackupIsKeptWhenClipsAreLost() {
+        ClipboardAutoBackup.deleteAll(context)
+        assertEquals(0, ClipboardAutoBackup.list(context).size)
+        val dao = newDao(context, "full-${UUID.randomUUID()}.db")
+        repeat(100) { dao.insertNewEntry(1000L + it, false, "clip number $it", null, null, null) }
+        val start = 1_700_000_000_000L
+        assertNotNull(ClipboardAutoBackup.backupNow(context, dao, Date(start)))
+        dao.clearNonPinned()
+        for (i in 0 until 10) {
+            dao.insertNewEntry(5000L + i, false, "new $i", null, null, null)
+            ClipboardAutoBackup.backupNow(context, dao, Date(start + i * day))
+        }
+        val files = ClipboardAutoBackup.list(context)
+        assertEquals(8, files.size) // the last 7 days and the full one
+        assertEquals(100, ClipboardJson.decode(files.last().readText()).clips.size)
+        assertEquals(10, ClipboardJson.decode(files.first().readText()).clips.size)
+        ClipboardAutoBackup.deleteAll(context)
+    }
+
+    @Test(timeout = 20_000)
+    fun changesDoNotWaitForABackup() {
+        val dao = newDao(context, "lock-${UUID.randomUUID()}.db")
+        dao.insertNewEntry(1000, false, "clip", null, null, null)
+        synchronized(dao) { // like while a clip is added
+            val backup = Thread { ClipboardAutoBackup.backupNow(context, dao) }.apply { start() }
+            while (backup.state != Thread.State.BLOCKED) Thread.sleep(5) // it waits to read the history
+            ClipboardAutoBackup.schedule(context)
+        }
+    }
+
     private fun newDao(context: Context, name: String): ClipboardDao {
         val dbCtor = Database::class.java.getDeclaredConstructor(Context::class.java, String::class.java)
         dbCtor.isAccessible = true

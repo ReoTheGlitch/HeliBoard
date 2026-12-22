@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.AttributeSet
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.ImageButton
@@ -93,6 +94,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
 
     private var folderForActions: ClipboardFolder? = null // long-pressed folder, the bar shows rename and delete
     private var confirmFolderDelete = false
+    private var clearCount = 0 // more than 0 while the bar asks whether to delete that many clips
     private var listHasInputHeight: Boolean? = null
 
     private enum class InputMode { NONE, NEW_FOLDER, NEW_FOLDER_FOR_MOVE, RENAME_FOLDER, SEARCH }
@@ -103,7 +105,6 @@ class ClipboardHistoryView @JvmOverloads constructor(
         private const val UNDO_TIME_MS = 5000L
         private const val MAX_SEARCH_LENGTH = 100
         private const val MAX_SCROLL_DISTANCE = 20
-        private const val EMPTY_PLACEHOLDER = "¯\\_(ツ)_/¯" // same as in the layout
     }
 
     init {
@@ -170,6 +171,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
             onConfirmInput = { confirmInput() }
             onCancelInput = {
                 when {
+                    clearCount > 0 -> { clearCount = 0; updateInputState() }
                     // back to the list of folders to move to
                     inputMode == InputMode.NEW_FOLDER_FOR_MOVE -> stopInput()
                     folderForActions != null -> { folderForActions = null; confirmFolderDelete = false; updateInputState() }
@@ -269,6 +271,8 @@ class ClipboardHistoryView @JvmOverloads constructor(
         setupToolbarKeys()
         historyManager.prepareClipboardHistory()
         historyManager.setHistoryChangeListener(this)
+        clearCount = 0
+        historyManager.onAskClear = { askClear() }
         clipboardAdapter.clipboardHistoryManager = historyManager
 
         val params = KeyDrawParams()
@@ -292,7 +296,10 @@ class ClipboardHistoryView @JvmOverloads constructor(
         placeholderView.apply {
             KeyboardTypeface.applyToTextView(this)
             setTextColor(params.mTextColor)
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, params.mLabelSize.toFloat() * 2)
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, params.mLabelSize.toFloat())
+            gravity = Gravity.CENTER
+            val padding = (24 * resources.displayMetrics.density).toInt()
+            setPadding(padding, 0, padding, 0)
         }
         clipboardRecyclerView.apply {
             adapter = clipboardAdapter
@@ -324,6 +331,8 @@ class ClipboardHistoryView @JvmOverloads constructor(
         commitPendingDelete()
         folderForActions = null
         confirmFolderDelete = false
+        clearCount = 0
+        clipboardHistoryManager.onAskClear = null
         inputMode = InputMode.NONE
         inputText.clear()
         searchQuery = null
@@ -426,6 +435,18 @@ class ClipboardHistoryView @JvmOverloads constructor(
         if (clipboardRecyclerView.adapter != null) updateInputState()
     }
 
+    /** the clear key deletes many clips and there is no undo, so the bar asks first */
+    private fun askClear() {
+        commitPendingDelete() // it is not counted
+        if (inputMode != InputMode.NONE) stopInput()
+        if (selectionActive) endSelection()
+        folderForActions = null
+        confirmFolderDelete = false
+        clearCount = clipboardHistoryManager.clearableCount()
+        if (clearCount == 0) clipboardHistoryManager.clearHistory()
+        updateInputState()
+    }
+
     private fun undoDelete() {
         removeCallbacks(commitDeleteRunnable)
         val id = pendingDelete?.id ?: return
@@ -456,7 +477,13 @@ class ClipboardHistoryView @JvmOverloads constructor(
         // the folder of a clip is shown where clips of several folders are listed
         clipboardAdapter.folderNames = if (folder == FolderFilter.All) clipboardHistoryManager.getFolders().associate { it.id to it.name } else emptyMap()
         clipboardAdapter.submitItems(visible, animate)
-        placeholderView.text = if (query.isNullOrBlank()) EMPTY_PLACEHOLDER else context.getString(R.string.clipboard_no_results)
+        placeholderView.setText(when {
+            !query.isNullOrBlank() -> R.string.clipboard_no_results
+            folder is FolderFilter.Folder -> R.string.clipboard_empty_folder
+            folder == FolderFilter.Unfiled && clipboardHistoryManager.getHistorySize() > 0 -> R.string.clipboard_empty_unfiled
+            !Settings.getValues().mClipboardHistoryEnabled -> R.string.clipboard_empty_disabled
+            else -> R.string.clipboard_empty
+        })
         if (!animate) clipboardRecyclerView.scrollToPosition(0)
         val position = scrollToId?.let { clipboardAdapter.positionOf(it) } ?: -1
         if (position >= 0) {
@@ -486,9 +513,19 @@ class ClipboardHistoryView @JvmOverloads constructor(
         val inputShown = inputMode != InputMode.NONE
         val text = if (inputShown) inputText.toString() else searchQuery.orEmpty()
         when {
+            clearCount > 0 -> folderBar.showActions(context.getString(R.string.clipboard_clear_question, clearCount), listOf(
+                ClipboardFolderBar.BarAction(R.drawable.sym_keyboard_done_lxx, R.string.delete) {
+                    safely {
+                        clearCount = 0
+                        clipboardHistoryManager.clearHistory()
+                        updateInputState()
+                        refreshList(animate = false)
+                    }
+                }
+            ))
             selectionActive && !inputShown -> {
                 if (moveTargetMode) folderBar.showMoveTargets(clipboardHistoryManager.getFolders())
-                else folderBar.showSelection(selectedIds.size, canEdit = selectedTextClip() != null)
+                else folderBar.showSelection(selectedIds.size, canEdit = selectedTextClip() != null, hasText = selectionHasText())
             }
             folderForActions != null -> showFolderActions(folderForActions!!)
             inputShown -> {
@@ -551,6 +588,9 @@ class ClipboardHistoryView @JvmOverloads constructor(
         return clipboardHistoryManager.getAllEntries().firstOrNull { it.id == id }?.takeIf { it.filename == null && it.text != null }
     }
 
+    /** files can't be copied or pasted together with others, only their text could */
+    private fun selectionHasText() = clipboardAdapter.entriesInOrder(selectedIds).any { it.filename == null }
+
     /** opens the selected clip in a text field, the normal keyboard is used there */
     private fun editSelection() {
         val clip = selectedTextClip() ?: return
@@ -604,6 +644,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
         selectionActive = true
         moveTargetMode = false
         folderForActions = null
+        clearCount = 0
         selectedIds.add(id)
         selectedBeforeDrag = selectedIds.toSet()
         updateSelectionUi()

@@ -58,6 +58,9 @@ internal class GifKeyException : IOException()
 /** thrown when the service answers that too many requests were made (HTTP 429) */
 internal class GifRateLimitException : IOException("HTTP 429")
 
+/** thrown when the server answered, but not with the file or result: it's gone or too large, not a missing connection */
+internal class GifHttpException(message: String) : IOException(message)
+
 /**
  * The services that are searched with a key the user adds in the settings. Nothing is loaded without a key.
  * Their rules: the KLIPY search field says "Search KLIPY", GIPHY results show "Powered by GIPHY", and results are shown
@@ -314,7 +317,7 @@ internal object GifHttp {
             val code = connection.responseCode
             if (code == 401 || code == 403) throw GifKeyException()
             if (code == 429) throw GifRateLimitException()
-            if (code !in 200..299) throw IOException("HTTP $code")
+            if (code !in 200..299) throw GifHttpException("HTTP $code")
             return connection.inputStream.use { input ->
                 val out = ByteArrayOutputStream()
                 val buffer = ByteArray(16 * 1024)
@@ -322,7 +325,7 @@ internal object GifHttp {
                     val read = input.read(buffer)
                     if (read < 0) break
                     out.write(buffer, 0, read)
-                    if (out.size() > MAX_SIZE) throw IOException("too large")
+                    if (out.size() > MAX_SIZE) throw GifHttpException("too large")
                 }
                 out.toByteArray()
             }

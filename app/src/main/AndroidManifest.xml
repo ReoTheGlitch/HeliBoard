@@ -101,6 +101,7 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
 
         <!-- exported for Signal sticker pack links and shared sticker pack files, they are installed after asking -->
         <activity android:name="helium314.keyboard.keyboard.emoji.StickerImportActivity" android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode"
             android:theme="@style/TransparentActivityTheme" android:excludeFromRecents="true" android:taskAffinity="">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

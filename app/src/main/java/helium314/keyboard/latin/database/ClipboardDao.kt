@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.webkit.MimeTypeMap
+import androidx.annotation.VisibleForTesting
 import androidx.core.content.FileProvider
 import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
@@ -17,13 +18,19 @@ import helium314.keyboard.latin.common.FileUtils
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ChecksumCalculator
 import helium314.keyboard.latin.utils.Log
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 import kotlin.collections.joinToString
 
 class ClipboardFolder(val id: Long, var name: String)
 
 /** Class providing cached access to the clipboard table */
-// currently we should not need to worry about synchronizing access (though maybe we could addClip in a coroutine, then it might be relevant)
+// changes are synchronized, because files are added and clips are imported or restored on background threads
 class ClipboardDao private constructor(private val db: Database) {
     interface Listener {
         fun onClipInserted(position: Int)
@@ -71,7 +78,8 @@ class ClipboardDao private constructor(private val db: Database) {
 
     fun addClip(timestamp: Long, pinned: Boolean, text: String) = synchronized(this) {
         clearOldClips()
-        val existingIndex = cache.indexOfFirst { it.text == text }
+        // the text of a file is only its label
+        val existingIndex = cache.indexOfFirst { it.filename == null && it.text == text }
         if (existingIndex >= 0 && cache[existingIndex].timeStamp == timestamp)
             return@synchronized // nothing to do
         if (existingIndex >= 0) {
@@ -81,29 +89,47 @@ class ClipboardDao private constructor(private val db: Database) {
         insertNewEntry(timestamp, pinned, text, null, null, null)
     }
 
-    fun addClipUri(timestamp: Long, pinned: Boolean, uri: Uri, description: ClipDescription, context: Context) = synchronized(this) {
+    /**
+     * Adds a file. It can be large, so it is copied and its checksum is calculated in the background,
+     * the clip is added on the main thread after that.
+     */
+    fun addClipUri(timestamp: Long, pinned: Boolean, uri: Uri, description: ClipDescription, context: Context): Job =
+        CoroutineScope(Dispatchers.IO).launch {
+            val extension = if (description.mimeTypeCount == 0) ""
+                else ".${MimeTypeMap.getSingleton().getExtensionFromMimeType(description.getMimeType(0))}"
+            var tempFile: File? = null // several files can be copied at the same time
+            try {
+                tempFile = File.createTempFile("clip", null, context.cacheDir)
+                context.contentResolver.openInputStream(uri)!!.use { FileUtils.copyStreamToNewFile(it, tempFile) }
+                // we set the file name to the sha256 of the content to have virtually unique names and an easy way to find duplicates
+                val fileName = ChecksumCalculator.checksum(tempFile)!! + extension
+                withContext(Dispatchers.Main) { addFile(timestamp, pinned, tempFile, fileName, description) }
+            } catch (e: Exception) {
+                // e.g. no space left, or the app does not give access to the file any more
+                Log.w(TAG, "could not add file to the clipboard history", e)
+            } finally {
+                tempFile?.delete()
+            }
+        }
+
+    /** moves [tempFile] to the files of the history and adds a clip for it, or only updates the date if there is one already */
+    @VisibleForTesting
+    internal fun addFile(timestamp: Long, pinned: Boolean, tempFile: File, fileName: String, description: ClipDescription) = synchronized(this) {
         clearOldClips()
-        val extension = if (description.mimeTypeCount == 0) ""
-            else ".${MimeTypeMap.getSingleton().getExtensionFromMimeType(description.getMimeType(0))}"
-        val tempFile = File(context.filesDir, "temp_clip")
-        tempFile.delete()
-        runCatching { FileUtils.copyContentUriToNewFile(uri, context, tempFile) }.onFailure { return@synchronized }
-
-        // we set the file name to the sha256 of the content to have virtually unique names and an easy way to find duplicates
-        val sha256 = ChecksumCalculator.checksum(tempFile)
-        val file = File(clipFilesDir, sha256 + extension)
-
-        val existingIndex = cache.indexOfFirst { it.filename == file.name }
+        val file = File(clipFilesDir, fileName)
+        if (!file.exists()) {
+            clipFilesDir.mkdirs()
+            if (!tempFile.renameTo(file)) throw IOException("could not move the file")
+        }
+        val existingIndex = cache.indexOfFirst { it.filename == fileName }
         if (existingIndex >= 0) {
             if (cache[existingIndex].timeStamp != timestamp)
                 updateTimestampAt(existingIndex, timestamp)
-            tempFile.delete()
             return@synchronized
         }
-        tempFile.renameTo(file)
         // we could try getting a thumbnail using context.contentResolver.loadThumbnail(uri, Size(a, b), null)
         // but currently we don't cache them anyway, so no use for that
-        insertNewEntry(timestamp, pinned, description.label?.toString(), file.name, description.getMimeTypes(), context)
+        insertNewEntry(timestamp, pinned, description.label?.toString(), fileName, description.getMimeTypes(), null)
     }
 
     /** only public for restoring backups */
@@ -270,7 +296,7 @@ class ClipboardDao private constructor(private val db: Database) {
         val old = cache[index]
         if (old.filename != null) return@synchronized false
         if (old.text == text) return@synchronized true
-        if (cache.any { it.id != id && it.text == text }) return@synchronized false
+        if (cache.any { it.id != id && it.filename == null && it.text == text }) return@synchronized false
         val cv = ContentValues(1).apply { put(COLUMN_TEXT, text) }
         db.writableDatabase.update(TABLE, cv, "$COLUMN_ID = $id", null)
         // entries are not changed in place because the text of an entry is fixed, the list position stays the same
@@ -301,7 +327,7 @@ class ClipboardDao private constructor(private val db: Database) {
         if (asNew) {
             insertNewEntry(System.currentTimeMillis(), false, text, null, null, null, folder)
         } else {
-            updateClipText(id, text)
+            if (!updateClipText(id, text)) return@synchronized EditResult.EXISTS
             moveClipsToFolder(listOf(id), folder)
             // the panel shows the new folder of the clip
             val index = cache.indexOfFirst { it.id == id }
@@ -388,29 +414,36 @@ class ClipboardDao private constructor(private val db: Database) {
         entries.forEach { if (it.filename != null) File(clipFilesDir, it.filename).delete() }
     }
 
-    fun clearOldClips(now: Boolean = false) {
+    // pinned clips and clips in a folder are kept: the user sorted them to keep them
+    private fun isClearable(entry: ClipboardHistoryEntry) = !entry.isPinned && entry.folderId == null
+
+    /** the number of clips that [clearNonPinned] would remove */
+    fun clearableCount(): Int = synchronized(this) { cache.count { isClearable(it) } }
+
+    fun clearOldClips(now: Boolean = false) = synchronized(this) {
         if (listener != null)
-            return // never clear when clipboard is visible
+            return@synchronized // never clear when clipboard is visible
         if (!now && lastClearOldClips > SystemClock.elapsedRealtime() - 5 * 1000)
-            return
+            return@synchronized
 
         lastClearOldClips = SystemClock.elapsedRealtime()
         val retentionTime = Settings.getValues()?.mClipboardHistoryRetentionTime ?: 121L
-        if (retentionTime > 120) return
+        if (retentionTime > 120) return@synchronized
         val minTime = System.currentTimeMillis() - retentionTime * 60 * 1000L
-        val toRemove = cache.filter { it.timeStamp < minTime && !it.isPinned }
+        val toRemove = cache.filter { it.timeStamp < minTime && isClearable(it) }
         delete(toRemove)
     }
 
+    /** removes all clips that are not pinned and in no folder */
     fun clearNonPinned() = synchronized(this) {
         val indicesToRemove = mutableListOf<Int>()
         cache.forEachIndexed { idx, clip ->
-            if (!clip.isPinned)
+            if (isClearable(clip))
                 indicesToRemove.add(idx)
         }
         if (indicesToRemove.isEmpty())
             return@synchronized // nothing to remove
-        delete(cache.filter { !it.isPinned })
+        delete(cache.filter { isClearable(it) })
         listener?.onClipsRemoved(indicesToRemove[0], indicesToRemove.size)
     }
 

@@ -350,16 +350,17 @@ internal object GifDownloader {
             }
             true
         } catch (e: Exception) {
-            library.failed(entry.provider, r.kind, r.id)
+            // without a connection nothing is known about the file, it's tried again as often as needed
+            if (e is GifHttpException || e is GifKeyException) library.failed(entry.provider, r.kind, r.id)
             false
         }
     }
 
-    /** on Wi-Fi only if the user wants that; a network that is not metered counts as Wi-Fi */
+    /** when connected; on Wi-Fi only if the user wants that, a network that is not metered counts as Wi-Fi */
     fun networkAllowed(context: Context): Boolean {
-        if (!context.prefs().getBoolean(Settings.PREF_GIF_LIBRARY_WIFI_ONLY, Defaults.PREF_GIF_LIBRARY_WIFI_ONLY)) return true
+        val wifiOnly = context.prefs().getBoolean(Settings.PREF_GIF_LIBRARY_WIFI_ONLY, Defaults.PREF_GIF_LIBRARY_WIFI_ONLY)
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
-        return runCatching { cm.activeNetworkInfo?.isConnected == true && !cm.isActiveNetworkMetered }.getOrDefault(false)
+        return runCatching { cm.activeNetworkInfo?.isConnected == true && !(wifiOnly && cm.isActiveNetworkMetered) }.getOrDefault(false)
     }
 
     /** a file that is only partly written would be shown as broken, so it is written next to it and then renamed */

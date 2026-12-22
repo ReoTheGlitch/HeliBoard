@@ -101,11 +101,22 @@ class GifLibraryTest {
     @Test
     fun failedDownloads() {
         library.add(GifProvider.GIPHY, listOf(gif("a"), gif("b")), "x")
-        GifHttp.fakeResponses = { url -> if ("/a/" in url) throw java.io.IOException("no") else url.toByteArray() }
+        GifHttp.fakeResponses = { url -> if ("/a/" in url) throw GifHttpException("HTTP 404") else url.toByteArray() }
         // a failing one doesn't stop the others, and is tried a few times only
         repeat(GifLibrary.MAX_TRIES + 1) { runBlocking { GifDownloader.run(context) } }
         assertEquals(null, library.entry(GifProvider.GIPHY, GifKind.GIFS, "a")!!.previewFile)
         assertTrue(library.entry(GifProvider.GIPHY, GifKind.GIFS, "b")!!.sendFile!!.exists())
+        assertEquals(0, library.pending(10).size)
+    }
+
+    @Test
+    fun noConnectionIsNotAFailedDownload() {
+        library.add(GifProvider.GIPHY, listOf(gif("a")), "x")
+        GifHttp.fakeResponses = { throw java.io.IOException("no connection") }
+        repeat(GifLibrary.MAX_TRIES + 1) { runBlocking { GifDownloader.run(context) } }
+        assertEquals(1, library.pending(10).size)
+        GifHttp.fakeResponses = { it.toByteArray() }
+        runBlocking { GifDownloader.run(context) }
         assertEquals(0, library.pending(10).size)
     }
 
@@ -127,6 +138,10 @@ class GifLibraryTest {
         shadow.setActiveNetworkInfo(org.robolectric.shadows.ShadowNetworkInfo.newInstance(android.net.NetworkInfo.DetailedState.CONNECTED,
             android.net.ConnectivityManager.TYPE_MOBILE, 0, true, android.net.NetworkInfo.State.CONNECTED))
         assertTrue(!GifDownloader.networkAllowed(context), "mobile data is metered")
+        prefs.edit { remove(Settings.PREF_GIF_LIBRARY_WIFI_ONLY) }
+        assertTrue(GifDownloader.networkAllowed(context))
+        shadow.setActiveNetworkInfo(null)
+        assertTrue(!GifDownloader.networkAllowed(context), "nothing without a connection")
     }
 
     @Test

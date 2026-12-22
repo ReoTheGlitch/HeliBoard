@@ -5,11 +5,14 @@ import helium314.keyboard.latin.utils.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** the model downloads, in the background so they go on when the settings page is left */
 object VoiceDownloads {
@@ -25,7 +28,7 @@ object VoiceDownloads {
     val states: StateFlow<Map<VoiceModel, State>> = _states
 
     private fun set(model: VoiceModel, state: State?) {
-        _states.value = if (state == null) _states.value - model else _states.value + (model to state)
+        _states.update { if (state == null) it - model else it + (model to state) }
     }
 
     fun isRunning(model: VoiceModel) = synchronized(jobs) { jobs[model]?.isActive == true }
@@ -33,26 +36,34 @@ object VoiceDownloads {
     fun start(store: VoiceModelStore, model: VoiceModel, onDone: (VoiceModel) -> Unit = {}) = synchronized(jobs) {
         if (jobs[model]?.isActive == true) return
         set(model, State(store.partialSize(model), model.size, true))
+        // a stopped download can still wait for the server, two must not write into the same file
+        val stopped = jobs[model]
         jobs[model] = scope.launch {
+            val job = coroutineContext[Job]
+            fun setIfCurrent(state: State?) = synchronized(jobs) { if (jobs[model] === job && isActive) set(model, state) }
             var lastPercent = -1L
             try {
+                withContext(NonCancellable) { stopped?.join() } // also when this one is stopped meanwhile, the next waits for both
                 store.download(model, { done, total ->
                     val percent = done * 1000 / total // updates per 0.1 %, not per buffer
-                    if (percent != lastPercent) { lastPercent = percent; set(model, State(done, total, true)) }
+                    if (percent != lastPercent) { lastPercent = percent; setIfCurrent(State(done, total, true)) }
                 }, { !isActive })
-                set(model, null)
+                setIfCurrent(null)
                 onDone(model)
             } catch (e: Exception) {
                 if (e !is VoiceDownloadCancelled) Log.w(TAG, "download of $model failed", e)
-                set(model, State(store.partialSize(model), model.size, false, if (e is VoiceDownloadCancelled || !isActive) null else (e.message ?: e.javaClass.simpleName)))
+                setIfCurrent(State(store.partialSize(model), model.size, false, e.message ?: e.javaClass.simpleName))
             } finally {
-                synchronized(jobs) { jobs.remove(model) }
+                synchronized(jobs) { if (jobs[model] === job) jobs.remove(model) }
             }
         }
     }
 
     /** stops the download, the part stays to be continued */
-    fun stop(model: VoiceModel) = synchronized(jobs) { jobs[model]?.cancel() }
+    fun stop(model: VoiceModel) = synchronized(jobs) {
+        jobs[model]?.cancel()
+        states.value[model]?.let { set(model, it.copy(running = false)) }
+    }
 
     /** after the user deleted the model */
     fun forget(model: VoiceModel) = set(model, null)

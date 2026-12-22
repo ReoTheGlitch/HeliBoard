@@ -3,6 +3,7 @@ package helium314.keyboard.keyboard.clipboard
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.os.Build
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
@@ -18,6 +19,7 @@ import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import android.window.OnBackInvokedDispatcher
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.database.ClipboardDao
 import helium314.keyboard.latin.database.ClipboardFolder
@@ -33,6 +35,7 @@ class ClipboardEditActivity : Activity() {
     /** null for no folder */
     private var folderId: Long? = null
     private var folderSpinner: Spinner? = null
+    private var hasChanges: () -> Boolean = { false }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,12 +87,13 @@ class ClipboardEditActivity : Activity() {
             // the text is kept when the clip is gone or empty, so it can still be saved as new or changed
             if (message == null || message == R.string.clipboard_edit_exists) finish()
         }
+        hasChanges = { field.text.toString() != clip.text || folderId != clip.folderId }
         val buttons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.END
             addView(Button(context).apply {
                 setText(android.R.string.cancel)
-                setOnClickListener { finish() }
+                setOnClickListener { leave() }
             })
             addView(Button(context).apply {
                 setText(R.string.clipboard_save_as_new)
@@ -112,6 +116,21 @@ class ClipboardEditActivity : Activity() {
         setContentView(content)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
         field.requestFocus()
+        if (Build.VERSION.SDK_INT >= 33)
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { leave() }
+    }
+
+    @Deprecated("Deprecated in Java") // older Android versions
+    override fun onBackPressed() = leave()
+
+    /** closes the editor, changes are only dropped after a question */
+    private fun leave() {
+        if (!hasChanges()) return finish()
+        AlertDialog.Builder(this)
+            .setMessage(R.string.clipboard_edit_discard_question)
+            .setPositiveButton(R.string.clipboard_edit_discard) { _, _ -> finish() }
+            .setNegativeButton(R.string.clipboard_edit_keep, null)
+            .show()
     }
 
     /** the list is: no folder, the folders, and an entry to create a folder */

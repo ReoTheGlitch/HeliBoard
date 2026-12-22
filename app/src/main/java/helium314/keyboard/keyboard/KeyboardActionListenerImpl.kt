@@ -19,6 +19,7 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.AudioAndHapticFeedbackManager
 import helium314.keyboard.latin.EmojiAltPhysicalKeyDetector
 import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.R
 import helium314.keyboard.latin.RichInputMethodManager
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.common.InputPointers
@@ -173,7 +174,9 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             latinIME.clipboardHistoryManager.pasteWithoutChangingClips(content)
         } else {
             // the app takes other kinds of files, e.g. a GIF in a field for photos: the link to it is better than nothing
-            content.linkUri?.let { onTextInput(it.toString()) }
+            val link = content.linkUri
+            if (link != null) onTextInput(link.toString())
+            else keyboardSwitcher.showToast(latinIME.getString(R.string.content_not_accepted), true)
         }
     }
 

@@ -43,7 +43,7 @@ fun ClipboardExportImportPreference(setting: Setting) {
             message = try {
                 val dao = ClipboardDao.getInstance(ctx)!!
                 val export = ClipboardJson.toExport(dao.snapshot(), dao.getFolders(), onlyUnfiled)
-                ctx.contentResolver.openOutputStream(uri)!!.use { it.write(ClipboardJson.encode(export).toByteArray()) }
+                ctx.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(ClipboardJson.encode(export).toByteArray()) }
                 ctx.getString(R.string.clipboard_export_done, export.clips.size)
             } catch (e: Throwable) {
                 Log.w("ClipboardExportImport", "could not export clipboard history", e)
@@ -113,12 +113,13 @@ private fun exportIntent(ctx: android.content.Context): Intent {
 
 /** Shows the automatic backups of the clipboard history, the clips of a backup can be added to the history again. */
 @Composable
-fun ClipboardAutoBackupPreference(setting: Setting) {
+fun ClipboardAutoBackupRestorePreference(setting: Setting) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
+    var showDelete by rememberSaveable { mutableStateOf(false) }
     var message: String? by rememberSaveable { mutableStateOf(null) }
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    Preference(name = setting.title, description = stringResource(R.string.clipboard_auto_backup_summary), onClick = {
+    Preference(name = setting.title, onClick = {
         if (ClipboardAutoBackup.list(ctx).isEmpty()) message = ctx.getString(R.string.clipboard_auto_backup_none)
         else showDialog = true
     })
@@ -142,7 +143,16 @@ fun ClipboardAutoBackupPreference(setting: Setting) {
             getItemName = { it.name.removePrefix("clipboard_").removeSuffix(".json") + "  (" + Formatter.formatShortFileSize(ctx, it.length()) + ")" },
             showRadioButtons = false,
             description = stringResource(R.string.clipboard_auto_backup_message, ClipboardAutoBackup.directory(ctx).path),
+            onDefault = { showDelete = true },
+            defaultButtonText = stringResource(R.string.delete),
         )
     }
+    if (showDelete)
+        ConfirmationDialog(
+            onDismissRequest = { showDelete = false },
+            content = { Text(stringResource(R.string.clipboard_auto_backup_delete_question)) },
+            confirmButtonText = stringResource(R.string.delete),
+            onConfirmed = { scope.launch(Dispatchers.IO) { ClipboardAutoBackup.deleteAll(ctx) } },
+        )
     message?.let { InfoDialog(it) { message = null } }
 }

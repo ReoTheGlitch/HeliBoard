@@ -117,6 +117,48 @@ class ClipboardPanelTest {
     }
 
     @Test
+    fun clearingAsksFirst() {
+        val work = assertNotNull(dao.createFolder("Work"))
+        dao.createFolder("Empty")
+        dao.insertNewEntry(1000, false, "filed", null, null, null, work.id)
+        openPanel()
+        val empty = root.findViewById<TextView>(R.id.clipboard_empty_view)
+        click(bar, "Unfiled")
+        assertTrue(empty.isShown)
+        assertEquals(latinIME.getString(R.string.clipboard_empty_unfiled), empty.text.toString())
+        click(bar, "Empty")
+        assertEquals(latinIME.getString(R.string.clipboard_empty_folder), empty.text.toString())
+        screenshot("0-empty-folder")
+        click(bar, "All")
+        dao.insertNewEntry(2000, false, "loose", null, null, null)
+        idle()
+
+        val question = latinIME.getString(R.string.clipboard_clear_question, 1)
+        latinIME.clipboardHistoryManager.requestClearHistory()
+        idle()
+        screenshot("0-clear-question")
+        assertEquals(2, dao.count())
+        assertTrue(hasButton(bar, question))
+        click(bar, "Close")
+        assertFalse(hasButton(bar, question))
+        assertEquals(2, dao.count())
+        latinIME.clipboardHistoryManager.requestClearHistory()
+        idle()
+        click(bar, "Delete")
+        assertEquals(listOf("filed"), dao.getAll().map { it.text })
+        assertEquals(listOf("filed"), shownClipTexts())
+
+        // outside the panel the key has to be pressed twice
+        generateSequence(list.parent) { it.parent }.filterIsInstance<ClipboardHistoryView>().first().stopClipboardHistory()
+        idle()
+        dao.insertNewEntry(3000, false, "loose", null, null, null)
+        latinIME.clipboardHistoryManager.requestClearHistory()
+        assertEquals(2, dao.count())
+        latinIME.clipboardHistoryManager.requestClearHistory()
+        assertEquals(1, dao.count())
+    }
+
+    @Test
     fun panelWorks() {
         val work = assertNotNull(dao.createFolder("Work"))
         for (i in 1..40) dao.insertNewEntry(1_700_000_000_000 + i * 60_000L, false, "clip number $i", null, null, null)

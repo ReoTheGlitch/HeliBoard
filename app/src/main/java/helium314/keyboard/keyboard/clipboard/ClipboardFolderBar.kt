@@ -236,15 +236,19 @@ class ClipboardFolderBar @JvmOverloads constructor(
         confirmButton.alpha = if (confirmEnabled) 1f else 0.4f
     }
 
-    /** shows the selection actions instead of the chips. [canEdit] shows the edit action (one text clip is selected). */
-    fun showSelection(count: Int, canEdit: Boolean) {
+    /**
+     * shows the selection actions instead of the chips. [canEdit] shows the edit action (one text clip is selected),
+     * copy and paste can only be used if [hasText].
+     */
+    fun showSelection(count: Int, canEdit: Boolean, hasText: Boolean) {
         show(selection = true)
         selectionCount.text = count.toString()
         selectionCount.contentDescription = context.getString(R.string.clipboard_selected_count, count)
         editButton.isVisible = canEdit
         listOf(pinButton, moveButton, copyButton, pasteButton).forEach {
-            it.alpha = if (count > 0) 1f else 0.4f
-            it.isEnabled = count > 0
+            val enabled = count > 0 && (hasText || (it != copyButton && it != pasteButton))
+            it.alpha = if (enabled) 1f else 0.4f
+            it.isEnabled = enabled
         }
     }
 

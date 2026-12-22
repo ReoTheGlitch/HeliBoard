@@ -70,14 +70,11 @@ class ScreenshotWatcher(private val context: Context) {
     private fun checkNewest() {
         if (!isEnabled(context)) return
         val (id, mimeType) = newestScreenshot() ?: return
-        if (id == lastId) return
+        if (id <= lastId) return // an older one is the newest again after a screenshot was deleted
         lastId = id
         val uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
         val description = ClipDescription(context.getString(R.string.screenshot_clip_label), arrayOf(mimeType))
-        // the clipboard view is told about the new clip, that must happen on the main thread
-        android.os.Handler(android.os.Looper.getMainLooper()).post {
-            ClipboardDao.getInstance(context)?.addClipUri(System.currentTimeMillis(), false, uri, description, context)
-        }
+        ClipboardDao.getInstance(context)?.addClipUri(System.currentTimeMillis(), false, uri, description, context)
     }
 
     /** id and mime type of a screenshot added in the last minute */

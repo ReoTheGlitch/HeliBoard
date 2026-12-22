@@ -34,6 +34,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -63,9 +64,10 @@ class VoiceInputView @JvmOverloads constructor(context: Context, attrs: Attribut
     var state = State.READY
         private set
     private var level = 0f
-    private val recorder = VoiceRecorder(
+    private val recorder: VoiceRecorder = VoiceRecorder(
         onLevel = { l -> post { level = l; mic.invalidate() } },
         onFull = { post { if (state == State.RECORDING) finishRecording() } },
+        onError = { post { if (state == State.RECORDING) { recorder.cancel(); show(State.READY, context.getString(R.string.voice_mic_failed)) } } },
     )
     private val store by lazy { VoiceModelStore.forContext(context) }
     private var model: File? = null
@@ -216,12 +218,14 @@ class VoiceInputView @JvmOverloads constructor(context: Context, attrs: Attribut
         job = scope.launch {
             val samples = withContext(Dispatchers.Default) { recorder.stop() }
             if (samples.size < VoiceAudio.WHISPER_RATE / 3) return@launch show(State.READY, context.getString(R.string.voice_nothing_heard))
+            val quiet = VoiceAudio.isQuiet(samples)
             val result = withContext(engineDispatcher) {
                 val engine = engines.get(file) ?: return@withContext null
+                ensureActive() // cancelled while the model was loading
                 engine.transcribe(samples, language, prompt).also { samples.fill(0f) } ?: ""
             }
             if (result == null) return@launch show(State.READY, context.getString(R.string.voice_failed))
-            if (!commit(result)) show(State.READY, context.getString(R.string.voice_nothing_heard))
+            if (VoiceText.isPromptEcho(result, prompt, quiet) || !commit(result)) show(State.READY, context.getString(R.string.voice_nothing_heard))
             else show(State.READY)
         }
     }

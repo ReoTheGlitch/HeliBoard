@@ -3,6 +3,7 @@ package helium314.keyboard.latin.voice
 
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** what whisper heard goes into the text as it is, with a space where needed */
@@ -38,6 +39,24 @@ class VoiceTextTest {
         val arabic = "نيك كس زب"
         assertEquals(arabic, VoiceText.prepare(arabic, null))
         assertEquals("[fuck] yes", VoiceText.prepare("[fuck] yes", null))
+    }
+
+    @Test
+    fun repeatedPromptIsNotText() {
+        val prompt = VoiceText.prompt("en")
+        // silence: whatever is only from the prompt
+        assertTrue(VoiceText.isPromptEcho(" Hey babe.", prompt, quiet = true))
+        assertTrue(VoiceText.isPromptEcho(prompt, prompt, quiet = true))
+        assertFalse(VoiceText.isPromptEcho("Hey babe, come here", prompt, quiet = true))
+        // the words can really be said
+        assertFalse(VoiceText.isPromptEcho("Fuck yeah!", prompt, quiet = false))
+        assertFalse(VoiceText.isPromptEcho("Suck it, damn, hey babe", prompt, quiet = false))
+        assertTrue(VoiceText.isPromptEcho(prompt, prompt, quiet = false))
+        assertTrue(VoiceText.isPromptEcho("Hey babe, fuck yeah, that's so fucking hot.", prompt, quiet = false))
+        assertTrue(VoiceText.isPromptEcho("حبيبي، يلا، والله", VoiceText.prompt("ar"), quiet = false))
+        assertFalse(VoiceText.isPromptEcho("anything", "", quiet = true))
+        assertTrue(VoiceAudio.isQuiet(FloatArray(16000) { 0.002f }))
+        assertFalse(VoiceAudio.isQuiet(FloatArray(16000) { if (it in 8000..11000) 0.05f else 0f }))
     }
 
     @Test
