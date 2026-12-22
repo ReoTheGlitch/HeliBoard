@@ -90,9 +90,9 @@ mom and her grown son pretend to be a couple on vacation
 the hotel thinks they are newlyweds
 the cruise where everybody thinks she's his wife
 he comes back after two years abroad and she's changed
-mom's first date in years ends at home with him
+mom's first date in years ends at home with her grown son
 she practices kissing for a date
-mom asks him for an honest opinion on her lingerie
+mom asks her grown son for an honest opinion on her lingerie
 the family cabin with too few beds
 he's the only man at the bachelorette party
 the wife sets him up with her best friend
@@ -981,7 +981,7 @@ she offers to pay him back in kind
 the landlord makes an offer
 she asks him to drive her to a client
 the client cancels and she's all dressed up
-a client asks for her son
+a client asks who the man in the photo is, her grown son
 her ad gets posted where everyone sees it
 someone from town recognizes her
 she leaves her phone unlocked
@@ -1560,7 +1560,7 @@ relationships: mom and adult son who drives her
 money: clients pay her well, cash in a shoebox under the bed
 world: clients only call after ten, he may watch but not touch
 scene: he's waiting in the car while she's upstairs
-hooks: a client asks for her son, she tells him everything
+hooks: a client asks who the man in the car is, she tells him everything
 into: escort life, mom and adult son, jealousy, temptation
 tone: slow burn, gritty
 rules: all characters are adults, no man-on-man
@@ -1578,11 +1578,11 @@ rules: all characters are adults, build up slowly
 
 @ First client
 premise: mom's first night as an escort
-relationships: single mom and her regular
+relationships: escort and the client she falls for
 money: twenty dollars until Friday, half the rent in an envelope
 place: a hotel bar
 scene: she's waiting for a client to text back
-hooks: he answers her second phone, her regular proposes
+hooks: he answers her second phone, a client forgets his wedding ring at her place
 into: first client, paying a single mom, GFE (girlfriend experience)
 tone: realistic, tender
 rules: all characters are adults, remember the money and who paid
@@ -1600,7 +1600,7 @@ rules: all characters are adults, no man-on-man
 premise: the hotel thinks they are newlyweds
 relationships: mom and adult son living alone
 place: the bridal suite
-world: what happens at the lake stays at the lake
+world: what happens at the hotel stays at the hotel
 scene: the hotel clerk calls them Mr. and Mrs.
 hooks: they win a couples' weekend, the only room left is the honeymoon suite
 into: pretending to be a couple, incest (adults), romance

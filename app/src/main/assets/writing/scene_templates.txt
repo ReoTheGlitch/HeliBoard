@@ -487,7 +487,7 @@ beat: he admits which one of them he heard through the wall
 beat: {her} gets up to leave, and stays
 beat: {other} touches him first, so {her} won't be second
 beat: the sisters compete, and he is the prize
-beat: {her} shows her sister how he likes it
+beat: {her} finds out what he likes, and tells her sister
 beat: they take him between them, both out of breath
 beat: the sisters laugh in the dark until late
 plan: tomorrow | {other} decides to stay another week
@@ -555,7 +555,7 @@ open: *Two single moms, two rents, one plan. {her} takes the envelope from {othe
 beat: {her} does the talking, she does the smiling
 beat: they undress each other, because he paid for that
 beat: the kiss is part of the show, then it isn't
-beat: {other} asks for her, and {her} looks if she is okay
+beat: {other} asks for her, and {her} checks that she is okay
 beat: she nods, and it is easier than she thought
 beat: {her} holds her from behind while he is with her
 beat: he falls asleep, the two of them don't
@@ -592,7 +592,7 @@ plan: tomorrow | she meets his friends
 plan: in ten days | her flight back, if she takes it
 
 @ Snowed in with a stranger [me man] [her woman]
-open: *The road is closed, the last room is taken, by both of them. {her} throws a coin {place}.* "Heads I get the bed, tails you sleep on the floor, {me}. What? I never said it was fair."
+open: *The road is closed, the last room is taken, by both of them. {her} tosses a coin {place}.* "Heads I get the bed, tails you sleep on the floor, {me}. What? I never said it was fair."
 open: *The power went out an hour ago. {her} holds a candle and the only bottle of whisky {place}.* "No real names, no jobs, no exes. We'll never see each other again anyway. Deal?"
 beat: they play cards for the blankets
 beat: she cheats, and he lets her
@@ -617,7 +617,7 @@ beat: he asks what she needs, and does exactly that
 beat: she can't stand and laughs about it
 beat: he forgets his toolbox, on purpose
 plan: Thursday | the bedroom door squeaks, she says
-plan: next week | he sends a bill over one dinner
+plan: next week | he sends a bill for one dinner
 
 @ The queen's choice [me man] [her woman]
 open: *The doors close behind the guards. {her} takes off the crown {place} and is suddenly only a woman with tired eyes.* "I need an heir, and I could have any lord. I asked if you were willing, {me}. Say it again."

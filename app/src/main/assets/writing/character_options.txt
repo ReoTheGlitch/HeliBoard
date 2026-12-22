@@ -369,7 +369,7 @@ hard
 friendly
 broken-nosed [male]
 motherly [female]
-innocent-looking [female]
+sweet-looking [female]
 movie-star
 
 ## lips: Lips [look] [join=lips 1]
@@ -932,7 +932,7 @@ hands twice the size of hers
 tight ass and strong thighs
 warm heavy hands
 out-of-shape belly
-easily-lifting arms
+arms made for lifting
 tall frame with no muscle
 thick wrists
 construction worker arms
@@ -1268,8 +1268,8 @@ horse-sized
 5.5" (14 cm)
 modest
 longer than her ex's
-grower
-show-off
+with a surprise once it's hard
+eye-catching
 throat-filling
 with more skill than length
 short
@@ -1295,7 +1295,7 @@ medium
 thin
 stretching-thick
 hand-filling
-tapering
+with a fat head
 chunky
 slender
 
@@ -2399,7 +2399,7 @@ workaholic who forgot how to have fun
 hopeless romantic
 adrenaline junkie
 guilty Catholic
-feminine rival [female]
+rival you can't stop fighting with [female]
 soft-hearted bouncer [male]
 grown son who pays the bills [male]
 shy husband who likes to watch [male]
@@ -3568,7 +3568,7 @@ this stays between us [female]
 your dad can never find out [female]
 just this once [female]
 lock the door [female]
-I raised you better than this [female]
+act like the grown man you are [female]
 you're bigger than your father [female]
 you're so hard for your own mom [female]
 # cheating and hotwife
@@ -4345,7 +4345,7 @@ making her squirt [male]
 pussy pumping
 cum in her panties [female]
 holding it in all day [female]
-legs up after
+legs up after [female]
 begging for it at the last second [female]
 legs locked around him [female]
 whose baby is it roleplay
@@ -4552,7 +4552,7 @@ mom and son (adults)
 dad and daughter (adults)
 brother and sister (adults)
 stepmom and stepson
-stepdad and stepdaughter
+stepdad and grown stepdaughter
 stepbrother and stepsister
 aunt and nephew (adults)
 uncle and niece (adults)
@@ -4619,7 +4619,7 @@ mom and grown daughter share a man (adults)
 aunt pays with sex (adults)
 aunt teaches her adult nephew
 mom's sister
-stepmom after dad left
+stepmom and grown stepson after dad left
 stepmom and grown stepdaughter [female]
 landlady and broke tenant [female]
 wife's sister
@@ -4640,8 +4640,8 @@ reunion with a long-lost sibling (adults)
 secret kept from the whole family
 family friend
 jealous sister (adults)
-mom finds his search history
-son finds mom's ad
+mom finds her grown son's search history
+grown son finds mom's ad
 
 ## toys: Toys and bondage [kink]
 vibrators
@@ -4727,7 +4727,6 @@ bed posts and scarves
 belt around the wrists
 tie as a blindfold
 handcuffs without a key
-zip ties are off limits
 noise-cancelling headphones
 locked collar
 riding crop
@@ -4972,7 +4971,7 @@ getting caught by neighbors
 getting caught by her husband
 sex in a laundromat
 sex in a truck cab
-sex in a taxi while he drives
+sex in a taxi while the driver pretends not to look
 sex in a rest stop
 sex in a museum
 sex in a wine cellar
@@ -5127,8 +5126,8 @@ left dripping and goes on cooking [female]
 under the desk during a game [female]
 two free use women [female]
 a chart on the fridge
-turns: whoever comes first
-breakfast is optional
+whoever walks in first gets her [female]
+free use before breakfast
 
 ## cnc: CNC and primal [kink]
 CNC (consensual non-consent)
@@ -5313,6 +5312,7 @@ ask before anything new
 only at her place [female]
 only on weekends
 yellow means slower
+no zip ties
 
 ### Relationship
 
@@ -5445,7 +5445,7 @@ Airbnb host
 Airbnb guest
 flatmate
 boss's assistant [female]
-your boss's mom [female]
+boss's mom [female]
 coworker's mom [female]
 coworker's sister (adult) [female]
 landlady's sister [female]
@@ -5453,13 +5453,13 @@ ex-mother-in-law [female]
 ex-stepmom [female]
 ex's best friend [female]
 ex-wife's sister [female]
-widow of your friend [female]
-widow of your brother [female]
+friend's widow [female]
+brother's widow [female]
 new stepmom [female]
 dad's ex-wife [female]
 aunt by marriage [female]
 great love from college [female]
-girl from your gym [female]
+woman from the gym [female]
 favorite bartender
 favorite stripper [female]
 favorite camgirl [female]
@@ -5495,9 +5495,9 @@ mom's boyfriend [male]
 mom's client [male]
 mom's ex-husband [male]
 mom's boss [male]
-friend of your son (adult) [male]
+son's adult friend [male]
 best man [male]
-trainer at her gym [male]
+wife's personal trainer [male]
 
 ### Lore
 
@@ -5869,7 +5869,7 @@ in the next town
 far away
 in another country
 on the other side of town
-in a houseboat
+on a houseboat
 in an RV
 in a converted garage
 in a loft downtown
@@ -5886,13 +5886,13 @@ in a brownstone
 in a gated villa
 in a beach shack
 in her late mother's house [female]
-in half of a divorced house
+in the same house as the ex
 in the pool house
 in the attic room
 in the apartment you pay for [female]
 in a one-bedroom with her grown son [female]
 one thin wall away from you
-wherever the job sends them
+wherever the next job is
 in a castle
 on a boat
 with her best friend [female]
@@ -6029,7 +6029,7 @@ grown son moved back in [female]
 two grown sons [female]
 grown daughter lives far away [female]
 adult twins [female]
-son at college [female]
+grown son at college [female]
 daughter getting married
 nobody left
 raised by an aunt
@@ -6046,7 +6046,7 @@ husband got laid off [female]
 husband gambles [female]
 husband drinks [female]
 husband snores on the couch [female]
-husband came out [female]
+husband left her for a coworker [female]
 husband knows and doesn't care [female]
 wife knows and wants to watch [male]
 wife left him [male]
@@ -6674,7 +6674,7 @@ when she crashed into your car [female]
 when she sat down at the wrong table [female]
 when she borrowed sugar [female]
 when he came to fix the heater [male]
-when he bought his first drink at your bar [male]
+when he ordered a whiskey at your bar [male]
 when his wife introduced you [male]
 
 ## history: History with you [say=between you: %]
@@ -6734,7 +6734,7 @@ she rode you once [female]
 you came inside her once [female]
 she got caught with you [female]
 you saved her once [female]
-she took care of you when you were sick [female]
+she took care of you after your surgery last year [female]
 she's leaning on you since the divorce [female]
 you help her with the bills [female]
 you live together now
