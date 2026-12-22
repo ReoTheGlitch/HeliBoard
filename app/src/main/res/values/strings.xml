@@ -2026,5 +2026,32 @@ New dictionary:
     <string name="writing_reply_write">✨ Write 3 replies</string>
     <string name="writing_reply_empty">Copy her message first, then tap 💬 again. Or select it in the text field.</string>
     <string name="writing_reply_sensitive">What you copied is marked as private (like a password), so the AI does not read it. Copy her message, then tap 💬 again.</string>
+    <!-- writing tools: limit warning -->
+    <!-- %1$s is the name of a partner, %2$s what she does not want, like "no anal" -->
+    <string name="writing_limit_warning">⚠ %1$s: %2$s</string>
+    <string name="writing_limit_warning_spoken">Limit of %1$s: %2$s. Tap to hide.</string>
+    <string name="writing_settings_limit_warning">Limit warning</string>
+    <string name="writing_settings_limit_warning_info">Shows a small ⚠ in the suggestion bar when you type something the partner of this app said no to (✗ or her limits in Partners)</string>
+    <!-- writing tools: scene builder -->
+    <string name="writing_scene_build">🎬 Build a scene</string>
+    <string name="writing_scene_build_help">Pick who, where and what. The opening, beats and plans below can be changed before you save them as a new scene. Everyone is an adult.</string>
+    <string name="writing_scene_build_me">You are</string>
+    <string name="writing_scene_build_partners">With (up to 5, separated by commas)</string>
+    <string name="writing_scene_build_you">You</string>
+    <!-- %s is a name; a tap changes it to the other one -->
+    <string name="writing_scene_build_man">♂ %s: man</string>
+    <string name="writing_scene_build_woman">♀ %s: woman</string>
+    <string name="writing_scene_build_place">Where</string>
+    <string name="writing_scene_build_situation">What happens</string>
+    <string name="writing_scene_build_nobody">Pick at least one partner first. A scene needs a woman in it.</string>
+    <string name="writing_scene_build_mood">Mood</string>
+    <string name="writing_scene_build_kinks">Kinks</string>
+    <string name="writing_scene_build_again">🎲 Another version</string>
+    <string name="writing_scene_build_opening">Opening</string>
+    <string name="writing_scene_build_beats">Beats (one per line)</string>
+    <string name="writing_scene_build_plans">Coming up (time | what, one per line)</string>
+    <string name="writing_scene_build_copy">📋 Copy the opening</string>
+    <string name="writing_scene_build_saved">Scene saved: %s</string>
+    <string name="writing_scene_build_saved_copied">Scene saved and opening copied: %s</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

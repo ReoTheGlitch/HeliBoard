@@ -73,7 +73,8 @@ object ReplyIdeas {
 
     /** the replies, without "Jake:" before them */
     fun parse(output: String, me: String): List<String> {
-        val label = Regex("^\\*{0,2}(?:${if (me.isBlank()) "me" else Regex.escape(me.trim())})\\*{0,2}\\s*:\\s*\\*{0,2}\\s*", RegexOption.IGNORE_CASE)
+        val name = if (me.isBlank()) "me" else Regex.escape(me.trim())
+        val label = Regex("^\\*{0,2}(?:$name)\\*{0,2}\\s*:\\s*\\*{0,2}\\s*", RegexOption.IGNORE_CASE)
         return AiIdeas.parse(output).map { it.replaceFirst(label, "").trim() }.filter { it.isNotEmpty() }
     }
 }

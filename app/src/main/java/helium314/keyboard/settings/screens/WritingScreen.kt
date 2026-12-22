@@ -53,6 +53,7 @@ import helium314.keyboard.latin.writing.WritingFileProvider
 import helium314.keyboard.latin.writing.BeatSuggestions
 import helium314.keyboard.latin.writing.Drafts
 import helium314.keyboard.latin.writing.Ledger
+import helium314.keyboard.latin.writing.LimitWarning
 import helium314.keyboard.latin.writing.LlmDownloader
 import helium314.keyboard.latin.writing.LlmDownloads
 import helium314.keyboard.latin.writing.LlmModel
@@ -253,6 +254,13 @@ fun WritingScreen(
                     name = stringResource(R.string.writing_settings_beat_suggestions),
                     description = stringResource(R.string.writing_settings_beat_suggestions_info),
                     key = BeatSuggestions.PREF,
+                    default = true,
+                )
+
+                SwitchPreference(
+                    name = stringResource(R.string.writing_settings_limit_warning),
+                    description = stringResource(R.string.writing_settings_limit_warning_info),
+                    key = LimitWarning.PREF,
                     default = true,
                 )
 

@@ -842,6 +842,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
                 editCard(null, kind, tag)
             }, flowParams())
         }
+        flow.addView(sceneBuildChip(), flowParams())
         flow.addView(chip(context.getString(R.string.writing_cards_import_clipboard), false) {
             newCardOpen = false
             importFromClipboard()
@@ -1100,12 +1101,15 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
         addWhereWereWeBox()
         sceneRow(state)
         showTurns(state, story)
+        // first where nothing happened yet
+        if (story == SceneStory()) addSceneBuilder()
         showStoryHeat(scene, story)
         showStoryRecap(scene, story)
         showStoryTimeline(story)
         showStoryPeople(scene, story)
         showStorySecrets(story)
         showStoryMoney(story)
+        if (story != SceneStory()) addSceneBuilder()
     }
 
     /** the heat of the scene and of each partner, − and + change it */

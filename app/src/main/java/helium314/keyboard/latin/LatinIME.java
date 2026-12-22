@@ -83,6 +83,7 @@ import helium314.keyboard.latin.writing.Drafts;
 import helium314.keyboard.latin.writing.SnippetTriggers;
 import helium314.keyboard.latin.voice.VoiceSettings;
 import helium314.keyboard.latin.writing.WritingAi;
+import helium314.keyboard.latin.writing.LimitWarning;
 import helium314.keyboard.latin.writing.WritingLock;
 import helium314.keyboard.settings.SettingsActivity2;
 import kotlin.Unit;
@@ -963,6 +964,20 @@ public class LatinIME extends InputMethodService implements
         closeMainKeyboard();
     }
 
+    private LimitWarning mLimitWarning;
+
+    /** tells when the text names a limit of the partner, see {@link LimitWarning} */
+    private void updateLimitWarning() {
+        // in number and search fields and with incognito mode nothing is looked at
+        final SettingsValues settingsValues = mSettings.getCurrent();
+        final EditorInfo editorInfo = getCurrentInputEditorInfo();
+        if (editorInfo == null || settingsValues.mIncognitoModeEnabled || settingsValues.mInputAttributes.mIsPasswordField
+                || !settingsValues.mInputAttributes.mIsGeneralTextInput) return;
+        if (mLimitWarning == null) mLimitWarning = new LimitWarning(this);
+        mLimitWarning.textChanged(editorInfo.packageName,
+                () -> mInputLogic.mConnection.getTextBeforeCursor(LimitWarning.TEXT_LENGTH, 0), () -> mSuggestionStripView);
+    }
+
     /** replaces a snippet's short word before the cursor with the snippet, returns whether it did */
     public boolean expandSnippet() {
         final InputConnection ic = getCurrentInputConnection();
@@ -1022,6 +1037,7 @@ public class LatinIME extends InputMethodService implements
         mHandler.cancelUpdateSuggestionStrip();
         // Should do the following in onFinishInputInternal but until JB MR2 it's not called :(
         mInputLogic.finishInput();
+        if (mLimitWarning != null) mLimitWarning.reset();
         mKeyboardActionListener.resetMetaState();
     }
 
@@ -1038,6 +1054,8 @@ public class LatinIME extends InputMethodService implements
                     + ", nss=" + newSelStart + ", nse=" + newSelEnd
                     + ", cs=" + composingSpanStart + ", ce=" + composingSpanEnd);
         }
+
+        if (isInputViewShown()) updateLimitWarning();
 
         // This call happens whether our view is displayed or not, but if it's not then we should
         // not attempt recorrection. This is true even with a hardware keyboard connected: if the
