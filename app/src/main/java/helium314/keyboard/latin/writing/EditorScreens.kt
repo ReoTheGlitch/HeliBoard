@@ -2,12 +2,15 @@
 package helium314.keyboard.latin.writing
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.os.Build
+import android.os.Bundle
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -16,6 +19,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.window.OnBackInvokedDispatcher
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -54,6 +58,25 @@ internal fun Activity.setEditorContent(content: View, vararg actions: EditorActi
         WindowInsetsCompat.CONSUMED
     }
     setContentView(root)
+}
+
+/** where an editor keeps what was typed when it is made again, in its saved state or, after the PIN, in its intent */
+internal const val EDITOR_STATE = "editor_state"
+internal fun Activity.editorState(saved: Bundle?): Bundle? = saved?.getBundle(EDITOR_STATE) ?: intent.getBundleExtra(EDITOR_STATE)
+
+/** calls [leave] when going back, from Android 13 on; before, onBackPressed is needed */
+internal fun Activity.onEditorBack(leave: () -> Unit) {
+    if (Build.VERSION.SDK_INT >= 33)
+        onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { leave() }
+}
+
+/** asks before what was typed is lost */
+internal fun Activity.confirmDiscard(discard: () -> Unit) {
+    AlertDialog.Builder(this)
+        .setMessage(R.string.clipboard_edit_discard_question)
+        .setNegativeButton(R.string.clipboard_edit_keep, null)
+        .setPositiveButton(R.string.clipboard_edit_discard) { _, _ -> discard() }
+        .show()
 }
 
 internal fun Context.dp(value: Int) = (value * resources.displayMetrics.density).toInt()

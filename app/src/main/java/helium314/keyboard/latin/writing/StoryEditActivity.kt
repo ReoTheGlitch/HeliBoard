@@ -30,7 +30,8 @@ class StoryEditActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (WritingLockActivity.guard(this)) return
+        val state = editorState(savedInstanceState)
+        if (WritingLockActivity.guard(this, state)) return
         kind = intent.getStringExtra(EXTRA_KIND)?.let { k -> Kind.entries.firstOrNull { it.name == k } } ?: return finish()
         sceneId = intent.getStringExtra(EXTRA_SCENE) ?: return finish()
         index = intent.getIntExtra(EXTRA_INDEX, -1)
@@ -38,7 +39,14 @@ class StoryEditActivity : Activity() {
         val prefill = intent.getStringExtra(EXTRA_TEXT)
         val story = Story.loadAll(this)[sceneId] ?: SceneStory()
         val scene = Scenes.load(this).scenes.firstOrNull { it.id == sceneId }
-        val restore = savedInstanceState == null
+        val restore = state == null
+        // the list may have changed since: the same item again, not what is in its place now
+        opened = item(story)
+        if (state != null) {
+            val was = state.getString(STATE_OPENED)
+            if (opened?.toString() != was) index = if (was == null) -1 else items.indexOfFirst { it.toString() == was }
+            opened = item(story)
+        }
         form = editorForm()
         val exists: Boolean
         when (kind) {
@@ -109,8 +117,14 @@ class StoryEditActivity : Activity() {
         val scroll = ScrollView(this).apply { addView(form) }
         if (exists) setEditorContent(scroll, EditorAction(getString(R.string.writing_card_delete)) { confirmDelete() }, save)
         else setEditorContent(scroll, EditorAction(getString(android.R.string.cancel)) { cancelled = true; finish() }, save)
-        opened = item(story)
-        if (savedInstanceState == null) clean = content()
+        clean = state?.getStringArrayList(STATE_CLEAN) ?: content()
+        state?.getStringArrayList(STATE_CONTENT)?.let { content ->
+            fields.zip(content).forEach { (field, text) -> field.setText(text); field.setSelection(field.text.length) }
+            // by the label, there can be other people now
+            val on = state.getStringArrayList(STATE_CHECKED).orEmpty()
+            checks.forEach { it.isChecked = it.text.toString() in on }
+        }
+        onEditorBack { leave() }
         fields.firstOrNull()?.requestFocus()
     }
 
@@ -128,7 +142,7 @@ class StoryEditActivity : Activity() {
                     (if (multiLine) InputType.TYPE_TEXT_FLAG_MULTI_LINE else 0)
             isSingleLine = !multiLine
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            id = FIELD_ID + fields.size // kept when the screen turns
+            isSaveEnabled = false // see onSaveInstanceState
             if (value != null) { setText(value); setSelection(text.length) }
             fields.add(this)
         })
@@ -138,7 +152,7 @@ class StoryEditActivity : Activity() {
         form.addView(CheckBox(this).apply {
             text = label
             isChecked = checked
-            id = CHECK_ID + checks.size
+            isSaveEnabled = false
             checks.add(this)
         })
     }
@@ -199,12 +213,7 @@ class StoryEditActivity : Activity() {
                 if (goal && first.isEmpty()) return missing(0)
                 val what = first.ifEmpty { getString(R.string.writing_story_rent) }
                 Story.update(this, sceneId) { s ->
-                    val old = s.debts.getOrNull(index) ?: Debt(what, amount)
-                    // what was paid in advance stays, but not more than the new amount
-                    val debt = old.copy(what = what, amount = amount, due = text(2), part = minOf(old.part, amount), goal = goal)
-                    val changed = s.copy(debts = s.debts.with(index, debt))
-                    val i = if (index in s.debts.indices) index else changed.debts.lastIndex
-                    if (checks[0].isChecked == debt.paid) changed else Ledger.withPaid(changed, i, checks[0].isChecked)
+                    Ledger.edited(s, index, Debt(what, amount, text(2), goal = goal), checks[0].isChecked)
                 }
             }
             Kind.PLAN -> {
@@ -239,10 +248,33 @@ class StoryEditActivity : Activity() {
     private var clean = emptyList<String>()
     private var cancelled = false
 
-    // going back keeps the changes, like in the other editors
+    /** whether there is something to save; an empty place is one too */
+    private fun hasChanges() = !cancelled && fields.isNotEmpty() && content() != clean && (kind == Kind.PLACE || fields.any { it.text.isNotBlank() })
+
+    /** going back keeps the changes, like in the other editors; asks when they can't be saved */
+    private fun leave() {
+        if (hasChanges() && !save()) return confirmDiscard { cancelled = true; finish() }
+        cancelled = true
+        finish()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() = leave()
+
     override fun onPause() {
         super.onPause()
-        if (isFinishing && !cancelled && fields.isNotEmpty() && content() != clean && fields.any { it.text.isNotBlank() }) save()
+        if (isFinishing && hasChanges()) save()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (fields.isEmpty()) return // locked
+        outState.putBundle(EDITOR_STATE, Bundle().apply {
+            putString(STATE_OPENED, opened?.toString())
+            putStringArrayList(STATE_CLEAN, ArrayList(clean))
+            putStringArrayList(STATE_CONTENT, ArrayList(fields.map { it.text.toString() }))
+            putStringArrayList(STATE_CHECKED, ArrayList(checks.filter { it.isChecked }.map { it.text.toString() }))
+        })
     }
 
     private fun confirmDelete() {
@@ -259,7 +291,7 @@ class StoryEditActivity : Activity() {
                         Kind.SECRET -> s.copy(secrets = s.secrets.without(index))
                         Kind.PRICE -> s.copy(prices = s.prices.without(index))
                         Kind.PAYMENT -> s.copy(payments = s.payments.without(index))
-                        Kind.DEBT, Kind.GOAL -> s.copy(debts = s.debts.without(index))
+                        Kind.DEBT, Kind.GOAL -> Ledger.without(s, index)
                         Kind.PLAN -> s.copy(timeline = s.timeline.without(index))
                     }
                 }
@@ -276,8 +308,10 @@ class StoryEditActivity : Activity() {
         const val EXTRA_PERSON = "person"
         /** what a new one starts with, e.g. "rent" */
         const val EXTRA_TEXT = "text"
-        private const val FIELD_ID = 0x5100
-        private const val CHECK_ID = 0x5200
+        private const val STATE_OPENED = "opened"
+        private const val STATE_CLEAN = "clean"
+        private const val STATE_CONTENT = "content"
+        private const val STATE_CHECKED = "checked"
 
         /** the list with [item] at [index], or added at the end for a new one (-1) */
         fun <T> List<T>.with(index: Int, item: T): List<T> =

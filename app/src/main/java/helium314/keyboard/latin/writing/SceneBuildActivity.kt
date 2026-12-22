@@ -48,10 +48,13 @@ class SceneBuildActivity : Activity() {
     /** the user changed the preview, it is only made again when asked for */
     private var changed = false
     private var nameChanged = false
+    /** a chip was tapped that no field shows */
+    private var chosen = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (WritingLockActivity.guard(this)) return
+        val state = editorState(savedInstanceState)
+        if (WritingLockActivity.guard(this, state)) return
         cards = Cards.load(this)
         templates = SceneBuilder.templates(this)
         val scenes = Scenes.load(this)
@@ -78,8 +81,7 @@ class SceneBuildActivity : Activity() {
         // not what a partner said no to in her notes
         val notes = Partners.load(this)
         fun kinks() = SceneBuilder.kinks(fields, listOf(me()) + partners()).let { all ->
-            val names = partners().map { it.name.lowercase() }
-            Limits.allowed(all, notes.filter { it.name.trim().lowercase() in names })
+            Limits.allowed(all, partners().flatMap { p -> Names.matching(p.name, notes) { listOf(it.name) } }.distinct())
         }
         refreshKinks = optionChips(kinkField, { kinks() }, single = false, random = { kinks().randomOrNull(random).orEmpty() })
 
@@ -91,15 +93,20 @@ class SceneBuildActivity : Activity() {
         listOf(openingField, beatsField, plansField).forEach { f -> f.doAfterTextChanged { if (!filling) changed = true } }
         nameField.doAfterTextChanged { if (!filling) nameChanged = true }
         val options = WrapLayout(this)
-        options.addView(editorChip(getString(R.string.writing_scene_build_copy), copyOpening) { copyOpening = !copyOpening; markChip(it, copyOpening) })
+        copyOpening = state?.getBoolean(STATE_COPY, true) ?: true
+        options.addView(editorChip(getString(R.string.writing_scene_build_copy), copyOpening) { chosen = true; copyOpening = !copyOpening; markChip(it, copyOpening) })
         form.addView(options)
 
-        meField.setText(scenes.scene?.me.orEmpty())
+        startMe = state?.getString(STATE_ME) ?: scenes.scene?.me.orEmpty()
+        filling = state != null // the preview stays as it was
+        if (state != null) restore(state) else meField.setText(startMe)
         listOf(meField, partnersField).forEach { f -> f.doAfterTextChanged { peopleChanged() } }
         listOf(placeField, kinkField).forEach { f -> f.doAfterTextChanged { makePreview() } }
         peopleChanged()
+        filling = false
+        onEditorBack { leave() }
         setEditorContent(ScrollView(this).apply { addView(form) },
-            EditorAction(getString(android.R.string.cancel)) { finish() },
+            EditorAction(getString(android.R.string.cancel)) { leave() },
             EditorAction(getString(R.string.writing_save), primary = true) { save() })
         title = getString(R.string.writing_scene_build)
     }
@@ -108,7 +115,7 @@ class SceneBuildActivity : Activity() {
         form.addView(editorLabel(getString(label)))
         return EditText(this).apply {
             inputType = InputType.TYPE_CLASS_TEXT or type
-            isSaveEnabled = false
+            isSaveEnabled = false // see onSaveInstanceState
         }.also { form.addView(it) }
     }
 
@@ -150,6 +157,7 @@ class SceneBuildActivity : Activity() {
         fun add(name: String, man: Boolean) = genderChips.addView(editorChip(getString(
             if (man) R.string.writing_scene_build_man else R.string.writing_scene_build_woman,
             name.ifEmpty { getString(R.string.writing_scene_build_you) }), false) {
+            chosen = true
             men[name.lowercase()] = !man
             peopleChanged()
         })
@@ -172,7 +180,7 @@ class SceneBuildActivity : Activity() {
             showSituations()
             makePreview()
         })
-        fitting.forEach { t -> situationChips.addView(editorChip(t.name, t.name == situation) { situation = t.name; showSituations(); makePreview() }) }
+        fitting.forEach { t -> situationChips.addView(editorChip(t.name, t.name == situation) { chosen = true; situation = t.name; showSituations(); makePreview() }) }
         moodChips.removeAllViews()
         moodChips.addView(editorChip("🎲", false) { mood = templates.moods.filter { it != mood }.random(random); showSituations(); makePreview() })
         templates.moods.forEach { m ->
@@ -189,7 +197,7 @@ class SceneBuildActivity : Activity() {
 
     /** makes the preview for what is chosen, as long as the user didn't change it */
     private fun makePreview() {
-        if (changed) return
+        if (changed || filling) return
         val template = fitting().firstOrNull { it.name == situation }
         val draft = template?.let {
             SceneBuilder.make(it, me(), partners(), placeField.text.toString(), mood, names(kinkField.text.toString()), random)
@@ -201,6 +209,49 @@ class SceneBuildActivity : Activity() {
         plansField.setText(SceneBuilder.plansText(draft.plans))
         filling = false
     }
+
+    private fun texts() = listOf(meField, partnersField, placeField, kinkField, nameField, openingField, beatsField, plansField)
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (!::plansField.isInitialized) return // locked
+        outState.putBundle(EDITOR_STATE, Bundle().apply {
+            putStringArrayList(STATE_TEXTS, ArrayList(texts().map { it.text.toString() }))
+            putStringArrayList(STATE_MEN, ArrayList(men.filterValues { it }.keys))
+            putStringArrayList(STATE_WOMEN, ArrayList(men.filterValues { !it }.keys))
+            putString(STATE_SITUATION, situation)
+            putString(STATE_MOOD, mood?.label)
+            putString(STATE_ME, startMe)
+            putBoolean(STATE_COPY, copyOpening)
+            putBoolean(STATE_CHANGED, changed)
+            putBoolean(STATE_NAME_CHANGED, nameChanged)
+            putBoolean(STATE_CHOSEN, chosen)
+        })
+    }
+
+    private fun restore(state: Bundle) {
+        state.getStringArrayList(STATE_MEN)?.forEach { men[it] = true }
+        state.getStringArrayList(STATE_WOMEN)?.forEach { men[it] = false }
+        state.getStringArrayList(STATE_TEXTS)?.let { all -> texts().zip(all).forEach { (field, text) -> field.setText(text) } }
+        situation = state.getString(STATE_SITUATION)
+        mood = state.getString(STATE_MOOD)?.let { label -> templates.moods.firstOrNull { it.label == label } }
+        changed = state.getBoolean(STATE_CHANGED)
+        nameChanged = state.getBoolean(STATE_NAME_CHANGED)
+        chosen = state.getBoolean(STATE_CHOSEN)
+    }
+
+    /** the user's character when this was opened */
+    private var startMe = ""
+
+    /** nothing is saved without the button, so going back asks when something was chosen or typed */
+    private fun leave() {
+        val used = changed || nameChanged || chosen || mood != null || meField.text.toString() != startMe
+            || listOf(partnersField, placeField, kinkField).any { it.text.isNotBlank() }
+        if (used) confirmDiscard { finish() } else finish()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() = leave()
 
     private fun save() {
         val partners = partners()
@@ -229,5 +280,18 @@ class SceneBuildActivity : Activity() {
         Toast.makeText(this, getString(if (copyOpening && opening.isNotEmpty()) R.string.writing_scene_build_saved_copied
             else R.string.writing_scene_build_saved, name), Toast.LENGTH_SHORT).show()
         finish()
+    }
+
+    private companion object {
+        const val STATE_TEXTS = "texts"
+        const val STATE_MEN = "men"
+        const val STATE_WOMEN = "women"
+        const val STATE_SITUATION = "situation"
+        const val STATE_MOOD = "mood"
+        const val STATE_ME = "me"
+        const val STATE_COPY = "copy"
+        const val STATE_CHANGED = "changed"
+        const val STATE_NAME_CHANGED = "name_changed"
+        const val STATE_CHOSEN = "chosen"
     }
 }
