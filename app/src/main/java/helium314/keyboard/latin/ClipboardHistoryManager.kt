@@ -15,6 +15,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import androidx.annotation.VisibleForTesting
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
@@ -38,6 +39,7 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.ToolbarKey
 import helium314.keyboard.latin.utils.prefs
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -77,22 +79,10 @@ class ClipboardHistoryManager(
 
     // todo for later
     //  setting whether to store sensitive clip data?
-    //  care about other clip items than first?
     private fun fetchPrimaryClip() {
         if (tempPrimaryClip) return // avoid updating history
         val clipData = clipboardManager.primaryClip ?: return
-        if (clipData.itemCount == 0) return
-        val clipItem = clipData.getItemAt(0) ?: return
-        val description = clipData.description ?: return
-        val timeStamp = ClipboardManagerCompat.getClipTimestamp(clipData)
-
-        if (description.hasMimeType("text/*")) {
-            val content = clipItem.coerceToText(latinIME)
-            if (TextUtils.isEmpty(content)) return
-            clipboardDao?.addClip(timeStamp, false, content.toString())
-        } else if (maySaveFromUri(clipItem.uri, latinIME)) {
-            clipboardDao?.addClipUri(timeStamp, false, clipItem.uri, description, latinIME)
-        }
+        clipboardDao?.let { addItems(it, clipData, ClipboardManagerCompat.getClipTimestamp(clipData), latinIME) }
     }
 
     fun getPrimaryClipIfText(): String? {
@@ -331,6 +321,26 @@ class ClipboardHistoryManager(
         private const val CONFIRM_CLEAR_MILLIS = 5000L
 
         const val RECENT_TIME_MILLIS = 3 * 60 * 1000L // 3 minutes (for clipboard suggestions)
+
+        /** adds all items of [clipData] as clips, the first one on top; gives the jobs that copy the files */
+        @VisibleForTesting
+        internal fun addItems(dao: ClipboardDao, clipData: ClipData, timestamp: Long, context: Context): List<Job> {
+            val description = clipData.description ?: return emptyList()
+            val hasText = description.hasMimeType("text/*")
+            return (0 until clipData.itemCount).mapNotNull { i ->
+                val item = clipData.getItemAt(i)
+                val uri = item.uri
+                // the description is about all items: with only one file it is that of the file
+                val type = if (uri == null || !hasText && clipData.itemCount == 1) null
+                    else runCatching { context.contentResolver.getType(uri) }.getOrNull()
+                val isFile = uri != null && if (hasText) type?.startsWith("text/") == false else type?.startsWith("text/") != true
+                val time = timestamp - i // so the order stays, and the first one has the time of the clip
+                val content = if (isFile) item.text else item.coerceToText(context)
+                if (!TextUtils.isEmpty(content)) dao.addClip(time, false, content.toString())
+                if (!isFile || !maySaveFromUri(uri, context)) return@mapNotNull null
+                dao.addClipUri(time, false, uri, if (type == null) description else ClipDescription(description.label, arrayOf(type)), context)
+            }
+        }
 
         private fun maySaveFromUri(uri: Uri?, context: Context): Boolean {
             val maxSize = context.prefs().getInt(Settings.PREF_CLIPBOARD_FILES_SIZE_LIMIT, Defaults.PREF_CLIPBOARD_FILES_SIZE_LIMIT)
