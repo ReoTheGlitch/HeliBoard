@@ -119,9 +119,12 @@ internal object ClientRequests {
     /** what she can say, see the lists yes, no, haggle and gone; not hotter than what he asked for */
     fun line(kind: String, request: ClientRequest, lists: Map<String, List<PlayLine>>, cast: PlayCast, prefs: SharedPreferences, random: Random = Random): String {
         val her = cast.people.firstOrNull { it.name == request.her } ?: cast.woman
-        val fitting = lists[kind].orEmpty().filter { it.heat <= request.heat && cast.fits(it, listOfNotNull(her)) }
+        val fitting = lists[kind].orEmpty().filter { it.heat <= request.heat && !("there" in it.tags && REMOTE.containsMatchIn(request.service)) && cast.fits(it, listOfNotNull(her)) }
         return PlayLines.pick(prefs, "her_$kind", fitting, random) { it.heat > 0 }?.text.orEmpty()
     }
+
+    /** what she does without him being there */
+    private val REMOTE = Regex("\\b(phone|calls?|chat|texts?|message|pics|tape|cam show|writing help)\\b", RegexOption.IGNORE_CASE)
 
     fun fill(text: String, request: ClientRequest, currency: String) = text.replace("{price}", Ledger.format(request.price, currency))
         .replace("{her}", request.her.ifEmpty { "baby" }).replace("{client}", request.client.name.trim())

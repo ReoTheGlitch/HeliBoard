@@ -2,6 +2,7 @@
 # "## name number": the number is the heat from which the lines are offered (0 harmless to 5 very explicit), see slow burn.
 # request: what he says | what for (as in the price list when it is there) | from-to | when; without a when he pays at once.
 # Tags at the end of a line: [women] another woman of the scene is in it ({other}), [kink a, b] is left out when she said no to one of them.
+# [there]: an answer that only fits when he is with her, not for calls, texts and pictures.
 # man: his name. who: a short description, for a new one. raise, last, walk: what he says when she haggles.
 # yes, no, haggle, gone: what she can say. {client} is his name, {her} hers, {price} the price.
 
@@ -303,13 +304,13 @@ I'd love to, but I can't. bye, beautiful
 
 ## yes 0
 okay, {client}. {price}, and it's a deal
-{price}? alright. be on time
+{price}? alright. be on time [there]
 you had me at {price}
-deal. and wear that shirt I like
-yes. money on the table first, please
+deal. and wear that shirt I like [there]
+yes. money on the table first, please [there]
 okay. but only because it's you
-alright, {client}. let me just get my coat
-fine. {price}, and you're paying for the cab, too
+alright, {client}. let me just get my coat [there]
+fine. {price}, and you're paying for the cab, too [there]
 it's a date, {client}. sort of
 yes. god, you looked so scared to ask
 sure, honey. that's sweet, actually
@@ -319,22 +320,22 @@ okay, handsome. {price} it is
 I was hoping you'd ask
 
 ## yes 2
-mm, {price}? come here, then
-okay, {client}. but I decide how slow
-yes. close the door behind you
-{price}, and I'll make you regret it's only an hour
+mm, {price}? come here, then [there]
+okay, {client}. but I decide how slow [there]
+yes. close the door behind you [there]
+{price}, and you'll be back for more, {client}
 deal. I hope you've got a strong heart
-alright. sit down, hands where I can see them
-for {price} you get to look as long as you want
+alright. sit down, hands where I can see them [there]
+okay, but for {price} you do as I say
 yes, and I might even enjoy it
 
 ## yes 3
-yes. now get that cock out and stop shaking
-{price}? then I'm all yours. where do you want me, {client}?
-okay. pants off, money there, mouth shut
+yes. now get that cock out and stop shaking [there]
+{price}? then I'm all yours. where do you want me, {client}? [there]
+okay. pants off, money there, mouth shut [there]
 deal. I'm already wet, don't tell anybody
-yes. and you're going to fuck me like you paid for it
-come here, {client}. for {price} I'll make you forget your own name
+yes. and I want to hear you say my name the whole time [there]
+come here, {client}. for {price} I'll make you forget your own name [there]
 yes, but I come first. that's in the price
 mm, you filthy man. {price}, and don't you dare be quick
 
@@ -351,7 +352,7 @@ you're sweet, but no
 I need the money, but not that much
 no, and don't ask twice
 ask me again when you're sober, {client}
-no. my grown son's home, and I'm not that brave
+no. the neighbours hear everything, and I'm not that brave
 I'm going to pretend I didn't hear that
 hm… no. I thought about it, though
 
@@ -374,7 +375,7 @@ make it more and I'll put on the good perfume
 I've got rent to pay, honey. do better
 that's cute. now the real number
 for {price} I'll wave at you from the window
-you drove all this way for {price}?
+you drove all this way for {price}? [there]
 add a little and we both go home happy
 I know what your watch cost, {client}
 hm. my hairdresser costs more than that
@@ -383,15 +384,15 @@ almost. come on, you can do better
 I'm worth more than {price}, and you know it
 
 ## haggle 2
-{price} gets you the shoes off. what about the rest?
+{price} gets you the shoes off. what about the rest? [there]
 that's a lot of asking for so little, {client}
 more, and I'll do it slowly
-look at me. now say {price} again
+look at me. now say {price} again [there]
 
 ## haggle 3
-for {price} you can watch. for more you can fuck me
+for {price} you can watch. for more you can fuck me [there]
 this pussy doesn't do discounts, {client}
-you want all that for {price}? put more on the bed
+you want all that for {price}? put more on the bed [there]
 more. you know nobody rides you like I do
 
 ## gone 0

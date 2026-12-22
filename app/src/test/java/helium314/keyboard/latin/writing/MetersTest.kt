@@ -229,4 +229,14 @@ class MetersTest {
         val mia = lines(SceneStory(feelings = Feelings(mapOf("Mia Rossi" to Meter(3, 3, 0)))), name = "Mia Rossi")
         assertTrue(mia.isNotEmpty() && mia.none { "{other}" in it || " her" in it || "she" in it }, mia.toString())
     }
+
+    /** with one partner "{other}" is a woman without a name: "she is wearing", "had time for her" */
+    @Test fun onlyOnePartner() {
+        val state = Scenes.State(listOf(Scene("s", "Jake", listOf("Mia"))), 0, 0)
+        val said = (0..Meters.MAX).flatMap { level -> MeterKind.entries.flatMap { kind ->
+            Meters.lines(context, state, SceneStory(feelings = Feelings(mapOf("Mia" to Meter().with(kind, level)))), "Mia", kind, true) } }
+            .map { Scenes.fill(it, state.scene, 0) }
+        assertTrue("she is wearing that dress on purpose, right?" in said && "what does she have that I don't? careful" in said)
+        assertEquals(emptyList(), said.filter { Regex("\\bher (is|would|can|texts|tasted|kiss|have|worth)\\b").containsMatchIn(it) })
+    }
 }

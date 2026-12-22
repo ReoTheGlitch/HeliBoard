@@ -324,6 +324,8 @@ object Meters {
     }
 
     // ---------- lines ----------
+    /** without another partner {other} is "her", and "she" here */
+    private val SHE = Regex("\\{other\\}(?= (is|would|can|texts|tasted|kiss|have|worth)\\b)")
     private val OTHER_WOMAN = Regex("\\bother\\b|\\b(she|her|hers)\\b", RegexOption.IGNORE_CASE)
 
     /** a line for a meter at a level; [nsfw] from a spicy section */
@@ -357,7 +359,7 @@ object Meters {
         return lines(context)[kind to of(story, name)[kind]].orEmpty()
             .filter { (!it.nsfw || spicy) && !(teasing && (it.nsfw || SlowBurn.isExplicit(it.text))) && !(manThere && OTHER_WOMAN.containsMatchIn(it.text)) &&
                 Limits.find(it.text, her).isEmpty() }
-            .sortedBy { it.nsfw != hot }.map { it.text }
+            .sortedBy { it.nsfw != hot }.map { if (Turns.partners(state.scene).size > 1) it.text else it.text.replace(SHE, "she") }
     }
 
     // ---------- files ----------

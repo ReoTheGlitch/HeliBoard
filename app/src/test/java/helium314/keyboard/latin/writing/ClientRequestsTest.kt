@@ -144,6 +144,16 @@ class ClientRequestsTest {
         }
     }
 
+    /** a call or a picture is not answered with "close the door behind you" */
+    @Test
+    fun answersWithoutHimThere() {
+        val there = listOf("yes", "haggle").flatMap { lists.getValue(it) }.filter { "there" in it.tags }.map { it.text }.toSet()
+        val call = ClientRequest(Client("Mike"), "Mia", "phone sex", "phone sex", 60.0, 90.0, heat = 3)
+        fun said(request: ClientRequest) = (1..80).flatMap { listOf("yes", "haggle").map { kind -> ClientRequests.line(kind, request, lists, cast(), prefs, Random(it)) } }
+        assertTrue(there.size > 10 && said(call).none { it in there || it.isEmpty() })
+        assertTrue(said(call.copy(service = "sex")).any { it in there })
+    }
+
     @Test
     fun answeredAndUndone() {
         val request = ClientRequest(Client("Mike", notes = "a shy one"), "Mia", "dinner?", "dinner date", 150.0, 200.0, "Friday")
