@@ -2,7 +2,7 @@
 package helium314.keyboard.latin.writing
 
 import android.content.Context
-import android.widget.LinearLayout
+import android.view.ViewGroup
 import helium314.keyboard.latin.R
 import java.util.UUID
 
@@ -75,18 +75,18 @@ object SceneCopy {
 }
 
 /** "What if?", and in a copy the way back to the scene it was made from */
-internal fun WritingToolsView.addWhatIfChips(row: LinearLayout, state: Scenes.State) {
+internal fun WritingToolsView.addWhatIfChips(row: ViewGroup, state: Scenes.State) {
     if (state.scene == null) return
     SceneCopy.original(state)?.let { original ->
         row.addView(chip("↩ " + original.scene?.name.orEmpty().ifBlank { context.getString(R.string.writing_scene_default) }, false) {
             Scenes.save(context, original)
             showStoryTop()
-        }, rowParams())
+        }, flowParams())
     }
     row.addView(chip(context.getString(R.string.writing_what_if), false) {
         val old = Scenes.load(context).scene?.name.orEmpty().ifBlank { context.getString(R.string.writing_scene_default) }
         val copy = SceneCopy.whatIf(context, packageName())
         toast(context.getString(R.string.writing_what_if_made, copy.name, old))
         showStoryTop() // the name of the scene is there
-    }, rowParams())
+    }, flowParams())
 }

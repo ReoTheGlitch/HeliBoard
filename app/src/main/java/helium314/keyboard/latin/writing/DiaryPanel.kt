@@ -36,19 +36,19 @@ internal fun copyChapter(context: Context, text: String) {
 
 /** in the story tab: save the scene as a chapter, the chapters, and "What if?" */
 internal fun WritingToolsView.addDiaryRow(state: Scenes.State) {
-    val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+    val row = FlowLayout(context) // all of it is seen on a narrow screen too
     if (state.scene != null) {
         lateinit var save: View
         save = chip(context.getString(R.string.writing_diary_save), false) {
             save.isEnabled = false // once
             saveChapter { save.isEnabled = true }
         }
-        row.addView(save, rowParams())
+        row.addView(save, flowParams())
     }
-    row.addView(chip(context.getString(R.string.writing_diary), false) { showDiary() }, rowParams())
+    row.addView(chip(context.getString(R.string.writing_diary), false) { showDiary() }, flowParams())
     addWhatIfChips(row, state)
-    row.addView(chip(context.getString(R.string.writing_paths), false) { openDiary(paths = true) }, rowParams())
-    addRow(row)
+    row.addView(chip(context.getString(R.string.writing_paths), false) { openDiary(paths = true) }, flowParams())
+    content.addView(row)
 }
 
 /** saves the active scene as a chapter and opens it to change what was filled in */
