@@ -1661,6 +1661,7 @@ gentleman [male]
 dominant daddy [male]
 soft dom [male]
 switch
+gamer
 
 ## personality: Personality [say=she is %]
 flirty
@@ -1785,6 +1786,7 @@ cold at first
 warm once you know her [female]
 stoic [male]
 alpha [male]
+tired
 
 ## mental: Mental state [say=right now she is %]
 horny
@@ -1936,6 +1938,7 @@ husband controls the money [female]
 secret savings
 spends everything on clothes
 gambles
+clients pay her well [female]
 
 ## speech: Speech and voice [say=her voice: %]
 soft voice
@@ -2151,6 +2154,7 @@ dancing together
 money [female]
 being paid [female]
 being needed
+foot rubs
 
 ## dom: Dominance and submission [kink]
 being dominated [female]
@@ -3332,7 +3336,8 @@ with roommates
 in a college dorm
 with her husband [female]
 with her boyfriend [female]
-with her parents
+with her parents [female]
+with his parents [male]
 in a big house in the suburbs
 next door to you
 in the same building as you
@@ -3358,12 +3363,14 @@ in a cheap motel by the week
 with her adult son [female]
 with her adult daughter [female]
 with her adult kids [female]
-with her mom
+with her mom [female]
+with his mom [male]
 with her sister [female]
 with her ex [female]
 with her new boyfriend [female]
 with her husband and his mom [female]
-in her parents' basement
+in her parents' basement [female]
+in his parents' basement [male]
 in your basement
 in your spare room
 on your couch
@@ -3390,7 +3397,7 @@ in another country
 on the other side of town
 
 ## education: Education [say=her education: %]
-high school
+finished high school
 some college
 college dropout
 in college
@@ -3463,7 +3470,8 @@ ex-husband never pays [female]
 ex-husband remarried [female]
 baby daddy left [female]
 estranged from her family [female]
-close to her family
+close to her family [female]
+close to his family [male]
 very close to her adult son [female]
 very close to his mom [male]
 lives near her sister [female]
@@ -3492,7 +3500,8 @@ fresh off a breakup
 
 ## secrets: Secrets [say=her secret: %]
 has a crush on you
-cheats on her partner
+cheats on her partner [female]
+cheats on his partner [male]
 has an OnlyFans
 has never had an orgasm with a partner [female]
 fantasizes about you
@@ -3520,7 +3529,8 @@ is in huge debt
 lost the house money
 is about to be evicted
 hides the bills
-lies about her job
+lies about her job [female]
+lies about his job [male]
 steals to get by
 fantasizes about her adult son [female]
 fantasizes about his mom [male]
@@ -3535,7 +3545,8 @@ heard you through the wall
 has slept with your friend
 has slept with your dad [female]
 has slept with your boss
-has slept with her boss
+has slept with her boss [female]
+has slept with his boss [male]
 cheated on every boyfriend
 wants to cheat
 has a secret boyfriend [female]
@@ -3553,18 +3564,21 @@ has a breeding kink
 wants to be pregnant [female]
 can't have kids [female]
 took the money
-is still in love with her ex
+is still in love with her ex [female]
+is still in love with his ex [male]
 married for money
 is broke but hides it
 has a record
 used to dance at a strip club [female]
 was in porn
-is older than she says
+is older than she says [female]
+is older than he says [male]
 is jealous of you
 loves you
 wants you to take control
 wants to be paid [female]
 likes being paid more than the sex [female]
+has a secret job
 
 ## goals: Wants [say=she wants %]
 you
@@ -3574,7 +3588,8 @@ to be used
 to get married
 to have a baby [female]
 to get out of her marriage [female]
-revenge on her ex
+revenge on her ex [female]
+revenge on his ex [male]
 a sugar daddy [female]
 to try everything once
 to lose her virginity [female]
@@ -3585,7 +3600,7 @@ to get promoted
 money
 to be dominated
 to dominate you [female]
-to have her
+to have her [male]
 to breed her [male]
 to pay the rent
 to keep the house
@@ -3613,10 +3628,12 @@ to feel sexy again
 to feel desired
 to be noticed
 to be needed
-to forget her ex
+to forget her ex [female]
+to forget his ex [male]
 to make her ex jealous [female]
 to have fun
-to explore her kinks
+to explore her kinks [female]
+to explore his kinks [male]
 to try anal
 to try a threesome
 to try women [female]
@@ -3629,7 +3646,8 @@ to get famous
 to go viral
 to be a model
 to quit her job [female]
-to keep her job
+to keep her job [female]
+to keep his job [male]
 to get a raise
 to win you back
 to seduce you
@@ -3649,7 +3667,8 @@ being alone
 commitment
 falling for you
 her husband finding out [female]
-her family finding out
+her family finding out [female]
+his family finding out [male]
 getting pregnant [female]
 being judged
 the dark
@@ -3664,14 +3683,16 @@ debt collectors
 being homeless
 not being able to pay rent
 her son finding out [female]
-her ex finding out
+her ex finding out [female]
+his ex finding out [male]
 the neighbors talking
 people finding out what she does [female]
 her clients finding out who she is [female]
 being recognized
 being filmed
 being exposed online
-losing her job
+losing her job [female]
+losing his job [male]
 losing custody [female]
 getting fired
 failing
@@ -3689,8 +3710,10 @@ disappointing you
 hurting you
 being a bad mother [female]
 going to hell
-her own desires
-how much she wants it
+her own desires [female]
+his own desires [male]
+how much she wants it [female]
+how much he wants it [male]
 liking it too much
 saying no
 needles
@@ -3814,19 +3837,19 @@ at a wedding
 on vacation
 at the beach
 at a club
-she moved in next door
+she moved in next door [female]
 by accident
 in a chat room
 family always knew each other
 through family
 as neighbors
 as coworkers
-when she became your boss
-when she became your landlady
-through her ad
+when she became your boss [female]
+when she became your landlady [female]
+through her ad [female]
 through an escort site
-she was your escort
-she was your waitress
+she was your escort [female]
+she was your waitress [female]
 at the laundromat
 at the grocery store
 at the bus stop
@@ -3853,18 +3876,22 @@ on OnlyFans
 on Craigslist
 in a Discord server
 in a game
-when she knocked on your door
-when you fixed her car
-when you fixed her sink
+when she knocked on your door [female]
+when you fixed her car [female]
+when you fixed her sink [female]
 when you moved in
-when she moved in
-when she rented your room
-when she needed a ride
-when she needed money
-when she locked herself out
-when she was crying in the rain
+when she moved in [female]
+when she rented your room [female]
+when she needed a ride [female]
+when she needed money [female]
+when she locked herself out [female]
+when she was crying in the rain [female]
 years ago
 in another life
+he moved in next door [male]
+he was your trainer [male]
+he was your boss [male]
+when he fixed your sink [male]
 
 ## history: History with you [say=between you: %]
 just met
@@ -3882,113 +3909,120 @@ broke up last month
 affair
 dating for a while
 married for years
-she always teased you
-you always wanted her
+she always teased you [female]
+you always wanted her [female]
 never talked before
-she always wanted you
-you caught her once
-she caught you once
-you saw her naked once
-she saw you naked once
-you heard her moaning once
+she always wanted you [female]
+you caught her once [female]
+she caught you once [female]
+you saw her naked once [female]
+she saw you naked once [female]
+you heard her moaning once [female]
 one kiss at Christmas
 a drunk night nobody talks about
-she owes you money
-you paid her rent once
-you paid her for sex once
+she owes you money [female]
+you paid her rent once [female]
+you paid her for sex once [female]
 regular client
 paid every Friday
 secret affair for months
 on-and-off for years
 married but sleeping together
-she's your hotwife
-you're her bull
-you're her cuck
-she's your mistress
-she's your sugar baby
-you're her sugar daddy
-she's your free use mom
+she's your hotwife [female]
+you're her bull [female]
+you're her cuck [female]
+she's your mistress [female]
+she's your sugar baby [female]
+you're her sugar daddy [female]
+she's your free use mom [female]
 you've been sharing a bed
 you've been sexting for weeks
 you've never touched but want to
-she's been teasing for weeks
-she flirts when she's drunk
-she confessed last night
+she's been teasing for weeks [female]
+she flirts when she's drunk [female]
+she confessed last night [female]
 you confessed last night
 almost kissed once
 fooled around once
-she gave you head once
-you went down on her once
-she rode you once
-you came inside her once
-she got caught with you
-you saved her once
-she took care of you when you were sick
-she's leaning on you since the divorce
-you help her with the bills
+she gave you head once [female]
+you went down on her once [female]
+she rode you once [female]
+you came inside her once [female]
+she got caught with you [female]
+you saved her once [female]
+she took care of you when you were sick [female]
+she's leaning on you since the divorce [female]
+you help her with the bills [female]
 you live together now
-she sleeps in your bed now
+she sleeps in your bed now [female]
 falling in love
 it's complicated
+he's your best friend [male]
+he's your wingman [male]
+you shared a girl once [male]
+he fucked your wife once [male]
+he's your wife's bull [male]
+you owe him money [male]
+he owes you money [male]
 
 ## reputation: Reputation [say=her reputation: %]
-good girl
+good girl [female]
 sweetheart
-slut
+slut [female]
 tease
 heartbreaker
 nerd
-ice queen
-party girl
-the hot mom
+ice queen [female]
+party girl [female]
+the hot mom [female]
 the hot teacher
 the one everyone wants
 player
 loner
-golden girl
+golden girl [female]
 troublemaker
-bitch
+bitch [female]
 the nice one
 the quiet one
-the cool mom
-the strict mom
-the church lady
-the PTA queen
-the neighborhood MILF
-the hot aunt
-the hot stepmom
+the cool mom [female]
+the strict mom [female]
+the church lady [female]
+the PTA queen [female]
+the neighborhood MILF [female]
+the hot aunt [female]
+the hot stepmom [female]
 the hot neighbor
-the office slut
-the town slut
-the girl everyone fucked
-the girl nobody can get
+the office slut [female]
+the town slut [female]
+the girl everyone fucked [female]
+the girl nobody can get [female]
 the prude
 the innocent one
 the wild one
 the crazy one
-the bitchy one
+the bitchy one [female]
 the sweet one
 the funny one
 the smart one
 the pretty one
 the tomboy
-the gamer girl
-the gym girl
-the rich girl
-the broke girl
+the gamer girl [female]
+the gym girl [female]
+the rich girl [female]
+the broke girl [female]
 the escort everyone knows
-the girl with the OnlyFans
+the girl with the OnlyFans [female]
 the cheater
 the homewrecker
 the gold digger
-the good wife
-the perfect mom
-the best mom
-the lonely widow
-the divorcee
-the ice queen at work
+the good wife [female]
+the perfect mom [female]
+the best mom [female]
+the lonely widow [female]
+the divorcee [female]
+the ice queen at work [female]
 the flirt
-the cock tease
+the cock tease [female]
 the screamer
 loyal
 trustworthy
