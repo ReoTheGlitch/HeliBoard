@@ -149,6 +149,14 @@ class StoryTest {
         StoryApps.onClose(context, "chat.a")
         assertEquals("Club", StoryApps.onOpen(context, "chat.b")?.name)
         assertEquals("Cuck", StoryApps.onOpen(context, "chat.a")?.name)
+        // the panel was open in an own editor, where a new scene is made: it stays in the app
+        assertEquals("Club", StoryApps.onOpen(context, "chat.b")?.name)
+        StoryApps.onOpen(context, context.packageName)
+        StoryApps.onClose(context, context.packageName)
+        Scenes.save(context, Scenes.withScene(Scenes.load(context), Scene("New")))
+        assertEquals(null, StoryApps.onOpen(context, "chat.b"))
+        assertEquals("New", Scenes.load(context).scene!!.name)
+        assertEquals("Cuck", StoryApps.onOpen(context, "chat.a")?.name)
         // off: nothing changes
         context.prefs().edit().putBoolean(StoryApps.PREF, false).apply()
         assertEquals(null, StoryApps.onOpen(context, "chat.b"))
