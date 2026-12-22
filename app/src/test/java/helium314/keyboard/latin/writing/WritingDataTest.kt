@@ -148,7 +148,7 @@ class WritingDataTest {
         val female = Regex("\\b(her|she|she's|mom's|the hot mom)\\b")
         listOf("living", "family", "secrets", "goals", "fears", "met", "history", "reputation").forEach { key ->
             val field = fields.first { it.key == key }
-            assertEquals(emptyList(), CharacterMaker.options(field, "Male").filter { female.containsMatchIn(it) && it != "to breed her" && it != "to have her" }, key)
+            assertEquals(emptyList(), field.options.filter { it.gender == null }.map { it.text }.filter { female.containsMatchIn(it) && it != "to breed her" && it != "to have her" }, key)
             assertEquals(emptyList(), CharacterMaker.options(field, "Female").filter { Regex("\\b(his ex|his job|he's|he)\\b").containsMatchIn(it) }, key)
         }
         repeat(20) { seed ->

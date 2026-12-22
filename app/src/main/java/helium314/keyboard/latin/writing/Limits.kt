@@ -93,7 +93,9 @@ object Limits {
     private val COMMON = ("train|watching|watched|suspension|measuring|protocols|rewards|discipline|canes|crops|paddles|wax|swinging|scratching|" +
         "stretching|teasing|riding|praised|held|held down|compliments|gifts|spoiled|candles|wine|weed|money|paid|needed|massages|romance|roleplay|" +
         "lingerie|forearms|beards|chased|orders|taking orders|giving orders|obedience|owned|ownership|worshipped|carried|exposed|caught|smothered|" +
-        "bulge|cousins|peeping|underneath|on top|picked up|stretched out|tossed around|used|punishments|begging|quickies|head|open curtains").split('|').toSet()
+        "bulge|cousins|peeping|underneath|on top|picked up|stretched out|tossed around|used|punishments|begging|quickies|head|open curtains|missed|secrets|surprises|winning|" +
+        "long drives|filled|rated|ignored|inspection|shown off|clean hands|amazon|unicorn|family friend|hall pass|massage table|shower head|" +
+        "clothes pins|noise-cancelling headphones|told no").split('|').toSet()
 
     private val SAYS_NO = Regex("^(?:absolutely |definitely |please )*(?:no|not|never|don'?t|doesn'?t|won'?t|hates?|nothing|without|zero)\\b(?: (?:any|do|does|want|wants|like|likes|into|to|with|being|a|more|kind of)\\b)*\\s*")
     private val NOT_A_BAN = Regex("\\b(?:only|always|ok|okay|fine|allowed|first|loves?|yes)\\b")

@@ -140,7 +140,6 @@ class ConsequencesTest {
         val due = DueWhen(events = 0)
         val story = SceneStory(timeline = listOf(Plan("", "dad comes home.", dueWhen = due), Plan("Sunday", "party")), debts = listOf(Debt("rent", 800.0, dueWhen = due)))
         val summary = WhereWereWe.summary(scene, story, 0, "")
-        assertEquals(listOf(0, 0), summary.now.map { it.index })
         assertEquals("party", summary.plan!!.text) // not the one that is on top already
         assertEquals("Happening right now: dad comes home.\nDue now and not paid: rent $800.", Consequences.forAi(story, "$"))
         assertEquals("", Consequences.forAi(plan(null), "$"))

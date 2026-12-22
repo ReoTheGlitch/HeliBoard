@@ -36,7 +36,6 @@ internal fun WritingToolsView.addWhereWereWeBox() {
     })
     val ago = DateUtils.getRelativeTimeSpanString(time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
     line(context.getString(R.string.writing_where) + " · " + ago, title = true)
-    summary.now.forEach { line(nowText(it)) }
     if (summary.events.isNotEmpty()) line(summary.events.joinToString(" → "))
     if (summary.people.isNotEmpty()) line(summary.people)
     if (summary.heat > 0)

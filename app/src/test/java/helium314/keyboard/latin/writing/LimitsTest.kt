@@ -61,6 +61,7 @@ class LimitsTest {
             I can bring the chairs|let's meet at the office|I miss you so much|good morning beautiful|I need a massage after work today
             *bites her lip* I was thinking about you|come over tonight, I'll cook|my mom is visiting this weekend|send me the address
             that was a good idea|I'm so tired of the rules at work|call me when you're free|the kids' toys are everywhere|is that a new dress?
+            I ordered it on amazon|I have a surprise for you|don't ignore me|we won, can you believe it|I filled the tank|a family friend is here|it was a long drive
         """.lines().flatMap { it.trim().split('|') }.filter { it.isNotEmpty() }
         assertEquals(emptyList(), chat.flatMap { t -> Limits.find(t, listOf(all)).map { "$t: ${it.label}" } })
     }
