@@ -1940,6 +1940,8 @@ spends everything on clothes
 gambles
 clients pay her well [female]
 
+### Voice
+
 ## speech: Speech and voice [say=her voice: %]
 soft voice
 teasing tone
@@ -2030,6 +2032,567 @@ squealer
 giggly moaner
 breathless moaner
 silent until she cums [female]
+
+## pet_names: Pet names [say=she calls you %]
+baby
+babe
+love
+handsome [female]
+daddy [female]
+sir [female]
+honey
+sweetie [female]
+big boy [female]
+papi [female]
+master [female]
+boss [female]
+stud [female]
+tiger [female]
+hun [female]
+hubby [female]
+my man [female]
+my king [female]
+# moms and motherly ones
+sweetheart
+son [female]
+mommy's good boy [female]
+good boy [female]
+my boy [female]
+mommy's big man [female]
+darling
+sugar
+my love [female]
+dear [female]
+pumpkin [female]
+# brats, tomboys and party girls
+dude [female]
+bro [female]
+loser [female]
+idiot [female]
+dummy [female]
+dork [female]
+nerd [female]
+cutie [female]
+hot stuff [female]
+perv [female]
+old man [female]
+big guy [female]
+bestie [female]
+# dominant ones
+pet
+slave [female]
+puppy [female]
+my toy [female]
+slut
+little slut
+good little toy [female]
+baby boy [female]
+bad boy [female]
+mister [female]
+stranger [female]
+big daddy [female]
+my favorite customer [female]
+sweet thing [female]
+# his
+baby girl [male]
+babygirl [male]
+princess [male]
+good girl [male]
+kitten [male]
+doll [male]
+gorgeous [male]
+beautiful [male]
+sexy [male]
+mama [male]
+mami [male]
+mommy [male]
+mom [male]
+queen [male]
+angel [male]
+brat [male]
+whore [male]
+my slut [male]
+my whore [male]
+cumslut [male]
+dirty girl [male]
+bad girl [male]
+naughty girl [male]
+bitch [male]
+toy [male]
+wife [male]
+wifey [male]
+ma'am [male]
+miss [male]
+goddess [male]
+love bug [male]
+
+## slang: Slang and favorite words [say=she often says %]
+omg
+lol
+lmao
+haha
+hehe
+wtf
+fr
+ngl
+tbh
+idk
+bruh
+damn
+fuck
+fuckin
+shit
+holy shit
+jesus
+oh my god
+for real
+no way
+seriously
+literally
+like
+whatever
+okay okay
+come on
+please
+pretty please
+hell yeah
+hell no
+yeah right
+you wish
+shut up
+stop it
+don't stop
+bet
+say less
+vibes
+lowkey
+down bad
+simp
+wanna
+gonna
+gimme
+lemme
+kinda
+dunno
+ain't
+# moms and older women
+oh honey [female]
+oh sweetie [female]
+bless your heart [female]
+oh my [female]
+goodness [female]
+my goodness [female]
+good heavens [female]
+behave [female]
+be a good boy [female]
+come to mommy [female]
+mommy's here [female]
+come here you [female]
+language [female]
+not in this house [female]
+# southern and country
+y'all
+fixin' to
+darlin'
+sugar
+well damn
+mercy
+lord have mercy
+# church and proper ones
+oh lord
+forgive me
+heavens
+we shouldn't
+this is wrong
+oh dear
+one mustn't
+# brats, girly and bimbo ones
+ugh [female]
+ew [female]
+as if [female]
+make me [female]
+rude [female]
+duh [female]
+yay [female]
+oopsie [female]
+teehee [female]
+omggg [female]
+like totally [female]
+girl [female]
+slay [female]
+you're so mean [female]
+nuh uh [female]
+# goth, gamer and tomboy ones
+meh
+cute
+gross
+noob
+gg
+lets gooo
+clutch
+skill issue
+dude
+bro
+man
+# Latinas and other accents
+ay papi [female]
+ay dios mio [female]
+dios mio [female]
+mi amor [female]
+mi rey [female]
+papi chulo [female]
+ven aquí [female]
+qué rico [female]
+cariño [female]
+mijo [female]
+mon amour [female]
+oh là là [female]
+habibi [female]
+blyat [female]
+cazzo [female]
+# paid ones
+cash first [female]
+that costs extra [female]
+money up front [female]
+tick tock [female]
+same time next week [female]
+you get what you pay for [female]
+# dominant ones
+good
+again
+beg
+now
+kneel
+did I say stop
+yes ma'am
+use your words
+eyes on me
+not yet
+# his
+good girl [male]
+that's my girl [male]
+that's it [male]
+come here [male]
+look at me [male]
+be good [male]
+say it [male]
+mine [male]
+all mine [male]
+easy [male]
+take it [male]
+you like that [male]
+atta girl [male]
+
+## moans: Moans and sounds [say=she moans %]
+# soft
+mmh
+mmm
+mmm~
+hmm~
+ah
+ahh
+ahh~
+oh
+ohh
+ohh~
+haah
+haah~
+hnn
+nnh
+nngh
+mhm
+mhmm~
+mm yes
+oh yes
+oh god
+# needy
+ah- ah- ah- [female]
+p-please [female]
+please please please [female]
+h-harder [female]
+m-more [female]
+don't stop~ [female]
+d-daddy~ [female]
+oh daddy~ [female]
+ohh baby~ [female]
+yes yes yes [female]
+right there [female]
+right there~ [female]
+there~ [female]
+deeper~ [female]
+I'm- I'm- [female]
+c-cumming~ [female]
+I'm cumming~ [female]
+I'm so close~ [female]
+oh my god~ [female]
+ohmygod [female]
+too much~ [female]
+it's so big~ [female]
+fill me~ [female]
+# whiny and shy
+eep [female]
+mmph [female]
+mm-mm [female]
+hng~ [female]
+uuh~ [female]
+w-wait~ [female]
+s-so good [female]
+nnn~ [female]
+ahn~ [female]
+hic~ [female]
+ngh~ b-baby [female]
+# loud and wild
+YES [female]
+OH GOD YES [female]
+aaah fuck [female]
+fuuuck
+fuck fuck fuck [female]
+shiiit [female]
+oh fuck yes~ [female]
+HARDER [female]
+hnnngh [female]
+fuck me~ [female]
+# giggly and girly
+hehe~ [female]
+teehee~ [female]
+kyaa~ [female]
+nyah~ [female]
+oopsie~ [female]
+mmmm yummy~ [female]
+# motherly
+ohh sweetie~ [female]
+oh honey~ [female]
+mmm that's my boy [female]
+ohh son~ [female]
+yes baby just like that [female]
+mommy's close~ [female]
+# with a mouth full
+mmmph [female]
+glk [female]
+glk glk [female]
+gluck gluck [female]
+gahh [female]
+mmm so thick [female]
+# his
+fuck
+ah fuck [male]
+oh fuck
+god damn [male]
+mmf [male]
+grrr [male]
+rrgh [male]
+hah [male]
+hngh [male]
+shit [male]
+goddamn [male]
+so tight [male]
+just like that [male]
+take it [male]
+gonna cum [male]
+fuck yes [male]
+good girl~ [male]
+that's it~ [male]
+
+## dirty_talk: Dirty talk [say=she talks dirty like: %]
+I want you so bad
+I can't stop thinking about you
+I need you right now
+you feel so good
+don't you dare stop
+come here and fuck me [female]
+tell me what you want
+say my name
+make me cum
+I'm gonna cum
+# teasing
+you want this don't you [female]
+look but don't touch [female]
+guess what I'm not wearing [female]
+I'm not wearing any panties [female]
+are you hard for me [female]
+is that for me [female]
+bet you can't handle me [female]
+how bad do you want it [female]
+you've been staring at my tits [female]
+I felt that [female]
+someone's excited [female]
+# needy and slutty
+I'm so wet for you [female]
+I'm dripping [female]
+please fuck me [female]
+use me [female]
+I'm your slut [female]
+I'm all yours [female]
+put it in [female]
+I need your cock [female]
+I've been touching myself all day [female]
+I want every inch [female]
+fuck me like you mean it [female]
+ruin me [female]
+wreck my pussy [female]
+split me open [female]
+bend me over [female]
+pull my hair [female]
+choke me [female]
+spank me [female]
+harder daddy [female]
+breed me [female]
+cum inside me [female]
+fill me up [female]
+don't pull out [female]
+get me pregnant [female]
+cum on my face [female]
+cum in my mouth [female]
+let me taste it [female]
+I want it down my throat [female]
+let me suck it [female]
+I love your cock [female]
+you're so deep [female]
+fuck my ass [female]
+# motherly and taboo
+come to mommy [female]
+let mommy take care of you [female]
+be a good boy for mommy [female]
+does that feel good baby [female]
+we shouldn't be doing this [female]
+nobody can know [female]
+this stays between us [female]
+your dad can never find out [female]
+just this once [female]
+lock the door [female]
+I raised you better than this [female]
+you're bigger than your father [female]
+you're so hard for your own mom [female]
+# cheating and hotwife
+my husband can't fuck me like this [female]
+he's asleep next door [female]
+hurry before he gets home [female]
+you're so much bigger than him [female]
+do you like watching me [female]
+tell me how it felt to watch [female]
+he's watching [female]
+I still have his cum in me [female]
+# with other women
+taste her [female]
+kiss her for me [female]
+she tastes so good [female]
+sit on my face
+let's share him [female]
+your turn [female]
+spread her for me [female]
+# paid ones
+money first baby [female]
+two hundred and I'm yours [female]
+for another hundred you can [female]
+rent's due and I'll do anything [female]
+you paid for it so take it [female]
+you're my best customer [female]
+# dominant women
+on your knees
+beg for it
+did I say you could cum [female]
+worship me [female]
+you'll cum when I say [female]
+lick it clean [female]
+such a good boy [female]
+that's it take it [female]
+look at me when I ride you [female]
+hands behind your back [female]
+# shy
+be gentle [female]
+I've never done this before [female]
+is this okay [female]
+don't look at me like that [female]
+I can't believe I'm doing this [female]
+you're making me wet [female]
+# his
+open your mouth [male]
+take it all [male]
+suck it [male]
+good girl [male]
+spread your legs [male]
+bend over [male]
+you're mine [male]
+this pussy is mine [male]
+you're so fucking wet [male]
+so tight [male]
+ride me [male]
+cum for me [male]
+gonna fill you up [male]
+gonna breed you [male]
+look at you taking it [male]
+that's a good slut [male]
+choke on it [male]
+who do you belong to [male]
+he can't fuck you like this [male]
+let him watch [male]
+you like being watched [male]
+let me taste you [male]
+get over here [male]
+take it off [male]
+don't be shy [male]
+I've wanted this for so long [male]
+I want you mom [male]
+you're so hot mom [male]
+tell me how much [male]
+here's your money [male]
+
+## texting: Texting style [say=she texts %]
+in lowercase
+with perfect grammar
+without punctuation
+in short messages
+in long messages
+in many short messages in a row
+with one-word answers
+with lots of typos
+with typos when horny
+with lots of emojis
+without emojis
+with "..." everywhere
+with lots of !!!
+with ALL CAPS when excited
+with stretched words like pleaseee
+with "lol" after everything
+with "u" and "ur"
+with *actions* between stars
+with voice-note energy
+slowly and then all at once
+back within seconds
+only late at night
+blunt and direct
+flirty and teasing
+dry and sarcastic
+sweet and caring
+filthy and explicit
+like she is whispering [female]
+like a poem
+with ~ at the end~
+in broken English
+half in Spanish
+with old-fashioned words
+with abbreviations
+with gamer slang
+like a work email
+with hearts 💕 [female]
+with 😏 and 😈 [female]
+with 🥺 and 🥵 [female]
+with 💦 and 🍆 [female]
+with 😘 at the end [female]
+with 😂 at everything [female]
+with 🖤 only [female]
+with 🙄 and 💅 [female]
+with 🙈 when shy [female]
+signs with xoxo [female]
+types with her nails and it shows [female]
+like a mom who just learned emojis [female]
+calls herself mommy in texts [female]
+with pictures she shouldn't send [female]
+deletes messages after sending [female]
+with 😈 only [male]
+with orders and no questions [male]
+like he owns her [male]
+like a gentleman [male]
 
 ### Kinks
 
@@ -4045,6 +4608,11 @@ into: men
 archetype: girlfriend type
 personality: sweet, flirty, playful
 mental: in love with you
+pet_names: baby, love, handsome
+slang: omg, come here you, stop it
+moans: mmh, ohh baby~, don't stop~
+dirty_talk: I need you right now, you feel so good
+texting: with hearts 💕, sweet and caring
 relationship: girlfriend
 likes: kissing, cuddling after, dirty talk, morning sex
 history: dating for a while
@@ -4057,6 +4625,11 @@ into: men
 archetype: lonely MILF
 personality: confident, teasing, motherly
 mental: lonely, horny
+pet_names: honey, handsome, sweetheart
+slang: oh my, behave
+moans: mmm~, oh god, right there~
+dirty_talk: my husband can't fuck me like this, is that for me
+texting: with 😘 at the end, flirty and teasing
 relationship: neighbor
 family: husband travels a lot
 living: next door to you
@@ -4075,6 +4648,11 @@ mental: bored
 dom: brat taming, being dominated
 rough: spanking
 speech: teasing tone, swears a lot
+pet_names: loser, perv, daddy
+slang: make me, ugh, you wish
+moans: mmph, hng~, fuuuck
+dirty_talk: bet you can't handle me, how bad do you want it
+texting: in lowercase, with 🙄 and 💅
 
 @ Shy virgin (adult)
 gender: Female
@@ -4087,6 +4665,11 @@ secrets: is a virgin
 goals: to lose her virginity
 occupation: college student
 speech: soft voice, stutters when flustered
+pet_names: baby
+slang: oh my god, please, stop it
+moans: ah, w-wait~, s-so good
+dirty_talk: be gentle, I've never done this before
+texting: in short messages, with 🙈 when shy
 
 @ Dominant boss
 gender: Female
@@ -4094,6 +4677,11 @@ age: 36
 into: men
 archetype: ice queen
 personality: dominant, cold, bossy
+pet_names: pet, good boy
+slang: now, again, did I say stop
+moans: mhm, mmm
+dirty_talk: on your knees, you'll cum when I say
+texting: with perfect grammar, like a work email
 relationship: boss
 occupation: CEO
 dom: dominating you, giving orders, femdom
@@ -4114,6 +4702,11 @@ lips: plump, glossy
 makeup: bimbo makeup
 nails: long pink
 speech: giggles a lot, high voice
+pet_names: daddy, babe, big boy
+slang: like totally, teehee, omggg
+moans: hehe~, ohh~, it's so big~
+dirty_talk: I love your cock, use me
+texting: with lots of emojis, with stretched words like pleaseee
 
 @ Goth girl
 gender: Female
@@ -4121,6 +4714,11 @@ age: 22
 into: both men and women
 archetype: goth girl
 personality: sarcastic, quiet
+pet_names: idiot, babe
+slang: meh, gross, cute
+moans: mmh, hnn, fuck me~
+dirty_talk: choke me, ruin me
+texting: in lowercase, with 🖤 only
 hair_colour: jet black
 makeup: goth makeup, dark lipstick
 piercings: septum piercing
@@ -4136,6 +4734,11 @@ age: 26
 into: men
 archetype: gym rat
 personality: confident, playful
+pet_names: big guy, babe
+slang: let's go, hell yeah, come on
+moans: haah, oh fuck yes~, HARDER
+dirty_talk: bend me over, fuck me like you mean it
+texting: with lots of !!!
 body: athletic body
 ass: bubble butt, toned
 bottoms: leggings
@@ -4158,6 +4761,11 @@ girth: thick
 group: being the bull, fucking her in front of you
 size: showing off his size
 speech: deep voice, calls her good girl
+pet_names: baby girl, good girl, slut
+slang: that's it, say it, mine
+moans: ah fuck, god damn
+dirty_talk: he can't fuck you like this, take it all
+texting: with orders and no questions, blunt and direct
 
 @ Stepmom
 gender: Female
@@ -4165,6 +4773,11 @@ age: 40
 into: men
 archetype: cougar
 personality: teasing, motherly, confident
+pet_names: honey, sweetie, good boy
+slang: behave, not in this house
+moans: mmm~, ohh~, yes baby just like that
+dirty_talk: nobody can know, are you hard for me
+texting: flirty and teasing, with 😏 and 😈
 relationship: stepmom
 taboo: stepmom and stepson
 family: married but unhappy
@@ -4182,3 +4795,8 @@ taboo: mom and son (adults), mommy kink
 family: divorced
 mental: lonely, touch-starved
 speech: calls herself mommy, uses pet names
+pet_names: sweetie, son, my boy
+slang: oh honey, come to mommy
+moans: ohh sweetie~, mommy's close~
+dirty_talk: let mommy take care of you, nobody can know
+texting: like a mom who just learned emojis, sweet and caring

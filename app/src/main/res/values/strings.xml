@@ -2018,5 +2018,13 @@ New dictionary:
     <!-- %s is an amount of money -->
     <string name="writing_where_owed">⏰ Still owed: %s</string>
     <string name="writing_where_dismiss">✓ Got it</string>
+    <!-- writing tools: her voice. %s is the name of a character -->
+    <string name="writing_voice_of">What %s says, tap to show all or less</string>
+    <string name="writing_voice_add">🎙 Give %s a voice</string>
+    <!-- writing tools: replies to a message -->
+    <string name="writing_reply">💬 Reply to her</string>
+    <string name="writing_reply_write">✨ Write 3 replies</string>
+    <string name="writing_reply_empty">Copy her message first, then tap 💬 again. Or select it in the text field.</string>
+    <string name="writing_reply_sensitive">What you copied is marked as private (like a password), so the AI does not read it. Copy her message, then tap 💬 again.</string>
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

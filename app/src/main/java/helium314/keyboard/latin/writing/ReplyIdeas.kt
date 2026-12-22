@@ -1,0 +1,144 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.latin.writing
+
+import android.content.ClipboardManager
+import android.content.Context
+import android.util.TypedValue
+import android.widget.TextView
+import androidx.core.graphics.ColorUtils
+import helium314.keyboard.latin.R
+
+/** Prompts for replies to a message of a partner, written as the user's character. */
+object ReplyIdeas {
+    /** longest message that is answered, a longer one would not leave room for the scene */
+    const val MAX_MESSAGE = 1000
+    private const val CARDS_BUDGET = 1000
+    private const val STORY_BUDGET = 400
+    private const val STORY_EVENTS = 4
+    /** as set by password managers, ClipDescription.EXTRA_IS_SENSITIVE needs Android 13 */
+    private const val SENSITIVE = "android.content.extra.IS_SENSITIVE"
+
+    /** the message to answer ([text], null when there is none) and who wrote it, null without a scene */
+    class Message(val text: String?, val from: String?, val sensitive: Boolean = false)
+
+    /** what the model is told, all from the scene of the message */
+    class Setting(val me: String, val cards: String, val voices: String, val story: String, val heat: String?)
+
+    /** the text in the clipboard as a message, without text if there is none or it is sensitive like a password */
+    fun fromClipboard(context: Context, from: String?): Message {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = runCatching { clipboard.primaryClip }.getOrNull()?.takeIf { it.itemCount > 0 } ?: return Message(null, from)
+        if (clip.description?.extras?.getBoolean(SENSITIVE) == true) return Message(null, from, sensitive = true)
+        return Message(clip.getItemAt(0).text?.toString()?.trim()?.ifEmpty { null }, from)
+    }
+
+    fun setting(context: Context, message: Message, spicy: Boolean): Setting {
+        val state = Scenes.load(context)
+        val scene = state.scene
+        val focus = scene?.partners?.indexOf(message.from)?.takeIf { it >= 0 } ?: state.focus
+        val cards = Cards.load(context)
+        val story = Story.of(context, scene)
+        val voices = HerVoice.forAi(scene, cards, focus, spicy)
+        val recap = Story.recapText(scene, story, STORY_EVENTS)
+        val heat = Story.heat(scene, story, focus)
+        return Setting(
+            scene?.me?.trim().orEmpty(),
+            AiIdeas.cardsText(scene, cards, focus, CARDS_BUDGET - voices.length),
+            voices,
+            if (recap.length <= STORY_BUDGET) recap else recap.take(STORY_BUDGET - 1).substringBeforeLast(' ') + "…",
+            // 0 is also what a story has that does not use it
+            if (heat == 0) null else "$heat of ${Story.MAX_HEAT}" +
+                context.resources.getStringArray(R.array.writing_heat_stages).getOrNull(heat)?.let { " ($it)" }.orEmpty(),
+        )
+    }
+
+    fun build(message: String, from: String?, setting: Setting, spicy: Boolean): String {
+        val her = from?.trim()?.ifEmpty { null } ?: "the partner"
+        val me = setting.me.ifEmpty { "the user" }
+        val system = LlmPrompts.SYSTEM.substringBefore(" Reply with only") +
+            " Reply with only the ${AiIdeas.COUNT} replies, numbered 1. 2. 3., one per line, nothing before or after them."
+        val user = buildString {
+            append("Write ${AiIdeas.COUNT} different short replies to the message of $her below, as $me would write them: ")
+            append(if (spicy) "one playful and teasing, one romantic, one bold and explicit. " else "one playful, one romantic, one bold but not explicit. ")
+            append("Each at most 30 words, written by $me to $her. Answer what the message says, do not repeat it, and do not write for $her.")
+            append("\n$me and $her are adults, 18 or older.")
+            if (setting.cards.isNotBlank()) append("\n\nCharacters and story:\n").append(setting.cards.trim())
+            if (setting.voices.isNotBlank()) append("\n\nHow they talk:\n").append(setting.voices.trim())
+            if (setting.story.isNotBlank()) append("\n\nWhat happened: ").append(setting.story.trim())
+            setting.heat?.let { append("\nHow far $her is: ").append(it) }
+            append("\n\nThe message of $her:\n").append(message.trim())
+        }
+        return LlmPrompts.chatMl(system, user)
+    }
+
+    /** the replies, without "Jake:" before them */
+    fun parse(output: String, me: String): List<String> {
+        val label = Regex("^\\*{0,2}(?:${if (me.isBlank()) "me" else Regex.escape(me.trim())})\\*{0,2}\\s*:\\s*\\*{0,2}\\s*", RegexOption.IGNORE_CASE)
+        return AiIdeas.parse(output).map { it.replaceFirst(label, "").trim() }.filter { it.isNotEmpty() }
+    }
+}
+
+/** the button that takes the selected text or the clipboard as the message to answer */
+internal fun WritingToolsView.replyChip() = chip(context.getString(R.string.writing_reply), reply != null) { takeMessage() }
+
+private fun WritingToolsView.takeMessage() {
+    val state = Scenes.load(context)
+    val partners = state.scene?.partners.orEmpty()
+    val from = partners.getOrNull(state.focus)?.takeIf { it.isNotBlank() } ?: partners.firstOrNull { it.isNotBlank() }
+    val selected = inputConnection()?.getSelectedText(0)?.toString()?.trim()?.ifEmpty { null }
+    val message = if (selected != null) ReplyIdeas.Message(selected, from) else ReplyIdeas.fromClipboard(context, from)
+    message.text?.let { text ->
+        if (LlmPrompts.involvesMinors(text)) return toast(context.getString(R.string.writing_ai_adults_only))
+        if (text.length > ReplyIdeas.MAX_MESSAGE)
+            return toast(context.getString(R.string.writing_ai_too_long, text.length, ReplyIdeas.MAX_MESSAGE))
+    }
+    clearAi()
+    reply = message
+    showTab(WritingToolsView.Tab.AI)
+}
+
+/** the message, who wrote it, and the button to ask for replies; the replies are shown like ideas */
+internal fun WritingToolsView.showReply() {
+    val message = reply ?: return
+    val text = message.text
+    if (text == null) {
+        content.addView(message(context.getString(if (message.sensitive) R.string.writing_reply_sensitive else R.string.writing_reply_empty)))
+        return
+    }
+    content.addView(TextView(context).apply {
+        this.text = text
+        maxLines = 4
+        ellipsize = android.text.TextUtils.TruncateAt.END
+        setTextColor(textColor)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        setPadding(padding, gap * 2, padding, gap * 2)
+        background = rounded(ColorUtils.setAlphaComponent(textColor, 14), 12f, ColorUtils.setAlphaComponent(textColor, 50))
+        layoutParams = android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+            android.widget.LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(gap * 2, gap, gap * 2, gap) }
+    })
+    if (isWritingReplies) return
+    val flow = FlowLayout(context)
+    val partners = Scenes.load(context).scene?.partners.orEmpty().filter { it.isNotBlank() }.distinct()
+    if (partners.size > 1) partners.forEach { name ->
+        flow.addView(chip(name, name == message.from) {
+            clearAi() // the replies were for someone else
+            reply = ReplyIdeas.Message(text, name)
+            showTab(WritingToolsView.Tab.AI)
+        }, flowParams())
+    }
+    if (!hasReplies) {
+        flow.addView(chip(context.getString(R.string.writing_reply_write), true) { startReply(message) }, flowParams())
+        flow.addView(chip(context.getString(R.string.writing_ai_discard), false) { reply = null; showTab(WritingToolsView.Tab.AI) }, flowParams())
+    }
+    if (flow.childCount > 0) content.addView(flow)
+}
+
+/** asks the model for replies to [message] */
+internal fun WritingToolsView.startReply(message: ReplyIdeas.Message) {
+    val text = message.text ?: return
+    val spicy = spicyAllowed()
+    val setting = ReplyIdeas.setting(context, message, spicy)
+    if (listOf(text, setting.cards, setting.voices, setting.story).any { LlmPrompts.involvesMinors(it) })
+        return toast(context.getString(R.string.writing_ai_adults_only))
+    askIdeas(WritingToolsView.IdeasRun(null, message), ReplyIdeas.build(text, message.from, setting, spicy)) { ReplyIdeas.parse(it, setting.me) }
+}
