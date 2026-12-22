@@ -51,7 +51,7 @@ internal fun WritingToolsView.addWhereWereWeBox() {
     val recap = Story.recapText(scene, story)
     val buttons = FlowLayout(context).apply { setPadding(0, 0, 0, 0) }
     if (recap.isNotEmpty()) buttons.addView(chip(context.getString(R.string.writing_story_paste_recap), false) {
-        insert(recap)
+        insertSaid(recap, hers = false)
         dismiss()
     }, flowParams())
     buttons.addView(chip(context.getString(R.string.writing_where_dismiss), false) { dismiss() }, flowParams())

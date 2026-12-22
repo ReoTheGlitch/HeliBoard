@@ -64,8 +64,8 @@ class EditorText(private val ic: InputConnection) {
     /** inserts text at the cursor, with a space before it when needed */
     fun insert(text: String) {
         ic.finishComposingText()
-        val before = ic.getTextBeforeCursor(1, 0)?.toString().orEmpty()
-        val space = if (before.isNotEmpty() && !before.last().isWhitespace() && before.last() !in "(\"*_~") " " else ""
+        val before = ic.getTextBeforeCursor(1000, 0)?.toString().orEmpty().substringAfterLast('\n')
+        val space = if (before.isNotEmpty() && !before.last().isWhitespace() && !isOpen(before)) " " else ""
         ic.commitText(space + text, 1)
     }
 
@@ -92,6 +92,15 @@ class EditorText(private val ic: InputConnection) {
     }
 
     private companion object {
+        /** whether [line] ends with a mark that opens something: "*" but not "*blushes*", "~~" but not "ahh~" */
+        fun isOpen(line: String): Boolean = when (val mark = line.last()) {
+            '(' -> true
+            '"' -> line.count { it == mark } % 2 == 1
+            '*', '_' -> line.indices.count { line[it] == mark && line.getOrNull(it - 1) != mark } % 2 == 1
+            '~' -> line.trimEnd(mark).let { it.isEmpty() || it.last().isWhitespace() }
+            else -> false
+        }
+
         val WORD_BEFORE_CURSOR = Regex("[\\p{L}\\p{N}'’*~_\"(\\-!?.…–—]+\\s?$")
     }
 }

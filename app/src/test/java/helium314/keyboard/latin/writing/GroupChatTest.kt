@@ -169,4 +169,24 @@ class GroupChatTest {
         assertEquals("Dana", ReplyIdeas.forScene(toMia, state.copy(focus = 1), story).by)
         assertNull(ReplyIdeas.forScene(toDana, state, story.copy(groupChat = false)).by)
     }
+
+    /** "*Mia bites her lip*" has no name in front, it is hers all the same */
+    @Test
+    fun afterWhatSomeoneDid() {
+        fun put(text: String, before: String, speaker: String?) = GroupChat.compose(text, speaker, names, NameFormat.COLON, before)
+        assertEquals("\nDana: mmh", put("mmh", "*Mia bites her lip*", "Dana"))
+        assertEquals("\nMia: mmh", put("mmh", "*Mia Rossi bites her lip*", "Mia"))
+        assertEquals("\nMia: mmh", put("mmh", "hi\nDana wants you ", "Mia"))
+        assertEquals("\nmmh", put("mmh", "*Mia bites her lip*", null))
+        assertEquals("mmh", put("mmh", "*Mia bites her lip*", "Mia"))
+        // the user's character talks to her
+        assertEquals("come", put("come", "Mia, please", null))
+        // a beat from the strip after someone else's words, and after her own
+        Scenes.save(context, Scenes.State(listOf(Scene("Party", "Jake", listOf("Mia", "Dana"), id = "strip")), 0, 1))
+        Story.change(context) { it.copy(groupChat = true) }
+        GroupChat.setFormat(context, NameFormat.COLON)
+        assertEquals("\nDana: *nods* ", BeatSuggestions.textToInsert(context, "*nods*", "Mia: \"hi\""))
+        assertEquals(" *nods* ", BeatSuggestions.textToInsert(context, "*nods*", "Dana: \"hi\""))
+        assertEquals("*nods* ", BeatSuggestions.textToInsert(context, "*nods*", "\"hi\" "))
+    }
 }

@@ -317,7 +317,7 @@ public final class InputLogic {
                     SystemClock.uptimeMillis(), mSpaceState, keyboardCapsMode);
             beatTransaction.setDidAffectContents();
             mConnection.beginBatchEdit();
-            mConnection.commitText(BeatSuggestions.textToInsert(suggestion, mConnection.getCodePointBeforeCursor()), 1);
+            mConnection.commitText(BeatSuggestions.textToInsert(mLatinIME, suggestion, mConnection.getTextBeforeCursor(1000, 0)), 1);
             mConnection.endBatchEdit();
             BeatSuggestions.picked(mLatinIME, suggestion);
             mSpaceState = SpaceState.NONE;

@@ -92,6 +92,14 @@ object BeatSuggestions {
     fun textToInsert(beat: String, charBefore: Int): String =
         (if (charBefore == ' '.code || charBefore == '\n'.code || charBefore < 0) "" else " ") + beat + " "
 
+    /** the same after the text [before]: in a group chat with the name of who talks, on her own line */
+    @JvmStatic
+    fun textToInsert(context: Context, beat: String, before: CharSequence?): String {
+        val text = before?.toString().orEmpty()
+        val line = GroupChat.of(context)?.let { GroupChat.compose(beat, it.speaker, it.scene.partners, GroupChat.format(context), text) } ?: beat
+        return if (line.startsWith("\n")) "$line " else textToInsert(line, text.lastOrNull()?.code ?: -1)
+    }
+
     /** the beat goes to the recent list, as its line (with the placeholders) */
     @JvmStatic
     fun picked(context: Context, beat: String) {
