@@ -1144,7 +1144,7 @@ class WritingToolsView @JvmOverloads constructor(context: Context, attrs: Attrib
             StorySection("dice", R.string.writing_dice, { diceSummary(state, story) }, folded = true) { showDice(state, story) },
             StorySection("people", R.string.writing_section_people, { StorySections.people(context, scene, story) }, folded = true) { showStoryPeople(scene, story) },
             StorySection("secrets", R.string.writing_section_secrets, { StorySections.secrets(story) }, folded = true) { showStorySecrets(story) },
-            StorySection("money", R.string.writing_story_money, { StorySections.money(context, story) }, folded = true) { showStoryMoney(story) },
+            StorySection("money", R.string.writing_story_money, { StorySections.money(context, if (story.request?.let { isHidden(it) } == true) story.copy(request = null) else story) }, folded = true) { showStoryMoney(story) },
             builder.takeIf { !isNew },
             StorySection("day_scene", R.string.writing_day_scene, { sceneOfDaySummary() }, folded = true) { addSceneOfDay() },
         ))

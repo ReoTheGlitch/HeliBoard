@@ -148,4 +148,35 @@ class MeterPanelTest {
         assertEquals(0, Meters.of(story, "Mia").guilt)
         assertEquals(request, story.request)
     }
+
+    /** a copy of the scene has the payment too, but the answer is not shown there: he is offered as everybody who paid */
+    @Test fun answerOfAnotherScene() {
+        Scenes.save(latinIME, Scenes.State(listOf(Scene("Rent", "Jake", listOf("Mia"), "r")), 0, 0))
+        StorySections.setFolded(latinIME, "money", false)
+        val panel = openPanel()
+        val request = ClientRequest(Client("Mike"), "Mia", "have dinner with me", "dinner date", 80.0, 100.0)
+        val payment = Payment("Mike", 80.0, "dinner date", "20:00")
+        Story.change(latinIME) { it.copy(payments = listOf(payment)) }
+        panel.requestAnswer = RequestAnswer("r", request, "yes", "", payment)
+        val offer = latinIME.getString(R.string.writing_client_from_payment, "Mike")
+        panel.showTab(WritingToolsView.Tab.STORY)
+        assertEquals(1, views(panel).count { it.text.toString() == offer })
+        SceneCopy.whatIf(latinIME, null)
+        panel.showTab(WritingToolsView.Tab.STORY)
+        assertEquals(1, views(panel).count { it.text.toString() == offer })
+    }
+
+    /** where spicy is off the folded money does not point to a request that is not shown there */
+    @Test fun hotRequestWaits() {
+        Scenes.save(latinIME, Scenes.State(listOf(Scene("Rent", "Jake", listOf("Mia"), "r")), 0, 0))
+        val panel = openPanel()
+        Story.change(latinIME) { it.copy(request = ClientRequest(Client("Mike"), "Mia", "suck it", "blowjob", 80.0, 100.0, heat = 4)) }
+        panel.spicyAllowed = { true }
+        panel.showTab(WritingToolsView.Tab.STORY)
+        assertTrue(views(panel).any { "📩 Mike" in it.text })
+        panel.spicyAllowed = { false }
+        panel.showTab(WritingToolsView.Tab.STORY)
+        assertTrue(views(panel).none { "📩 Mike" in it.text })
+        assertNotNull(story.request)
+    }
 }

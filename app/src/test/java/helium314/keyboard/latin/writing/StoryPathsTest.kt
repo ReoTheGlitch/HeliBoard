@@ -200,4 +200,13 @@ class StoryPathsTest {
         WritingLock.lock(context.prefs())
         open().get().let { assertTrue(it.isFinishing && it.shown.isEmpty()) }
     }
+
+    /** made again from its story bible a copy keeps its story, so also where it is from */
+    @Test
+    fun replacedSceneKeepsItsPlace() {
+        val copy = Scene("B", "Jake", listOf("Mia"), "b", "a", "A", "c1")
+        val state = Scenes.State(listOf(Scene("A", id = "a"), copy), 0, 0)
+        assertEquals(copy.copy(partners = listOf("Mia", "Dana")), Scenes.withScene(state, Scene("B", partners = listOf("Mia", "Dana"))).scene)
+        assertEquals("", Scenes.withScene(state, Scene("B", id = "new")).scene!!.from)
+    }
 }

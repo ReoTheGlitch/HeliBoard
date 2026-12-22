@@ -51,7 +51,7 @@ internal object ClientRequests {
         val her = cast.woman ?: return null
         val fitting = fitting(lists["request"].orEmpty(), cast, her)
         if (fitting.isEmpty()) return null
-        val known = story.clients.filter { it.name.isNotBlank() && !Names.isSame(it.name, her.name) && SceneBuilder.manFromCards(it.name, cards) != false
+        val known = story.clients.filter { it.name.isNotBlank() && cast.people.none { p -> !p.man && Names.isSame(it.name, p.name) } && SceneBuilder.manFromCards(it.name, cards) != false
             && !Clients.saysUnderage(it) }.takeIf { random.nextBoolean() }?.randomOrNull(random)
         val client = known ?: newMan(lists, cast, her, story, cards, prefs, random) ?: return null
         val line = PlayLines.pick(prefs, "request", fitting, random) { line -> known != null && offer(line)?.let { likes(known, it, story) } == true } ?: return null
@@ -166,12 +166,14 @@ internal fun WritingToolsView.requestChip(story: SceneStory): View? {
     }
 }
 
+/** too hot for an app where spicy is off, there it waits */
+internal fun WritingToolsView.isHidden(request: ClientRequest) = request.heat > PlayLines.CLEAN && !spicyAllowed()
+
 /** the open request with its answers, and after one what she can say, a way back, and him as a new client */
 internal fun WritingToolsView.showClientRequest(story: SceneStory) {
     val currency = Ledger.currency(context)
     val lists by lazy { lists(context) }
     val answer = requestAnswer?.takeIf { it.sceneId == Scenes.load(context).scene?.id }
-    fun hidden(request: ClientRequest) = request.heat > PlayLines.CLEAN && !spicyAllowed()
     fun answered(request: ClientRequest, kind: String, payment: Payment? = null, plan: Plan? = null, change: (SceneStory) -> SceneStory) {
         Story.change(context, change)
         requestAnswer = RequestAnswer(Story.sceneId(context, Scenes.load(context).active), request, kind,
@@ -192,7 +194,7 @@ internal fun WritingToolsView.showClientRequest(story: SceneStory) {
 
     val request = story.request
     if (request != null) {
-        if (hidden(request)) return
+        if (isHidden(request)) return
         val who = listOf(request.client.name, request.client.notes).filter { it.isNotBlank() }.joinToString(", ")
         val price = Ledger.format(request.price, currency)
         val said = ClientRequests.fill(request.said.ifEmpty { request.ask }, request, currency)
@@ -225,7 +227,7 @@ internal fun WritingToolsView.showClientRequest(story: SceneStory) {
         return
     }
 
-    if (answer == null || answer.kind == "haggle" || hidden(answer.request)) return
+    if (answer == null || answer.kind == "haggle" || isHidden(answer.request)) return
     val name = answer.request.client.name
     val flow = FlowLayout(context)
     if (answer.kind == "gone") flow.addView(message(context.getString(R.string.writing_request_gone, name, answer.request.said)), flowParams())

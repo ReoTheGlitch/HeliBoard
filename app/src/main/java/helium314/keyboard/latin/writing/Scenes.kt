@@ -104,12 +104,14 @@ object Scenes {
         return state.copy(scenes = state.scenes.toMutableList().also { it[state.active] = scene.copy(partners = partners + name) })
     }
 
-    /** [state] with [scene] added (replacing one of the same name, whose story it keeps) and chosen */
+    /** [state] with [scene] added (replacing one of the same name, whose story and place in the [StoryPaths] it keeps) and chosen */
     fun withScene(state: State, scene: Scene): State {
         val index = state.scenes.indexOfFirst { it.name == scene.name }
         val old = state.scenes.getOrNull(index)
         val scenes = state.scenes.filterIndexed { i, _ -> i != index } + // only one, others of this name have stories too
-            scene.copy(id = scene.id.ifEmpty { old?.id.orEmpty() }, me = scene.me.ifEmpty { old?.me.orEmpty() })
+            scene.copy(id = scene.id.ifEmpty { old?.id.orEmpty() }, me = scene.me.ifEmpty { old?.me.orEmpty() }).let {
+                if (old == null || it.id != old.id) it else it.copy(from = old.from, fromName = old.fromName, fromChapter = old.fromChapter)
+            }
         return State(scenes, scenes.lastIndex, 0)
     }
 
